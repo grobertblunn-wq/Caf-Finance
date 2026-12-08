@@ -19,6 +19,7 @@ def needs_rebuild() -> bool:
         (ROOT / "WDB").rglob("*.xls*"),
         (ROOT / "WBD").rglob("*.xls*"),
         (ROOT / "04_Exports_and_Data").glob("Spill_The_Beans_Menu_Costing.csv"),
+        (ROOT / "04_Exports_and_Data").glob("Spill_The_Beans_Company_Debt.csv"),
     ]
     for pattern in watch_globs:
         for path in pattern:

@@ -489,14 +489,14 @@ if (Test-Path $persStmtDir) {
     foreach ($pf in @(Get-ChildItem -Path $persStmtDir -Filter "*.pdf" -Recurse | Sort-Object Name)) {
         [void]$excludedList.Add([PSCustomObject]@{
             file = $pf.Name
-            account = "10997085 (Personal Reward A/C)"
-            reason = "Personal account archived separately in 01_Bank_Statements\Personal_10997085"
+            account = "Personal Account (Excluded)"
+            reason = "Personal account archived separately outside business statements"
         })
     }
 }
 if (Test-Path $quarantineDir) {
     foreach ($qf in @(Get-ChildItem -Path $quarantineDir -File | Sort-Object Name)) {
-        $acctLabel = if ($qf.Name -match "10997085") { "10997085 (Personal Reward A/C)" } elseif ($qf.Name -match "19241641") { "19241641 (Business Current A/C)" } else { "Other / Duplicate" }
+        $acctLabel = if ($qf.Name -match "10997085") { "Personal Account (Excluded)" } elseif ($qf.Name -match "19241641") { "Business Current Account" } else { "Other / Duplicate" }
         [void]$excludedList.Add([PSCustomObject]@{
             file = $qf.Name
             account = $acctLabel
@@ -641,7 +641,7 @@ function Parse-PayrollWorkbook {
     $dowTotals = @(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
 
     $emps = New-Object System.Collections.ArrayList
-    $runSupHrs = 0.0; $runSrvHrs = 0.0; $runHolHrs = 0.0; $runHolPay = 0.0
+    $runSupHrs = 0.0; $runSrvHrs = 0.0; $runClnHrs = 0.0; $runHolHrs = 0.0; $runHolPay = 0.0
     $fpParts = New-Object System.Collections.ArrayList
 
     foreach ($sl in $slots) {
@@ -657,13 +657,16 @@ function Parse-PayrollWorkbook {
         $holHrs = & $num $wi "K$($sl.holR)"
         $holPay = & $num $wi "M$($sl.holR)"
 
-        $supHrs = 0.0; $srvHrs = 0.0
-        if ($pos1 -match "Supervisor|Manager|Team Leader") {
+        $supHrs = 0.0; $srvHrs = 0.0; $clnHrs = 0.0
+        $isCleaner = ($pos1 -match "Clean") -or ($name -match "^Emily(\b|$)")
+        if ($isCleaner) {
+            $clnHrs = $hrs1 + $hrs2
+        } elseif ($pos1 -match "Supervisor|Manager|Team Leader") {
             $supHrs = $hrs1; $srvHrs = $hrs2
         } else {
             $srvHrs = $hrs1 + $hrs2
         }
-        $regHrs = $supHrs + $srvHrs
+        $regHrs = $supHrs + $srvHrs + $clnHrs
         $effRate = if ($supHrs -gt 0 -and $rate1 -gt 0) { $rate1 } elseif ($hrs2 -gt 0 -and $rate2 -gt 0) { $rate2 } elseif ($rate1 -gt 0) { $rate1 } else { & $num $wi "L$($sl.holR)" }
 
         $gross  = & $num $wi "M$($sl.totR)"
@@ -692,10 +695,10 @@ function Parse-PayrollWorkbook {
             }
         }
 
-        $roleLabel = if ($supHrs -gt 0 -and $srvHrs -gt 0) { "Supervisor / Server" } elseif ($supHrs -gt 0) { "Supervisor" } else { "Server" }
+        $roleLabel = if ($isCleaner) { "Cleaner" } elseif ($supHrs -gt 0 -and $srvHrs -gt 0) { "Supervisor / Server" } elseif ($supHrs -gt 0) { "Supervisor" } else { "Server" }
         $totalCost = [Math]::Round($gross + $erNi + $erPen, 2)
 
-        $runSupHrs += $supHrs; $runSrvHrs += $srvHrs; $runHolHrs += $holHrs; $runHolPay += $holPay
+        $runSupHrs += $supHrs; $runSrvHrs += $srvHrs; $runClnHrs += $clnHrs; $runHolHrs += $holHrs; $runHolPay += $holPay
         [void]$fpParts.Add(("{0}:{1:F2}:{2:F2}" -f $name, $regHrs, $holHrs))
 
         [void]$emps.Add([PSCustomObject]@{
@@ -703,6 +706,7 @@ function Parse-PayrollWorkbook {
             role      = $roleLabel
             supHrs    = [Math]::Round($supHrs, 2)
             srvHrs    = [Math]::Round($srvHrs, 2)
+            clnHrs    = [Math]::Round($clnHrs, 2)
             regHrs    = [Math]::Round($regHrs, 2)
             holHrs    = [Math]::Round($holHrs, 2)
             holPay    = [Math]::Round($holPay, 2)
@@ -747,9 +751,10 @@ function Parse-PayrollWorkbook {
         statusNote   = ""
         fingerprint  = $fp
         staffCount   = $emps.Count
-        regHrs       = [Math]::Round($runSupHrs + $runSrvHrs, 2)
+        regHrs       = [Math]::Round($runSupHrs + $runSrvHrs + $runClnHrs, 2)
         supHrs       = [Math]::Round($runSupHrs, 2)
         srvHrs       = [Math]::Round($runSrvHrs, 2)
+        clnHrs       = [Math]::Round($runClnHrs, 2)
         holHrs       = [Math]::Round($runHolHrs, 2)
         holPay       = [Math]::Round($runHolPay, 2)
         gross        = $rGross
@@ -955,7 +960,7 @@ $payrollRunsExport = @($payrollRunsRaw | ForEach-Object {
     [PSCustomObject]@{
         TaxYear = $_.taxYear; Period = $_.label; File = $_.file; Status = $_.status; StatusNote = $_.statusNote
         PayDate = $_.payDate; RawExcelPayDate = $_.rawPayDate; StaffCount = $_.staffCount
-        WorkedHours = $_.regHrs; SupervisorHours = $_.supHrs; ServerHours = $_.srvHrs
+        WorkedHours = $_.regHrs; SupervisorHours = $_.supHrs; ServerHours = $_.srvHrs; CleanerHours = $_.clnHrs
         HolidayHours = $_.holHrs; HolidayPay = $_.holPay; GrossPay = $_.gross
         EmployeeNI = $_.empNi; IncomeTax = $_.tax; EmployeePension = $_.empPen; NetPay = $_.net
         EmployerNI = $_.erNi; EmployerPension = $_.erPen; HMRCLiability = $_.hmrcDue
@@ -970,7 +975,7 @@ foreach ($run in $payrollRunsRaw) {
         [void]$payrollStaffExport.Add([PSCustomObject]@{
             TaxYear = $run.taxYear; Period = $run.label; PayDate = $run.payDate; RunStatus = $run.status
             Employee = $e.name; Role = $e.role; WorkedHours = $e.regHrs; SupervisorHours = $e.supHrs
-            ServerHours = $e.srvHrs; HolidayHours = $e.holHrs; HolidayPay = $e.holPay; Rate = $e.rate
+            ServerHours = $e.srvHrs; CleanerHours = $e.clnHrs; HolidayHours = $e.holHrs; HolidayPay = $e.holPay; Rate = $e.rate
             GrossPay = $e.gross; EmployeeNI = $e.empNi; IncomeTax = $e.tax; EmployeePension = $e.empPen
             NetPay = $e.net; EmployerNI = $e.erNi; EmployerPension = $e.erPen; TotalEmployerCost = $e.totalCost
         })
@@ -984,14 +989,14 @@ $compactPayrollRuns = @($payrollRunsRaw | ForEach-Object {
         id = $_.id; ty = $_.taxYear; ws = $_.weekStart; we = $_.weekEnd; lbl = $_.label
         file = $_.file; pd = $_.payDate; rpd = $_.rawPayDate; stale = $_.dateStale
         w1 = $_.wk1End; w2 = $_.wk2End; m = $_.month; st = $_.status; note = $_.statusNote
-        sc = $_.staffCount; hrs = $_.regHrs; supH = $_.supHrs; srvH = $_.srvHrs
+        sc = $_.staffCount; hrs = $_.regHrs; supH = $_.supHrs; srvH = $_.srvHrs; clnH = $_.clnHrs
         holH = $_.holHrs; holP = $_.holPay; grs = $_.gross; eNi = $_.empNi; tax = $_.tax
         net = $_.net; ePen = $_.empPen; erPen = $_.erPen; erNi = $_.erNi
         hmrc = $_.hmrcDue; cost = $_.totalCost; dow = $_.dow
         bmDt = $_.bankMatchDate; bmAmt = $_.bankMatchAmt; bmDiff = $_.bankMatchDiff
         emps = @($_.employees | ForEach-Object {
             [PSCustomObject]@{
-                n = $_.name; r = $_.role; supH = $_.supHrs; srvH = $_.srvHrs; hrs = $_.regHrs
+                n = $_.name; r = $_.role; supH = $_.supHrs; srvH = $_.srvHrs; clnH = $_.clnHrs; hrs = $_.regHrs
                 holH = $_.holHrs; holP = $_.holPay; rt = $_.rate; grs = $_.gross
                 eNi = $_.empNi; tax = $_.tax; net = $_.net; ePen = $_.empPen
                 erPen = $_.erPen; erNi = $_.erNi; cost = $_.totalCost
@@ -1730,14 +1735,36 @@ if (Test-Path $menuCsvPath) {
     }
 }
 
+# ===================== COMPANY DEBT CSV LOADER =====================
+$debtCsvPath = Join-Path $exportDir "Spill_The_Beans_Company_Debt.csv"
+$debtItems = New-Object System.Collections.ArrayList
+if (Test-Path $debtCsvPath) {
+    $idxD = 1
+    foreach ($row in @(Import-Csv -Path $debtCsvPath)) {
+        if (-not $row.Creditor) { continue }
+        $bal = try { [Math]::Round([double]$row.Balance, 2) } catch { 0.0 }
+        $pmt = try { [Math]::Round([double]$row.MonthlyPayment, 2) } catch { 0.0 }
+        $apr = try { [Math]::Round([double]$row.APR, 2) } catch { 0.0 }
+        $inc = if ($row.IncludeInForecast) { ($row.IncludeInForecast.Trim() -match "^(Yes|True|1)$") } else { $true }
+        [void]$debtItems.Add([PSCustomObject]@{
+            id       = $idxD++
+            creditor = $row.Creditor.Trim()
+            cat      = if ($row.Category) { $row.Category.Trim() } else { "Other" }
+            bal      = $bal
+            pmt      = $pmt
+            apr      = $apr
+            prio     = if ($row.Priority) { $row.Priority.Trim() } else { "Medium" }
+            status   = if ($row.Status) { $row.Status.Trim() } else { "Active" }
+            incFc    = $inc
+            notes    = if ($row.Notes) { $row.Notes.Trim() } else { "" }
+        })
+    }
+}
+
 $payload = [PSCustomObject]@{
     account = [PSCustomObject]@{
         name = "SPILL THE BEANS BATTLEFIELD LTD"
         type = "Business Current Account"
-        bank = "Royal Bank of Scotland"
-        sortCode = "83-20-22"
-        accountNo = "19241641"
-        iban = "GB14RBOS83202219241641"
     }
     statements = $stmtSummaryObjs
     excluded = @($excludedList)
@@ -1768,6 +1795,10 @@ $payload = [PSCustomObject]@{
         itemsCount = $menuItems.Count
         vatRate = 0.20
         items = @($menuItems)
+    }
+    debt = [PSCustomObject]@{
+        itemsCount = $debtItems.Count
+        items = @($debtItems)
     }
 }
 

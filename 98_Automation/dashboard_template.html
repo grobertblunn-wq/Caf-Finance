@@ -89,11 +89,97 @@
   .header-controls select:hover, .btn:hover { background: rgba(255,255,255,0.18); }
 
   /* Workbook Sheet Tabs */
-  .tabs {
-    display: flex; gap: 4px; overflow-x: auto; padding-top: 2px;
-    scrollbar-width: none;
+  .tabs-wrap {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    padding-top: 2px;
+    position: relative;
   }
-  .tabs::-webkit-scrollbar { display: none; }
+  .tabs {
+    display: flex; gap: 4px; overflow-x: auto; flex: 1 1 auto; min-width: 0;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.28) transparent;
+  }
+  .tabs::-webkit-scrollbar { height: 4px; }
+  .tabs::-webkit-scrollbar-track { background: transparent; }
+  .tabs::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.28); border-radius: 99px; }
+  .tabs::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.5); }
+  .tab-nav-btn {
+    flex: 0 0 auto;
+    background: rgba(255,255,255,0.12);
+    color: #FFF;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    padding: 0 11px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, opacity 0.15s;
+    user-select: none;
+  }
+  .tab-nav-btn:hover:not(:disabled) { background: rgba(255,255,255,0.24); }
+  .tab-nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .tab-nav-btn.hidden { display: none; }
+  .tab-menu-wrap { position: relative; flex: 0 0 auto; display: flex; }
+  .tab-menu-btn {
+    background: rgba(255,255,255,0.12);
+    color: #FFF;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .tab-menu-btn:hover { background: rgba(255,255,255,0.24); }
+  .tab-menu-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    min-width: 270px;
+    max-height: 70vh;
+    overflow-y: auto;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+    padding: 6px;
+    z-index: 300;
+  }
+  .tab-menu-dropdown.open { display: block; }
+  .tab-menu-item {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tab-menu-item:hover { background: var(--surface-2); }
+  .tab-menu-item.active { background: #F5E7DC; color: var(--espresso); }
   .tab-btn {
     background: rgba(255,255,255,0.06);
     color: #D5C8BF;
@@ -374,6 +460,18 @@
   .fc-input:hover { border-color: var(--border-strong); background: #FFF; }
   .fc-input:focus { outline: none; border-color: var(--accent); background: #FFF; box-shadow: 0 0 0 2px rgba(180,95,45,0.18); }
   .fc-input.overridden { background: var(--amber-soft); border-color: #E8B86D; font-weight: 700; }
+  .debt-in {
+    border: 1px solid var(--border-strong); border-radius: 5px; padding: 4px 7px;
+    font-size: 12px; color: var(--ink); background: #FFF; font-family: inherit;
+  }
+  .debt-in:focus { outline: none; border-color: var(--accent); background: #FFFBF7; }
+  .debt-in-num { width: 88px; text-align: right; font-family: "Cascadia Mono", Consolas, monospace; font-weight: 600; }
+  .debt-in-sm { width: 64px; text-align: right; font-family: "Cascadia Mono", Consolas, monospace; }
+  .debt-del-btn {
+    border: 1px solid #F5C6C4; background: var(--red-soft); color: var(--red);
+    border-radius: 5px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .debt-del-btn:hover { background: var(--red); color: #FFF; }
 
   /* Filters Bar */
   .filter-bar {
@@ -412,7 +510,7 @@
   /* Print */
   @media print {
     header { position: static; background: #FFF; color: #000; box-shadow: none; border-bottom: 2px solid #000; }
-    .tabs, .header-controls, .btn-light, .btn-primary, .btn-preset, .filter-bar { display: none !important; }
+    .tabs-wrap, .tabs, .header-controls, .btn-light, .btn-primary, .btn-preset, .filter-bar { display: none !important; }
     .sheet { display: block !important; page-break-after: always; }
     .table-wrap { max-height: none; overflow: visible; }
   }
@@ -427,7 +525,7 @@
       <div>
         <h1>Spill The Beans Battlefield Ltd — Financial Management Workbook</h1>
         <div class="brand-sub">
-          <span>RBS Business Current A/C · 83-20-22 · 19241641</span>
+          <span>Business Current Account</span>
           <span class="pill-verified" id="reconcilePill">✓ 14 Statements · 1,612 Txns · £0.00 Variance</span>
         </div>
       </div>
@@ -443,18 +541,27 @@
       <button class="btn" onclick="window.print()">Print / Save PDF</button>
     </div>
   </div>
-  <nav class="tabs" id="tabBar">
-    <button class="tab-btn active" data-tab="pnl">1. Money In &amp; Out (P&amp;L)</button>
-    <button class="tab-btn" data-tab="wdb">2. Daily Ops &amp; Rota (WDB) <span class="tab-badge-ok" id="wdbCountBadge">26 Wks</span></button>
-    <button class="tab-btn" data-tab="menu">3. Menu &amp; Margin Engine <span class="tab-badge-ok" id="menuCountBadge">64</span></button>
-    <button class="tab-btn" data-tab="forecast">4. 12-Month Forecast</button>
-    <button class="tab-btn" data-tab="hypothetical">5. Hypothetical Forecast <span class="tab-badge-ok" style="background:var(--accent);color:#FFF;">NEW</span></button>
-    <button class="tab-btn" data-tab="drivers">6. Key Cost Drivers</button>
-    <button class="tab-btn" data-tab="payroll">7. Payroll &amp; Workforce <span class="tab-badge-ok" id="payrollCountBadge">23</span></button>
-    <button class="tab-btn" data-tab="suppliers">8. Supplier &amp; Price Tracker <span class="tab-badge" id="alertCountBadge">9</span></button>
-    <button class="tab-btn" data-tab="ledger">9. Transaction Ledger</button>
-    <button class="tab-btn" data-tab="audit">10. Reconciliation &amp; Data Import</button>
-  </nav>
+  <div class="tabs-wrap">
+    <button type="button" class="tab-nav-btn" id="tabScrollLeft" title="Scroll tabs left" aria-label="Scroll tabs left">&#8249;</button>
+    <nav class="tabs" id="tabBar">
+      <button class="tab-btn active" data-tab="pnl">1. Money In &amp; Out (P&amp;L)</button>
+      <button class="tab-btn" data-tab="wdb">2. Daily Ops &amp; Rota (WDB) <span class="tab-badge-ok" id="wdbCountBadge">26 Wks</span></button>
+      <button class="tab-btn" data-tab="menu">3. Menu &amp; Margin Engine <span class="tab-badge-ok" id="menuCountBadge">64</span></button>
+      <button class="tab-btn" data-tab="forecast">4. 12-Month Forecast</button>
+      <button class="tab-btn" data-tab="hypothetical">5. Hypothetical Forecast <span class="tab-badge-ok" style="background:var(--accent);color:#FFF;">NEW</span></button>
+      <button class="tab-btn" data-tab="debt">6. Debt &amp; Liabilities <span class="tab-badge" id="debtTotalBadge">£0</span></button>
+      <button class="tab-btn" data-tab="drivers">7. Key Cost Drivers</button>
+      <button class="tab-btn" data-tab="payroll">8. Payroll &amp; Workforce <span class="tab-badge-ok" id="payrollCountBadge">23</span></button>
+      <button class="tab-btn" data-tab="suppliers">9. Supplier &amp; Price Tracker <span class="tab-badge" id="alertCountBadge">9</span></button>
+      <button class="tab-btn" data-tab="ledger">10. Transaction Ledger</button>
+      <button class="tab-btn" data-tab="audit">11. Reconciliation &amp; Data Import</button>
+    </nav>
+    <button type="button" class="tab-nav-btn" id="tabScrollRight" title="Scroll tabs right" aria-label="Scroll tabs right">&#8250;</button>
+    <div class="tab-menu-wrap">
+      <button type="button" class="tab-menu-btn" id="tabMenuBtn" aria-haspopup="true" aria-expanded="false" title="Jump to any sheet">All Tabs &#9662;</button>
+      <div class="tab-menu-dropdown" id="tabMenuDropdown" role="menu"></div>
+    </div>
+  </div>
 </header>
 
 <div id="chartTooltip"></div>
@@ -464,7 +571,7 @@
   <section class="sheet active" id="sheet-pnl">
     <div class="banner">
       <div>
-        <strong>Data Integrity Note:</strong> All 14 business statements (<strong>26 Sep 2025 – 18 Nov 2026</strong>) are chain-linked and reconciled to the exact penny (£0.00 variance). <strong>3 personal Reward Account statements (10997085)</strong> and <strong>1 duplicate file</strong> were excluded from business figures. <em>Oct 2025</em> (26 days) and <em>Nov 2026</em> (18 days) are partial months—default KPIs use the 12 complete calendar months (Nov 25 – Oct 26).
+        <strong>Data Integrity Note:</strong> All 14 business statements (<strong>26 Sep 2025 – 18 Nov 2026</strong>) are chain-linked and reconciled to the exact penny (£0.00 variance). <strong>3 personal account statements</strong> and <strong>1 duplicate file</strong> were excluded from business figures. <em>Oct 2025</em> (26 days) and <em>Nov 2026</em> (18 days) are partial months—default KPIs use the 12 complete calendar months (Nov 25 – Oct 26).
       </div>
       <button class="btn-light" onclick="switchTab('audit')">View Audit Log →</button>
     </div>
@@ -629,7 +736,7 @@
       <div class="card-head">
         <div>
           <div class="card-title">Cash &amp; Card Control — WDB Till Figures vs. RBS Bank Statement Deposits</div>
-          <div class="card-sub">Monthly cross-check comparing WDB Card Takings &amp; Cash-to-Bank against actual cash &amp; card settlements hitting RBS Account 19241641</div>
+          <div class="card-sub">Monthly cross-check comparing WDB Card Takings &amp; Cash-to-Bank against actual cash &amp; card settlements hitting the business current account</div>
         </div>
       </div>
       <div class="table-wrap" id="wdbBankReconWrap"></div>
@@ -765,9 +872,9 @@
     <div class="banner" style="background:#FCEBEC;border-color:#F5C6C4;border-left-color:var(--red);color:#5A1D1B;">
       <div>
         <strong>Payroll &amp; Tax Cash-Flow Watchlist (From Excel Wage Sheets &amp; Director Salary):</strong>
-        (1) <strong>Full HMRC PAYE/NI (£3,840/mo)</strong> is now active by default: <strong>£2,640/mo</strong> staff PAYE/NI accrual + <strong>£1,200/mo</strong> director salary differential (£3,500 gross topline − £2,300 net take-home). Confirm with your accountant whether Employer NI on the director salary is inside £3,500 or extra.
-        (2) <strong>NEST Pensions</strong> (~£550/mo combined) began Sep 2026.
-        (3) <strong>£8,608 Accrued Holiday Liability</strong> (664 hrs across 10 active staff) sits off-bank-statement for spring/summer leave.
+        (1) <strong>Full HMRC PAYE/NI (£3,840/mo)</strong> is active by default: <strong>£2,640/mo</strong> staff PAYE/NI accrual (matches current 9 + Emily run-rate of £2,643/mo) + <strong>£1,200/mo</strong> director salary differential (£3,500 gross topline − £2,300 net take-home).
+        (2) <strong>NEST Pensions (~£548/mo combined)</strong> began Sep 2026 and is now <strong>included by default</strong> below (toggleable).
+        (3) <strong>£8,608 Accrued Holiday Liability</strong> (664 hrs across 9 café staff + Emily the cleaner) sits off-bank-statement for spring/summer leave.
       </div>
       <button class="btn-light" onclick="switchTab('payroll')">Inspect Payroll →</button>
     </div>
@@ -817,6 +924,22 @@
           <input type="number" id="fcDrawings" value="2300" step="100" min="0">
         </div>
       </div>
+      <div style="display:flex;flex-wrap:wrap;gap:14px 18px;padding:10px 18px;background:#FFFDFB;border-top:1px solid var(--border);font-size:12px;align-items:center;">
+        <label style="display:inline-flex;align-items:center;gap:7px;font-weight:600;">
+          <span>Payroll Baseline:</span>
+          <select id="fcPayrollBasis" style="border:1px solid var(--border-strong);border-radius:6px;padding:4px 8px;font-size:12px;background:#FFF;color:var(--ink);">
+            <option value="ttm" selected>TTM Full-Year Bank Avg (incl. holiday pay)</option>
+            <option value="roster">Current Team Run-Rate (9 Café + Emily, excl. holiday)</option>
+          </select>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--purple);">
+          <input type="checkbox" id="fcIncNest" checked> <span id="fcNestLabel">Include Ongoing NEST Pensions (+£548/mo)</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--red);">
+          <input type="checkbox" id="fcIncDebt" checked> <span id="fcDebtLabel">Include Debt Repayments (+£0/mo)</span>
+        </label>
+        <span style="margin-left:auto;font-family:'Cascadia Mono',Consolas,monospace;font-size:11.5px;color:var(--ink-muted);" id="fcPayrollBasisPill"></span>
+      </div>
     </div>
 
     <div class="kpi-grid" id="forecastKpis"></div>
@@ -854,6 +977,7 @@
         <button class="btn-preset" data-hyp="control" onclick="applyHypPreset('control', this)">Cost Control (0%/0%)</button>
         <button class="btn-preset" data-hyp="rota10" onclick="applyHypPreset('rota10', this)">Cost Control + -10% Rota</button>
         <button class="btn-preset" data-hyp="breakeven" onclick="applyHypPreset('breakeven', this)">Breakeven Mix (+8.5%P/+5%V/-5%R)</button>
+        <button class="btn-preset" data-hyp="full_fix" onclick="applyHypPreset('full_fix', this)" style="border-color:var(--green);color:var(--green);font-weight:700;">✓ Full Fix</button>
         <button class="btn-preset" data-hyp="stress_full" onclick="applyHypPreset('stress_full', this)">Full Stress (+ErNI &amp; NEST)</button>
         <button class="btn-preset" data-hyp="old_pricing" onclick="applyHypPreset('old_pricing', this)">Old Pricing (0% Lift)</button>
       </div>
@@ -913,15 +1037,25 @@
           <input type="number" id="hypRent" value="7000" step="250" min="0">
         </div>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:18px;padding:10px 18px;background:#FFFDFB;border-top:1px solid var(--border);font-size:12px;align-items:center;">
+      <div style="display:flex;flex-wrap:wrap;gap:12px 18px;padding:10px 18px;background:#FFFDFB;border-top:1px solid var(--border);font-size:12px;align-items:center;">
+        <label style="display:inline-flex;align-items:center;gap:7px;font-weight:600;">
+          <span>Payroll Baseline:</span>
+          <select id="hypPayrollBasis" style="border:1px solid var(--border-strong);border-radius:6px;padding:4px 8px;font-size:12px;background:#FFF;color:var(--ink);">
+            <option value="ttm" selected>TTM Full-Year Bank Avg (incl. holiday pay)</option>
+            <option value="roster">Current Team Run-Rate (9 Café + Emily, excl. holiday)</option>
+          </select>
+        </label>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
           <input type="checkbox" id="hypSeasonality" checked> Apply TTM Monthly Seasonality
         </label>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--red);">
           <input type="checkbox" id="hypIncDirErNi"> Add Director Employer's NI (+£462/mo · £5,544/yr)
         </label>
-        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--amber);">
-          <input type="checkbox" id="hypIncNest"> Add Ongoing NEST Pensions (+£550/mo · £6,600/yr)
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--purple);">
+          <input type="checkbox" id="hypIncNest" checked> <span id="hypNestLabel">Include Ongoing NEST Pensions (+£548/mo · £6,577/yr)</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--red);">
+          <input type="checkbox" id="hypIncDebt" checked> <span id="hypDebtLabel">Include Debt Repayments (+£0/mo)</span>
         </label>
         <span style="margin-left:auto;font-family:'Cascadia Mono',Consolas,monospace;font-size:11.5px;color:var(--ink-muted);" id="hypCombinedTaxPill"></span>
       </div>
@@ -939,7 +1073,7 @@
           <span><span style="display:inline-block;width:14px;height:3px;background:#225E8A;vertical-align:middle;margin-right:4px;"></span><strong>Active Scenario</strong></span>
           <span><span style="display:inline-block;width:14px;height:2px;border-top:2px dashed #C0322B;vertical-align:middle;margin-right:4px;"></span>Base (£3,840 HMRC)</span>
           <span><span style="display:inline-block;width:14px;height:2px;border-top:2px dashed #B86E08;vertical-align:middle;margin-right:4px;"></span>Cost Ctrl + -10% Rota</span>
-          <span><span style="display:inline-block;width:14px;height:2px;border-top:2px dashed #147852;vertical-align:middle;margin-right:4px;"></span>Breakeven Mix</span>
+          <span><span style="display:inline-block;width:14px;height:2px;border-top:2px dashed #147852;vertical-align:middle;margin-right:4px;"></span>Full Fix</span>
         </div>
       </div>
       <div class="card-body" id="hypChartWrap" style="padding:10px 14px 6px;"></div>
@@ -967,6 +1101,80 @@
       </div>
     </div>
 
+    <!-- Opening-Hours Forecast Studio: 7am-7pm vs 7am-6pm vs 9am-5pm -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Opening-Hours Forecast Comparison: Current vs. 7am–7pm vs. 7am–6pm vs. 9am–5pm</div>
+          <div class="card-sub">Models <strong>7am weekday openings (Mon–Fri, 1st person 6:30am)</strong> while keeping your actual <strong>Sat–Sun 9am open (1st person 8:30am, 2nd at 9am)</strong>.</div>
+        </div>
+        <div style="display:flex;gap:14px;font-size:11.5px;align-items:center;flex-wrap:wrap;">
+          <span><span style="display:inline-block;width:14px;height:2px;border-top:2px dashed #C0322B;vertical-align:middle;margin-right:4px;"></span>Current Hours</span>
+          <span><span style="display:inline-block;width:14px;height:3px;background:#225E8A;vertical-align:middle;margin-right:4px;"></span><strong>7am–7pm M–F</strong> (9–7 S–S)</span>
+          <span><span style="display:inline-block;width:14px;height:3px;background:#D97706;vertical-align:middle;margin-right:4px;"></span><strong>7am–6pm M–F</strong> (9–6 S–S)</span>
+          <span><span style="display:inline-block;width:14px;height:3px;background:#147852;vertical-align:middle;margin-right:4px;"></span>9am–5pm (7 Days)</span>
+        </div>
+      </div>
+      <div class="controls-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));">
+        <div class="ctrl-box">
+          <label>Est. 7am–8am Sales — Mon–Fri (£/hr) <span class="val" id="lblHypEarlyRev">£25/hr</span></label>
+          <input type="range" id="hypEarlyRev" min="0" max="80" step="5" value="25">
+          <div style="font-size:10.5px;color:var(--ink-muted);margin-top:3px;">Actual WDB Mon–Fri 8–9am avg: £25.9/hr (Sat–Sun opens 9am)</div>
+        </div>
+        <div class="ctrl-box">
+          <label>7am–8am Opening Staff</label>
+          <select id="hypEarlyStaff" style="width:100%;border:1px solid var(--border-strong);border-radius:6px;padding:6px 8px;font-size:12px;background:#FFF;">
+            <option value="1" selected>1 Staff (Solo Opener — ~£14.50/hr)</option>
+            <option value="1.5">1.5 Staff Avg (1 M–F / 2 S–S)</option>
+            <option value="2">2 Staff (Barista + Kitchen — ~£29/hr)</option>
+          </select>
+        </div>
+        <div class="ctrl-box">
+          <label>6:30am Setup Prep (Mon–Fri 1st Person)</label>
+          <select id="hypEarlyPrep" style="width:100%;border:1px solid var(--border-strong);border-radius:6px;padding:6px 8px;font-size:12px;background:#FFF;">
+            <option value="0.5" selected>+30 min Setup (6:30am M–F · +2.5 hrs/wk)</option>
+            <option value="0">Shifted from 7:30am (0 Net Extra Setup)</option>
+          </select>
+        </div>
+        <div class="ctrl-box">
+          <label>Evening Staff Saved (6–8pm Cut)</label>
+          <select id="hypEveStaff" style="width:100%;border:1px solid var(--border-strong);border-radius:6px;padding:6px 8px;font-size:12px;background:#FFF;">
+            <option value="1">1 Staff Saved / Hr</option>
+            <option value="1.5">1.5 Staff Avg Saved / Hr</option>
+            <option value="2" selected>2 Staff Saved / Hr (Standard Close)</option>
+          </select>
+        </div>
+        <div class="ctrl-box">
+          <label>All-In Staff Cost (£/hr) <span class="val" id="lblHypHrRate">£14.50</span></label>
+          <input type="range" id="hypHrRate" min="12" max="18" step="0.25" value="14.5">
+          <div style="font-size:10.5px;color:var(--ink-muted);margin-top:3px;">Includes wages + Employer NI + NEST on-costs</div>
+        </div>
+      </div>
+      <div class="card-body" id="hypHoursCashChartWrap" style="padding:10px 14px 6px;"></div>
+    </div>
+
+    <div class="grid-2-eq">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Hour-by-Hour Net Cash Profit Contribution (7am – 8pm)</div>
+            <div class="card-sub">Estimated net cash profit/loss per open hour after 20% VAT, COGS, card fees, staff labour &amp; £2.50/hr variable energy</div>
+          </div>
+        </div>
+        <div class="card-body" id="hypHoursHourlyChartWrap" style="padding:10px 14px 6px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Opening-Hours Schedule Financial Scorecard (12-Month Impact)</div>
+            <div class="card-sub">Net 12-month impact vs. Current Hours on your active Hypothetical forecast</div>
+          </div>
+        </div>
+        <div class="table-wrap" id="hypHoursTableWrap"></div>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-head">
         <div>
@@ -975,6 +1183,94 @@
         </div>
       </div>
       <div class="table-wrap" id="hypTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SHEET 6: COMPANY DEBT & LIABILITIES ==================== -->
+  <section class="sheet" id="sheet-debt">
+    <div class="banner" id="debtStatusBanner">
+      <div>
+        <strong>Company Debt &amp; Liabilities Register (Live Forecast Integration):</strong>
+        Enter your actual creditor balances, monthly payment plans, and APRs below. Every change <strong>auto-saves immediately</strong> and feeds live into both your <strong>12-Month Forecast</strong> and <strong>Hypothetical Forecast</strong>. Click <em>Export Debt CSV</em> anytime to save a permanent copy to <code>04_Exports_and_Data/Spill_The_Beans_Company_Debt.csv</code>.
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="addDebtRow()">+ Add Debt / Creditor</button>
+        <button class="btn-light" onclick="exportDebtCsv()">⬇ Export Debt CSV</button>
+        <button class="btn-light" onclick="resetDebtToCsv()">↺ Reset to CSV</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="debtKpis"></div>
+
+    <!-- Interactive Editable Debt Register -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Active Company Debts, Payment Plans &amp; Payoff Estimates</div>
+          <div class="card-sub">Edit any Balance, Monthly Payment, APR, Priority, or Forecast toggle inline. Rows flagged in red have monthly payments too low to cover interest.</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn-light" onclick="switchTab('forecast')">View in 12M Forecast →</button>
+          <button class="btn-light" onclick="switchTab('hypothetical')">View in Hypothetical →</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="debtTableWrap" style="max-height:none;"></div>
+    </div>
+
+    <!-- Debt Payoff Simulator & Trajectory Chart -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Debt-Free Payoff Trajectory &amp; Overpayment Simulator (Up to 60 Months)</div>
+          <div class="card-sub">Test how much faster you clear company debt (and how much interest you save) by putting extra monthly cash from pricing/rota wins toward debt.</div>
+        </div>
+        <div style="display:flex;gap:14px;font-size:11.5px;align-items:center;flex-wrap:wrap;">
+          <span><span style="display:inline-block;width:14px;height:2px;border-top:2px dashed #C0322B;vertical-align:middle;margin-right:4px;"></span>Current Scheduled Payments</span>
+          <span><span style="display:inline-block;width:14px;height:3px;background:#147852;vertical-align:middle;margin-right:4px;"></span>With Extra Overpayment</span>
+        </div>
+      </div>
+      <div class="controls-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));">
+        <div class="ctrl-box">
+          <label>Extra Monthly Overpayment <span class="val" id="lblDebtExtra">+£0/mo</span></label>
+          <input type="range" id="debtExtraPay" min="0" max="3000" step="50" value="0">
+        </div>
+        <div class="ctrl-box">
+          <label>Overpayment Strategy</label>
+          <select id="debtStrategy" style="width:100%;border:1px solid var(--border-strong);border-radius:6px;padding:6px 8px;font-size:12.5px;background:#FFF;">
+            <option value="priority" selected>Priority First (Critical / HMRC → High → Med)</option>
+            <option value="avalanche">Avalanche (Highest APR % First — Saves Most Interest)</option>
+            <option value="snowball">Snowball (Smallest Balance First — Quickest Wins)</option>
+          </select>
+        </div>
+        <div class="ctrl-box" style="display:flex;flex-direction:column;justify-content:center;">
+          <label>Simulator Impact</label>
+          <div id="debtSimSummary" style="font-size:12px;font-weight:700;color:var(--espresso);line-height:1.4;">Enter debt balances &amp; monthly payments above to simulate payoff.</div>
+        </div>
+      </div>
+      <div class="card-body" id="debtSimChartWrap" style="padding:10px 14px 6px;"></div>
+    </div>
+
+    <!-- Lower Two-Column Breakdown: Category Split + Bank Statement Debt/Tax Payments -->
+    <div class="grid-2-eq">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Total Liabilities Breakdown (Register + Off-Statement Holiday)</div>
+            <div class="card-sub">Full company debt picture by creditor type, plus accrued 2026–27 staff holiday pay</div>
+          </div>
+        </div>
+        <div class="table-wrap" id="debtCategoryWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Reconciled Bank Payments to HMRC, Credit Card &amp; Debt Collectors</div>
+            <div class="card-sub">Verified historical payments from RBS statements — click any row to inspect in Transaction Ledger</div>
+          </div>
+        </div>
+        <div class="table-wrap" id="debtBankHistoryWrap"></div>
+      </div>
     </div>
   </section>
 
@@ -1090,7 +1386,7 @@
         <div class="card-head">
           <div>
             <div class="card-title">Weekly Staffing Rhythm (Mon–Sun) &amp; Role Mix</div>
-            <div class="card-sub">Average scheduled team hours per day of week &amp; Supervisor vs. Server hours balance</div>
+            <div class="card-sub">Average scheduled team hours per day of week &amp; Supervisor vs. Server vs. Cleaner hours balance</div>
           </div>
         </div>
         <div class="card-body" id="payrollDowWrap"></div>
@@ -1131,20 +1427,22 @@
       <div class="card-head">
         <div>
           <div class="card-title">Staff Directory, Pay Rates &amp; Accrued Holiday Liability Scorecard</div>
-          <div class="card-sub">Click any staff member to open their full fortnightly hours, pay-rate progression &amp; payslip timeline. Holiday balances pulled from latest 2026–27 Wages Table.</div>
+          <div class="card-sub">Defaults to your current active team (café staff + Emily the cleaner) so turnover doesn't clutter the roster. Switch filter to inspect former staff or full history.</div>
         </div>
       </div>
+      <div id="payrollRosterSummary" style="padding:10px 18px;background:#FFFDF9;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:12px;"></div>
       <div class="filter-bar">
         <input type="search" id="empSearch" placeholder="Search staff name or role...">
         <select id="empStatusFilter">
+          <option value="ACTIVE" selected>Active Team (Current Roster)</option>
+          <option value="FORMER">Former Staff (Turnover)</option>
           <option value="ALL">All Staff (Active &amp; Former)</option>
-          <option value="ACTIVE">Active Staff (Recent 3 Runs)</option>
-          <option value="FORMER">Former / Inactive Staff</option>
         </select>
         <select id="empRoleFilter">
           <option value="ALL">All Roles</option>
           <option value="Supervisor">Supervisors</option>
           <option value="Server">Servers</option>
+          <option value="Cleaner">Cleaner</option>
         </select>
         <select id="empSort">
           <option value="cost_desc">Sort: Total Employer Cost (High → Low)</option>
@@ -1367,11 +1665,101 @@ function moveTip(evt) {
 function hideTip() { tooltipEl.style.display = 'none'; }
 
 // Tabs
-function switchTab(id) {
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
-  document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('active', s.id === 'sheet-' + id));
+const tabBarEl = document.getElementById('tabBar');
+const tabScrollLeftBtn = document.getElementById('tabScrollLeft');
+const tabScrollRightBtn = document.getElementById('tabScrollRight');
+const tabMenuBtn = document.getElementById('tabMenuBtn');
+const tabMenuDropdown = document.getElementById('tabMenuDropdown');
+
+function closeTabMenu() {
+  if (!tabMenuDropdown || !tabMenuBtn) return;
+  tabMenuDropdown.classList.remove('open');
+  tabMenuBtn.setAttribute('aria-expanded', 'false');
 }
+
+function buildTabMenu() {
+  if (!tabMenuDropdown) return;
+  const activeTab = document.querySelector('.tab-btn.active')?.dataset.tab;
+  tabMenuDropdown.innerHTML = '';
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'tab-menu-item' + (btn.dataset.tab === activeTab ? ' active' : '');
+    item.dataset.tab = btn.dataset.tab;
+    item.setAttribute('role', 'menuitem');
+    item.innerHTML = btn.innerHTML.replace(/\sid="[^"]*"/g, '');
+    item.addEventListener('click', () => {
+      switchTab(btn.dataset.tab);
+      closeTabMenu();
+    });
+    tabMenuDropdown.appendChild(item);
+  });
+}
+
+function updateTabScrollControls() {
+  if (!tabBarEl || !tabScrollLeftBtn || !tabScrollRightBtn) return;
+  const maxScroll = Math.max(0, tabBarEl.scrollWidth - tabBarEl.clientWidth);
+  const overflows = maxScroll > 2;
+  tabScrollLeftBtn.classList.toggle('hidden', !overflows);
+  tabScrollRightBtn.classList.toggle('hidden', !overflows);
+  tabScrollLeftBtn.disabled = tabBarEl.scrollLeft <= 1;
+  tabScrollRightBtn.disabled = tabBarEl.scrollLeft >= maxScroll - 1;
+}
+
+function switchTab(id) {
+  let activeBtn = null;
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    const isActive = b.dataset.tab === id;
+    b.classList.toggle('active', isActive);
+    if (isActive) activeBtn = b;
+  });
+  document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('active', s.id === 'sheet-' + id));
+  document.querySelectorAll('.tab-menu-item').forEach(item => item.classList.toggle('active', item.dataset.tab === id));
+  if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+    activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+  }
+  closeTabMenu();
+  setTimeout(updateTabScrollControls, 220);
+}
+
 document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+if (tabScrollLeftBtn && tabScrollRightBtn && tabBarEl) {
+  const scrollStep = () => Math.max(220, Math.round(tabBarEl.clientWidth * 0.55));
+  tabScrollLeftBtn.addEventListener('click', () => tabBarEl.scrollBy({ left: -scrollStep(), behavior: 'smooth' }));
+  tabScrollRightBtn.addEventListener('click', () => tabBarEl.scrollBy({ left: scrollStep(), behavior: 'smooth' }));
+  tabBarEl.addEventListener('scroll', updateTabScrollControls, { passive: true });
+  tabBarEl.addEventListener('wheel', e => {
+    if (tabBarEl.scrollWidth > tabBarEl.clientWidth + 2 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      tabBarEl.scrollLeft += e.deltaY;
+    }
+  }, { passive: false });
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(updateTabScrollControls).observe(tabBarEl);
+  }
+  window.addEventListener('resize', updateTabScrollControls);
+  window.addEventListener('load', () => { buildTabMenu(); updateTabScrollControls(); });
+}
+
+if (tabMenuBtn && tabMenuDropdown) {
+  tabMenuBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    const opening = !tabMenuDropdown.classList.contains('open');
+    if (opening) buildTabMenu();
+    tabMenuDropdown.classList.toggle('open', opening);
+    tabMenuBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+  });
+  document.addEventListener('click', e => {
+    if (!tabMenuDropdown.contains(e.target) && e.target !== tabMenuBtn) closeTabMenu();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeTabMenu();
+  });
+}
+
+buildTabMenu();
+requestAnimationFrame(updateTabScrollControls);
 
 function getPeriodTxns(period = currentPeriod) {
   if (period === 'ttm') return ALL_TXNS.filter(t => t.m >= '2025-11' && t.m <= '2026-10');
@@ -1724,6 +2112,36 @@ function renderPnlMatrix(months) {
 }
 
 // ===================== SHEET 4: 12-MONTH FORECAST =====================
+function getPayrollForecastBasis() {
+  const allM = getMonthlyAgg(ALL_TXNS);
+  const full12 = allM.filter(m => m.m >= '2025-11' && m.m <= '2026-10');
+  const ttmNetMo = full12.reduce((s,m) => s + (m.cats['Payroll & Wages']||0), 0) / 12;
+
+  const pd = RAW_DATA.payroll || { runs: [], holidayBalances: [] };
+  const verified = (pd.runs || []).filter(r => r.st === 'VERIFIED');
+  const recent = verified.slice(-4);
+  const f2m = 26 / 12; // 26 fortnightly runs across 12 calendar months
+  const avg = fn => recent.length ? (recent.reduce((s, r) => s + fn(r), 0) / recent.length) : 0;
+
+  const rosterNetMo  = recent.length ? avg(r => r.net) * f2m : ttmNetMo;
+  const rosterHmrcMo = recent.length ? avg(r => r.hmrc) * f2m : 2640;
+  const rosterNestMo = recent.length ? avg(r => (r.ePen || 0) + (r.erPen || 0)) * f2m : 548;
+  const rosterWkHrs    = recent.length ? avg(r => r.hrs) / 2 : 0;
+  const rosterClnWkHrs = recent.length ? avg(r => r.clnH || 0) / 2 : 0;
+  const rosterCafeWkHrs = Math.max(0, rosterWkHrs - rosterClnWkHrs);
+
+  return {
+    ttmNetMo,
+    rosterNetMo,
+    rosterHmrcMo,
+    rosterNestMo,
+    rosterWkHrs,
+    rosterCafeWkHrs,
+    rosterClnWkHrs,
+    recentCount: recent.length
+  };
+}
+
 function computeForecast() {
   const priceLift = parseFloat(document.getElementById('fcPriceLift').value) / 100;
   const revGrowth = parseFloat(document.getElementById('fcRevGrowth').value) / 100;
@@ -1734,6 +2152,14 @@ function computeForecast() {
   const taxMo     = parseFloat(document.getElementById('fcTax').value) || 0;
   const drawMo    = parseFloat(document.getElementById('fcDrawings').value) || 0;
   const useSeason = document.getElementById('fcSeasonality').checked;
+  const payBasis  = document.getElementById('fcPayrollBasis')?.value || 'ttm';
+  const incNest   = document.getElementById('fcIncNest')?.checked ?? true;
+  const incDebt   = document.getElementById('fcIncDebt')?.checked ?? true;
+  const debtInfo  = getForecastDebtMonthly();
+  const debtMo    = incDebt ? debtInfo.monthly : 0;
+
+  const fcDebtLbl = document.getElementById('fcDebtLabel');
+  if (fcDebtLbl) fcDebtLbl.textContent = `Include Debt Repayments (+${fmt0(debtInfo.monthly)}/mo from Debt Tab)`;
 
   document.getElementById('lblPriceLift').textContent = fmtPct(priceLift * 100);
   document.getElementById('lblRevGrowth').textContent = fmtPct(revGrowth * 100);
@@ -1744,7 +2170,23 @@ function computeForecast() {
   const allM = getMonthlyAgg(ALL_TXNS);
   const full12 = allM.filter(m => m.m >= '2025-11' && m.m <= '2026-10');
   const avgRev = full12.reduce((s,m) => s + m.opIn, 0) / 12;
-  const avgPayroll = full12.reduce((s,m) => s + (m.cats['Payroll & Wages']||0), 0) / 12;
+  const pb = getPayrollForecastBasis();
+  const basePayroll = payBasis === 'roster' ? pb.rosterNetMo : pb.ttmNetMo;
+  const nestMo = incNest ? pb.rosterNestMo : 0;
+
+  // Update dynamic payroll basis labels
+  const fcBasisSel = document.getElementById('fcPayrollBasis');
+  if (fcBasisSel) {
+    const oTtm = fcBasisSel.querySelector('option[value="ttm"]');
+    const oRos = fcBasisSel.querySelector('option[value="roster"]');
+    if (oTtm) oTtm.textContent = `TTM Full-Year Bank Avg (${fmt0(pb.ttmNetMo)}/mo — incl. holiday)`;
+    if (oRos) oRos.textContent = `Current Team Run-Rate (9 + Emily: ${fmt0(pb.rosterNetMo)}/mo — excl. holiday)`;
+  }
+  const fcNestLbl = document.getElementById('fcNestLabel');
+  if (fcNestLbl) fcNestLbl.textContent = `Include Ongoing NEST Pensions (+${fmt0(pb.rosterNestMo)}/mo · ${fmt0(pb.rosterNestMo*12)}/yr)`;
+  const fcPill = document.getElementById('fcPayrollBasisPill');
+  if (fcPill) fcPill.textContent = `Base Staff Cash: ${fmt0(basePayroll)}/mo${incNest ? ' + NEST ' + fmt0(nestMo) + '/mo' : ''} · Staff HMRC ~${fmt0(pb.rosterHmrcMo)}/mo`;
+
   const avgCogsRatio = full12.reduce((s,m) => s + (m.cats['Food & Drink COGS']||0) + (m.cats['Packaging & Disposables']||0), 0) / (avgRev * 12);
   const avgFeeRatio = full12.reduce((s,m) => s + (m.cats['Card & Bank Fees']||0), 0) / (avgRev * 12);
   // Other operating fixed/semi-fixed excl Rent, Utilities, Taxes, COGS, Payroll, Fees:
@@ -1779,20 +2221,21 @@ function computeForecast() {
     const volRev  = avgRev * sIdx * (1 + revGrowth);
     const rev     = getVal('rev', volRev * (1 + priceLift));
     const cogs    = getVal('cogs', volRev * avgCogsRatio * (1 + cogsInf));
-    const payroll = getVal('payroll', avgPayroll * (0.65 + 0.35 * sIdx) * (1 + wageInf));
+    const payroll = getVal('payroll', (basePayroll * (0.65 + 0.35 * sIdx) * (1 + wageInf)) + nestMo);
     const rent    = getVal('rent', rentMonths.has(cm) ? rentQtr : 0);
     const util    = getVal('util', elecMo + nonElecUtil);
     const extraVat = Math.max(0, rev - volRev) / 6;
     const tax     = getVal('tax', taxMo + extraVat);
     const other   = getVal('other', (rev * avgFeeRatio) + avgOtherOpex);
     const draw    = getVal('draw', drawMo);
+    const debt    = getVal('debt', debtMo);
 
     const totOut = cogs + payroll + rent + util + tax + other;
     const opNet = rev - totOut;
-    const netCash = opNet - draw;
+    const netCash = opNet - draw - debt;
     const closeBal = openBal + netCash;
 
-    const obj = { m: ym, openBal, rev, cogs, payroll, rent, util, tax, other, totOut, opNet, draw, netCash, closeBal };
+    const obj = { m: ym, openBal, rev, cogs, payroll, rent, util, tax, other, totOut, opNet, draw, debt, netCash, closeBal };
     openBal = closeBal;
     return obj;
   });
@@ -1933,8 +2376,9 @@ function renderForecastTable(rows) {
   html += makeRow('Card Fees, Maintenance & Other OpEx', 'other', true);
   html += makeRow('Total Projected Operating Outflows', 'totOut', false, 'subtotal');
   html += makeRow('Projected Operating Cash Profit', 'opNet', false, 'subtotal');
-  html += `<tr class="sec-hdr"><td class="sticky-col">OWNER DRAWINGS &amp; CLOSING CASH</td><td colspan="13"></td></tr>`;
+  html += `<tr class="sec-hdr"><td class="sticky-col">OWNER DRAWINGS, DEBT REPAYMENTS &amp; CLOSING CASH</td><td colspan="13"></td></tr>`;
   html += makeRow('Director Drawings (Editable)', 'draw', true);
+  html += makeRow('Company Debt Repayments (from Debt Tab)', 'debt', true);
   html += makeRow('Net Monthly Cash Movement', 'netCash', false);
   html += makeRow('Projected Closing Bank Balance', 'closeBal', false, 'grand-total');
 
@@ -1969,9 +2413,11 @@ window.applyForecastPreset = function(preset, btn) {
   }
   renderForecastSheet();
 };
-['fcPriceLift','fcRevGrowth','fcCogsInf','fcWageInf','fcElec','fcRent','fcTax','fcDrawings','fcSeasonality'].forEach(id => {
-  document.getElementById(id).addEventListener('input', renderForecastSheet);
-  document.getElementById(id).addEventListener('change', renderForecastSheet);
+['fcPriceLift','fcRevGrowth','fcCogsInf','fcWageInf','fcElec','fcRent','fcTax','fcDrawings','fcSeasonality','fcPayrollBasis','fcIncNest','fcIncDebt'].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('input', renderForecastSheet);
+  el.addEventListener('change', renderForecastSheet);
 });
 
 // ===================== SHEET 5: HYPOTHETICAL FORECAST =====================
@@ -1992,12 +2438,17 @@ function getHypBaselineStats() {
 
 function runHypModel(cfg, useOverrides = false) {
   const st = getHypBaselineStats();
+  const pb = getPayrollForecastBasis();
+  const payBasis = cfg.payrollBasis || 'ttm';
+  const basePayroll = payBasis === 'roster' ? pb.rosterNetMo : st.avgPayroll;
   const fcMonths = ['2026-12','2027-01','2027-02','2027-03','2027-04','2027-05','2027-06','2027-07','2027-08','2027-09','2027-10','2027-11'];
   const rentMonths = new Set([12, 3, 6, 9]);
   const nonElecUtil = 260;
   const dirTaxDiff = Math.max(0, cfg.dirGross - cfg.dirNet);
   const dirErNiMo = cfg.incDirErNi ? 462 : 0;
-  const nestMo = cfg.incNest ? 550 : 0;
+  const nestMo = cfg.incNest ? pb.rosterNestMo : 0;
+  const debtInfo = getForecastDebtMonthly();
+  const debtMo = (cfg.incDebt ?? true) ? debtInfo.monthly : 0;
   const baseHmrcMo = cfg.staffHmrc + dirTaxDiff + dirErNiMo;
   let openBal = st.openBal0;
 
@@ -2012,25 +2463,26 @@ function runHypModel(cfg, useOverrides = false) {
     const volRev   = st.avgRev * sIdx * (1 + cfg.volGrowth);
     const rev      = getV('rev', volRev * (1 + cfg.priceLift));
     const cogs     = getV('cogs', volRev * st.avgCogsRatio * (1 + cfg.cogsInf));
-    const payroll  = getV('payroll', (st.avgPayroll * (0.65 + 0.35 * sIdx) * (1 + cfg.wageInf)) + nestMo);
+    const payroll  = getV('payroll', (basePayroll * (0.65 + 0.35 * sIdx) * (1 + cfg.wageInf)) + nestMo);
     const rent     = getV('rent', rentMonths.has(cm) ? cfg.rentQtr : 0);
     const util     = getV('util', cfg.elecMo + nonElecUtil);
     const extraVat = Math.max(0, rev - volRev) / 6;
     const tax      = getV('tax', baseHmrcMo + extraVat);
     const other    = getV('other', (rev * st.avgFeeRatio) + st.avgOtherOpex);
     const draw     = getV('draw', cfg.dirNet);
+    const debt     = getV('debt', debtMo);
 
     const totOut   = Math.round((cogs + payroll + rent + util + tax + other) * 100) / 100;
     const opNet    = Math.round((rev - totOut) * 100) / 100;
-    const netCash  = Math.round((opNet - draw) * 100) / 100;
+    const netCash  = Math.round((opNet - draw - debt) * 100) / 100;
     const closeBal = Math.round((openBal + netCash) * 100) / 100;
 
-    const obj = { m: ym, openBal, rev, cogs, payroll, rent, util, tax, extraVat, other, totOut, opNet, draw, netCash, closeBal };
+    const obj = { m: ym, openBal, rev, cogs, payroll, rent, util, tax, extraVat, other, totOut, opNet, draw, debt, netCash, closeBal };
     openBal = closeBal;
     return obj;
   });
 
-  return { rows, meta: { dirTaxDiff, dirErNiMo, nestMo, baseHmrcMo } };
+  return { rows, meta: { dirTaxDiff, dirErNiMo, nestMo, debtMo, baseHmrcMo, basePayroll, payBasis } };
 }
 
 function getActiveHypConfig() {
@@ -2044,22 +2496,39 @@ function getActiveHypConfig() {
     staffHmrc: parseFloat(document.getElementById('hypStaffHmrc').value) || 0,
     elecMo:    parseFloat(document.getElementById('hypElec').value) || 0,
     rentQtr:   parseFloat(document.getElementById('hypRent').value) || 0,
+    payrollBasis: document.getElementById('hypPayrollBasis')?.value || 'ttm',
     useSeason: document.getElementById('hypSeasonality').checked,
     incDirErNi: document.getElementById('hypIncDirErNi').checked,
-    incNest:    document.getElementById('hypIncNest').checked
+    incNest:    document.getElementById('hypIncNest').checked,
+    incDebt:    document.getElementById('hypIncDebt')?.checked ?? true
   };
 }
 
 const HYP_SCENARIO_DEFS = [
-  { key: 'base',        name: '1. New Menu Base (£3,840 HMRC)',           cfg: { priceLift: 0.055, volGrowth: 0,     cogsInf: 0.04, wageInf: 0.03,  dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: false, incNest: false } },
-  { key: 'control',     name: '2. Cost Control (0% COGS / 0% Wage)',      cfg: { priceLift: 0.055, volGrowth: 0,     cogsInf: 0,    wageInf: 0,     dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: false, incNest: false } },
-  { key: 'rota10',      name: '3. Cost Control + -10% Staff Rota',        cfg: { priceLift: 0.055, volGrowth: 0,     cogsInf: 0,    wageInf: -0.10, dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: false, incNest: false } },
-  { key: 'breakeven',   name: '4. Breakeven Mix (+8.5%P / +5%V / -5%R)',  cfg: { priceLift: 0.085, volGrowth: 0.05,  cogsInf: 0,    wageInf: -0.05, dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: false, incNest: false } },
-  { key: 'stress_full', name: '5. Full Stress (+£462 ErNI & +£550 NEST)', cfg: { priceLift: 0.055, volGrowth: 0,     cogsInf: 0.04, wageInf: 0.03,  dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: true,  incNest: true  } },
-  { key: 'old_pricing', name: '6. Old Pre-Menu Pricing (0% Lift)',        cfg: { priceLift: 0,     volGrowth: 0,     cogsInf: 0.04, wageInf: 0.03,  dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: false, incNest: false } }
+  { key: 'base',        name: '1. New Menu Base (£3,840 HMRC + NEST)',    cfg: { priceLift: 0.055, volGrowth: 0,     cogsInf: 0.04, wageInf: 0.03,  dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: false, incNest: true } },
+  { key: 'control',     name: '2. Cost Control (0% COGS / 0% Wage)',      cfg: { priceLift: 0.055, volGrowth: 0,     cogsInf: 0,    wageInf: 0,     dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: false, incNest: true } },
+  { key: 'rota10',      name: '3. Cost Control + -10% Staff Rota',        cfg: { priceLift: 0.055, volGrowth: 0,     cogsInf: 0,    wageInf: -0.10, dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: false, incNest: true } },
+  { key: 'breakeven',   name: '4. Breakeven Mix (+8.5%P / +5%V / -5%R)',  cfg: { priceLift: 0.085, volGrowth: 0.05,  cogsInf: 0,    wageInf: -0.05, dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: false, incNest: true } },
+  { key: 'full_fix',    name: '5. ✓ FULL FIX (+8.5%P / +5%V / 0%C / -10%R)', cfg: { priceLift: 0.085, volGrowth: 0.05, cogsInf: 0, wageInf: -0.10, dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: false, incNest: true } },
+  { key: 'stress_full', name: '6. Full Stress (+£462 Dir ErNI & NEST)',   cfg: { priceLift: 0.055, volGrowth: 0,     cogsInf: 0.04, wageInf: 0.03,  dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: true,  incNest: true } },
+  { key: 'old_pricing', name: '7. Old Pre-Menu Pricing (0% Lift)',        cfg: { priceLift: 0,     volGrowth: 0,     cogsInf: 0.04, wageInf: 0.03,  dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: false, incNest: true } }
 ];
 
 function renderHypotheticalSheet() {
+  const pb = getPayrollForecastBasis();
+  const hypBasisSel = document.getElementById('hypPayrollBasis');
+  if (hypBasisSel) {
+    const oTtm = hypBasisSel.querySelector('option[value="ttm"]');
+    const oRos = hypBasisSel.querySelector('option[value="roster"]');
+    if (oTtm) oTtm.textContent = `TTM Full-Year Bank Avg (${fmt0(pb.ttmNetMo)}/mo — incl. holiday)`;
+    if (oRos) oRos.textContent = `Current Team Run-Rate (9 + Emily: ${fmt0(pb.rosterNetMo)}/mo — excl. holiday)`;
+  }
+  const hypNestLbl = document.getElementById('hypNestLabel');
+  if (hypNestLbl) hypNestLbl.textContent = `Include Ongoing NEST Pensions (+${fmt0(pb.rosterNestMo)}/mo · ${fmt0(pb.rosterNestMo*12)}/yr)`;
+  const debtInfo = getForecastDebtMonthly();
+  const hypDebtLbl = document.getElementById('hypDebtLabel');
+  if (hypDebtLbl) hypDebtLbl.textContent = `Include Debt Repayments (+${fmt0(debtInfo.monthly)}/mo · ${fmt0(debtInfo.monthly*12)}/yr)`;
+
   const cfg = getActiveHypConfig();
   const { rows, meta } = runHypModel(cfg, true);
 
@@ -2144,13 +2613,236 @@ function renderHypotheticalSheet() {
   renderHypChart(rows);
   renderHypBreakdown(cfg, rows, meta, totRev, totCogs, totPayroll, totTax, totExtraVat, totalPeople12M, primeCost12M, netSalesExVat);
   renderHypScenarioMatrix();
+  renderHypOpeningHoursSection(cfg, rows);
   renderHypTable(rows);
 }
 
+// ===================== OPENING-HOURS FORECAST STUDIO (TAB 5) =====================
+function getWdbSlotWeeklySales() {
+  const wd = RAW_DATA.wdb || {};
+  const labels = wd.hourLabels || [];
+  const grid = wd.hrAvgGrid || [];
+  const byLabel = {};
+  labels.forEach((lbl, idx) => {
+    const row = grid[idx] || [0,0,0,0,0,0,0];
+    const wkSum = row.reduce((s, v) => s + (Number(v) || 0), 0);
+    const mfSum = row.slice(0, 5).reduce((s, v) => s + (Number(v) || 0), 0);
+    const ssSum = row.slice(5, 7).reduce((s, v) => s + (Number(v) || 0), 0);
+    byLabel[lbl] = { lbl, row, wkSum, mfSum, ssSum, avgAll: wkSum / 7, avgMf: mfSum / 5, avgSs: ssSum / 2 };
+  });
+  return { labels, byLabel };
+}
+
+function renderHypOpeningHoursSection(cfg, activeRows) {
+  const earlyRevHr = parseFloat(document.getElementById('hypEarlyRev')?.value) || 0;
+  const earlyStaff = parseFloat(document.getElementById('hypEarlyStaff')?.value) || 1;
+  const earlyPrep  = parseFloat(document.getElementById('hypEarlyPrep')?.value ?? '0.5') || 0;
+  const eveStaff   = parseFloat(document.getElementById('hypEveStaff')?.value) || 2;
+  const hrRate     = parseFloat(document.getElementById('hypHrRate')?.value) || 14.5;
+
+  const lblER = document.getElementById('lblHypEarlyRev');
+  if (lblER) lblER.textContent = fmt0(earlyRevHr) + '/hr';
+  const lblHR = document.getElementById('lblHypHrRate');
+  if (lblHR) lblHR.textContent = fmt(hrRate);
+
+  const st = getHypBaselineStats();
+  const { labels, byLabel } = getWdbSlotWeeklySales();
+  const slot = key => byLabel[key] || { wkSum: 0, mfSum: 0, ssSum: 0, avgAll: 0, avgMf: 0, avgSs: 0 };
+
+  const s08 = slot('08:00-09:00');
+  const s17 = slot('17:00-18:00');
+  const s18 = slot('18:00-19:00');
+  const s19 = slot('19:00-20:00');
+
+  // Net margin kept per £1 gross sales after 20% VAT, COGS (with active inflation), and card fees
+  const effCogsRatio = st.avgCogsRatio * (1 + cfg.cogsInf);
+  const netMarginPerGross = Math.max(0.1, (1 / 1.2) - effCogsRatio - st.avgFeeRatio);
+  const elecPerOpenHr = 2.50; // estimated variable energy per open hour
+
+  const buildSchedule = (key, name, color, openHrsWk, addEarlyHrsWk, earlyRevMult, cutSalesWk, cutOpenHrsWk, cutStaffPerHr) => {
+    const addRevWk = addEarlyHrsWk * earlyRevHr * earlyRevMult;
+    const netRevWk = addRevWk - cutSalesWk;
+    const revDeltaYr = netRevWk * 52;
+    const marginDeltaYr = revDeltaYr * netMarginPerGross;
+    // Include 6:30am setup prep (+earlyPrep hrs for the 1st person on each 7am opening day)
+    const prepHrsWk = addEarlyHrsWk > 0 ? (addEarlyHrsWk * earlyPrep) : 0;
+    const netStaffHrsWk = (addEarlyHrsWk * earlyStaff) + prepHrsWk - (cutOpenHrsWk * cutStaffPerHr);
+    const labourSaveYr = -netStaffHrsWk * 52 * hrRate;
+    const elecSaveYr = -((addEarlyHrsWk + prepHrsWk) - cutOpenHrsWk) * 52 * elecPerOpenHr;
+    const netCashYr = marginDeltaYr + labourSaveYr + elecSaveYr;
+    const netCashMo = netCashYr / 12;
+
+    // Project 12-month closing balance trajectory layered on top of activeRows
+    let cumDelta = 0;
+    const traj = activeRows.map(r => {
+      cumDelta += netCashMo;
+      return { m: r.m, closeBal: Math.round((r.closeBal + cumDelta) * 100) / 100, deltaCum: Math.round(cumDelta * 100) / 100 };
+    });
+    const endBal = traj.length ? traj[traj.length - 1].closeBal : 0;
+    const minBal = traj.length ? Math.min(...traj.map(t => t.closeBal)) : 0;
+    return { key, name, color, openHrsWk, netStaffHrsWk, revDeltaYr, labourSaveYr, elecSaveYr, netCashYr, netCashMo, traj, endBal, minBal };
+  };
+
+  // Baseline: Mon-Fri ~8am-8pm (60 hrs) + Sat-Sun 9am-8pm (22 hrs, 1st in 8:30am / 2nd at 9am) = 82 open hrs/wk
+  const scCurrent = buildSchedule('current', 'Current (8–8 M–F / 9–8 S–S)', '#C0322B', 82, 0, 1, 0, 0, eveStaff);
+  const sc7to7    = buildSchedule('7to7',    '7am–7pm M–F / 9am–7pm S–S',   '#225E8A', 80, 5, 1, s19.wkSum, 7, eveStaff);
+  const sc7to6    = buildSchedule('7to6',    '7am–6pm M–F / 9am–6pm S–S',   '#D97706', 73, 5, 1, s18.wkSum + s19.wkSum, 14, eveStaff);
+  // Hybrid: 7am-6pm Mon-Fri (add 5 early M-F hrs, cut 6-8pm M-F = 10 hrs) + 9am-5pm Sat-Sun (cut 5-8pm S-S = 6 hrs; Sat-Sun already opens 9am)
+  const hybridCutSales = (s18.mfSum + s19.mfSum) + (s17.ssSum + s18.ssSum + s19.ssSum);
+  const scHybrid  = buildSchedule('hybrid',  '7am–6pm M–F / 9am–5pm S–S',   '#6A3D8A', 71, 5, 1, hybridCutSales, 16, eveStaff);
+  // 9am-5pm all 7 days: cut Mon-Fri 8-9am (5 hrs; Sat-Sun already opens 9am) + cut 5-8pm all 7 days (21 hrs) = 26 open hrs saved
+  const sc9to5    = buildSchedule('9to5',    '9am–5pm (7 Days — Core)',     '#147852', 56, 0, 1, s08.mfSum + s17.wkSum + s18.wkSum + s19.wkSum, 26, eveStaff);
+
+  const allSchedules = [scCurrent, sc7to7, sc7to6, scHybrid, sc9to5];
+
+  // ---- CHART 1: 12-Month Closing Cash Trajectory by Opening Schedule ----
+  const chartSchedules = [scCurrent, sc7to7, sc7to6, sc9to5];
+  const W = 1220, H = 275, padL = 72, padR = 30, padT = 22, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const allVals = [...chartSchedules.flatMap(s => s.traj.map(t => t.closeBal)), 0, 2000];
+  const minV = Math.min(...allVals) * 1.12;
+  const maxV = Math.max(...allVals, 10000) * 1.10;
+  const span = Math.max(1000, maxV - minV);
+  const step = plotW / Math.max(1, activeRows.length);
+  const yOf = v => padT + plotH * (1 - (v - minV) / span);
+
+  let svg1 = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">`;
+  const yBuf = yOf(2000), yZero = yOf(0), yBot = padT + plotH;
+  if (yBuf < yBot) {
+    svg1 += `<rect x="${padL}" y="${Math.max(padT, yBuf)}" width="${plotW}" height="${Math.max(0, yBot - Math.max(padT, yBuf))}" fill="#FCEBEC" opacity="0.45"/>`;
+  }
+  for (let i = 0; i <= 4; i++) {
+    const v = minV + span * i / 4;
+    const y = yOf(v);
+    svg1 += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#EAE4DC" stroke-dasharray="3,3"/>`;
+    svg1 += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#7D7369" font-family="Consolas,monospace">${fmt0(v)}</text>`;
+  }
+  svg1 += `<line x1="${padL}" y1="${yZero}" x2="${W-padR}" y2="${yZero}" stroke="#8C8278" stroke-width="1.3"/>`;
+
+  const pathOf = traj => traj.map((t, i) => (i === 0 ? 'M' : 'L') + (padL + step * (i + 0.5)).toFixed(1) + ',' + yOf(t.closeBal).toFixed(1)).join(' ');
+  svg1 += `<path d="${pathOf(scCurrent.traj)}" fill="none" stroke="#C0322B" stroke-width="2" stroke-dasharray="6,4" opacity="0.85"/>`;
+  svg1 += `<path d="${pathOf(sc7to7.traj)}" fill="none" stroke="#225E8A" stroke-width="2.8"/>`;
+  svg1 += `<path d="${pathOf(sc7to6.traj)}" fill="none" stroke="#D97706" stroke-width="2.8"/>`;
+  svg1 += `<path d="${pathOf(sc9to5.traj)}" fill="none" stroke="#147852" stroke-width="2.6" stroke-dasharray="4,2"/>`;
+
+  activeRows.forEach((r, i) => {
+    const cx = padL + step * (i + 0.5);
+    svg1 += `<text x="${cx}" y="${H-10}" text-anchor="middle" font-size="11" font-weight="700" fill="#362620">${monthLabel(r.m)}</text>`;
+    const cCur = scCurrent.traj[i].closeBal;
+    const c77  = sc7to7.traj[i].closeBal;
+    const c76  = sc7to6.traj[i].closeBal;
+    const c95  = sc9to5.traj[i].closeBal;
+    const tipRows = `[['Current Hours','${fmt0(cCur)}','${cCur>=0?'':'neg'}'],['7am – 7pm','${fmt0(c77)} (${fmtSigned(c77-cCur)})','${c77>=cCur?'pos':'neg'}'],['7am – 6pm','${fmt0(c76)} (${fmtSigned(c76-cCur)})','${c76>=cCur?'pos':'neg'}'],['9am – 5pm (Core)','${fmt0(c95)} (${fmtSigned(c95-cCur)})','pos']]`;
+    [
+      [c77, '#225E8A'],
+      [c76, '#D97706'],
+      [c95, '#147852']
+    ].forEach(([val, col]) => {
+      svg1 += `<circle cx="${cx}" cy="${yOf(val).toFixed(1)}" r="4.2" fill="#FFF" stroke="${col}" stroke-width="2.3"
+        onmousemove="showTip(event,'${monthLabel(r.m)} — Opening-Hours Cash Compare',${tipRows})"
+        onmouseleave="hideTip()"/>`;
+    });
+  });
+  svg1 += `</svg>`;
+  const wrap1 = document.getElementById('hypHoursCashChartWrap');
+  if (wrap1) wrap1.innerHTML = svg1;
+
+  // ---- CHART 2: Hour-by-Hour Net Cash Profit Contribution (7am - 8pm) ----
+  const earlyPaidHrs = earlyStaff + earlyPrep;
+  const earlyElecHrs = 1 + earlyPrep;
+  const hourlyBars = [
+    { lbl: '07–08*', sales: earlyRevHr, staff: earlyPaidHrs, elecHrs: earlyElecHrs, est: true },
+    ...labels.filter(l => l !== 'Before 08:00').map(l => {
+      // 08:00-09:00 uses Mon-Fri avg (£25.9/hr) since Sat-Sun opens at 9am (1st in 8:30am, 2nd at 9am)
+      const avgS = l === '08:00-09:00' ? ((byLabel[l]?.avgMf) || 0) : ((byLabel[l]?.avgAll) || 0);
+      // Shoulder hours (<£60/hr) typically run 2 staff (or eveStaff for 18-20); busy core hours 10-15 run 3-4 staff
+      let stf = 2.0;
+      if (l === '18:00-19:00' || l === '19:00-20:00') stf = eveStaff;
+      else if (avgS >= 150) stf = 4.0;
+      else if (avgS >= 95) stf = 3.0;
+      else if (avgS >= 60) stf = 2.5;
+      return { lbl: l.replace(':00','').replace(':00',''), sales: avgS, staff: stf, elecHrs: 1, est: false };
+    })
+  ].map(b => {
+    const netProfit = (b.sales * netMarginPerGross) - (b.staff * hrRate) - (b.elecHrs * elecPerOpenHr);
+    const breakevenSales = ((b.staff * hrRate) + (b.elecHrs * elecPerOpenHr)) / netMarginPerGross;
+    return { ...b, netProfit, breakevenSales };
+  });
+
+  const W2 = 580, H2 = 250, pL2 = 46, pR2 = 14, pT2 = 22, pB2 = 42;
+  const pw2 = W2 - pL2 - pR2, ph2 = H2 - pT2 - pB2;
+  const minP = Math.min(-35, ...hourlyBars.map(b => b.netProfit)) * 1.15;
+  const maxP = Math.max(40, ...hourlyBars.map(b => b.netProfit)) * 1.15;
+  const spanP = Math.max(10, maxP - minP);
+  const y2 = v => pT2 + ph2 * (1 - (v - minP) / spanP);
+  const yZero2 = y2(0);
+  const step2 = pw2 / hourlyBars.length;
+  const bw2 = Math.min(28, step2 * 0.68);
+
+  let svg2 = `<svg viewBox="0 0 ${W2} ${H2}" style="width:100%;height:auto;display:block;">`;
+  for (let i = 0; i <= 4; i++) {
+    const v = minP + spanP * i / 4;
+    const y = y2(v);
+    svg2 += `<line x1="${pL2}" y1="${y}" x2="${W2-pR2}" y2="${y}" stroke="#EAE4DC" stroke-dasharray="3,3"/>`;
+    svg2 += `<text x="${pL2-6}" y="${y+3.5}" text-anchor="end" font-size="9.5" fill="#7D7369" font-family="Consolas,monospace">${fmtSigned(v)}</text>`;
+  }
+  svg2 += `<line x1="${pL2}" y1="${yZero2}" x2="${W2-pR2}" y2="${yZero2}" stroke="#5A4F47" stroke-width="1.3"/>`;
+
+  hourlyBars.forEach((b, i) => {
+    const cx = pL2 + step2 * (i + 0.5);
+    const yVal = y2(b.netProfit);
+    const top = Math.min(yZero2, yVal);
+    const h = Math.max(2, Math.abs(yVal - yZero2));
+    const col = b.est ? (b.netProfit >= 0 ? '#225E8A' : '#B45F2D') : (b.netProfit >= 0 ? '#147852' : '#C0322B');
+    const shortLbl = b.lbl.replace('0','').replace('-0','-').replace('07–08*','7–8*');
+    svg2 += `<rect x="${(cx - bw2/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw2.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${col}" opacity="${b.est ? '0.95' : '0.88'}"
+      onmousemove="showTip(event,'${b.lbl} ${b.est ? '(Estimated 7am Open)' : '(WDB Actual Avg)'}',[['Avg Gross Sales / Hr','${fmt(b.sales)}',''],['Assumed Staff on Shift','${b.staff.toFixed(1)} staff (${fmt(b.staff*hrRate)}/hr)',''],['Breakeven Sales Needed','${fmt(b.breakevenSales)}/hr',''],['Net Cash Profit / Hr','${fmtSigned(b.netProfit)}','${b.netProfit>=0?'pos':'neg'}']])"
+      onmouseleave="hideTip()"/>`;
+    svg2 += `<text x="${cx.toFixed(1)}" y="${H2-22}" text-anchor="middle" font-size="9" font-weight="700" fill="${b.est ? '#225E8A' : '#362620'}">${shortLbl.slice(0,5)}</text>`;
+    svg2 += `<text x="${cx.toFixed(1)}" y="${H2-9}" text-anchor="middle" font-size="8.5" fill="${b.netProfit>=0?'#147852':'#C0322B'}" font-family="Consolas,monospace">${b.netProfit>=0?'+':''}${Math.round(b.netProfit)}</text>`;
+  });
+  const earlyBe = ((earlyPaidHrs * hrRate) + (earlyElecHrs * elecPerOpenHr)) / netMarginPerGross;
+  svg2 += `</svg><div style="font-size:11px;color:var(--ink-muted);margin-top:6px;">
+    <strong>*07–08 (Mon–Fri)</strong> uses your slider (<strong>${fmt0(earlyRevHr)}/hr</strong> · <strong>${earlyStaff} staff</strong>${earlyPrep > 0 ? ' + 6:30am 30m setup = ' + earlyPaidHrs.toFixed(1) + ' paid hrs' : ''}) — breakeven <strong>${fmt0(earlyBe)}/hr</strong>. <strong>08–09</strong> reflects Mon–Fri avg (£25.9/hr) since weekends open at 9am (8:30am solo setup + 2nd staff at 9am).
+  </div>`;
+  const wrap2 = document.getElementById('hypHoursHourlyChartWrap');
+  if (wrap2) wrap2.innerHTML = svg2;
+
+  // ---- TABLE: Opening-Hours Scorecard ----
+  let tbl = `<table class="sheet-table"><thead><tr>
+    <th>Opening Schedule</th><th class="num">Open Hrs/Wk</th><th class="num">Staff Hrs Δ</th>
+    <th class="num">12M Rev Δ</th><th class="num">Labour+Elec Save</th>
+    <th class="num">Net Cash Swing</th><th class="num">Nov 27 Bal</th>
+  </tr></thead><tbody>`;
+  allSchedules.forEach(s => {
+    const isBest = s.key === '7to6' || s.key === 'hybrid';
+    tbl += `<tr style="${isBest ? 'background:#FFFBF3;' : ''}">
+      <td style="font-weight:700;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${s.color};margin-right:6px;"></span>${esc(s.name)}</td>
+      <td class="num">${s.openHrsWk}h</td>
+      <td class="num ${s.netStaffHrsWk < 0 ? 'pos' : (s.netStaffHrsWk > 0 ? 'neg' : 'muted')}">${s.netStaffHrsWk === 0 ? '0h' : (s.netStaffHrsWk > 0 ? '+' : '') + s.netStaffHrsWk.toFixed(0) + 'h/wk'}</td>
+      <td class="num ${s.revDeltaYr >= 0 ? 'pos' : 'neg'}">${s.revDeltaYr === 0 ? '—' : fmtSigned(s.revDeltaYr)}</td>
+      <td class="num ${(s.labourSaveYr+s.elecSaveYr) > 0 ? 'pos' : 'muted'}">${(s.labourSaveYr+s.elecSaveYr) === 0 ? '—' : fmtSigned(s.labourSaveYr + s.elecSaveYr)}</td>
+      <td class="num ${s.netCashYr > 0 ? 'pos' : (s.netCashYr < 0 ? 'neg' : 'muted')}" style="font-weight:800;">${s.netCashYr === 0 ? 'Baseline' : fmtSigned(s.netCashYr) + ' <span class="muted" style="font-size:10px;">(' + fmtSigned(s.netCashMo) + '/mo)</span>'}</td>
+      <td class="num ${s.endBal >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${fmt0(s.endBal)}</td>
+    </tr>`;
+  });
+  tbl += `</tbody></table>`;
+  const wrapTbl = document.getElementById('hypHoursTableWrap');
+  if (wrapTbl) wrapTbl.innerHTML = tbl;
+}
+
+['hypEarlyRev','hypEarlyStaff','hypEarlyPrep','hypEveStaff','hypHrRate'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) { el.addEventListener('input', renderHypotheticalSheet); el.addEventListener('change', renderHypotheticalSheet); }
+});
+
 function renderHypChart(activeRows) {
-  const baseRows = runHypModel(HYP_SCENARIO_DEFS[0].cfg, false).rows;
-  const rotaRows = runHypModel(HYP_SCENARIO_DEFS[2].cfg, false).rows;
-  const beRows   = runHypModel(HYP_SCENARIO_DEFS[3].cfg, false).rows;
+  const activeBasis = document.getElementById('hypPayrollBasis')?.value || 'ttm';
+  const incDebt = document.getElementById('hypIncDebt')?.checked ?? true;
+  const baseRows = runHypModel({ ...HYP_SCENARIO_DEFS[0].cfg, payrollBasis: activeBasis, incDebt }, false).rows;
+  const rotaRows = runHypModel({ ...HYP_SCENARIO_DEFS[2].cfg, payrollBasis: activeBasis, incDebt }, false).rows;
+  const beDef = HYP_SCENARIO_DEFS.find(d => d.key === 'full_fix') || HYP_SCENARIO_DEFS[3];
+  const beRows   = runHypModel({ ...beDef.cfg, payrollBasis: activeBasis, incDebt }, false).rows;
 
   const W = 1220, H = 290, padL = 70, padR = 30, padT = 22, padB = 36;
   const plotW = W - padL - padR, plotH = H - padT - padB;
@@ -2203,8 +2895,9 @@ function renderHypChart(activeRows) {
 function renderHypBreakdown(cfg, rows, meta, totRev, totCogs, totPayroll, totTax, totExtraVat, totalPeople12M, primeCost12M, netSalesExVat) {
   const pctG = v => totRev > 0 ? (v / totRev * 100).toFixed(1) + '%' : '—';
   const pctN = v => netSalesExVat > 0 ? (v / netSalesExVat * 100).toFixed(1) + '%' : '—';
+  const basisLabel = meta.payBasis === 'roster' ? 'Current 9+Emily Run-Rate' : 'TTM Bank Avg';
   const lines = [
-    ['Staff Net Wages (TTM + Wage Change' + (meta.nestMo ? ' + NEST' : '') + ')', totPayroll/12, totPayroll, 'Staff'],
+    ['Staff Net Wages (' + basisLabel + ' + Wage Change' + (meta.nestMo ? ' + NEST ' + fmt0(meta.nestMo) + '/mo' : '') + ')', totPayroll/12, totPayroll, 'Staff'],
     ['Staff HMRC PAYE / Employee NI / Employer NI', cfg.staffHmrc, cfg.staffHmrc*12, 'HMRC'],
     ['Director Net Take-Home Pay', cfg.dirNet, cfg.dirNet*12, 'Director'],
     ['Director Salary Tax / NI Differential (Gross − Net)', meta.dirTaxDiff, meta.dirTaxDiff*12, 'HMRC'],
@@ -2213,7 +2906,8 @@ function renderHypBreakdown(cfg, rows, meta, totRev, totCogs, totPayroll, totTax
     ['Food, Drink & Packaging COGS', totCogs/12, totCogs, 'COGS'],
     ['TOTAL PRIME COST (People + COGS — UK Benchmark ≤65% Net)', primeCost12M/12, primeCost12M, 'GRAND'],
     ['Incremental 20% VAT on Pure Menu Price Lift', totExtraVat/12, totExtraVat, 'HMRC'],
-    ['TOTAL ANNUAL HMRC / TAX OUTFLOW (All Tax Rows)', totTax/12, totTax, 'SUB']
+    ['TOTAL ANNUAL HMRC / TAX OUTFLOW (All Tax Rows)', totTax/12, totTax, 'SUB'],
+    ['Company Debt Repayments (' + (meta.debtMo ? 'INCLUDED from Debt Tab' : '£0 / OFF') + ')', meta.debtMo, meta.debtMo*12, 'Debt']
   ];
   let html = `<table class="sheet-table"><thead><tr><th>Component</th><th class="num">Monthly Avg</th><th class="num">12M Total</th><th class="num">% Gross Rev</th><th class="num">% Ex-VAT</th></tr></thead><tbody>`;
   lines.forEach(([lbl, mo, yr, kind]) => {
@@ -2226,9 +2920,11 @@ function renderHypBreakdown(cfg, rows, meta, totRev, totCogs, totPayroll, totTax
 }
 
 function renderHypScenarioMatrix() {
+  const activeBasis = document.getElementById('hypPayrollBasis')?.value || 'ttm';
+  const incDebt = document.getElementById('hypIncDebt')?.checked ?? true;
   let html = `<table class="sheet-table"><thead><tr><th>Scenario (Click to Load)</th><th class="num">12M Rev</th><th class="num">Op Profit</th><th class="num">Net Cash</th><th class="num">End Bal</th><th class="num">Lowest Pt</th></tr></thead><tbody>`;
   HYP_SCENARIO_DEFS.forEach(def => {
-    const { rows } = runHypModel(def.cfg, false);
+    const { rows } = runHypModel({ ...def.cfg, payrollBasis: activeBasis, incDebt }, false);
     const rev = rows.reduce((s,r)=>s+r.rev, 0);
     const op  = rows.reduce((s,r)=>s+r.opNet, 0);
     const net = rows.reduce((s,r)=>s+r.netCash, 0);
@@ -2285,8 +2981,9 @@ function renderHypTable(rows) {
   html += makeRow('Card Fees, Maintenance & Other OpEx', 'other', true);
   html += makeRow('Total Operating & Full Tax Outflows', 'totOut', false, 'subtotal');
   html += makeRow('Operating Profit (Pre Director Take-Home)', 'opNet', false, 'subtotal');
-  html += `<tr class="sec-hdr"><td class="sticky-col">DIRECTOR TAKE-HOME &amp; CLOSING CASH</td><td colspan="13"></td></tr>`;
+  html += `<tr class="sec-hdr"><td class="sticky-col">DIRECTOR TAKE-HOME, DEBT REPAYMENTS &amp; CLOSING CASH</td><td colspan="13"></td></tr>`;
   html += makeRow('Director Net Take-Home (Editable)', 'draw', true);
+  html += makeRow('Company Debt Repayments (from Debt Tab)', 'debt', true);
   html += makeRow('Net Monthly Cash Movement', 'netCash', false);
   html += makeRow('Projected Closing Bank Balance', 'closeBal', false, 'grand-total');
   html += `</tbody></table>`;
@@ -2324,9 +3021,480 @@ window.applyHypPreset = function(presetKey, btn) {
   document.getElementById('hypIncNest').checked     = c.incNest;
   renderHypotheticalSheet();
 };
-['hypPriceLift','hypVolGrowth','hypCogsInf','hypWageInf','hypDirGross','hypDirNet','hypStaffHmrc','hypElec','hypRent','hypSeasonality','hypIncDirErNi','hypIncNest'].forEach(id => {
+['hypPriceLift','hypVolGrowth','hypCogsInf','hypWageInf','hypDirGross','hypDirNet','hypStaffHmrc','hypElec','hypRent','hypPayrollBasis','hypSeasonality','hypIncDirErNi','hypIncNest','hypIncDebt'].forEach(id => {
   const el = document.getElementById(id);
   if (el) { el.addEventListener('input', renderHypotheticalSheet); el.addEventListener('change', renderHypotheticalSheet); }
+});
+
+// ===================== SHEET 6: COMPANY DEBT & LIABILITIES =====================
+const DEBT_STORAGE_KEY = 'stb_company_debt_v1';
+const DEBT_CATEGORIES = ['HMRC / Tax', 'Credit Card', 'Loan / Finance', 'Rates / Council', 'Supplier Arrears', 'Director Loan', 'Other'];
+const DEBT_PRIORITIES = ['Critical', 'High', 'Medium', 'Low'];
+let DEBT_ITEMS = [];
+
+function getDefaultDebtItems() {
+  return (RAW_DATA.debt?.items || []).map((x, idx) => ({
+    id: x.id || (idx + 1),
+    creditor: x.creditor || '',
+    cat: x.cat || 'Other',
+    bal: Number(x.bal) || 0,
+    pmt: Number(x.pmt) || 0,
+    apr: Number(x.apr) || 0,
+    prio: x.prio || 'Medium',
+    status: x.status || ((Number(x.bal) || 0) > 0 ? 'Active' : 'Needs Balance'),
+    incFc: x.incFc !== false,
+    notes: x.notes || ''
+  }));
+}
+
+function loadDebtState() {
+  try {
+    const saved = localStorage.getItem(DEBT_STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        DEBT_ITEMS = parsed.map((x, idx) => ({
+          id: x.id || (idx + 1),
+          creditor: String(x.creditor || ''),
+          cat: String(x.cat || 'Other'),
+          bal: Number(x.bal) || 0,
+          pmt: Number(x.pmt) || 0,
+          apr: Number(x.apr) || 0,
+          prio: String(x.prio || 'Medium'),
+          status: String(x.status || 'Active'),
+          incFc: x.incFc !== false,
+          notes: String(x.notes || '')
+        }));
+        return;
+      }
+    }
+  } catch (e) {}
+  DEBT_ITEMS = getDefaultDebtItems();
+}
+
+function saveDebtState() {
+  try { localStorage.setItem(DEBT_STORAGE_KEY, JSON.stringify(DEBT_ITEMS)); } catch (e) {}
+}
+
+function getForecastDebtMonthly() {
+  if (!DEBT_ITEMS.length) loadDebtState();
+  const incItems = DEBT_ITEMS.filter(d => d.incFc && d.pmt > 0);
+  const monthly = incItems.reduce((s, d) => s + (Number(d.pmt) || 0), 0);
+  const totalBal = DEBT_ITEMS.reduce((s, d) => s + Math.max(0, Number(d.bal) || 0), 0);
+  return { monthly: Math.round(monthly * 100) / 100, totalBal: Math.round(totalBal * 100) / 100, count: incItems.length };
+}
+
+function calcSingleDebtPayoff(bal, pmt, apr) {
+  if (bal <= 0) return { months: 0, interest: 0, status: 'cleared' };
+  if (pmt <= 0) return { months: null, interest: null, status: 'nopay' };
+  const r = (apr / 100) / 12;
+  let b = bal, m = 0, totInt = 0;
+  if (r > 0 && pmt <= b * r) return { months: Infinity, interest: Infinity, status: 'neg_amort' };
+  while (b > 0.01 && m < 360) {
+    const interest = b * r;
+    totInt += interest;
+    const pay = Math.min(b + interest, pmt);
+    b = b + interest - pay;
+    m++;
+  }
+  return { months: m, interest: totInt, status: m >= 360 ? 'long' : 'ok' };
+}
+
+function simulateDebtPortfolio(items, extraMo, strategy) {
+  const prioRank = { Critical: 1, High: 2, Medium: 3, Low: 4 };
+  const active = items.filter(d => d.bal > 0).map(d => ({
+    id: d.id, creditor: d.creditor, bal: d.bal, pmt: Math.max(0, d.pmt), apr: Math.max(0, d.apr),
+    prio: prioRank[d.prio] || 3, incFc: d.incFc
+  }));
+  const startBal = active.reduce((s, d) => s + d.bal, 0);
+  if (startBal <= 0) return { curve: [0], months: 0, totalInterest: 0, paidOff: true, stalled: false };
+
+  const basePmtSum = active.reduce((s, d) => s + d.pmt, 0);
+  if (basePmtSum + extraMo <= 0) return { curve: [startBal, startBal], months: null, totalInterest: 0, paidOff: false, stalled: true };
+
+  const curve = [startBal];
+  let totalInterest = 0;
+  let clearedMonth = null;
+  const maxMo = 60;
+
+  for (let m = 1; m <= maxMo; m++) {
+    // 1. Accrue monthly interest
+    active.forEach(d => {
+      if (d.bal > 0) {
+        const intr = d.bal * ((d.apr / 100) / 12);
+        d.bal += intr;
+        totalInterest += intr;
+      }
+    });
+    // 2. Apply scheduled minimum payments (roll freed payments from cleared debts into snowball/avalanche pool)
+    let pool = extraMo;
+    active.forEach(d => {
+      if (d.bal <= 0) {
+        pool += d.pmt;
+      } else {
+        const pay = Math.min(d.bal, d.pmt);
+        d.bal -= pay;
+        if (d.bal < 0.01) {
+          pool += (d.pmt - pay);
+          d.bal = 0;
+        }
+      }
+    });
+    // 3. Allocate extra + rolled-over pool by chosen strategy
+    const open = active.filter(d => d.bal > 0);
+    if (strategy === 'avalanche') open.sort((a, b) => b.apr - a.apr || b.bal - a.bal);
+    else if (strategy === 'snowball') open.sort((a, b) => a.bal - b.bal || b.apr - a.apr);
+    else open.sort((a, b) => a.prio - b.prio || b.apr - a.apr);
+
+    for (const d of open) {
+      if (pool <= 0.01) break;
+      const pay = Math.min(d.bal, pool);
+      d.bal -= pay;
+      pool -= pay;
+      if (d.bal < 0.01) d.bal = 0;
+    }
+
+    const rem = active.reduce((s, d) => s + d.bal, 0);
+    curve.push(Math.round(rem * 100) / 100);
+    if (rem <= 0.01 && clearedMonth === null) {
+      clearedMonth = m;
+      break;
+    }
+  }
+  return {
+    curve,
+    months: clearedMonth,
+    totalInterest: Math.round(totalInterest * 100) / 100,
+    paidOff: clearedMonth !== null,
+    endBal: curve[curve.length - 1],
+    stalled: curve[curve.length - 1] >= startBal
+  };
+}
+
+function updateDebtField(idx, field, val) {
+  if (!DEBT_ITEMS[idx]) return;
+  if (field === 'bal' || field === 'pmt' || field === 'apr') {
+    DEBT_ITEMS[idx][field] = Math.max(0, parseFloat(val) || 0);
+    if (field === 'bal') {
+      DEBT_ITEMS[idx].status = DEBT_ITEMS[idx].bal > 0 ? 'Active' : 'Cleared';
+    }
+  } else if (field === 'incFc') {
+    DEBT_ITEMS[idx].incFc = !!val;
+  } else {
+    DEBT_ITEMS[idx][field] = String(val || '');
+  }
+  saveDebtState();
+  renderDebtSheet();
+  renderForecastSheet();
+  renderHypotheticalSheet();
+}
+window.updateDebtField = updateDebtField;
+
+window.addDebtRow = function() {
+  const nextId = DEBT_ITEMS.reduce((m, x) => Math.max(m, x.id || 0), 0) + 1;
+  DEBT_ITEMS.push({
+    id: nextId, creditor: 'New Creditor', cat: 'Loan / Finance',
+    bal: 0, pmt: 0, apr: 0, prio: 'High', status: 'Needs Balance', incFc: true, notes: ''
+  });
+  saveDebtState();
+  renderDebtSheet();
+  renderForecastSheet();
+  renderHypotheticalSheet();
+};
+
+window.deleteDebtRow = function(idx) {
+  DEBT_ITEMS.splice(idx, 1);
+  saveDebtState();
+  renderDebtSheet();
+  renderForecastSheet();
+  renderHypotheticalSheet();
+};
+
+window.resetDebtToCsv = function() {
+  try { localStorage.removeItem(DEBT_STORAGE_KEY); } catch (e) {}
+  DEBT_ITEMS = getDefaultDebtItems();
+  renderDebtSheet();
+  renderForecastSheet();
+  renderHypotheticalSheet();
+};
+
+function renderDebtSheet() {
+  if (!DEBT_ITEMS.length) loadDebtState();
+
+  const totalDebt = DEBT_ITEMS.reduce((s, d) => s + Math.max(0, d.bal), 0);
+  const totalMoPmt = DEBT_ITEMS.reduce((s, d) => s + Math.max(0, d.pmt), 0);
+  const fcMoPmt = DEBT_ITEMS.filter(d => d.incFc).reduce((s, d) => s + Math.max(0, d.pmt), 0);
+  const weightedApr = totalDebt > 0 ? DEBT_ITEMS.reduce((s, d) => s + (d.bal * d.apr), 0) / totalDebt : 0;
+  const estAnnualInt = DEBT_ITEMS.reduce((s, d) => s + (d.bal * (d.apr / 100)), 0);
+  const activeCount = DEBT_ITEMS.filter(d => d.bal > 0).length;
+
+  const holList = (RAW_DATA.payroll?.holidayBalances) || [];
+  const holLiab = holList.reduce((s, h) => s + (h.estLiability || 0), 0);
+  const holHrs  = holList.reduce((s, h) => s + Math.max(0, h.holBalance || 0), 0);
+
+  const bankDebtTxns = ALL_TXNS.filter(t => t.cat === 'Taxes & HMRC' || t.cat === 'Business Credit Card' || t.sup === 'HMRC' || t.sup === 'Capital on Tap' || t.sup === 'Debt & Revenue Service');
+  const bankDebtPaid = bankDebtTxns.reduce((s, t) => s + t.out, 0);
+
+  // Update tab badge + tab menu badge
+  const badgeEl = document.getElementById('debtTotalBadge');
+  if (badgeEl) {
+    badgeEl.textContent = totalDebt >= 1000 ? ('£' + (totalDebt / 1000).toFixed(1) + 'k') : fmt0(totalDebt);
+    badgeEl.style.background = totalDebt > 0 ? 'var(--red)' : 'var(--green)';
+  }
+  buildTabMenu();
+
+  // Simulator
+  const extraMo = parseFloat(document.getElementById('debtExtraPay')?.value) || 0;
+  const strategy = document.getElementById('debtStrategy')?.value || 'priority';
+  const lblExtra = document.getElementById('lblDebtExtra');
+  if (lblExtra) lblExtra.textContent = '+' + fmt0(extraMo) + '/mo';
+
+  const baseSim = simulateDebtPortfolio(DEBT_ITEMS, 0, strategy);
+  const boostSim = simulateDebtPortfolio(DEBT_ITEMS, extraMo, strategy);
+
+  const horizonTxt = totalDebt <= 0
+    ? 'Enter Balances'
+    : (baseSim.paidOff ? `${baseSim.months} mos` : (baseSim.stalled ? 'Not Shrinking' : '60+ mos'));
+  const horizonSub = totalDebt <= 0
+    ? 'Add your balances & payments below'
+    : (extraMo > 0 && boostSim.paidOff
+        ? `With +${fmt0(extraMo)}/mo: ${boostSim.months} mos (saves ${fmt0(Math.max(0, baseSim.totalInterest - boostSim.totalInterest))} int.)`
+        : (baseSim.paidOff ? `Est. total interest: ${fmt0(baseSim.totalInterest)}` : `Bal at 5 yrs: ${fmt0(baseSim.endBal)} — increase repayments`));
+
+  document.getElementById('debtKpis').innerHTML = `
+    <div class="kpi ${totalDebt > 0 ? 'kpi-red' : 'kpi-blue'}">
+      <div class="kpi-label">Total Company Debt (Register)</div>
+      <div class="kpi-val ${totalDebt > 0 ? 'neg' : ''}">${fmt0(totalDebt)}</div>
+      <div class="kpi-sub">${activeCount} active creditor${activeCount === 1 ? '' : 's'} · Incl. Holiday Liab: <strong>${fmt0(totalDebt + holLiab)}</strong></div>
+    </div>
+    <div class="kpi kpi-accent">
+      <div class="kpi-label">Monthly Debt Repayments</div>
+      <div class="kpi-val">${fmt0(totalMoPmt)}/mo</div>
+      <div class="kpi-sub">${fmt0(fcMoPmt)}/mo (${fmt0(fcMoPmt*12)}/yr) active in Forecasts</div>
+    </div>
+    <div class="kpi ${weightedApr > 12 ? 'kpi-red' : (weightedApr > 0 ? 'kpi-amber' : 'kpi-green')}">
+      <div class="kpi-label">Weighted Avg APR &amp; Interest</div>
+      <div class="kpi-val">${weightedApr.toFixed(1)}%</div>
+      <div class="kpi-sub">Est. ${fmt0(estAnnualInt)}/yr (${fmt0(estAnnualInt/12)}/mo) current interest drag</div>
+    </div>
+    <div class="kpi ${baseSim.paidOff && baseSim.months <= 24 ? 'kpi-green' : (totalDebt > 0 ? 'kpi-amber' : 'kpi-blue')}">
+      <div class="kpi-label">Debt-Free Horizon</div>
+      <div class="kpi-val">${horizonTxt}</div>
+      <div class="kpi-sub">${horizonSub}</div>
+    </div>
+    <div class="kpi kpi-amber" style="cursor:pointer;" onclick="switchTab('payroll')">
+      <div class="kpi-label">Off-Statement Holiday Liability</div>
+      <div class="kpi-val warn">${fmt0(holLiab)}</div>
+      <div class="kpi-sub">${holHrs.toFixed(0)} accrued hrs across ${holList.length} active staff → Payroll</div>
+    </div>
+    <div class="kpi kpi-blue" style="cursor:pointer;" onclick="drillToLedger('ALL','Taxes & HMRC','ALL')">
+      <div class="kpi-label">Bank Debt &amp; HMRC Paid (All-Time)</div>
+      <div class="kpi-val">${fmt0(bankDebtPaid)}</div>
+      <div class="kpi-sub">${bankDebtTxns.length} reconciled RBS payments (HMRC, Card, Rates)</div>
+    </div>
+  `;
+
+  // Render editable Debt Register table
+  let tHtml = `<table class="sheet-table"><thead><tr>
+    <th class="sticky-col" style="min-width:210px;">Creditor / Liability</th>
+    <th>Category</th>
+    <th class="num">Balance (£)</th>
+    <th class="num">Monthly Pmt (£)</th>
+    <th class="num">APR (%)</th>
+    <th>Priority</th>
+    <th style="text-align:center;">In Forecast?</th>
+    <th class="num">Est. Payoff</th>
+    <th style="min-width:220px;">Notes / Plan Terms</th>
+    <th style="text-align:center;">Del</th>
+  </tr></thead><tbody>`;
+
+  DEBT_ITEMS.forEach((d, idx) => {
+    const po = calcSingleDebtPayoff(d.bal, d.pmt, d.apr);
+    let poHtml = '<span class="muted">—</span>';
+    if (d.bal > 0) {
+      if (po.status === 'nopay') poHtml = '<span class="badge b-amber">No Payment</span>';
+      else if (po.status === 'neg_amort') poHtml = '<span class="badge b-red">⚠ Pmt ≤ Interest</span>';
+      else if (po.status === 'long') poHtml = '<span class="neg">30+ yrs</span>';
+      else poHtml = `<strong>${po.months} mo</strong> <span class="muted" style="font-size:10.5px;">(+${fmt0(po.interest)} int)</span>`;
+    } else {
+      poHtml = '<span class="badge b-gray">Enter £</span>';
+    }
+
+    const catOpts = DEBT_CATEGORIES.map(c => `<option value="${esc(c)}" ${d.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('');
+    const prioOpts = DEBT_PRIORITIES.map(p => `<option value="${esc(p)}" ${d.prio === p ? 'selected' : ''}>${esc(p)}</option>`).join('');
+
+    tHtml += `<tr>
+      <td class="sticky-col"><input class="debt-in" style="width:100%;min-width:190px;font-weight:700;" type="text" value="${esc(d.creditor)}" onchange="updateDebtField(${idx},'creditor',this.value)"></td>
+      <td><select class="debt-in" onchange="updateDebtField(${idx},'cat',this.value)">${catOpts}</select></td>
+      <td class="num"><input class="debt-in debt-in-num" type="number" step="50" min="0" value="${d.bal.toFixed(2)}" onchange="updateDebtField(${idx},'bal',this.value)"></td>
+      <td class="num"><input class="debt-in debt-in-num" type="number" step="25" min="0" value="${d.pmt.toFixed(2)}" onchange="updateDebtField(${idx},'pmt',this.value)"></td>
+      <td class="num"><input class="debt-in debt-in-sm" type="number" step="0.1" min="0" max="99" value="${d.apr.toFixed(1)}" onchange="updateDebtField(${idx},'apr',this.value)"></td>
+      <td><select class="debt-in" onchange="updateDebtField(${idx},'prio',this.value)">${prioOpts}</select></td>
+      <td style="text-align:center;"><input type="checkbox" ${d.incFc ? 'checked' : ''} onchange="updateDebtField(${idx},'incFc',this.checked)" title="Include this monthly repayment in 12M & Hypothetical Forecasts"></td>
+      <td class="num">${poHtml}</td>
+      <td><input class="debt-in" style="width:100%;min-width:200px;" type="text" value="${esc(d.notes)}" onchange="updateDebtField(${idx},'notes',this.value)"></td>
+      <td style="text-align:center;"><button type="button" class="debt-del-btn" onclick="deleteDebtRow(${idx})" title="Remove row">✕</button></td>
+    </tr>`;
+  });
+
+  tHtml += `<tr class="subtotal">
+    <td class="sticky-col">TOTAL COMPANY DEBT REGISTER</td>
+    <td>${activeCount} Active</td>
+    <td class="num neg">${fmt(totalDebt)}</td>
+    <td class="num">${fmt(totalMoPmt)}</td>
+    <td class="num">${weightedApr.toFixed(1)}%</td>
+    <td></td>
+    <td style="text-align:center;font-size:11px;">${fmt0(fcMoPmt)}/mo</td>
+    <td class="num">${horizonTxt}</td>
+    <td colspan="2" class="muted" style="font-size:11px;">+ ${fmt0(holLiab)} off-statement accrued staff holiday</td>
+  </tr></tbody></table>`;
+  document.getElementById('debtTableWrap').innerHTML = tHtml;
+
+  // Update simulator summary & SVG chart
+  const simEl = document.getElementById('debtSimSummary');
+  if (totalDebt <= 0) {
+    simEl.innerHTML = 'Enter your current creditor balances &amp; monthly repayments in the table above to model payoff speed.';
+  } else if (extraMo <= 0) {
+    simEl.innerHTML = baseSim.paidOff
+      ? `At current repayments (${fmt0(totalMoPmt)}/mo): Debt-free in <span class="pos">${baseSim.months} months</span> (${fmt0(baseSim.totalInterest)} interest). Slide extra payment right to test faster payoff.`
+      : `At current repayments (${fmt0(totalMoPmt)}/mo): <span class="neg">${fmt0(baseSim.endBal)} still unpaid after 5 years</span>. Add extra monthly cash to reach debt-free.`;
+  } else {
+    const moSaved = (baseSim.paidOff && boostSim.paidOff) ? (baseSim.months - boostSim.months) : null;
+    const intSaved = Math.max(0, baseSim.totalInterest - boostSim.totalInterest);
+    simEl.innerHTML = boostSim.paidOff
+      ? `With +${fmt0(extraMo)}/mo (${fmt0(totalMoPmt + extraMo)}/mo total): Debt-free in <span class="pos">${boostSim.months} months</span>${moSaved > 0 ? ' (' + moSaved + ' mos faster)' : ''} · Saves <span class="pos">${fmt0(intSaved)}</span> interest.`
+      : `With +${fmt0(extraMo)}/mo: Reduces 5-yr remaining debt from ${fmt0(baseSim.endBal)} down to <span class="pos">${fmt0(boostSim.endBal)}</span>.`;
+  }
+
+  renderDebtSimChart(baseSim, boostSim, totalDebt, extraMo);
+  renderDebtCategories(totalDebt, holLiab, holHrs);
+  renderDebtBankHistory(bankDebtTxns);
+}
+
+function renderDebtSimChart(baseSim, boostSim, startBal, extraMo) {
+  const wrap = document.getElementById('debtSimChartWrap');
+  if (startBal <= 0) {
+    wrap.innerHTML = '<div style="padding:26px;text-align:center;color:var(--ink-muted);font-size:13px;">Enter one or more debt balances above to plot your month-by-month debt payoff trajectory.</div>';
+    return;
+  }
+  const W = 1220, H = 250, padL = 72, padR = 28, padT = 20, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxM = Math.max(12, baseSim.curve.length - 1, boostSim.curve.length - 1);
+  const maxV = Math.max(startBal, ...baseSim.curve, ...boostSim.curve, 1) * 1.08;
+  const xOf = m => padL + (m / maxM) * plotW;
+  const yOf = v => padT + plotH * (1 - v / maxV);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">`;
+  for (let i = 0; i <= 4; i++) {
+    const v = maxV * i / 4;
+    const y = yOf(v);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#EAE4DC" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#7D7369" font-family="Consolas,monospace">${fmt0(v)}</text>`;
+  }
+  const tickStep = maxM <= 18 ? 3 : (maxM <= 36 ? 6 : 12);
+  for (let m = 0; m <= maxM; m += tickStep) {
+    const x = xOf(m);
+    svg += `<text x="${x}" y="${H-10}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#6B625A">${m === 0 ? 'Now' : 'Mo ' + m}</text>`;
+  }
+
+  const makePath = curve => curve.map((v, m) => (m === 0 ? 'M' : 'L') + xOf(m).toFixed(1) + ',' + yOf(v).toFixed(1)).join(' ');
+  svg += `<path d="${makePath(baseSim.curve)}" fill="none" stroke="#C0322B" stroke-width="2.2" stroke-dasharray="6,4"/>`;
+  if (extraMo > 0) {
+    const areaD = makePath(boostSim.curve) + ` L${xOf(boostSim.curve.length - 1).toFixed(1)},${yOf(0).toFixed(1)} L${xOf(0).toFixed(1)},${yOf(0).toFixed(1)} Z`;
+    svg += `<path d="${areaD}" fill="#147852" opacity="0.10"/>`;
+    svg += `<path d="${makePath(boostSim.curve)}" fill="none" stroke="#147852" stroke-width="3"/>`;
+  }
+  const endB = baseSim.curve[baseSim.curve.length - 1];
+  svg += `<circle cx="${xOf(baseSim.curve.length - 1).toFixed(1)}" cy="${yOf(endB).toFixed(1)}" r="4.5" fill="#FFF" stroke="#C0322B" stroke-width="2.4"/>`;
+  if (extraMo > 0) {
+    const endO = boostSim.curve[boostSim.curve.length - 1];
+    svg += `<circle cx="${xOf(boostSim.curve.length - 1).toFixed(1)}" cy="${yOf(endO).toFixed(1)}" r="5" fill="#FFF" stroke="#147852" stroke-width="2.6"/>`;
+  }
+  svg += `</svg>`;
+  wrap.innerHTML = svg;
+}
+
+function renderDebtCategories(totalDebt, holLiab, holHrs) {
+  const byCat = {};
+  DEBT_ITEMS.forEach(d => {
+    if (d.bal <= 0 && d.pmt <= 0) return;
+    if (!byCat[d.cat]) byCat[d.cat] = { cat: d.cat, bal: 0, pmt: 0, intYr: 0, n: 0 };
+    byCat[d.cat].bal += d.bal;
+    byCat[d.cat].pmt += d.pmt;
+    byCat[d.cat].intYr += d.bal * (d.apr / 100);
+    byCat[d.cat].n++;
+  });
+  const rows = Object.values(byCat).sort((a, b) => b.bal - a.bal);
+  const grandTotal = totalDebt + holLiab;
+
+  let html = `<table class="sheet-table"><thead><tr>
+    <th>Liability Category</th><th class="num">Items</th><th class="num">Balance (£)</th>
+    <th class="num">% Total</th><th class="num">Monthly Pmt</th><th class="num">Est. Int/Yr</th>
+  </tr></thead><tbody>`;
+
+  rows.forEach(r => {
+    const pct = grandTotal > 0 ? (r.bal / grandTotal * 100) : 0;
+    html += `<tr>
+      <td style="font-weight:700;">${esc(r.cat)}</td>
+      <td class="num">${r.n}</td>
+      <td class="num neg" style="font-weight:700;">${fmt(r.bal)}</td>
+      <td class="num">${pct.toFixed(1)}%</td>
+      <td class="num">${fmt(r.pmt)}</td>
+      <td class="num muted">${fmt0(r.intYr)}</td>
+    </tr>`;
+  });
+
+  const holPct = grandTotal > 0 ? (holLiab / grandTotal * 100) : 0;
+  html += `<tr style="background:#FFFBF3;">
+    <td style="font-weight:700;">Staff Accrued Holiday (26–27 Off-Statement)</td>
+    <td class="num">${holHrs.toFixed(0)}h</td>
+    <td class="num warn" style="font-weight:700;">${fmt(holLiab)}</td>
+    <td class="num">${holPct.toFixed(1)}%</td>
+    <td class="num muted">Taken as leave</td>
+    <td class="num muted">£0</td>
+  </tr>`;
+
+  html += `<tr class="grand-total">
+    <td>TOTAL COMPANY LIABILITIES</td>
+    <td class="num">${rows.reduce((s, r) => s + r.n, 0) + 1}</td>
+    <td class="num">${fmt(grandTotal)}</td>
+    <td class="num">100.0%</td>
+    <td class="num">${fmt(rows.reduce((s, r) => s + r.pmt, 0))}</td>
+    <td class="num">${fmt0(rows.reduce((s, r) => s + r.intYr, 0))}</td>
+  </tr></tbody></table>`;
+  document.getElementById('debtCategoryWrap').innerHTML = html;
+}
+
+function renderDebtBankHistory(txns) {
+  const bySup = {};
+  txns.forEach(t => {
+    if (!bySup[t.sup]) bySup[t.sup] = { sup: t.sup, cat: t.cat, n: 0, total: 0, lastDate: t.d, lastAmt: t.out };
+    bySup[t.sup].n++;
+    bySup[t.sup].total += t.out;
+    if (t.d >= bySup[t.sup].lastDate) { bySup[t.sup].lastDate = t.d; bySup[t.sup].lastAmt = t.out; }
+  });
+  const rows = Object.values(bySup).sort((a, b) => b.total - a.total);
+  let html = `<table class="sheet-table"><thead><tr>
+    <th>Creditor / Payee (RBS Bank)</th><th>Category</th><th class="num">Payments</th>
+    <th class="num">Total Paid</th><th class="num">Last Payment</th><th>Last Date</th>
+  </tr></thead><tbody>`;
+  rows.forEach(r => {
+    html += `<tr class="drill-cell" onclick="drillToLedger('ALL','ALL','${esc(r.sup)}')">
+      <td style="font-weight:700;">${esc(r.sup)}</td>
+      <td><span class="badge b-gray">${esc(r.cat)}</span></td>
+      <td class="num">${r.n}</td>
+      <td class="num" style="font-weight:700;">${fmt(r.total)}</td>
+      <td class="num">${fmt(r.lastAmt)}</td>
+      <td>${r.lastDate}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  document.getElementById('debtBankHistoryWrap').innerHTML = html;
+}
+
+['debtExtraPay','debtStrategy'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) { el.addEventListener('input', renderDebtSheet); el.addEventListener('change', renderDebtSheet); }
 });
 
 // ===================== SHEET 3: KEY COST DRIVERS =====================
@@ -2553,10 +3721,10 @@ function buildPayrollStaffStats(runs) {
   const holMap = {};
   (pd.holidayBalances || []).forEach(h => { holMap[h.name] = h; });
 
-  // Determine active staff from the 3 latest verified runs globally
+  // Determine active staff from the 3 latest verified runs globally or current 26-27 Wages Table
   const allVerified = (pd.runs || []).filter(r => r.st === 'VERIFIED');
   const recentRunIds = new Set(allVerified.slice(-3).map(r => r.id));
-  const activeNames = new Set();
+  const activeNames = new Set(Object.keys(holMap));
   allVerified.forEach(r => {
     if (recentRunIds.has(r.id)) (r.emps || []).forEach(e => activeNames.add(e.n));
   });
@@ -2567,14 +3735,14 @@ function buildPayrollStaffStats(runs) {
       if (!map[e.n]) {
         map[e.n] = {
           name: e.n, role: e.r, active: activeNames.has(e.n),
-          runsCount: 0, supHrs: 0, srvHrs: 0, hrs: 0, holHrs: 0, holPay: 0,
+          runsCount: 0, supHrs: 0, srvHrs: 0, clnHrs: 0, hrs: 0, holHrs: 0, holPay: 0,
           gross: 0, empNi: 0, tax: 0, net: 0, empPen: 0, erPen: 0, erNi: 0, cost: 0,
           firstRate: e.rt, latestRate: e.rt, history: []
         };
       }
       const s = map[e.n];
       s.runsCount++;
-      s.supHrs += e.supH; s.srvHrs += e.srvH; s.hrs += e.hrs;
+      s.supHrs += e.supH; s.srvHrs += e.srvH; s.clnHrs += (e.clnH || 0); s.hrs += e.hrs;
       s.holHrs += e.holH; s.holPay += e.holP;
       s.gross += e.grs; s.empNi += e.eNi; s.tax += e.tax; s.net += e.net;
       s.empPen += e.ePen; s.erPen += e.erPen; s.erNi += e.erNi; s.cost += e.cost;
@@ -2582,7 +3750,8 @@ function buildPayrollStaffStats(runs) {
         if (!s.firstRate) s.firstRate = e.rt;
         s.latestRate = e.rt;
       }
-      if (e.supH > 0) s.role = 'Supervisor';
+      if (e.r === 'Cleaner') s.role = 'Cleaner';
+      else if (e.supH > 0) s.role = 'Supervisor';
       s.history.push({ runId: r.id, lbl: r.lbl, pd: r.pd, ty: r.ty, ...e });
     }
   }
@@ -2702,6 +3871,32 @@ function renderPayrollSheet() {
   `;
 
   PAYROLL_STAFF_STATS = buildPayrollStaffStats(runs);
+
+  // Update Active vs Former roster summary strip & filter labels
+  const activeList = PAYROLL_STAFF_STATS.filter(s => s.active);
+  const activeCleaners = activeList.filter(s => s.role === 'Cleaner');
+  const activeCafe = activeList.filter(s => s.role !== 'Cleaner');
+  const formerList = PAYROLL_STAFF_STATS.filter(s => !s.active);
+  const statusSel = document.getElementById('empStatusFilter');
+  if (statusSel) {
+    const optAct = statusSel.querySelector('option[value="ACTIVE"]');
+    const optFor = statusSel.querySelector('option[value="FORMER"]');
+    const optAll = statusSel.querySelector('option[value="ALL"]');
+    if (optAct) optAct.textContent = `Active Team (${activeCafe.length} Café + ${activeCleaners.length} Cleaner)`;
+    if (optFor) optFor.textContent = `Former Staff (${formerList.length} Leavers)`;
+    if (optAll) optAll.textContent = `All Staff — Historical (${PAYROLL_STAFF_STATS.length})`;
+  }
+  const rosterSumEl = document.getElementById('payrollRosterSummary');
+  if (rosterSumEl) {
+    const pb = getPayrollForecastBasis();
+    rosterSumEl.innerHTML = `
+      <span><span class="badge b-green">● Current Roster</span> <strong>${activeCafe.length} Café Staff</strong> + <strong>${activeCleaners.length} Cleaner (Emily)</strong></span>
+      <span class="muted">|</span>
+      <span><span class="badge b-gray">Turnover</span> <strong>${formerList.length} Former Staff</strong> in historical wage sheets (excluded from current headcount)</span>
+      <span class="muted">|</span>
+      <span><strong>Current 4-Run Monthly Run-Rate:</strong> Net <strong>${fmt0(pb.rosterNetMo)}/mo</strong> · HMRC <strong>${fmt0(pb.rosterHmrcMo)}/mo</strong> · NEST <strong>${fmt0(pb.rosterNestMo)}/mo</strong> · <strong>${pb.rosterWkHrs.toFixed(1)} hrs/wk</strong> (${pb.rosterCafeWkHrs.toFixed(1)} café + ${pb.rosterClnWkHrs.toFixed(1)} cleaner)</span>`;
+  }
+
   renderPayrollCostChart(runs);
   renderPayrollDowChart(runs);
   renderPayrollEfficiency(runs);
@@ -2810,9 +4005,9 @@ function renderPayrollDowChart(runs) {
   if (!runs.length) { wrap.innerHTML = '<div class="muted">No data.</div>'; return; }
   const dayNames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const totals = [0,0,0,0,0,0,0];
-  let totSup = 0, totSrv = 0;
+  let totSup = 0, totSrv = 0, totCln = 0;
   runs.forEach(r => {
-    totSup += r.supH; totSrv += r.srvH;
+    totSup += r.supH; totSrv += r.srvH; totCln += (r.clnH || 0);
     (r.dow || []).forEach((v, i) => { totals[i] += v; });
   });
   // Each run covers 2 weeks, so average hours per individual weekday = totals[i] / (runs.length * 2)
@@ -2847,23 +4042,25 @@ function renderPayrollDowChart(runs) {
   });
   svg += `</svg>`;
 
-  const totRoleHrs = Math.max(1, totSup + totSrv);
+  const totRoleHrs = Math.max(1, totSup + totSrv + totCln);
   const supPct = totSup / totRoleHrs * 100;
   const srvPct = totSrv / totRoleHrs * 100;
+  const clnPct = totCln / totRoleHrs * 100;
 
   wrap.innerHTML = svg + `
     <div style="border-top:1px solid var(--border);padding-top:12px;">
-      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;">
-        <span>Supervisor vs. Server Hours Split</span>
-        <span><span style="color:#B45F2D;">Supervisors ${supPct.toFixed(1)}%</span> · <span style="color:#225E8A;">Servers ${srvPct.toFixed(1)}%</span></span>
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+        <span>Role Hours Split (Supervisor / Server / Cleaner)</span>
+        <span><span style="color:#B45F2D;">Supervisors ${supPct.toFixed(1)}%</span> · <span style="color:#225E8A;">Servers ${srvPct.toFixed(1)}%</span> · <span style="color:#6A3D8A;">Cleaner ${clnPct.toFixed(1)}%</span></span>
       </div>
       <div class="stacked-pill">
-        <div style="width:${supPct.toFixed(1)}%;background:#B45F2D;"></div>
-        <div style="width:${srvPct.toFixed(1)}%;background:#225E8A;"></div>
+        <div style="width:${supPct.toFixed(1)}%;background:#B45F2D;" title="Supervisors: ${totSup.toFixed(0)} hrs"></div>
+        <div style="width:${srvPct.toFixed(1)}%;background:#225E8A;" title="Servers: ${totSrv.toFixed(0)} hrs"></div>
+        <div style="width:${clnPct.toFixed(1)}%;background:#6A3D8A;" title="Cleaner (Emily): ${totCln.toFixed(0)} hrs"></div>
       </div>
       <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-muted);margin-top:8px;flex-wrap:wrap;gap:6px;">
         <span>Busiest day: <strong style="color:var(--espresso);">${dayNames[peakIdx]} (${avgDay[peakIdx].toFixed(1)} hrs/day)</strong></span>
-        <span>Quietest day: <strong style="color:var(--espresso);">${dayNames[quietIdx]} (${avgDay[quietIdx].toFixed(1)} hrs/day)</strong></span>
+        <span>Café service avg: <strong style="color:var(--espresso);">${((totSup+totSrv)/(runs.length*2)).toFixed(1)} hrs/wk</strong> · Cleaner: <strong style="color:#6A3D8A;">${(totCln/(runs.length*2)).toFixed(1)} hrs/wk</strong></span>
       </div>
     </div>`;
 }
@@ -2974,7 +4171,7 @@ function renderEmpDirectory() {
     html += `<tr class="drill-cell" data-emp="${esc(s.name)}" onclick="openEmpInspector(this.dataset.emp)">
       <td class="sticky-col" style="font-weight:700;">${esc(s.name)}</td>
       <td>${s.active ? '<span class="badge b-green">● Active</span>' : '<span class="badge b-gray">Former</span>'}</td>
-      <td><span class="badge ${s.role.includes('Supervisor') ? 'b-blue' : 'b-gray'}">${esc(s.role)}</span></td>
+      <td><span class="badge ${s.role === 'Cleaner' ? 'b-purple' : (s.role.includes('Supervisor') ? 'b-blue' : 'b-gray')}">${esc(s.role)}</span></td>
       <td class="num">${rateHtml}</td>
       <td class="num">${s.runsCount}</td>
       <td class="num" style="font-weight:600;">${s.hrs.toFixed(1)}</td>
@@ -4652,15 +5849,20 @@ window.exportPnlCsv = () => {
 };
 window.exportForecastCsv = () => {
   const r = computeForecast();
-  const hdr = ['Month','Opening Balance','Projected Revenue','COGS & Packaging','Payroll','Rent','Utilities & Energy','Taxes/HMRC','Other OpEx','Total OpEx','Operating Net','Director Drawings','Net Cash Move','Closing Balance'];
-  const rows = [hdr, ...r.map(x => [x.m, x.openBal.toFixed(2), x.rev.toFixed(2), x.cogs.toFixed(2), x.payroll.toFixed(2), x.rent.toFixed(2), x.util.toFixed(2), x.tax.toFixed(2), x.other.toFixed(2), x.totOut.toFixed(2), x.opNet.toFixed(2), x.draw.toFixed(2), x.netCash.toFixed(2), x.closeBal.toFixed(2)])];
+  const hdr = ['Month','Opening Balance','Projected Revenue','COGS & Packaging','Payroll','Rent','Utilities & Energy','Taxes/HMRC','Other OpEx','Total OpEx','Operating Net','Director Drawings','Debt Repayments','Net Cash Move','Closing Balance'];
+  const rows = [hdr, ...r.map(x => [x.m, x.openBal.toFixed(2), x.rev.toFixed(2), x.cogs.toFixed(2), x.payroll.toFixed(2), x.rent.toFixed(2), x.util.toFixed(2), x.tax.toFixed(2), x.other.toFixed(2), x.totOut.toFixed(2), x.opNet.toFixed(2), x.draw.toFixed(2), (x.debt||0).toFixed(2), x.netCash.toFixed(2), x.closeBal.toFixed(2)])];
   downloadCsv('Spill_The_Beans_12M_Forecast.csv', rows);
 };
 window.exportHypotheticalCsv = () => {
   const { rows: r } = runHypModel(getActiveHypConfig(), true);
-  const hdr = ['Month','Opening Balance','Projected Revenue','COGS & Packaging','Staff Payroll','Rent','Utilities & Energy','Full HMRC & Inc VAT','Fees & Other OpEx','Total Op Outflows','Operating Profit (Pre Dir Net)','Director Take-Home','Net Cash Move','Closing Balance'];
-  const out = [hdr, ...r.map(x => [x.m, x.openBal.toFixed(2), x.rev.toFixed(2), x.cogs.toFixed(2), x.payroll.toFixed(2), x.rent.toFixed(2), x.util.toFixed(2), x.tax.toFixed(2), x.other.toFixed(2), x.totOut.toFixed(2), x.opNet.toFixed(2), x.draw.toFixed(2), x.netCash.toFixed(2), x.closeBal.toFixed(2)])];
+  const hdr = ['Month','Opening Balance','Projected Revenue','COGS & Packaging','Staff Payroll','Rent','Utilities & Energy','Full HMRC & Inc VAT','Fees & Other OpEx','Total Op Outflows','Operating Profit (Pre Dir Net)','Director Take-Home','Debt Repayments','Net Cash Move','Closing Balance'];
+  const out = [hdr, ...r.map(x => [x.m, x.openBal.toFixed(2), x.rev.toFixed(2), x.cogs.toFixed(2), x.payroll.toFixed(2), x.rent.toFixed(2), x.util.toFixed(2), x.tax.toFixed(2), x.other.toFixed(2), x.totOut.toFixed(2), x.opNet.toFixed(2), x.draw.toFixed(2), (x.debt||0).toFixed(2), x.netCash.toFixed(2), x.closeBal.toFixed(2)])];
   downloadCsv('Spill_The_Beans_Hypothetical_Forecast.csv', out);
+};
+window.exportDebtCsv = () => {
+  const hdr = ['Creditor','Category','Balance','MonthlyPayment','APR','Priority','Status','IncludeInForecast','Notes'];
+  const rows = [hdr, ...DEBT_ITEMS.map(d => [d.creditor, d.cat, d.bal.toFixed(2), d.pmt.toFixed(2), d.apr.toFixed(2), d.prio, d.status, d.incFc ? 'Yes' : 'No', d.notes])];
+  downloadCsv('Spill_The_Beans_Company_Debt.csv', rows);
 };
 window.exportSuppliersCsv = () => {
   const hdr = ['Supplier','Category','Cadence','Payments','Total Spend','Early Avg','Recent Avg','Change %','Early % Rev','Recent % Rev','Status'];
@@ -4704,9 +5906,11 @@ window.exportMenuCsv = () => {
 // ===================== INIT =====================
 function refreshAll() {
   populateLedgerFilters();
+  loadDebtState();
   renderPnlSheet();
   renderWdbSheet();
   renderMenuSheet();
+  renderDebtSheet();
   renderForecastSheet();
   renderHypotheticalSheet();
   renderDriversSheet();

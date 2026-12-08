@@ -1,0 +1,8 @@
+"Creditor","Category","Balance","MonthlyPayment","APR","Priority","Status","IncludeInForecast","Notes"
+"HMRC — PAYE / NI Arrears","HMRC / Tax","0.00","0.00","7.50","Critical","Needs Balance","Yes","Enter live PAYE/NI balance from accountant (TTM bank paid £8,319 vs ~£31.7k accrued)"
+"HMRC — VAT Arrears","HMRC / Tax","0.00","0.00","7.50","Critical","Needs Balance","Yes","Enter unpaid VAT quarters or HMRC Time to Pay balance"
+"Capital on Tap (Business Credit Card)","Credit Card","0.00","0.00","29.90","High","Needs Balance","Yes","£2,926 paid across 4 bank payments (last 13 Nov 2026) — enter current balance & monthly payment"
+"Debt & Revenue Service (Rates / Council)","Rates / Council","0.00","0.00","0.00","High","Needs Balance","Yes","£2,140 paid 30 Oct 2026 — enter remaining balance if still open, or delete if cleared"
+"Business Loan / Finance","Loan / Finance","0.00","0.00","0.00","Medium","Needs Balance","Yes","Add any Bounce Back Loan, merchant cash advance, or equipment finance (or delete if none)"
+"Supplier Arrears (Overdue Invoices)","Supplier Arrears","0.00","0.00","0.00","High","Needs Balance","Yes","Any overdue supplier balances (food, coffee, drinks, energy)"
+"Director Loan Account (Owed to Director)","Director Loan","0.00","0.00","0.00","Low","Needs Balance","No","Director bridges / loans owed back to you (excluded from monthly forecast repayments by default)"
