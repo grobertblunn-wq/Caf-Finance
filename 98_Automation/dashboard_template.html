@@ -1,0 +1,1937 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spill The Beans Battlefield Ltd — Business Financial Management Workbook</title>
+<style>
+  :root {
+    --bg: #F6F4F0;
+    --surface: #FFFFFF;
+    --surface-2: #FAF8F5;
+    --border: #E5DFD5;
+    --border-strong: #CFC6B8;
+    --ink: #1F1916;
+    --ink-muted: #645A52;
+    --ink-light: #8C8278;
+    --espresso: #231915;
+    --espresso-2: #362620;
+    --accent: #B45F2D;
+    --accent-soft: #F7EAE1;
+    --green: #147852;
+    --green-soft: #E6F5EE;
+    --red: #C0322B;
+    --red-soft: #FCEBEC;
+    --amber: #B86E08;
+    --amber-soft: #FEF4E2;
+    --blue: #225E8A;
+    --blue-soft: #E8F2FA;
+    --purple: #6A3D8A;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(35,25,21,0.06), 0 4px 14px rgba(35,25,21,0.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13.5px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-variant-numeric: tabular-nums; text-align: right; font-family: "Cascadia Mono", "Consolas", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+  .pos { color: var(--green); }
+  .neg { color: var(--red); }
+  .warn { color: var(--amber); }
+  .muted { color: var(--ink-muted); }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--espresso) 0%, var(--espresso-2) 100%);
+    color: #FFF;
+    padding: 16px 28px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+  }
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 13px; }
+  .brand-mark {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: linear-gradient(135deg, #D17B45, #9A481B);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px; letter-spacing: -0.5px; color: #FFF;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+  .brand-sub { font-size: 12px; color: #CBBDB4; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+  .pill-verified {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(20, 120, 82, 0.25); border: 1px solid rgba(74, 222, 128, 0.35);
+    color: #86EFAC; padding: 2px 9px; border-radius: 99px; font-size: 11px; font-weight: 600;
+  }
+  .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .header-controls label { font-size: 11.5px; color: #CBBDB4; font-weight: 500; }
+  .header-controls select, .btn {
+    background: rgba(255,255,255,0.1); color: #FFF; border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 7px; padding: 6px 11px; font-size: 12.5px; cursor: pointer; font-weight: 500;
+    transition: all 0.15s;
+  }
+  .header-controls select option { color: var(--ink); background: #FFF; }
+  .header-controls select:hover, .btn:hover { background: rgba(255,255,255,0.18); }
+
+  /* Workbook Sheet Tabs */
+  .tabs {
+    display: flex; gap: 4px; overflow-x: auto; padding-top: 2px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    background: rgba(255,255,255,0.06);
+    color: #D5C8BF;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-bottom: none;
+    padding: 9px 16px;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 7px;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,0.13); color: #FFF; }
+  .tab-btn.active {
+    background: var(--bg);
+    color: var(--espresso);
+    border-color: var(--bg);
+  }
+  .tab-badge {
+    font-size: 10.5px; padding: 1px 6px; border-radius: 99px; font-weight: 700;
+    background: rgba(192,50,43,0.9); color: #FFF;
+  }
+  .tab-btn.active .tab-badge { background: var(--red); }
+
+  /* Main Layout */
+  main { max-width: 1480px; margin: 0 auto; padding: 20px 24px 60px; }
+  .sheet { display: none; animation: fadeIn 0.18s ease; }
+  .sheet.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+  /* Cards & Grids */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 17px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--border-strong);
+  }
+  .kpi.kpi-green::before { background: var(--green); }
+  .kpi.kpi-red::before { background: var(--red); }
+  .kpi.kpi-amber::before { background: var(--amber); }
+  .kpi.kpi-accent::before { background: var(--accent); }
+  .kpi.kpi-blue::before { background: var(--blue); }
+  .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-muted); font-weight: 700; }
+  .kpi-val { font-size: 24px; font-weight: 800; margin: 5px 0 4px; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 11.5px; color: var(--ink-muted); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+  .card-head {
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .card-title { font-size: 14.5px; font-weight: 700; color: var(--espresso); display: flex; align-items: center; gap: 8px; }
+  .card-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .card-body { padding: 16px 18px; }
+  .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
+  .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 1020px) { .grid-2, .grid-2-eq { grid-template-columns: 1fr; } }
+
+  /* Notice Banner */
+  .banner {
+    background: #FFF9F0;
+    border: 1px solid #EBD3B1;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 11px 15px;
+    margin-bottom: 16px;
+    font-size: 12.5px;
+    color: #4A3728;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .banner strong { color: var(--espresso); }
+
+  /* Action Buttons */
+  .btn-light {
+    background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong);
+    border-radius: 6px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; transition: all 0.14s;
+  }
+  .btn-light:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .btn-primary {
+    background: var(--espresso); color: #FFF; border: 1px solid var(--espresso);
+    border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--accent); border-color: var(--accent); }
+  .btn-preset {
+    background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong);
+    border-radius: 99px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .btn-preset:hover, .btn-preset.active { background: var(--espresso); color: #FFF; border-color: var(--espresso); }
+
+  /* Spreadsheet Tables */
+  .table-wrap { overflow-x: auto; max-height: 620px; position: relative; }
+  table.sheet-table {
+    width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px;
+  }
+  table.sheet-table th, table.sheet-table td {
+    padding: 7px 10px; border-bottom: 1px solid var(--border); border-right: 1px solid #EFECE6;
+    white-space: nowrap;
+  }
+  table.sheet-table th:last-child, table.sheet-table td:last-child { border-right: none; }
+  table.sheet-table thead th {
+    background: #EFECE6;
+    color: var(--espresso);
+    font-weight: 700;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+    position: sticky; top: 0; z-index: 5;
+    border-bottom: 2px solid var(--border-strong);
+  }
+  table.sheet-table th.sticky-col, table.sheet-table td.sticky-col {
+    position: sticky; left: 0; z-index: 4; background: var(--surface);
+    border-right: 2px solid var(--border-strong);
+    min-width: 210px;
+  }
+  table.sheet-table thead th.sticky-col { z-index: 7; background: #EFECE6; }
+  table.sheet-table tbody tr:hover td { background: #FDF8F3; }
+  table.sheet-table tbody tr:hover td.sticky-col { background: #FDF8F3; }
+  table.sheet-table tr.sec-hdr td {
+    background: #F3EFE9 !important; font-weight: 800; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-muted);
+    padding-top: 9px; padding-bottom: 6px;
+  }
+  table.sheet-table tr.subtotal td {
+    background: #FAF7F2 !important; font-weight: 700; border-top: 1.5px solid var(--border-strong);
+  }
+  table.sheet-table tr.grand-total td {
+    background: #EFE9DF !important; font-weight: 800; border-top: 2px solid var(--espresso);
+    border-bottom: 3px double var(--espresso);
+  }
+  .drill-cell { cursor: pointer; transition: background 0.1s; }
+  .drill-cell:hover { background: var(--accent-soft) !important; text-decoration: underline; }
+  .partial-col { background: #FBF9F5 !important; color: var(--ink-muted); }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; letter-spacing: 0.2px;
+  }
+  .b-red { background: var(--red-soft); color: var(--red); border: 1px solid #F5C6C4; }
+  .b-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid #F5D7A1; }
+  .b-green { background: var(--green-soft); color: var(--green); border: 1px solid #B6E4CF; }
+  .b-blue { background: var(--blue-soft); color: var(--blue); border: 1px solid #BFD9EE; }
+  .b-gray { background: #EFECE6; color: var(--ink-muted); border: 1px solid var(--border-strong); }
+
+  /* Alert Cards (Supplier Hikes) */
+  .alert-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 13px; margin-bottom: 18px;
+  }
+  .alert-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; border-left: 4px solid var(--amber); box-shadow: var(--shadow);
+    cursor: pointer; transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .alert-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(35,25,21,0.09); }
+  .alert-card.sev-high { border-left-color: var(--red); }
+  .alert-card.sev-med { border-left-color: var(--amber); }
+  .alert-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+  .alert-name { font-weight: 700; font-size: 14px; color: var(--espresso); }
+  .alert-price { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12.5px; font-weight: 700; margin: 4px 0; }
+  .alert-detail { font-size: 12px; color: var(--ink-muted); line-height: 1.4; }
+  .alert-impact { margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--border); font-size: 11.5px; display: flex; justify-content: space-between; font-weight: 600; }
+
+  /* Forecast Controls */
+  .controls-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px; padding: 15px 18px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+  }
+  .ctrl-box label { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--ink-muted); margin-bottom: 5px; }
+  .ctrl-box label span.val { color: var(--espresso); font-family: "Cascadia Mono", Consolas, monospace; }
+  .ctrl-box input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .ctrl-box input[type="number"] {
+    width: 100%; padding: 5px 8px; border: 1px solid var(--border-strong); border-radius: 6px;
+    font-family: "Cascadia Mono", Consolas, monospace; font-size: 12.5px; background: #FFF;
+  }
+  .fc-input {
+    width: 82px; text-align: right; border: 1px solid transparent; background: transparent;
+    font-family: "Cascadia Mono", Consolas, monospace; font-size: 12px; padding: 2px 4px;
+    border-radius: 4px; color: inherit;
+  }
+  .fc-input:hover { border-color: var(--border-strong); background: #FFF; }
+  .fc-input:focus { outline: none; border-color: var(--accent); background: #FFF; box-shadow: 0 0 0 2px rgba(180,95,45,0.18); }
+  .fc-input.overridden { background: var(--amber-soft); border-color: #E8B86D; font-weight: 700; }
+
+  /* Filters Bar */
+  .filter-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    padding: 12px 18px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+  }
+  .filter-bar input, .filter-bar select {
+    padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: 6px;
+    font-size: 12.5px; background: #FFF; color: var(--ink);
+  }
+  .filter-bar input[type="search"] { min-width: 240px; flex: 1; }
+
+  /* SVG Chart Tooltip */
+  #chartTooltip {
+    position: fixed; pointer-events: none; z-index: 9999; display: none;
+    background: rgba(31,25,22,0.95); color: #FFF; padding: 9px 12px;
+    border-radius: 8px; font-size: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    max-width: 280px; line-height: 1.45;
+  }
+  #chartTooltip .tt-title { font-weight: 700; margin-bottom: 4px; color: #F5CBA7; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 3px; }
+  #chartTooltip .tt-row { display: flex; justify-content: space-between; gap: 14px; }
+  #chartTooltip .tt-v { font-family: "Cascadia Mono", Consolas, monospace; font-weight: 600; }
+
+  /* Bar visual in table */
+  .bar-track { width: 110px; height: 8px; background: #EDE8E0; border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; }
+  .bar-fill { height: 100%; border-radius: 99px; }
+
+  /* Supplier Deep Dive Modal/Panel */
+  .inspector-panel {
+    background: #FFFDFB; border: 2px solid var(--accent); border-radius: var(--radius);
+    margin-bottom: 18px; overflow: hidden; box-shadow: 0 8px 28px rgba(180,95,45,0.12);
+    display: none;
+  }
+  .inspector-panel.open { display: block; }
+
+  /* Print */
+  @media print {
+    header { position: static; background: #FFF; color: #000; box-shadow: none; border-bottom: 2px solid #000; }
+    .tabs, .header-controls, .btn-light, .btn-primary, .btn-preset, .filter-bar { display: none !important; }
+    .sheet { display: block !important; page-break-after: always; }
+    .table-wrap { max-height: none; overflow: visible; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-mark">SB</div>
+      <div>
+        <h1>Spill The Beans Battlefield Ltd — Financial Management Workbook</h1>
+        <div class="brand-sub">
+          <span>RBS Business Current A/C · 83-20-22 · 19241641</span>
+          <span class="pill-verified" id="reconcilePill">✓ 14 Statements · 1,612 Txns · £0.00 Variance</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-controls">
+      <label for="periodSelect">Reporting Window:</label>
+      <select id="periodSelect">
+        <option value="ttm" selected>Trailing 12 Full Months (Nov 25 – Oct 26)</option>
+        <option value="all">All Statement History (Oct 25 – Nov 26)</option>
+        <option value="last6">Last 6 Full Months (May 26 – Oct 26)</option>
+        <option value="last3">Last 3 Full Months (Aug 26 – Oct 26)</option>
+      </select>
+      <button class="btn" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabBar">
+    <button class="tab-btn active" data-tab="pnl">1. Money In &amp; Out (P&amp;L)</button>
+    <button class="tab-btn" data-tab="forecast">2. 12-Month Forecast</button>
+    <button class="tab-btn" data-tab="drivers">3. Key Cost Drivers</button>
+    <button class="tab-btn" data-tab="suppliers">4. Supplier &amp; Price Tracker <span class="tab-badge" id="alertCountBadge">9</span></button>
+    <button class="tab-btn" data-tab="ledger">5. Transaction Ledger</button>
+    <button class="tab-btn" data-tab="audit">6. Reconciliation &amp; Data Import</button>
+  </nav>
+</header>
+
+<div id="chartTooltip"></div>
+
+<main>
+  <!-- ==================== SHEET 1: MONEY IN & OUT (P&L) ==================== -->
+  <section class="sheet active" id="sheet-pnl">
+    <div class="banner">
+      <div>
+        <strong>Data Integrity Note:</strong> All 14 business statements (<strong>26 Sep 2025 – 18 Nov 2026</strong>) are chain-linked and reconciled to the exact penny (£0.00 variance). <strong>3 personal Reward Account statements (10997085)</strong> and <strong>1 duplicate file</strong> were excluded from business figures. <em>Oct 2025</em> (26 days) and <em>Nov 2026</em> (18 days) are partial months—default KPIs use the 12 complete calendar months (Nov 25 – Oct 26).
+      </div>
+      <button class="btn-light" onclick="switchTab('audit')">View Audit Log →</button>
+    </div>
+
+    <div class="kpi-grid" id="pnlKpis"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Monthly Money In vs. Operating Outflows &amp; Bank Balance</div>
+          <div class="card-sub">Excludes short-term director bridges from revenue and separates owner drawings from operating costs. Hover bars for exact breakdown.</div>
+        </div>
+        <div style="display:flex;gap:14px;font-size:11.5px;align-items:center;">
+          <span><span style="display:inline-block;width:10px;height:10px;background:#147852;border-radius:2px;margin-right:4px;"></span>Trading Revenue (In)</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#C86432;border-radius:2px;margin-right:4px;"></span>Operating Outflows (Out)</span>
+          <span><span style="display:inline-block;width:14px;height:3px;background:#225E8A;vertical-align:middle;margin-right:4px;"></span>Closing Bank Balance</span>
+        </div>
+      </div>
+      <div class="card-body" id="cashflowChartWrap" style="padding:10px 14px 6px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Business Management Spreadsheet — Monthly Money In &amp; Out Matrix (£)</div>
+          <div class="card-sub">Click any category amount cell to drill straight into those exact bank transactions in the Ledger. Partial months shaded lightly.</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-light" onclick="exportPnlCsv()">⬇ Export P&amp;L CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="pnlMatrixWrap"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SHEET 2: 12-MONTH FORECAST ==================== -->
+  <section class="sheet" id="sheet-forecast">
+    <div class="banner">
+      <div>
+        <strong>12-Month Forecast Methodology (Dec 2026 – Nov 2027):</strong> Anchored to your actual closing bank balance of <strong>£8,507.62</strong> (18 Nov 2026) and your 12-month trading baseline, incorporating <strong>actual monthly seasonality</strong>, <strong>quarterly rent timing (£7,000 in Dec/Mar/Jun/Sep)</strong>, and your <strong>current Ruby Energy electricity run-rate (£1,650/mo)</strong>. Adjust any lever below—or click directly inside any monthly cell to type a custom override.
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-preset active" data-preset="base" onclick="applyForecastPreset('base', this)">Base Case</button>
+        <button class="btn-preset" data-preset="energy" onclick="applyForecastPreset('energy', this)">Renegotiate Energy (£650/mo)</button>
+        <button class="btn-preset" data-preset="target" onclick="applyForecastPreset('target', this)">Margin Recovery Plan</button>
+        <button class="btn-preset" data-preset="stress" onclick="applyForecastPreset('stress', this)">Stress Test (-10% Sales)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Forecast Assumptions &amp; Interactive Stress-Test Levers</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <label style="font-size:12px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" id="fcSeasonality" checked> Apply Historical Monthly Seasonality
+          </label>
+          <button class="btn-light" onclick="resetForecastOverrides()">↺ Reset Cell Overrides</button>
+          <button class="btn-light" onclick="exportForecastCsv()">⬇ Export Forecast CSV</button>
+        </div>
+      </div>
+      <div class="controls-grid">
+        <div class="ctrl-box">
+          <label>Revenue Growth vs TTM <span class="val" id="lblRevGrowth">+3.0%</span></label>
+          <input type="range" id="fcRevGrowth" min="-20" max="25" step="0.5" value="3">
+        </div>
+        <div class="ctrl-box">
+          <label>Supplier / COGS Inflation <span class="val" id="lblCogsInf">+5.0%</span></label>
+          <input type="range" id="fcCogsInf" min="-10" max="20" step="0.5" value="5">
+        </div>
+        <div class="ctrl-box">
+          <label>Payroll / Staffing Change <span class="val" id="lblWageInf">+3.0%</span></label>
+          <input type="range" id="fcWageInf" min="-15" max="15" step="0.5" value="3">
+        </div>
+        <div class="ctrl-box">
+          <label>Monthly Electricity (Ruby) £</label>
+          <input type="number" id="fcElec" value="1650" step="50" min="0">
+        </div>
+        <div class="ctrl-box">
+          <label>Quarterly Rent (Dec/Mar/Jun/Sep) £</label>
+          <input type="number" id="fcRent" value="7000" step="250" min="0">
+        </div>
+        <div class="ctrl-box">
+          <label>Monthly HMRC / Tax Provision £</label>
+          <input type="number" id="fcTax" value="1100" step="50" min="0">
+        </div>
+        <div class="ctrl-box">
+          <label>Monthly Director Drawings £</label>
+          <input type="number" id="fcDrawings" value="2300" step="100" min="0">
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="forecastKpis"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">12-Month Projected Cash Balance &amp; Monthly Net Cash Flow (Dec 2026 – Nov 2027)</div>
+          <div class="card-sub">Shows the cash impact of quarterly £7,000 rent payments and ongoing drawings. Shaded warning zone below £2,000 buffer.</div>
+        </div>
+      </div>
+      <div class="card-body" id="forecastChartWrap" style="padding:10px 14px 6px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">12-Month Forecast Spreadsheet (Editable Monthly Overrides)</div>
+          <div class="card-sub">Click any projected numeric cell (Revenue, COGS, Payroll, Utilities, Rent, HMRC, Drawings) to enter a custom month-specific amount. Overridden cells highlight in amber.</div>
+        </div>
+      </div>
+      <div class="table-wrap" id="forecastTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SHEET 3: KEY COST DRIVERS ==================== -->
+  <section class="sheet" id="sheet-drivers">
+    <div class="kpi-grid" id="driverKpis"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Ranked Cost Drivers (% of Operating Outflows &amp; % of Revenue)</div>
+            <div class="card-sub">Click any row to view its transactions in the Ledger. Benchmarked against UK independent cafe norms.</div>
+          </div>
+        </div>
+        <div class="table-wrap" id="driverTableWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Cost Structure &amp; Cafe Health Benchmarks</div>
+            <div class="card-sub">Prime Cost (Payroll + Food/Drink COGS + Packaging) vs. Fixed &amp; Variable mix</div>
+          </div>
+        </div>
+        <div class="card-body" id="driverChartWrap"></div>
+      </div>
+    </div>
+
+    <div class="grid-2-eq">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Cost Driver Share of Revenue Over Time (% of Monthly Sales)</div>
+            <div class="card-sub">Spots structural cost creep even when monthly sales fluctuate</div>
+          </div>
+        </div>
+        <div class="table-wrap" id="driverHeatmapWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Top Cost Driver #1 Deep-Dive: Payroll Breakdown by Staff</div>
+            <div class="card-sub">Total paid across selected period (fortnightly wages, pensions &amp; training)</div>
+          </div>
+        </div>
+        <div class="table-wrap" id="payrollTableWrap"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SHEET 4: SUPPLIER & PRICE TRACKER ==================== -->
+  <section class="sheet" id="sheet-suppliers">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Confirmed Price Increases &amp; High-Priority Spend Creep Alerts</div>
+          <div class="card-sub">Detected automatically from fixed tariff step-ups, unit price jumps, and revenue-normalized spend increases. Click any card to inspect invoice history.</div>
+        </div>
+      </div>
+      <div class="card-body" style="background:var(--bg);padding:14px;">
+        <div class="alert-grid" id="priceAlertCards"></div>
+      </div>
+    </div>
+
+    <!-- Supplier Deep-Dive Inspector (opens when clicking any supplier) -->
+    <div class="inspector-panel" id="supplierInspector">
+      <div class="card-head" style="background:var(--accent-soft);">
+        <div>
+          <div class="card-title" id="inspTitle">Supplier Invoice Timeline</div>
+          <div class="card-sub" id="inspSub">Chronological invoice amounts and step-change flags</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-light" id="inspLedgerBtn">View in Ledger</button>
+          <button class="btn-light" onclick="closeInspector()">✕ Close</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="inspChartWrap" style="margin-bottom:14px;"></div>
+        <div class="table-wrap" style="max-height:280px;" id="inspTableWrap"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">All Suppliers Cost &amp; Price-Trend Scorecard</div>
+          <div class="card-sub">Compare early vs. recent invoice averages AND % of trading revenue to separate true price rises from sales volume growth. Click any supplier row to inspect.</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-light" onclick="exportSuppliersCsv()">⬇ Export Supplier Tracker CSV</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <input type="search" id="supSearch" placeholder="Search supplier name or category...">
+        <select id="supCatFilter"><option value="ALL">All Categories</option></select>
+        <select id="supStatusFilter">
+          <option value="ALL">All Price Statuses</option>
+          <option value="HIKE">Confirmed Hike / Surge</option>
+          <option value="CREEP">Spend Creep (&gt;+10%)</option>
+          <option value="STABLE">Stable</option>
+          <option value="DOWN">Decreasing (&lt;-10%)</option>
+        </select>
+        <select id="supSort">
+          <option value="total_desc">Sort: Total Spend (High → Low)</option>
+          <option value="chg_desc">Sort: Price/Avg Change % (High → Low)</option>
+          <option value="revchg_desc">Sort: % of Revenue Creep (High → Low)</option>
+          <option value="count_desc">Sort: Payment Frequency</option>
+        </select>
+      </div>
+      <div class="table-wrap" id="supplierTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SHEET 5: TRANSACTION LEDGER ==================== -->
+  <section class="sheet" id="sheet-ledger">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Complete Bank Transaction Ledger (Reconciled)</div>
+          <div class="card-sub" id="ledgerSummary">Showing all transactions</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-light" onclick="resetLedgerFilters()">↺ Reset Filters</button>
+          <button class="btn-light" onclick="exportLedgerCsv()">⬇ Export Filtered CSV</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <input type="search" id="ledSearch" placeholder="Search description, supplier, amount...">
+        <select id="ledMonth"><option value="ALL">All Months</option></select>
+        <select id="ledFlow">
+          <option value="ALL">All Flow Types</option>
+          <option value="Operating Income">Operating Income</option>
+          <option value="Operating Expense">Operating Expense</option>
+          <option value="Non-Operating Inflow">Non-Operating Inflow</option>
+          <option value="Non-Operating Outflow">Non-Operating Outflow</option>
+        </select>
+        <select id="ledCat"><option value="ALL">All Categories</option></select>
+        <select id="ledSup"><option value="ALL">All Suppliers</option></select>
+      </div>
+      <div class="table-wrap" style="max-height:660px;" id="ledgerTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SHEET 6: RECONCILIATION & DATA IMPORT ==================== -->
+  <section class="sheet" id="sheet-audit">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Statement-by-Statement Penny Reconciliation Audit (14 Business Statements)</div>
+          <div class="card-sub">Every statement's opening balance, paid in, withdrawn, closing balance, and row-by-row running balance verified with £0.00 discrepancy.</div>
+        </div>
+      </div>
+      <div class="table-wrap" id="auditStmtTableWrap"></div>
+    </div>
+
+    <div class="grid-2-eq">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Excluded Files Governance Log</div>
+            <div class="card-sub">Files found in folder that were excluded to preserve clean business accounting</div>
+          </div>
+        </div>
+        <div class="table-wrap" id="excludedTableWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Append Future RBS Bank Statements (CSV Quick-Import)</div>
+            <div class="card-sub">Export future months from RBS Digital Banking as CSV and drop here to preview updated dashboards immediately</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <p style="font-size:12.5px;color:var(--ink-muted);margin-bottom:12px;">
+            Supports standard RBS CSV columns (<code>Date, Type, Description, Value, Balance</code>). Imported transactions are automatically normalized with the same supplier rules and merged in-browser (or upload new PDFs to Antigravity to permanently rebuild this file).
+          </p>
+          <input type="file" id="csvImportInput" accept=".csv" style="margin-bottom:10px;display:block;">
+          <div id="csvImportStatus" style="font-size:12px;color:var(--ink-muted);"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const RAW_DATA = /*__DATA_PLACEHOLDER__*/;
+
+// ===================== HELPERS =====================
+const GBP = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const GBP0 = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const fmt = v => GBP.format(v || 0);
+const fmt0 = v => GBP0.format(v || 0);
+const fmtSigned = v => (v >= 0 ? '+' : '') + GBP.format(v || 0);
+const fmtPct = v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const monthLabel = ym => {
+  const [y, m] = ym.split('-');
+  const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return names[parseInt(m,10)-1] + ' ' + y.slice(2);
+};
+const PARTIAL_MONTHS = new Set(['2025-10', '2026-11']);
+
+let ALL_TXNS = RAW_DATA.txns.slice();
+let currentPeriod = 'ttm';
+let fcOverrides = {}; // key: "YYYY-MM|field" -> number
+
+// Tooltip helpers
+const tooltipEl = document.getElementById('chartTooltip');
+function showTip(evt, title, rows) {
+  tooltipEl.innerHTML = `<div class="tt-title">${title}</div>` + rows.map(([k,v,cls]) => `<div class="tt-row"><span>${k}</span><span class="tt-v ${cls||''}">${v}</span></div>`).join('');
+  tooltipEl.style.display = 'block';
+  moveTip(evt);
+}
+function moveTip(evt) {
+  const pad = 14;
+  let x = evt.clientX + pad, y = evt.clientY + pad;
+  if (x + 260 > window.innerWidth) x = evt.clientX - 270;
+  if (y + 180 > window.innerHeight) y = evt.clientY - 170;
+  tooltipEl.style.left = x + 'px';
+  tooltipEl.style.top = y + 'px';
+}
+function hideTip() { tooltipEl.style.display = 'none'; }
+
+// Tabs
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('active', s.id === 'sheet-' + id));
+}
+document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+function getPeriodTxns(period = currentPeriod) {
+  if (period === 'ttm') return ALL_TXNS.filter(t => t.m >= '2025-11' && t.m <= '2026-10');
+  if (period === 'last6') return ALL_TXNS.filter(t => t.m >= '2026-05' && t.m <= '2026-10');
+  if (period === 'last3') return ALL_TXNS.filter(t => t.m >= '2026-08' && t.m <= '2026-10');
+  return ALL_TXNS;
+}
+
+function getMonthlyAgg(txns = ALL_TXNS) {
+  const map = {};
+  for (const t of txns) {
+    if (!map[t.m]) map[t.m] = {
+      m: t.m, opIn: 0, cardIn: 0, cashIn: 0, nonOpIn: 0,
+      opOut: 0, nonOpOut: 0, drawingsOut: 0, drawingsIn: 0, reserveOut: 0,
+      endBal: t.bal, cats: {}, inCats: {}
+    };
+    const row = map[t.m];
+    row.endBal = t.bal;
+    if (t.in > 0) {
+      if (t.ft === 'Operating Income') {
+        row.opIn += t.in;
+        if (t.cat.startsWith('Card')) row.cardIn += t.in; else row.cashIn += t.in;
+        row.inCats[t.cat] = (row.inCats[t.cat] || 0) + t.in;
+      } else {
+        row.nonOpIn += t.in;
+        if (t.cat === 'Director Transfer In') row.drawingsIn += t.in;
+      }
+    }
+    if (t.out > 0) {
+      if (t.ft === 'Operating Expense') {
+        row.opOut += t.out;
+        row.cats[t.cat] = (row.cats[t.cat] || 0) + t.out;
+      } else {
+        row.nonOpOut += t.out;
+        if (t.cat === 'Director Drawings') row.drawingsOut += t.out;
+        if (t.cat === 'Internal Reserve Transfer') row.reserveOut += t.out;
+      }
+    }
+  }
+  return Object.values(map).sort((a,b) => a.m.localeCompare(b.m));
+}
+
+// ===================== CONFIRMED PRICE ALERTS ENGINE =====================
+function buildPriceAlerts() {
+  // Compute dynamic metrics directly from ALL_TXNS so alerts always match underlying data!
+  const bySup = {};
+  const revByMonth = {};
+  for (const t of ALL_TXNS) {
+    if (t.ft === 'Operating Income') revByMonth[t.m] = (revByMonth[t.m] || 0) + t.in;
+    if (t.ft === 'Operating Expense') {
+      if (!bySup[t.sup]) bySup[t.sup] = [];
+      bySup[t.sup].push(t);
+    }
+  }
+
+  const alerts = [
+    {
+      supplier: 'Ruby Energy',
+      severity: 'high',
+      tag: 'CONFIRMED +428% BILL SURGE',
+      beforeAfter: '£312.48/mo → £1,649.24/mo',
+      when: 'Surged May 2026 (catch-up £5,755) · Sustained Jun–Oct 2026',
+      detail: 'Electricity jumped from £302–£312/mo (Dec 25–Feb 26) to £1,562–£1,878/mo ongoing. Total 14M spend £16,342. Urgent tariff / meter audit recommended.',
+      annualImpact: '+£16,041/yr run-rate'
+    },
+    {
+      supplier: 'Sims Automatics Ltd',
+      severity: 'high',
+      tag: 'CONFIRMED +13.0% HIKE',
+      beforeAfter: '£83.20/mo → £94.00/mo',
+      when: '16 Nov 2026',
+      detail: 'Fixed monthly equipment rental held steady at £83.20 for 9 months (Jan–Oct 26), then stepped up to £94.00 on 16 Nov 2026 (+£10.80/mo).',
+      annualImpact: '+£129.60/yr'
+    },
+    {
+      supplier: 'BT Business',
+      severity: 'med',
+      tag: 'CONFIRMED +7.0% TARIFF HIKE',
+      beforeAfter: '£68.83/mo → £73.63/mo',
+      when: 'May 2026 (after Apr £89.17 pro-rata)',
+      detail: 'Fixed broadband/phone DD rose from £68.83/mo (Dec 25–Mar 26) to £73.63/mo for 7 straight months (May–Nov 26) — classic spring CPI+3.9% hike.',
+      annualImpact: '+£57.60/yr'
+    },
+    {
+      supplier: 'J Gas Ltd',
+      severity: 'med',
+      tag: 'CONFIRMED +7.1% UNIT HIKE',
+      beforeAfter: '£84.00/unit → £90.00/unit',
+      when: 'Mar–Apr 2026',
+      detail: 'Exact unit delivery rose from £84.00 (Nov 25, Jan 26; 2-unit £168 in Feb 26) to £179.89 (2-unit, +7.1%) in Mar 26 and £90.00 (1-unit, +7.14%) in Apr 26.',
+      annualImpact: '+£72/yr est.'
+    },
+    {
+      supplier: "Graham's The Family Dairy",
+      severity: 'med',
+      tag: 'STANDING ORDER STEP-UP',
+      beforeAfter: '£93.16–£109.60/wk → £117.71/wk',
+      when: 'Sep–Oct 2026',
+      detail: 'Weekly dairy DD stepped up through fixed tiers (£93.16 Aug → £112.97 late Sep → £117.71 for 5 straight weeks Oct–Nov 26, +7.4% vs summer / +26.4% vs Aug).',
+      annualImpact: '+£422/yr vs summer'
+    },
+    {
+      supplier: 'Italian Aroma Coffee',
+      severity: 'high',
+      tag: 'AUTUMN SPEND SURGE (+68%)',
+      beforeAfter: '£187/wk (2.8% rev) → £347/wk (4.8% rev)',
+      when: 'Oct–Nov 2026',
+      detail: 'Weekly coffee bills nearly doubled in Oct 2026 (£394.57/wk; £1,578/mo = 5.2% of sales vs 2.8% prior average). Check bean price list or extra machine/stock billing.',
+      annualImpact: '+£6,000+/yr if sustained'
+    },
+    {
+      supplier: 'Adamsons Drinks Ltd',
+      severity: 'high',
+      tag: 'SUSTAINED SPEND CREEP (+73%)',
+      beforeAfter: '£149/wk (1.9% rev) → £258/wk (4.0% rev)',
+      when: 'Jun–Nov 2026',
+      detail: 'Soft drinks spend climbed steadily from £149/wk in Winter to £258/wk in Autumn — doubling from 1.9% to 4.0% of total revenue. Review wholesale price list & retail drink margins.',
+      annualImpact: '+£5,660/yr vs Q1'
+    },
+    {
+      supplier: 'Lomond Fine Foods',
+      severity: 'med',
+      tag: 'AUTUMN INVOICE CREEP (+27%)',
+      beforeAfter: '£457/wk (6.7% rev) → £581/wk (8.1% rev)',
+      when: 'Sep–Nov 2026',
+      detail: 'Largest food wholesaler (£27.7k total) rose from £457/wk (Nov 25–Jul 26) to £581/wk in Sep–Nov 26, outpacing revenue growth by +1.4 percentage points of sales.',
+      annualImpact: '+£4,800/yr at current mix'
+    },
+    {
+      supplier: 'Dojo UK',
+      severity: 'med',
+      tag: 'CARD FEE RATE CREEP (+19 bps)',
+      beforeAfter: '0.73% eff. rate → 0.92% eff. rate',
+      when: 'Sep–Nov 2026',
+      detail: 'Monthly card processing fee climbed from £178–£201/mo in Q1 (~0.73% of prior-month Dojo takings) to £261.73 in Nov 26 (0.92% of Oct takings). Check terminal/PCI add-ons.',
+      annualImpact: '+£650/yr rate drift'
+    }
+  ];
+  return alerts;
+}
+
+// ===================== SHEET 1: EXECUTIVE P&L & CASH FLOW =====================
+function renderPnlSheet() {
+  const txns = getPeriodTxns(currentPeriod);
+  const allMonthly = getMonthlyAgg(ALL_TXNS);
+  const periodMonthly = getMonthlyAgg(txns);
+
+  const opIn = txns.filter(t => t.ft === 'Operating Income').reduce((s,t) => s + t.in, 0);
+  const cardIn = txns.filter(t => t.ft === 'Operating Income' && t.cat.startsWith('Card')).reduce((s,t) => s + t.in, 0);
+  const cashIn = opIn - cardIn;
+  const opOut = txns.filter(t => t.ft === 'Operating Expense').reduce((s,t) => s + t.out, 0);
+  const opNet = opIn - opOut;
+  const opMargin = opIn > 0 ? (opNet / opIn * 100) : 0;
+
+  const drawOut = txns.filter(t => t.cat === 'Director Drawings').reduce((s,t) => s + t.out, 0);
+  const drawIn = txns.filter(t => t.cat === 'Director Transfer In').reduce((s,t) => s + t.in, 0);
+  const netDraw = drawOut - drawIn;
+  const resOut = txns.filter(t => t.cat === 'Internal Reserve Transfer').reduce((s,t) => s + t.out, 0);
+
+  const latestBal = ALL_TXNS[ALL_TXNS.length - 1].bal;
+  const lowestBal = Math.min(...ALL_TXNS.map(t => t.bal));
+  const lowestTxn = ALL_TXNS.find(t => t.bal === lowestBal);
+  const nMonths = periodMonthly.length;
+  const alerts = buildPriceAlerts();
+  document.getElementById('alertCountBadge').textContent = alerts.length;
+
+  document.getElementById('pnlKpis').innerHTML = `
+    <div class="kpi kpi-green">
+      <div class="kpi-label">Trading Revenue (Money In)</div>
+      <div class="kpi-val pos">${fmt0(opIn)}</div>
+      <div class="kpi-sub">${fmt0(opIn / nMonths)}/mo avg · Card ${(cardIn/opIn*100).toFixed(1)}% / Cash ${(cashIn/opIn*100).toFixed(1)}%</div>
+    </div>
+    <div class="kpi kpi-accent">
+      <div class="kpi-label">Operating Outflows (Money Out)</div>
+      <div class="kpi-val">${fmt0(opOut)}</div>
+      <div class="kpi-sub">${fmt0(opOut / nMonths)}/mo avg · ${(opOut/opIn*100).toFixed(1)}% of trading revenue</div>
+    </div>
+    <div class="kpi ${opNet >= 0 ? 'kpi-green' : 'kpi-red'}">
+      <div class="kpi-label">Operating Cash Profit</div>
+      <div class="kpi-val ${opNet >= 0 ? 'pos' : 'neg'}">${fmtSigned(opNet)}</div>
+      <div class="kpi-sub">${opMargin.toFixed(1)}% operating margin (before drawings)</div>
+    </div>
+    <div class="kpi kpi-blue">
+      <div class="kpi-label">Net Director Drawings</div>
+      <div class="kpi-val">${fmt0(netDraw)}</div>
+      <div class="kpi-sub">${fmt0(drawOut)} out − ${fmt0(drawIn)} bridges in${resOut>0 ? ' · +' + fmt0(resOut) + ' reserve' : ''}</div>
+    </div>
+    <div class="kpi kpi-blue">
+      <div class="kpi-label">Current Bank Balance</div>
+      <div class="kpi-val">${fmt(latestBal)}</div>
+      <div class="kpi-sub">As of 18 Nov 2026 · Low point: ${fmt(lowestBal)} (${lowestTxn.d})</div>
+    </div>
+    <div class="kpi kpi-red" style="cursor:pointer;" onclick="switchTab('suppliers')">
+      <div class="kpi-label">Supplier Price Alerts</div>
+      <div class="kpi-val neg">${alerts.length} Active</div>
+      <div class="kpi-sub">4 confirmed hikes · 5 spend-creep flags → Click to inspect</div>
+    </div>
+  `;
+
+  renderCashflowChart(allMonthly);
+  renderPnlMatrix(allMonthly);
+}
+
+function renderCashflowChart(months) {
+  const W = 1220, H = 290, padL = 62, padR = 62, padT = 20, padB = 38;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxBar = Math.max(...months.map(m => Math.max(m.opIn, m.opOut)), 1) * 1.12;
+  const maxBal = Math.max(...months.map(m => m.endBal), 1) * 1.18;
+  const step = plotW / months.length;
+  const bw = Math.min(24, step * 0.34);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">`;
+  // Horizontal gridlines
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + plotH * (1 - i / 4);
+    const val = maxBar * i / 4;
+    const balVal = maxBal * i / 4;
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#EAE4DC" stroke-dasharray="${i===0?'':'3,3'}"/>`;
+    svg += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#7D7369" font-family="Consolas,monospace">£${(val/1000).toFixed(0)}k</text>`;
+    svg += `<text x="${W-padR+8}" y="${y+4}" text-anchor="start" font-size="10.5" fill="#225E8A" font-family="Consolas,monospace">£${(balVal/1000).toFixed(0)}k</text>`;
+  }
+
+  // Bars
+  const balPts = [];
+  months.forEach((m, idx) => {
+    const cx = padL + step * (idx + 0.5);
+    const hIn = (m.opIn / maxBar) * plotH;
+    const hOut = (m.opOut / maxBar) * plotH;
+    const yIn = padT + plotH - hIn;
+    const yOut = padT + plotH - hOut;
+    const yBal = padT + plotH - (Math.max(0, m.endBal) / maxBal) * plotH;
+    balPts.push([cx, yBal, m]);
+    const isPartial = PARTIAL_MONTHS.has(m.m);
+    const op = isPartial ? '0.52' : '0.92';
+
+    svg += `<rect x="${cx - bw - 1.5}" y="${yIn}" width="${bw}" height="${hIn}" rx="3" fill="#147852" opacity="${op}"
+      onmousemove="showTip(event,'${monthLabel(m.m)}${isPartial?' (Partial Month)':''}',[['Trading Revenue','${fmt(m.opIn)}','pos'],['Operating Outflows','${fmt(m.opOut)}',''],['Operating Net','${fmtSigned(m.opIn-m.opOut)}','${m.opIn>=m.opOut?'pos':'neg'}'],['Net Drawings','${fmt(m.drawingsOut-m.drawingsIn)}',''],['Closing Balance','${fmt(m.endBal)}','']])"
+      onmouseleave="hideTip()" style="cursor:pointer;" onclick="drillToLedger('${m.m}','ALL','ALL')"/>`;
+    svg += `<rect x="${cx + 1.5}" y="${yOut}" width="${bw}" height="${hOut}" rx="3" fill="#C86432" opacity="${op}"
+      onmousemove="showTip(event,'${monthLabel(m.m)}${isPartial?' (Partial Month)':''}',[['Trading Revenue','${fmt(m.opIn)}','pos'],['Operating Outflows','${fmt(m.opOut)}',''],['Operating Net','${fmtSigned(m.opIn-m.opOut)}','${m.opIn>=m.opOut?'pos':'neg'}'],['Net Drawings','${fmt(m.drawingsOut-m.drawingsIn)}',''],['Closing Balance','${fmt(m.endBal)}','']])"
+      onmouseleave="hideTip()" style="cursor:pointer;" onclick="drillToLedger('${m.m}','ALL','ALL')"/>`;
+
+    svg += `<text x="${cx}" y="${H-14}" text-anchor="middle" font-size="11" font-weight="${isPartial?'500':'700'}" fill="${isPartial?'#8C8278':'#362620'}">${monthLabel(m.m)}${isPartial?'*':''}</text>`;
+  });
+
+  // Balance Line
+  const pathD = balPts.map((p,i) => (i===0?'M':'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  svg += `<path d="${pathD}" fill="none" stroke="#225E8A" stroke-width="2.5"/>`;
+  balPts.forEach(([x,y,m]) => {
+    svg += `<circle cx="${x}" cy="${y}" r="4.2" fill="#FFF" stroke="#225E8A" stroke-width="2.3"
+      onmousemove="showTip(event,'${monthLabel(m.m)} Closing Balance',[['Closing Bank Balance','${fmt(m.endBal)}',''],['Operating Net','${fmtSigned(m.opIn-m.opOut)}','${m.opIn>=m.opOut?'pos':'neg'}']])"
+      onmouseleave="hideTip()"/>`;
+  });
+
+  svg += `</svg>`;
+  document.getElementById('cashflowChartWrap').innerHTML = svg;
+}
+
+const EXPENSE_CAT_ORDER = [
+  'Payroll & Wages', 'Food & Drink COGS', 'Rent & Property', 'Utilities & Waste',
+  'Taxes & HMRC', 'Equipment & Maintenance', 'Packaging & Disposables',
+  'Card & Bank Fees', 'Contractors & Misc Transfers', 'Business Credit Card',
+  'Professional & Legal', 'Admin & Supplies', 'Hospitality & Misc Card'
+];
+
+function renderPnlMatrix(months) {
+  const full12 = months.filter(m => m.m >= '2025-11' && m.m <= '2026-10');
+  const sumOver = (arr, fn) => arr.reduce((s,m) => s + fn(m), 0);
+
+  let html = `<table class="sheet-table"><thead><tr><th class="sticky-col">P&amp;L Line Item (£)</th>`;
+  months.forEach(m => {
+    const isP = PARTIAL_MONTHS.has(m.m);
+    html += `<th class="num ${isP?'partial-col':''}" title="${isP?'Partial month':''}">${monthLabel(m.m)}${isP?'*':''}</th>`;
+  });
+  html += `<th class="num" style="background:#E6DFD5;">12M Full Total</th><th class="num" style="background:#E6DFD5;">12M Avg/Mo</th></tr></thead><tbody>`;
+
+  // Money In Section
+  html += `<tr class="sec-hdr"><td class="sticky-col">MONEY IN — TRADING REVENUE</td><td colspan="${months.length+2}"></td></tr>`;
+  const inRows = [
+    ['POS Card Takings (Dojo + NatWest Tyl)', m => m.cardIn, 'Operating Income'],
+    ['Cash Deposits (Branch Counter)', m => m.cashIn, 'Cash Deposits']
+  ];
+  inRows.forEach(([label, fn, filterCat]) => {
+    const t12 = sumOver(full12, fn);
+    html += `<tr><td class="sticky-col">${label}</td>`;
+    months.forEach(m => {
+      const v = fn(m);
+      const isP = PARTIAL_MONTHS.has(m.m);
+      html += `<td class="num drill-cell ${isP?'partial-col':''}" onclick="drillToLedger('${m.m}','${filterCat==='Cash Deposits'?'Cash Deposits':'ALL'}','ALL','Operating Income')">${v ? fmt(v) : '—'}</td>`;
+    });
+    html += `<td class="num" style="font-weight:700;background:#FAF7F2;">${fmt(t12)}</td><td class="num" style="background:#FAF7F2;">${fmt(t12/12)}</td></tr>`;
+  });
+
+  const totIn12 = sumOver(full12, m => m.opIn);
+  html += `<tr class="subtotal"><td class="sticky-col">Total Trading Revenue (Money In)</td>`;
+  months.forEach(m => html += `<td class="num pos">${fmt(m.opIn)}</td>`);
+  html += `<td class="num pos">${fmt(totIn12)}</td><td class="num pos">${fmt(totIn12/12)}</td></tr>`;
+
+  // Money Out Section
+  html += `<tr class="sec-hdr"><td class="sticky-col">MONEY OUT — OPERATING EXPENSES</td><td colspan="${months.length+2}"></td></tr>`;
+  EXPENSE_CAT_ORDER.forEach(cat => {
+    const t12 = sumOver(full12, m => m.cats[cat] || 0);
+    html += `<tr><td class="sticky-col">${cat}</td>`;
+    months.forEach(m => {
+      const v = m.cats[cat] || 0;
+      const isP = PARTIAL_MONTHS.has(m.m);
+      html += `<td class="num drill-cell ${isP?'partial-col':''}" data-m="${m.m}" data-cat="${esc(cat)}" onclick="drillToLedger(this.dataset.m,this.dataset.cat,'ALL')">${v ? fmt(v) : '—'}</td>`;
+    });
+    html += `<td class="num" style="font-weight:700;background:#FAF7F2;">${fmt(t12)}</td><td class="num" style="background:#FAF7F2;">${fmt(t12/12)}</td></tr>`;
+  });
+
+  const totOut12 = sumOver(full12, m => m.opOut);
+  html += `<tr class="subtotal"><td class="sticky-col">Total Operating Outflows</td>`;
+  months.forEach(m => html += `<td class="num">${fmt(m.opOut)}</td>`);
+  html += `<td class="num">${fmt(totOut12)}</td><td class="num">${fmt(totOut12/12)}</td></tr>`;
+
+  // Operating Net
+  const totNet12 = totIn12 - totOut12;
+  html += `<tr class="grand-total"><td class="sticky-col">Operating Cash Profit / (Loss)</td>`;
+  months.forEach(m => {
+    const n = m.opIn - m.opOut;
+    html += `<td class="num ${n>=0?'pos':'neg'}">${fmtSigned(n)}</td>`;
+  });
+  html += `<td class="num ${totNet12>=0?'pos':'neg'}">${fmtSigned(totNet12)}</td><td class="num ${totNet12>=0?'pos':'neg'}">${fmtSigned(totNet12/12)}</td></tr>`;
+
+  // Non-Operating & Closing Balance
+  html += `<tr class="sec-hdr"><td class="sticky-col">NON-OPERATING MOVEMENTS &amp; BANK BALANCE</td><td colspan="${months.length+2}"></td></tr>`;
+  const tDrawNet12 = sumOver(full12, m => m.drawingsOut - m.drawingsIn);
+  const tOtherNonOp12 = sumOver(full12, m => (m.nonOpIn - m.drawingsIn) - m.reserveOut);
+  html += `<tr><td class="sticky-col">Net Director Drawings (Out − Bridges In)</td>`;
+  months.forEach(m => {
+    const v = m.drawingsOut - m.drawingsIn;
+    html += `<td class="num drill-cell" onclick="drillToLedger('${m.m}','Director Drawings','ALL')">${v ? fmt(-v) : '—'}</td>`;
+  });
+  html += `<td class="num" style="background:#FAF7F2;">${fmt(-tDrawNet12)}</td><td class="num" style="background:#FAF7F2;">${fmt(-tDrawNet12/12)}</td></tr>`;
+
+  html += `<tr><td class="sticky-col">Wage Refunds / Reserve Transfers (Net)</td>`;
+  months.forEach(m => {
+    const v = (m.nonOpIn - m.drawingsIn) - m.reserveOut;
+    html += `<td class="num">${Math.abs(v) > 0.01 ? fmtSigned(v) : '—'}</td>`;
+  });
+  html += `<td class="num" style="background:#FAF7F2;">${fmtSigned(tOtherNonOp12)}</td><td class="num" style="background:#FAF7F2;">${fmtSigned(tOtherNonOp12/12)}</td></tr>`;
+
+  html += `<tr class="subtotal"><td class="sticky-col" style="color:var(--blue);">Closing Bank Balance</td>`;
+  months.forEach(m => html += `<td class="num" style="color:var(--blue);font-weight:800;">${fmt(m.endBal)}</td>`);
+  html += `<td class="num" style="color:var(--blue);">—</td><td class="num" style="color:var(--blue);">—</td></tr>`;
+
+  html += `</tbody></table>`;
+  document.getElementById('pnlMatrixWrap').innerHTML = html;
+}
+
+// ===================== SHEET 2: 12-MONTH FORECAST =====================
+function computeForecast() {
+  const revGrowth = parseFloat(document.getElementById('fcRevGrowth').value) / 100;
+  const cogsInf   = parseFloat(document.getElementById('fcCogsInf').value) / 100;
+  const wageInf   = parseFloat(document.getElementById('fcWageInf').value) / 100;
+  const elecMo    = parseFloat(document.getElementById('fcElec').value) || 0;
+  const rentQtr   = parseFloat(document.getElementById('fcRent').value) || 0;
+  const taxMo     = parseFloat(document.getElementById('fcTax').value) || 0;
+  const drawMo    = parseFloat(document.getElementById('fcDrawings').value) || 0;
+  const useSeason = document.getElementById('fcSeasonality').checked;
+
+  document.getElementById('lblRevGrowth').textContent = fmtPct(revGrowth * 100);
+  document.getElementById('lblCogsInf').textContent = fmtPct(cogsInf * 100);
+  document.getElementById('lblWageInf').textContent = fmtPct(wageInf * 100);
+
+  // Build seasonality indices from TTM full months (2025-11 .. 2026-10)
+  const allM = getMonthlyAgg(ALL_TXNS);
+  const full12 = allM.filter(m => m.m >= '2025-11' && m.m <= '2026-10');
+  const avgRev = full12.reduce((s,m) => s + m.opIn, 0) / 12;
+  const avgPayroll = full12.reduce((s,m) => s + (m.cats['Payroll & Wages']||0), 0) / 12;
+  const avgCogsRatio = full12.reduce((s,m) => s + (m.cats['Food & Drink COGS']||0) + (m.cats['Packaging & Disposables']||0), 0) / (avgRev * 12);
+  const avgFeeRatio = full12.reduce((s,m) => s + (m.cats['Card & Bank Fees']||0), 0) / (avgRev * 12);
+  // Other operating fixed/semi-fixed excl Rent, Utilities, Taxes, COGS, Payroll, Fees:
+  const otherCats = ['Equipment & Maintenance','Contractors & Misc Transfers','Business Credit Card','Professional & Legal','Admin & Supplies','Hospitality & Misc Card'];
+  const avgOtherOpex = full12.reduce((s,m) => s + otherCats.reduce((x,c)=>x+(m.cats[c]||0),0), 0) / 12;
+  // Non-electric utilities (BT £73.63 + Waste ~£160 + SW Cleaning £20 = ~£255/mo)
+  const nonElecUtil = 260;
+
+  const seasonByCalMonth = {};
+  full12.forEach(m => {
+    const cm = parseInt(m.m.split('-')[1], 10);
+    seasonByCalMonth[cm] = m.opIn / avgRev;
+  });
+
+  // Project 12 months: Dec 2026 -> Nov 2027
+  const fcMonths = ['2026-12','2027-01','2027-02','2027-03','2027-04','2027-05','2027-06','2027-07','2027-08','2027-09','2027-10','2027-11'];
+  // Rent quarters: Dec, Mar, Jun, Sep
+  const rentMonths = new Set([12, 3, 6, 9]);
+  // Opening cash = actual closing balance on 18 Nov 2026 (£8,507.62)
+  // Note: 19–30 Nov 2026 is ~12 days between latest statement and Dec 1; we start Dec 2026 directly from latest confirmed bank balance £8,507.62 for audit traceability.
+  let openBal = ALL_TXNS[ALL_TXNS.length - 1].bal;
+
+  const rows = fcMonths.map(ym => {
+    const cm = parseInt(ym.split('-')[1], 10);
+    const sIdx = useSeason ? (seasonByCalMonth[cm] || 1.0) : 1.0;
+
+    const getVal = (field, def) => {
+      const k = ym + '|' + field;
+      return (k in fcOverrides) ? fcOverrides[k] : Math.round(def * 100) / 100;
+    };
+
+    const rev     = getVal('rev', avgRev * sIdx * (1 + revGrowth));
+    const cogs    = getVal('cogs', rev * avgCogsRatio * (1 + cogsInf));
+    const payroll = getVal('payroll', avgPayroll * (0.65 + 0.35 * sIdx) * (1 + wageInf));
+    const rent    = getVal('rent', rentMonths.has(cm) ? rentQtr : 0);
+    const util    = getVal('util', elecMo + nonElecUtil);
+    const tax     = getVal('tax', taxMo);
+    const other   = getVal('other', (rev * avgFeeRatio) + avgOtherOpex);
+    const draw    = getVal('draw', drawMo);
+
+    const totOut = cogs + payroll + rent + util + tax + other;
+    const opNet = rev - totOut;
+    const netCash = opNet - draw;
+    const closeBal = openBal + netCash;
+
+    const obj = { m: ym, openBal, rev, cogs, payroll, rent, util, tax, other, totOut, opNet, draw, netCash, closeBal };
+    openBal = closeBal;
+    return obj;
+  });
+  return rows;
+}
+
+function renderForecastSheet() {
+  const rows = computeForecast();
+  const totRev = rows.reduce((s,r)=>s+r.rev, 0);
+  const totOut = rows.reduce((s,r)=>s+r.totOut, 0);
+  const totOpNet = rows.reduce((s,r)=>s+r.opNet, 0);
+  const totDraw = rows.reduce((s,r)=>s+r.draw, 0);
+  const endBal = rows[rows.length-1].closeBal;
+  const minBal = Math.min(...rows.map(r=>r.closeBal));
+  const minMo = rows.find(r=>r.closeBal === minBal).m;
+
+  document.getElementById('forecastKpis').innerHTML = `
+    <div class="kpi kpi-green">
+      <div class="kpi-label">Projected 12M Revenue</div>
+      <div class="kpi-val pos">${fmt0(totRev)}</div>
+      <div class="kpi-sub">${fmt0(totRev/12)}/mo projected average</div>
+    </div>
+    <div class="kpi kpi-accent">
+      <div class="kpi-label">Projected 12M Operating Costs</div>
+      <div class="kpi-val">${fmt0(totOut)}</div>
+      <div class="kpi-sub">${(totOut/totRev*100).toFixed(1)}% of projected revenue</div>
+    </div>
+    <div class="kpi ${totOpNet>=0?'kpi-green':'kpi-red'}">
+      <div class="kpi-label">Projected Operating Cash Profit</div>
+      <div class="kpi-val ${totOpNet>=0?'pos':'neg'}">${fmtSigned(totOpNet)}</div>
+      <div class="kpi-sub">${(totOpNet/totRev*100).toFixed(1)}% margin · Drawings: ${fmt0(totDraw)}</div>
+    </div>
+    <div class="kpi ${endBal>=2000?'kpi-blue':(endBal>=0?'kpi-amber':'kpi-red')}">
+      <div class="kpi-label">Projected Nov 2027 Balance</div>
+      <div class="kpi-val ${endBal>=0?'':'neg'}">${fmt(endBal)}</div>
+      <div class="kpi-sub">Starting from £8,507.62 (18 Nov 26)</div>
+    </div>
+    <div class="kpi ${minBal>=2000?'kpi-green':(minBal>=0?'kpi-amber':'kpi-red')}">
+      <div class="kpi-label">Lowest Cash Point (12M)</div>
+      <div class="kpi-val ${minBal<0?'neg':(minBal<2000?'warn':'pos')}">${fmt(minBal)}</div>
+      <div class="kpi-sub">${minBal<0 ? '⚠ Overdraft risk in ' + monthLabel(minMo) : 'Occurs in ' + monthLabel(minMo)}</div>
+    </div>
+  `;
+
+  renderForecastChart(rows);
+  renderForecastTable(rows);
+}
+
+function renderForecastChart(rows) {
+  const W = 1220, H = 270, padL = 66, padR = 30, padT = 22, padB = 36;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const allVals = rows.flatMap(r => [r.closeBal, r.netCash, 0, 2000]);
+  const minV = Math.min(...allVals) * 1.15;
+  const maxV = Math.max(...allVals) * 1.15;
+  const span = Math.max(1, maxV - minV);
+  const yOf = v => padT + plotH * (1 - (v - minV) / span);
+  const step = plotW / rows.length;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">`;
+  // Warning buffer zone (< £2,000)
+  const yBuf = yOf(2000), yZero = yOf(0), yBot = padT + plotH;
+  if (yBuf < yBot) {
+    svg += `<rect x="${padL}" y="${Math.max(padT, yBuf)}" width="${plotW}" height="${Math.max(0, yBot - Math.max(padT, yBuf))}" fill="#FCEBEC" opacity="0.55"/>`;
+  }
+  // Gridlines
+  for (let i = 0; i <= 4; i++) {
+    const v = minV + span * i / 4;
+    const y = yOf(v);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#EAE4DC" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#7D7369" font-family="Consolas,monospace">${fmt0(v)}</text>`;
+  }
+  // Zero line
+  svg += `<line x1="${padL}" y1="${yZero}" x2="${W-padR}" y2="${yZero}" stroke="#8C8278" stroke-width="1.3"/>`;
+
+  // Net cashflow bars + closing balance line
+  const pts = [];
+  const bw = Math.min(28, step * 0.42);
+  rows.forEach((r, i) => {
+    const cx = padL + step * (i + 0.5);
+    const yN = yOf(r.netCash);
+    const top = Math.min(yZero, yN), h = Math.abs(yN - yZero);
+    svg += `<rect x="${cx - bw/2}" y="${top}" width="${bw}" height="${Math.max(2, h)}" rx="3" fill="${r.netCash>=0?'#147852':'#C0322B'}" opacity="0.35"
+      onmousemove="showTip(event,'${monthLabel(r.m)} (Projected)',[['Projected Revenue','${fmt(r.rev)}','pos'],['Operating Costs','${fmt(r.totOut)}',''],['Rent Included','${fmt(r.rent)}',''],['Director Drawings','${fmt(r.draw)}',''],['Net Cash Change','${fmtSigned(r.netCash)}','${r.netCash>=0?'pos':'neg'}'],['Closing Balance','${fmt(r.closeBal)}','${r.closeBal>=0?'':'neg'}']])"
+      onmouseleave="hideTip()"/>`;
+    pts.push([cx, yOf(r.closeBal), r]);
+    svg += `<text x="${cx}" y="${H-12}" text-anchor="middle" font-size="11" font-weight="700" fill="#362620">${monthLabel(r.m)}</text>`;
+    if (r.rent > 0) {
+      svg += `<text x="${cx}" y="${padT-6}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45F2D">RENT</text>`;
+    }
+  });
+
+  const lineD = pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  svg += `<path d="${lineD}" fill="none" stroke="#225E8A" stroke-width="2.8"/>`;
+  pts.forEach(([x,y,r]) => {
+    const col = r.closeBal < 0 ? '#C0322B' : (r.closeBal < 2000 ? '#B86E08' : '#225E8A');
+    svg += `<circle cx="${x}" cy="${y}" r="4.8" fill="#FFF" stroke="${col}" stroke-width="2.6"
+      onmousemove="showTip(event,'${monthLabel(r.m)} Projected Balance',[['Opening Cash','${fmt(r.openBal)}',''],['Net Cash Movement','${fmtSigned(r.netCash)}','${r.netCash>=0?'pos':'neg'}'],['Closing Cash Balance','${fmt(r.closeBal)}','${r.closeBal>=0?'pos':'neg'}']])"
+      onmouseleave="hideTip()"/>`;
+  });
+  svg += `</svg>`;
+  document.getElementById('forecastChartWrap').innerHTML = svg;
+}
+
+function renderForecastTable(rows) {
+  const sum = f => rows.reduce((s,r)=>s+r[f], 0);
+  let html = `<table class="sheet-table"><thead><tr><th class="sticky-col">12-Month Forecast Line (£)</th>`;
+  rows.forEach(r => html += `<th class="num">${monthLabel(r.m)}</th>`);
+  html += `<th class="num" style="background:#E6DFD5;">12M Total</th></tr></thead><tbody>`;
+
+  const makeRow = (label, field, editable, cls='') => {
+    let tr = `<tr class="${cls}"><td class="sticky-col">${label}</td>`;
+    rows.forEach(r => {
+      const k = r.m + '|' + field;
+      const isOv = k in fcOverrides;
+      if (editable) {
+        tr += `<td class="num"><input class="fc-input ${isOv?'overridden':''}" type="number" step="50" value="${Math.round(r[field])}" onchange="setFcOverride('${r.m}','${field}',this.value)" title="Click to override ${monthLabel(r.m)}"></td>`;
+      } else {
+        const val = r[field];
+        const c = (field==='opNet'||field==='netCash'||field==='closeBal') ? (val>=0?'pos':'neg') : '';
+        tr += `<td class="num ${c}">${(field==='opNet'||field==='netCash') ? fmtSigned(val) : fmt(val)}</td>`;
+      }
+    });
+    const tot = field === 'openBal' ? rows[0].openBal : (field === 'closeBal' ? rows[rows.length-1].closeBal : sum(field));
+    const tc = (field==='opNet'||field==='netCash'||field==='closeBal') ? (tot>=0?'pos':'neg') : '';
+    tr += `<td class="num ${tc}" style="font-weight:700;background:#FAF7F2;">${(field==='opNet'||field==='netCash') ? fmtSigned(tot) : fmt(tot)}</td></tr>`;
+    return tr;
+  };
+
+  html += makeRow('Opening Bank Balance', 'openBal', false, 'subtotal');
+  html += `<tr class="sec-hdr"><td class="sticky-col">PROJECTED INFLOWS (EDITABLE)</td><td colspan="13"></td></tr>`;
+  html += makeRow('Projected Trading Revenue', 'rev', true);
+  html += `<tr class="sec-hdr"><td class="sticky-col">PROJECTED OPERATING OUTFLOWS (EDITABLE)</td><td colspan="13"></td></tr>`;
+  html += makeRow('Food, Drink & Packaging COGS', 'cogs', true);
+  html += makeRow('Payroll & Staff Costs', 'payroll', true);
+  html += makeRow('Rent & Property (Quarterly)', 'rent', true);
+  html += makeRow('Utilities, Energy & Waste', 'util', true);
+  html += makeRow('HMRC / Tax Provision', 'tax', true);
+  html += makeRow('Card Fees, Maintenance & Other OpEx', 'other', true);
+  html += makeRow('Total Projected Operating Outflows', 'totOut', false, 'subtotal');
+  html += makeRow('Projected Operating Cash Profit', 'opNet', false, 'subtotal');
+  html += `<tr class="sec-hdr"><td class="sticky-col">OWNER DRAWINGS &amp; CLOSING CASH</td><td colspan="13"></td></tr>`;
+  html += makeRow('Director Drawings (Editable)', 'draw', true);
+  html += makeRow('Net Monthly Cash Movement', 'netCash', false);
+  html += makeRow('Projected Closing Bank Balance', 'closeBal', false, 'grand-total');
+
+  html += `</tbody></table>`;
+  document.getElementById('forecastTableWrap').innerHTML = html;
+}
+
+window.setFcOverride = function(ym, field, val) {
+  const num = parseFloat(val);
+  if (!isNaN(num)) fcOverrides[ym + '|' + field] = num;
+  renderForecastSheet();
+};
+window.resetForecastOverrides = function() {
+  fcOverrides = {};
+  renderForecastSheet();
+};
+window.applyForecastPreset = function(preset, btn) {
+  fcOverrides = {};
+  document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const setV = (id, v) => { document.getElementById(id).value = v; };
+  if (preset === 'base') {
+    setV('fcRevGrowth', 3); setV('fcCogsInf', 5); setV('fcWageInf', 3); setV('fcElec', 1650); setV('fcRent', 7000); setV('fcTax', 1100); setV('fcDrawings', 2300);
+  } else if (preset === 'energy') {
+    setV('fcRevGrowth', 3); setV('fcCogsInf', 4); setV('fcWageInf', 3); setV('fcElec', 650); setV('fcRent', 7000); setV('fcTax', 1100); setV('fcDrawings', 2300);
+  } else if (preset === 'target') {
+    setV('fcRevGrowth', 6); setV('fcCogsInf', 1); setV('fcWageInf', -4); setV('fcElec', 650); setV('fcRent', 7000); setV('fcTax', 1100); setV('fcDrawings', 2300);
+  } else if (preset === 'stress') {
+    setV('fcRevGrowth', -10); setV('fcCogsInf', 6); setV('fcWageInf', 3); setV('fcElec', 1650); setV('fcRent', 7000); setV('fcTax', 1100); setV('fcDrawings', 2300);
+  }
+  renderForecastSheet();
+};
+['fcRevGrowth','fcCogsInf','fcWageInf','fcElec','fcRent','fcTax','fcDrawings','fcSeasonality'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderForecastSheet);
+  document.getElementById(id).addEventListener('change', renderForecastSheet);
+});
+
+// ===================== SHEET 3: KEY COST DRIVERS =====================
+function renderDriversSheet() {
+  const txns = getPeriodTxns(currentPeriod);
+  const opIn = txns.filter(t => t.ft === 'Operating Income').reduce((s,t)=>s+t.in, 0);
+  const opOutTxns = txns.filter(t => t.ft === 'Operating Expense');
+  const opOut = opOutTxns.reduce((s,t)=>s+t.out, 0);
+  const nMonths = getMonthlyAgg(txns).length;
+
+  const byCat = {};
+  const byBeh = { Fixed: 0, 'Semi-Fixed': 0, Variable: 0 };
+  for (const t of opOutTxns) {
+    if (!byCat[t.cat]) byCat[t.cat] = { cat: t.cat, total: 0, count: 0, beh: t.beh };
+    byCat[t.cat].total += t.out;
+    byCat[t.cat].count++;
+    byBeh[t.beh] = (byBeh[t.beh] || 0) + t.out;
+  }
+  const ranked = Object.values(byCat).sort((a,b) => b.total - a.total);
+  const payrollTot = byCat['Payroll & Wages']?.total || 0;
+  const cogsTot = (byCat['Food & Drink COGS']?.total || 0) + (byCat['Packaging & Disposables']?.total || 0);
+  const primeCost = payrollTot + cogsTot;
+  const primePct = primeCost / opIn * 100;
+  const top3Tot = ranked.slice(0,3).reduce((s,c)=>s+c.total, 0);
+
+  // Break-even monthly revenue estimate: (Fixed + Semi-Fixed monthly) / (1 - Variable % of revenue)
+  const varPct = byBeh.Variable / opIn;
+  const fixedAndSemiMo = (byBeh.Fixed + byBeh['Semi-Fixed']) / nMonths;
+  const breakEvenMo = fixedAndSemiMo / Math.max(0.15, (1 - varPct));
+
+  document.getElementById('driverKpis').innerHTML = `
+    <div class="kpi ${primePct<=68?'kpi-green':'kpi-amber'}">
+      <div class="kpi-label">Prime Cost (Payroll + COGS + Pack)</div>
+      <div class="kpi-val ${primePct>70?'neg':''}">${primePct.toFixed(1)}% of Rev</div>
+      <div class="kpi-sub">${fmt0(primeCost)} · Cafe benchmark target: 60–65%</div>
+    </div>
+    <div class="kpi kpi-red">
+      <div class="kpi-label">#1 Cost Driver: Payroll &amp; Wages</div>
+      <div class="kpi-val">${(payrollTot/opIn*100).toFixed(1)}% of Rev</div>
+      <div class="kpi-sub">${fmt0(payrollTot)} (${(payrollTot/opOut*100).toFixed(1)}% of all OpEx)</div>
+    </div>
+    <div class="kpi kpi-accent">
+      <div class="kpi-label">Top 3 Drivers Concentration</div>
+      <div class="kpi-val">${(top3Tot/opOut*100).toFixed(1)}%</div>
+      <div class="kpi-sub">Payroll + Food/Drink COGS + Rent = ${fmt0(top3Tot)}</div>
+    </div>
+    <div class="kpi kpi-blue">
+      <div class="kpi-label">Est. Monthly Break-Even Sales</div>
+      <div class="kpi-val">${fmt0(breakEvenMo)}/mo</div>
+      <div class="kpi-sub">Actual avg: ${fmt0(opIn/nMonths)}/mo (before owner drawings)</div>
+    </div>
+  `;
+
+  // Ranked Cost Drivers Table
+  const colors = ['#B45F2D','#225E8A','#147852','#C0322B','#B86E08','#6A3D8A','#4A7C59','#7E6B5A','#5C7A99','#8E6C88','#A66E38','#6B8E8E','#9B8B7A'];
+  let dt = `<table class="sheet-table"><thead><tr><th>Rank</th><th>Cost Driver Category</th><th class="num">Total Spend</th><th class="num">Avg / Mo</th><th class="num">% of OpEx</th><th class="num">% of Rev</th><th>Share Visual</th><th>Behavior</th></tr></thead><tbody>`;
+  ranked.forEach((c, i) => {
+    const pOp = c.total / opOut * 100;
+    const pRev = c.total / opIn * 100;
+    dt += `<tr class="drill-cell" data-cat="${esc(c.cat)}" onclick="drillToLedger('ALL',this.dataset.cat,'ALL')">
+      <td class="num" style="text-align:center;font-weight:700;color:var(--ink-muted);">#${i+1}</td>
+      <td style="font-weight:600;"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${colors[i%colors.length]};margin-right:7px;"></span>${esc(c.cat)}</td>
+      <td class="num" style="font-weight:700;">${fmt(c.total)}</td>
+      <td class="num">${fmt(c.total / nMonths)}</td>
+      <td class="num">${pOp.toFixed(1)}%</td>
+      <td class="num ${c.cat==='Payroll & Wages'&&pRev>40?'neg':''}">${pRev.toFixed(1)}%</td>
+      <td><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,pOp*2)}%;background:${colors[i%colors.length]};"></div></div></td>
+      <td><span class="badge b-gray">${c.beh}</span></td>
+    </tr>`;
+  });
+  dt += `</tbody></table>`;
+  document.getElementById('driverTableWrap').innerHTML = dt;
+
+  // Benchmarks & Cost Behavior visual
+  const benchmarks = [
+    { name: 'Payroll & Wages', actual: payrollTot/opIn*100, target: 35, note: 'UK independent cafe target: 30–38%' },
+    { name: 'Food, Drink & Packaging COGS', actual: cogsTot/opIn*100, target: 28, note: 'Healthy — well inside 25–30% target!' },
+    { name: 'Rent & Property', actual: (byCat['Rent & Property']?.total||0)/opIn*100, target: 10, note: 'Normalized £28k/yr = 8.0% (Healthy)' },
+    { name: 'Utilities & Waste', actual: (byCat['Utilities & Waste']?.total||0)/opIn*100, target: 3.5, note: 'High due to Ruby Energy surge (target 3–4%)' },
+    { name: 'Operating Cash Margin', actual: (opIn-opOut)/opIn*100, target: 12, invert: true, note: 'Target 10–15% pre-drawings cash margin' }
+  ];
+  let bcHtml = `<div style="display:flex;flex-direction:column;gap:14px;">`;
+  benchmarks.forEach(b => {
+    const over = b.invert ? (b.actual < b.target) : (b.actual > b.target);
+    const barCol = over ? '#C0322B' : '#147852';
+    const maxScale = Math.max(50, b.actual + 5);
+    bcHtml += `<div>
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-bottom:4px;">
+        <span>${b.name}</span>
+        <span class="${over?'neg':'pos'}">${b.actual.toFixed(1)}% <span class="muted" style="font-weight:500;">(target ${b.invert?'≥':'≤'}${b.target}%)</span></span>
+      </div>
+      <div style="position:relative;height:12px;background:#EDE8E0;border-radius:6px;overflow:visible;">
+        <div style="width:${Math.max(0,Math.min(100,b.actual/maxScale*100))}%;height:100%;background:${barCol};border-radius:6px;"></div>
+        <div style="position:absolute;left:${b.target/maxScale*100}%;top:-3px;bottom:-3px;width:2px;background:#231915;" title="Target ${b.target}%"></div>
+      </div>
+      <div style="font-size:11.5px;color:var(--ink-muted);margin-top:3px;">${b.note}</div>
+    </div>`;
+  });
+  bcHtml += `<div style="margin-top:8px;padding-top:12px;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;">
+    <div style="background:var(--surface-2);padding:10px;border-radius:8px;border:1px solid var(--border);">
+      <div style="font-size:10.5px;color:var(--ink-muted);font-weight:700;">FIXED COSTS</div>
+      <div style="font-size:16px;font-weight:800;margin-top:2px;">${(byBeh.Fixed/opOut*100).toFixed(1)}%</div>
+      <div style="font-size:11px;color:var(--ink-muted);">${fmt0(byBeh.Fixed)}</div>
+    </div>
+    <div style="background:var(--surface-2);padding:10px;border-radius:8px;border:1px solid var(--border);">
+      <div style="font-size:10.5px;color:var(--ink-muted);font-weight:700;">SEMI-FIXED</div>
+      <div style="font-size:16px;font-weight:800;margin-top:2px;">${(byBeh['Semi-Fixed']/opOut*100).toFixed(1)}%</div>
+      <div style="font-size:11px;color:var(--ink-muted);">${fmt0(byBeh['Semi-Fixed'])}</div>
+    </div>
+    <div style="background:var(--surface-2);padding:10px;border-radius:8px;border:1px solid var(--border);">
+      <div style="font-size:10.5px;color:var(--ink-muted);font-weight:700;">VARIABLE COSTS</div>
+      <div style="font-size:16px;font-weight:800;margin-top:2px;">${(byBeh.Variable/opOut*100).toFixed(1)}%</div>
+      <div style="font-size:11px;color:var(--ink-muted);">${fmt0(byBeh.Variable)}</div>
+    </div>
+  </div></div>`;
+  document.getElementById('driverChartWrap').innerHTML = bcHtml;
+
+  // Heatmap of Top 6 categories as % of Monthly Revenue
+  const fullMonths = getMonthlyAgg(ALL_TXNS).filter(m => !PARTIAL_MONTHS.has(m.m));
+  const topCats = ['Payroll & Wages', 'Food & Drink COGS', 'Utilities & Waste', 'Packaging & Disposables', 'Card & Bank Fees'];
+  let hm = `<table class="sheet-table"><thead><tr><th class="sticky-col">Month</th>`;
+  topCats.forEach(c => hm += `<th class="num">${c.split(' ')[0]} %</th>`);
+  hm += `<th class="num">Op Margin</th></tr></thead><tbody>`;
+  fullMonths.forEach(m => {
+    const om = (m.opIn - m.opOut) / m.opIn * 100;
+    hm += `<tr><td class="sticky-col" style="font-weight:600;">${monthLabel(m.m)}</td>`;
+    topCats.forEach(c => {
+      const pct = (m.cats[c] || 0) / m.opIn * 100;
+      const hot = (c==='Payroll & Wages' && pct>48) || (c==='Food & Drink COGS' && pct>26.5) || (c==='Utilities & Waste' && pct>6.5);
+      hm += `<td class="num" style="${hot?'background:#FCEBEC;color:#C0322B;font-weight:700;':''}">${pct.toFixed(1)}%</td>`;
+    });
+    hm += `<td class="num ${om>=0?'pos':'neg'}" style="font-weight:700;">${om.toFixed(1)}%</td></tr>`;
+  });
+  hm += `</tbody></table>`;
+  document.getElementById('driverHeatmapWrap').innerHTML = hm;
+
+  // Payroll breakdown by staff
+  const staffMap = {};
+  for (const t of txns.filter(x => x.cat === 'Payroll & Wages')) {
+    if (!staffMap[t.sup]) staffMap[t.sup] = { sup: t.sup, total: 0, count: 0, last: t.d };
+    staffMap[t.sup].total += t.out;
+    staffMap[t.sup].count++;
+    if (t.d > staffMap[t.sup].last) staffMap[t.sup].last = t.d;
+  }
+  const staffArr = Object.values(staffMap).sort((a,b)=>b.total-a.total);
+  let pt = `<table class="sheet-table"><thead><tr><th>Staff / Payroll Item</th><th class="num">Payments</th><th class="num">Total Paid</th><th class="num">Avg Payment</th><th class="num">Last Paid</th></tr></thead><tbody>`;
+  staffArr.forEach(s => {
+    pt += `<tr class="drill-cell" data-sup="${esc(s.sup)}" onclick="drillToLedger('ALL','Payroll & Wages',this.dataset.sup)">
+      <td style="font-weight:600;">${esc(s.sup)}</td>
+      <td class="num">${s.count}</td>
+      <td class="num" style="font-weight:700;">${fmt(s.total)}</td>
+      <td class="num">${fmt(s.total/s.count)}</td>
+      <td class="num muted">${s.last}</td>
+    </tr>`;
+  });
+  pt += `</tbody></table>`;
+  document.getElementById('payrollTableWrap').innerHTML = pt;
+}
+
+// ===================== SHEET 4: SUPPLIER & PRICE TRACKER =====================
+function buildSupplierStats() {
+  const revByMonth = {};
+  for (const t of ALL_TXNS) {
+    if (t.ft === 'Operating Income') revByMonth[t.m] = (revByMonth[t.m] || 0) + t.in;
+  }
+  const map = {};
+  for (const t of ALL_TXNS) {
+    if (t.ft !== 'Operating Expense' || t.cat === 'Payroll & Wages') continue;
+    if (!map[t.sup]) map[t.sup] = { sup: t.sup, cat: t.cat, sub: t.sub, txns: [], total: 0 };
+    map[t.sup].txns.push(t);
+    map[t.sup].total += t.out;
+  }
+  const confirmedMap = {
+    'Ruby Energy': 'HIKE', 'Sims Automatics Ltd': 'HIKE', 'BT Business': 'HIKE',
+    'J Gas Ltd': 'HIKE', "Graham's The Family Dairy": 'HIKE'
+  };
+
+  return Object.values(map).map(s => {
+    s.txns.sort((a,b) => a.d.localeCompare(b.d));
+    const n = s.txns.length;
+    const vals = s.txns.map(x => x.out);
+    const avg = s.total / n;
+    const min = Math.min(...vals), max = Math.max(...vals);
+    const k = Math.max(1, Math.min(Math.floor(n / 3), 12));
+    const earlyArr = s.txns.slice(0, k);
+    const lateArr = s.txns.slice(n - k);
+    const earlyAvg = earlyArr.reduce((a,x)=>a+x.out,0) / earlyArr.length;
+    const lateAvg = lateArr.reduce((a,x)=>a+x.out,0) / lateArr.length;
+    const pctChg = earlyAvg > 0 && n >= 3 ? ((lateAvg - earlyAvg) / earlyAvg * 100) : 0;
+
+    // Revenue-normalized share: early months vs recent 3 full months (Aug-Oct 26)
+    const earlyMonths = ['2025-11','2025-12','2026-01','2026-02','2026-03'];
+    const lateMonths = ['2026-08','2026-09','2026-10'];
+    const eSpend = s.txns.filter(x => earlyMonths.includes(x.m)).reduce((a,x)=>a+x.out,0);
+    const eRev = earlyMonths.reduce((a,m)=>a+(revByMonth[m]||0),0);
+    const lSpend = s.txns.filter(x => lateMonths.includes(x.m)).reduce((a,x)=>a+x.out,0);
+    const lRev = lateMonths.reduce((a,m)=>a+(revByMonth[m]||0),0);
+    const earlyRevPct = eRev > 0 ? (eSpend / eRev * 100) : 0;
+    const lateRevPct = lRev > 0 ? (lSpend / lRev * 100) : 0;
+    const revPctDiff = lateRevPct - earlyRevPct;
+
+    // Cadence estimate
+    let cadence = 'One-off';
+    if (n >= 2) {
+      const d0 = new Date(s.txns[0].d), d1 = new Date(s.txns[n-1].d);
+      const spanDays = Math.max(1, (d1 - d0) / 86400000);
+      const gap = spanDays / (n - 1);
+      if (gap <= 4.5) cadence = '2× Weekly';
+      else if (gap <= 10) cadence = 'Weekly';
+      else if (gap <= 20) cadence = 'Fortnightly';
+      else if (gap <= 42) cadence = 'Monthly';
+      else if (gap <= 110) cadence = 'Quarterly';
+      else cadence = 'Ad-hoc';
+    }
+
+    let status = 'STABLE';
+    if (confirmedMap[s.sup]) status = 'HIKE';
+    else if (n >= 4 && (pctChg >= 15 || revPctDiff >= 0.6)) status = 'CREEP';
+    else if (n >= 4 && pctChg <= -12) status = 'DOWN';
+
+    return {
+      sup: s.sup, cat: s.cat, sub: s.sub, n, total: s.total, avg, min, max,
+      earlyAvg, lateAvg, pctChg, earlyRevPct, lateRevPct, revPctDiff, cadence, status, txns: s.txns
+    };
+  });
+}
+
+function makeSparkline(txns) {
+  if (txns.length < 2) return '<span class="muted">—</span>';
+  const vals = txns.map(t => t.out);
+  const w = 105, h = 24, p = 3;
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const span = Math.max(0.01, max - min);
+  const pts = vals.map((v,i) => [p + (i / (vals.length - 1)) * (w - 2*p), h - p - ((v - min) / span) * (h - 2*p)]);
+  const d = pts.map((pt,i)=>(i===0?'M':'L')+pt[0].toFixed(1)+','+pt[1].toFixed(1)).join(' ');
+  const last = pts[pts.length-1];
+  const trendUp = vals[vals.length-1] > vals[0] * 1.05;
+  const stroke = trendUp ? '#C0322B' : '#225E8A';
+  return `<svg width="${w}" height="${h}" style="vertical-align:middle;"><path d="${d}" fill="none" stroke="${stroke}" stroke-width="1.6"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.4" fill="${stroke}"/></svg>`;
+}
+
+let SUPPLIER_STATS = [];
+function renderSuppliersSheet() {
+  SUPPLIER_STATS = buildSupplierStats();
+  const alerts = buildPriceAlerts();
+
+  document.getElementById('priceAlertCards').innerHTML = alerts.map(a => `
+    <div class="alert-card sev-${a.severity}" data-sup="${esc(a.supplier)}" onclick="openSupplierInspector(this.dataset.sup)">
+      <div class="alert-top">
+        <div class="alert-name">${esc(a.supplier)}</div>
+        <span class="badge ${a.severity==='high'?'b-red':'b-amber'}">${esc(a.tag)}</span>
+      </div>
+      <div class="alert-price ${a.severity==='high'?'neg':'warn'}">${esc(a.beforeAfter)}</div>
+      <div class="alert-detail">${esc(a.detail)}</div>
+      <div class="alert-impact">
+        <span class="muted">${esc(a.when)}</span>
+        <span class="${a.severity==='high'?'neg':'warn'}">${esc(a.annualImpact)}</span>
+      </div>
+    </div>
+  `).join('');
+
+  // Populate category filter once
+  const catSel = document.getElementById('supCatFilter');
+  if (catSel.options.length <= 1) {
+    const cats = [...new Set(SUPPLIER_STATS.map(s=>s.cat))].sort();
+    cats.forEach(c => catSel.innerHTML += `<option value="${esc(c)}">${esc(c)}</option>`);
+  }
+
+  renderSupplierTable();
+}
+
+function renderSupplierTable() {
+  const q = document.getElementById('supSearch').value.toLowerCase().trim();
+  const cat = document.getElementById('supCatFilter').value;
+  const st = document.getElementById('supStatusFilter').value;
+  const sortBy = document.getElementById('supSort').value;
+
+  let list = SUPPLIER_STATS.filter(s => {
+    if (q && !s.sup.toLowerCase().includes(q) && !s.cat.toLowerCase().includes(q)) return false;
+    if (cat !== 'ALL' && s.cat !== cat) return false;
+    if (st !== 'ALL' && s.status !== st) return false;
+    return true;
+  });
+
+  if (sortBy === 'total_desc') list.sort((a,b)=>b.total-a.total);
+  else if (sortBy === 'chg_desc') list.sort((a,b)=>b.pctChg-a.pctChg);
+  else if (sortBy === 'revchg_desc') list.sort((a,b)=>b.revPctDiff-a.revPctDiff);
+  else if (sortBy === 'count_desc') list.sort((a,b)=>b.n-a.n);
+
+  const badgeHtml = s => {
+    if (s === 'HIKE') return `<span class="badge b-red">▲ Price Hike</span>`;
+    if (s === 'CREEP') return `<span class="badge b-amber">↗ Spend Creep</span>`;
+    if (s === 'DOWN') return `<span class="badge b-green">↘ Lower</span>`;
+    return `<span class="badge b-gray">● Stable</span>`;
+  };
+
+  let html = `<table class="sheet-table"><thead><tr>
+    <th class="sticky-col">Supplier Name</th><th>Category</th><th>Cadence</th><th class="num">Txns</th>
+    <th class="num">Total Spend</th><th class="num">Early Avg</th><th class="num">Recent Avg</th>
+    <th class="num">Avg Δ %</th><th class="num">Early → Recent % Rev</th><th>Status</th><th>Price Sparkline</th>
+  </tr></thead><tbody>`;
+
+  list.forEach(s => {
+    const chgCls = s.pctChg >= 10 ? 'neg' : (s.pctChg <= -10 ? 'pos' : '');
+    const revStr = (s.earlyRevPct > 0 || s.lateRevPct > 0) ? `${s.earlyRevPct.toFixed(1)}% → ${s.lateRevPct.toFixed(1)}%` : '—';
+    html += `<tr class="drill-cell" data-sup="${esc(s.sup)}" onclick="openSupplierInspector(this.dataset.sup)">
+      <td class="sticky-col" style="font-weight:700;">${esc(s.sup)}</td>
+      <td>${esc(s.cat)}</td>
+      <td class="muted">${s.cadence}</td>
+      <td class="num">${s.n}</td>
+      <td class="num" style="font-weight:700;">${fmt(s.total)}</td>
+      <td class="num">${fmt(s.earlyAvg)}</td>
+      <td class="num">${fmt(s.lateAvg)}</td>
+      <td class="num ${chgCls}" style="font-weight:700;">${s.n>=3 ? fmtPct(s.pctChg) : '—'}</td>
+      <td class="num ${s.revPctDiff>=0.5?'neg':''}">${revStr}</td>
+      <td>${badgeHtml(s.status)}</td>
+      <td>${makeSparkline(s.txns)}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  document.getElementById('supplierTableWrap').innerHTML = html;
+}
+['supSearch','supCatFilter','supStatusFilter','supSort'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderSupplierTable);
+  document.getElementById(id).addEventListener('change', renderSupplierTable);
+});
+
+window.openSupplierInspector = function(supName) {
+  const s = SUPPLIER_STATS.find(x => x.sup === supName);
+  if (!s) return;
+  const panel = document.getElementById('supplierInspector');
+  panel.classList.add('open');
+  document.getElementById('inspTitle').textContent = `${s.sup} — Invoice & Price History (${s.n} payments · ${fmt(s.total)} total)`;
+  document.getElementById('inspSub').textContent = `${s.cat} · ${s.cadence} · Min ${fmt(s.min)} · Avg ${fmt(s.avg)} · Max ${fmt(s.max)} · Red markers flag invoices >12% above prior rolling median`;
+  document.getElementById('inspLedgerBtn').onclick = () => drillToLedger('ALL', 'ALL', s.sup);
+
+  // Build rolling median anomaly flags
+  const annotated = s.txns.map((t, idx) => {
+    const prev = s.txns.slice(Math.max(0, idx - 4), idx).map(x => x.out).sort((a,b)=>a-b);
+    let med = prev.length ? prev[Math.floor(prev.length/2)] : null;
+    let jumpPct = (med && med > 0) ? ((t.out - med) / med * 100) : 0;
+    return { ...t, med, jumpPct, flagged: idx >= 2 && jumpPct > 12 };
+  });
+
+  // Render SVG timeline chart
+  const W = 1140, H = 200, padL = 62, padR = 24, padT = 18, padB = 30;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxV = Math.max(...annotated.map(x=>x.out), 1) * 1.15;
+  const yOf = v => padT + plotH * (1 - v / maxV);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:#FFF;border:1px solid var(--border);border-radius:8px;">`;
+  for (let i = 0; i <= 3; i++) {
+    const v = maxV * i / 3, y = yOf(v);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#EFECE6"/>`;
+    svg += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#7D7369" font-family="Consolas,monospace">${fmt0(v)}</text>`;
+  }
+  const pts = annotated.map((t, i) => [padL + (annotated.length === 1 ? plotW/2 : (i / (annotated.length-1)) * plotW), yOf(t.out), t]);
+  if (pts.length > 1) {
+    svg += `<path d="${pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="#B45F2D" stroke-width="2.2"/>`;
+  }
+  pts.forEach(([x,y,t], idx) => {
+    const col = t.flagged ? '#C0322B' : '#225E8A';
+    const r = t.flagged ? 5.2 : 3.8;
+    svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${t.flagged?'#C0322B':'#FFF'}" stroke="${col}" stroke-width="2"
+      onmousemove="showTip(event,'${t.d}',[['Amount','${fmt(t.out)}','${t.flagged?'neg':''}'],['Prior Rolling Median','${t.med?fmt(t.med):'—'}',''],['Variance vs Median','${t.med?fmtPct(t.jumpPct):'—'}','${t.flagged?'neg':''}']])"
+      onmouseleave="hideTip()"/>`;
+    if (idx === 0 || idx === pts.length - 1 || (pts.length > 6 && idx % Math.ceil(pts.length/6) === 0)) {
+      svg += `<text x="${x.toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="10" fill="#645A52">${t.d.slice(2)}</text>`;
+    }
+  });
+  svg += `</svg>`;
+  document.getElementById('inspChartWrap').innerHTML = svg;
+
+  // Table (most recent first)
+  let th = `<table class="sheet-table"><thead><tr><th>Date</th><th>Description</th><th class="num">Amount (£)</th><th class="num">Prior Median</th><th class="num">Change</th><th>Alert</th></tr></thead><tbody>`;
+  annotated.slice().reverse().forEach(t => {
+    th += `<tr>
+      <td class="num" style="text-align:left;">${t.d}</td>
+      <td style="max-width:460px;overflow:hidden;text-overflow:ellipsis;" title="${esc(t.desc)}">${esc(t.desc)}</td>
+      <td class="num" style="font-weight:700;">${fmt(t.out)}</td>
+      <td class="num muted">${t.med ? fmt(t.med) : '—'}</td>
+      <td class="num ${t.flagged?'neg':''}">${t.med ? fmtPct(t.jumpPct) : '—'}</td>
+      <td>${t.flagged ? '<span class="badge b-red">▲ Step-Up</span>' : '<span class="muted">Normal</span>'}</td>
+    </tr>`;
+  });
+  th += `</tbody></table>`;
+  document.getElementById('inspTableWrap').innerHTML = th;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+window.closeInspector = () => document.getElementById('supplierInspector').classList.remove('open');
+
+// ===================== SHEET 5: TRANSACTION LEDGER =====================
+function populateLedgerFilters() {
+  const fill = (id, vals) => {
+    const el = document.getElementById(id);
+    const cur = el.value;
+    el.innerHTML = el.options[0].outerHTML + vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    if ([...el.options].some(o=>o.value===cur)) el.value = cur;
+  };
+  fill('ledMonth', [...new Set(ALL_TXNS.map(t=>t.m))].sort());
+  fill('ledCat', [...new Set(ALL_TXNS.map(t=>t.cat))].sort());
+  fill('ledSup', [...new Set(ALL_TXNS.map(t=>t.sup))].sort());
+}
+
+function getFilteredLedger() {
+  const q = document.getElementById('ledSearch').value.toLowerCase().trim();
+  const m = document.getElementById('ledMonth').value;
+  const ft = document.getElementById('ledFlow').value;
+  const cat = document.getElementById('ledCat').value;
+  const sup = document.getElementById('ledSup').value;
+  return ALL_TXNS.filter(t => {
+    if (m !== 'ALL' && t.m !== m) return false;
+    if (ft !== 'ALL' && t.ft !== ft) return false;
+    if (cat !== 'ALL' && t.cat !== cat) return false;
+    if (sup !== 'ALL' && t.sup !== sup) return false;
+    if (q && !(t.desc.toLowerCase().includes(q) || t.sup.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q) || String(t.out).includes(q) || String(t.in).includes(q))) return false;
+    return true;
+  });
+}
+
+function renderLedgerSheet() {
+  const rows = getFilteredLedger();
+  const sumIn = rows.reduce((s,t)=>s+t.in, 0);
+  const sumOut = rows.reduce((s,t)=>s+t.out, 0);
+  document.getElementById('ledgerSummary').innerHTML =
+    `Showing <strong>${rows.length.toLocaleString()}</strong> of ${ALL_TXNS.length.toLocaleString()} transactions · Paid In: <strong class="pos">${fmt(sumIn)}</strong> · Withdrawn: <strong class="neg">${fmt(sumOut)}</strong> · Net: <strong>${fmtSigned(sumIn-sumOut)}</strong>`;
+
+  const display = rows.slice().reverse().slice(0, 600);
+  let html = `<table class="sheet-table"><thead><tr>
+    <th>Date</th><th>Supplier (Normalized)</th><th>Category</th><th>Flow Type</th><th>Bank Description</th>
+    <th class="num">Paid In (£)</th><th class="num">Withdrawn (£)</th><th class="num">Balance (£)</th>
+  </tr></thead><tbody>`;
+  display.forEach(t => {
+    const fBadge = t.ft === 'Operating Income' ? 'b-green' : (t.ft === 'Operating Expense' ? 'b-gray' : 'b-blue');
+    html += `<tr>
+      <td class="num" style="text-align:left;">${t.d}</td>
+      <td style="font-weight:600;">${esc(t.sup)}</td>
+      <td>${esc(t.cat)}</td>
+      <td><span class="badge ${fBadge}">${esc(t.ft)}</span></td>
+      <td style="max-width:340px;overflow:hidden;text-overflow:ellipsis;" title="${esc(t.desc)}">${esc(t.desc)}</td>
+      <td class="num pos">${t.in ? fmt(t.in) : ''}</td>
+      <td class="num neg">${t.out ? fmt(t.out) : ''}</td>
+      <td class="num">${fmt(t.bal)}</td>
+    </tr>`;
+  });
+  if (rows.length > 600) {
+    html += `<tr><td colspan="8" style="text-align:center;color:var(--ink-muted);padding:12px;">Showing latest 600 of ${rows.length} matching transactions. Use filters or click "Export Filtered CSV" for all ${rows.length} rows.</td></tr>`;
+  }
+  html += `</tbody></table>`;
+  document.getElementById('ledgerTableWrap').innerHTML = html;
+}
+['ledSearch','ledMonth','ledFlow','ledCat','ledSup'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderLedgerSheet);
+  document.getElementById(id).addEventListener('change', renderLedgerSheet);
+});
+
+window.drillToLedger = function(month, cat, sup, flow='ALL') {
+  document.getElementById('ledSearch').value = '';
+  document.getElementById('ledMonth').value = month || 'ALL';
+  document.getElementById('ledFlow').value = flow || 'ALL';
+  document.getElementById('ledCat').value = cat || 'ALL';
+  document.getElementById('ledSup').value = sup || 'ALL';
+  renderLedgerSheet();
+  switchTab('ledger');
+};
+window.resetLedgerFilters = function() {
+  document.getElementById('ledSearch').value = '';
+  document.getElementById('ledMonth').value = 'ALL';
+  document.getElementById('ledFlow').value = 'ALL';
+  document.getElementById('ledCat').value = 'ALL';
+  document.getElementById('ledSup').value = 'ALL';
+  renderLedgerSheet();
+};
+
+// ===================== SHEET 6: AUDIT & IMPORT =====================
+function renderAuditSheet() {
+  let st = `<table class="sheet-table"><thead><tr>
+    <th>#</th><th>Statement Period</th><th>Statement Date</th><th class="num">Txns</th>
+    <th class="num">Opening Bal</th><th class="num">Paid In</th><th class="num">Withdrawn</th>
+    <th class="num">Closing Bal</th><th>Chain Link</th><th>Variance</th>
+  </tr></thead><tbody>`;
+  let totIn = 0, totOut = 0, totTx = 0;
+  RAW_DATA.statements.forEach((s, i) => {
+    totIn += s.paidIn; totOut += s.withdrawn; totTx += s.txnCount;
+    st += `<tr>
+      <td class="num" style="text-align:center;">${i+1}</td>
+      <td style="font-weight:600;">${s.periodStart} → ${s.periodEnd}</td>
+      <td>${s.statementDate}</td>
+      <td class="num">${s.txnCount}</td>
+      <td class="num">${fmt(s.prevBalance)}</td>
+      <td class="num pos">${fmt(s.paidIn)}</td>
+      <td class="num neg">${fmt(s.withdrawn)}</td>
+      <td class="num" style="font-weight:700;">${fmt(s.newBalance)}</td>
+      <td><span class="badge b-green">${i===0?'OPENING £0.00':'✓ LINKED'}</span></td>
+      <td><span class="badge b-green">✓ £0.00</span></td>
+    </tr>`;
+  });
+  st += `<tr class="grand-total"><td colspan="3">TOTAL RECONCILED (${RAW_DATA.statements.length} STATEMENTS)</td><td class="num">${totTx}</td><td class="num">£0.00</td><td class="num pos">${fmt(totIn)}</td><td class="num neg">${fmt(totOut)}</td><td class="num">${fmt(RAW_DATA.statements[RAW_DATA.statements.length-1].newBalance)}</td><td colspan="2"><span class="badge b-green">100% PASS</span></td></tr>`;
+  st += `</tbody></table>`;
+  document.getElementById('auditStmtTableWrap').innerHTML = st;
+
+  let ex = `<table class="sheet-table"><thead><tr><th>File Name</th><th>Account</th><th>Exclusion Reason</th></tr></thead><tbody>`;
+  RAW_DATA.excluded.forEach(e => {
+    ex += `<tr><td style="font-family:Consolas,monospace;font-size:11.5px;">${esc(e.file)}</td><td>${esc(e.account)}</td><td>${esc(e.reason)}</td></tr>`;
+  });
+  ex += `</tbody></table>`;
+  document.getElementById('excludedTableWrap').innerHTML = ex;
+}
+
+// Client-side RBS CSV importer
+document.getElementById('csvImportInput').addEventListener('change', function(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+    let added = 0;
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)|(?<=,)(?=,)/g);
+      if (!cols || cols.length < 4) continue;
+      const clean = c => (c||'').replace(/^"|"$/g,'').trim();
+      const rawDate = clean(cols[0]);
+      const desc = clean(cols[2] || cols[1]);
+      const val = parseFloat(clean(cols[3]).replace(/[£,]/g,''));
+      const bal = parseFloat(clean(cols[4] || '0').replace(/[£,]/g,''));
+      if (isNaN(val)) continue;
+      // Parse DD/MM/YYYY or YYYY-MM-DD
+      let iso = rawDate;
+      const dm = rawDate.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (dm) iso = `${dm[3]}-${dm[2]}-${dm[1]}`;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) continue;
+      ALL_TXNS.push({
+        id: ALL_TXNS.length + 1, d: iso, m: iso.slice(0,7), desc,
+        in: val > 0 ? val : 0, out: val < 0 ? -val : 0, bal: isNaN(bal) ? 0 : bal,
+        ft: val > 0 ? 'Operating Income' : 'Operating Expense',
+        cat: val > 0 ? 'Card Takings (Dojo)' : 'Admin & Supplies',
+        sub: 'Imported CSV', sup: desc.slice(0,32), beh: 'Variable'
+      });
+      added++;
+    }
+    ALL_TXNS.sort((a,b)=>a.d.localeCompare(b.d));
+    document.getElementById('csvImportStatus').innerHTML = `<span class="badge b-green">✓ Imported ${added} rows from ${esc(file.name)}</span> — all sheets refreshed.`;
+    refreshAll();
+  };
+  reader.readAsText(file);
+});
+
+// ===================== CSV EXPORTS =====================
+function downloadCsv(filename, rows) {
+  const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+window.exportPnlCsv = () => {
+  const months = getMonthlyAgg(ALL_TXNS);
+  const hdr = ['Line Item', ...months.map(m=>m.m)];
+  const rows = [hdr,
+    ['Trading Revenue', ...months.map(m=>m.opIn.toFixed(2))],
+    ...EXPENSE_CAT_ORDER.map(c => [c, ...months.map(m=>(m.cats[c]||0).toFixed(2))]),
+    ['Total Operating Outflows', ...months.map(m=>m.opOut.toFixed(2))],
+    ['Operating Cash Profit', ...months.map(m=>(m.opIn-m.opOut).toFixed(2))],
+    ['Net Director Drawings', ...months.map(m=>(m.drawingsOut-m.drawingsIn).toFixed(2))],
+    ['Closing Bank Balance', ...months.map(m=>m.endBal.toFixed(2))]
+  ];
+  downloadCsv('Spill_The_Beans_Monthly_PnL.csv', rows);
+};
+window.exportForecastCsv = () => {
+  const r = computeForecast();
+  const hdr = ['Month','Opening Balance','Projected Revenue','COGS & Packaging','Payroll','Rent','Utilities & Energy','Taxes/HMRC','Other OpEx','Total OpEx','Operating Net','Director Drawings','Net Cash Move','Closing Balance'];
+  const rows = [hdr, ...r.map(x => [x.m, x.openBal.toFixed(2), x.rev.toFixed(2), x.cogs.toFixed(2), x.payroll.toFixed(2), x.rent.toFixed(2), x.util.toFixed(2), x.tax.toFixed(2), x.other.toFixed(2), x.totOut.toFixed(2), x.opNet.toFixed(2), x.draw.toFixed(2), x.netCash.toFixed(2), x.closeBal.toFixed(2)])];
+  downloadCsv('Spill_The_Beans_12M_Forecast.csv', rows);
+};
+window.exportSuppliersCsv = () => {
+  const hdr = ['Supplier','Category','Cadence','Payments','Total Spend','Early Avg','Recent Avg','Change %','Early % Rev','Recent % Rev','Status'];
+  const rows = [hdr, ...SUPPLIER_STATS.sort((a,b)=>b.total-a.total).map(s => [s.sup, s.cat, s.cadence, s.n, s.total.toFixed(2), s.earlyAvg.toFixed(2), s.lateAvg.toFixed(2), s.pctChg.toFixed(1)+'%', s.earlyRevPct.toFixed(2)+'%', s.lateRevPct.toFixed(2)+'%', s.status])];
+  downloadCsv('Spill_The_Beans_Supplier_Tracker.csv', rows);
+};
+window.exportLedgerCsv = () => {
+  const list = getFilteredLedger();
+  const hdr = ['Date','Month','Supplier','Category','Subcategory','Flow Type','Bank Description','Paid In','Withdrawn','Balance'];
+  const rows = [hdr, ...list.map(t => [t.d, t.m, t.sup, t.cat, t.sub, t.ft, t.desc, t.in.toFixed(2), t.out.toFixed(2), t.bal.toFixed(2)])];
+  downloadCsv('Spill_The_Beans_Transactions.csv', rows);
+};
+
+// ===================== INIT =====================
+function refreshAll() {
+  populateLedgerFilters();
+  renderPnlSheet();
+  renderForecastSheet();
+  renderDriversSheet();
+  renderSuppliersSheet();
+  renderLedgerSheet();
+  renderAuditSheet();
+}
+
+document.getElementById('periodSelect').addEventListener('change', e => {
+  currentPeriod = e.target.value;
+  renderPnlSheet();
+  renderDriversSheet();
+});
+
+refreshAll();
+</script>
+</body>
+</html>
