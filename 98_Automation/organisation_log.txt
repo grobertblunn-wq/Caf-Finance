@@ -21,3 +21,7 @@
 [2026-12-08 04:09:55] [REBUILD] New business statement(s) detected — rebuilding dashboard and CSV exports...
 [2026-12-08 04:10:00] [DASHBOARD] Rebuilt Spill_The_Beans_Finance_Management.html (537.1 KB) & CSV exports | Statements=14 | Txns=1612 | ReconciliationErrors=0
 [2026-12-08 04:10:10] [SUMMARY] Scanned=0 | FiledStatements=0 (NewBusiness=0) | FiledOther=0 | QuarantinedDuplicates=0 | Unmatched=0
+[2026-12-08 11:43:32] [DASHBOARD] Rebuilt Spill_The_Beans_Finance_Management.html (606.2 KB) & CSV exports | Statements=14 | Txns=1612 | PayrollFiles=27 (Unique=23) | ReconciliationErrors=0
+[2026-12-08 11:46:43] [DASHBOARD] Rebuilt Spill_The_Beans_Finance_Management.html (656.9 KB) & CSV exports | Statements=14 | Txns=1612 | PayrollFiles=27 (Unique=23) | ReconciliationErrors=0
+[2026-12-08 12:08:43] [DASHBOARD] Rebuilt Spill_The_Beans_Finance_Management.html (755.1 KB) & CSV exports | Statements=14 | Txns=1612 | PayrollFiles=27 (Unique=23) | WDBWeeks=26 | ReconciliationErrors=0
+[2026-12-08 12:11:38] [DASHBOARD] Rebuilt Spill_The_Beans_Finance_Management.html (802.9 KB) & CSV exports | Statements=14 | Txns=1612 | PayrollFiles=27 (Unique=23) | WDBWeeks=26 | ReconciliationErrors=0

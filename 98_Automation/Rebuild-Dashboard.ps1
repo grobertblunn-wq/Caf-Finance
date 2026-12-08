@@ -519,12 +519,1183 @@ $stmtSummaryObjs = @($statements | ForEach-Object {
     }
 })
 
+# ===================== PAYROLL EXCEL WORKBOOKS PARSER (2025-2026, 2026-2027, ...) =====================
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+function Normalize-StaffName {
+    param([string]$Raw)
+    if (-not $Raw) { return "" }
+    $s = ($Raw -replace "\s+", " ").Trim()
+    if ($s -eq "0") { return "" }
+    if ($s -ieq "Joseph Deasy") { return "Jo Deasy" }
+    return $s
+}
+
+function ConvertFrom-ExcelSerial {
+    param($Serial)
+    if (-not $Serial) { return $null }
+    try {
+        $d = [double]$Serial
+        if ($d -lt 30000 -or $d -gt 60000) { return $null }
+        return ([DateTime]"1899-12-30").AddDays($d).ToString("yyyy-MM-dd")
+    } catch { return $null }
+}
+
+function Get-XlsxCellMap {
+    param([string]$Path, [string[]]$SheetNames)
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($Path)
+    try {
+        $ss = New-Object System.Collections.Generic.List[string]
+        $ssEntry = $zip.GetEntry("xl/sharedStrings.xml")
+        if ($ssEntry) {
+            $sr = New-Object System.IO.StreamReader($ssEntry.Open())
+            [xml]$ssXml = $sr.ReadToEnd()
+            $sr.Close()
+            foreach ($si in $ssXml.sst.si) {
+                if ($null -ne $si.t) {
+                    if ($si.t -is [string]) { $ss.Add($si.t) } else { $ss.Add([string]$si.t.'#text') }
+                } elseif ($null -ne $si.r) {
+                    $sb = ""
+                    foreach ($rPart in $si.r) {
+                        if ($rPart.t -is [string]) { $sb += $rPart.t } else { $sb += [string]$rPart.t.'#text' }
+                    }
+                    $ss.Add($sb)
+                } else {
+                    $ss.Add("")
+                }
+            }
+        }
+        $wbEntry = $zip.GetEntry("xl/workbook.xml")
+        $sr = New-Object System.IO.StreamReader($wbEntry.Open()); [xml]$wbXml = $sr.ReadToEnd(); $sr.Close()
+        $relsEntry = $zip.GetEntry("xl/_rels/workbook.xml.rels")
+        $sr = New-Object System.IO.StreamReader($relsEntry.Open()); [xml]$relsXml = $sr.ReadToEnd(); $sr.Close()
+        $relMap = @{}
+        foreach ($rel in $relsXml.Relationships.Relationship) { $relMap[$rel.Id] = $rel.Target }
+
+        $result = @{}
+        foreach ($sh in $wbXml.workbook.sheets.sheet) {
+            $sName = $sh.name.Trim()
+            if ($SheetNames -and ($SheetNames -notcontains $sName)) { continue }
+            $rid = $sh.GetAttribute("id", "http://schemas.openxmlformats.org/officeDocument/2006/relationships")
+            $target = "xl/" + ($relMap[$rid] -replace "^/?xl/", "" -replace "^/", "")
+            $shEntry = $zip.GetEntry($target)
+            if (-not $shEntry) { continue }
+            $sr = New-Object System.IO.StreamReader($shEntry.Open()); [xml]$shXml = $sr.ReadToEnd(); $sr.Close()
+            $cells = @{}
+            foreach ($row in $shXml.worksheet.sheetData.row) {
+                foreach ($c in $row.c) {
+                    $val = $c.v
+                    if ($c.t -eq "s" -and $null -ne $val) { $val = $ss[[int]$val] }
+                    elseif ($c.t -eq "inlineStr") { $val = $c.is.t }
+                    if ($null -ne $val -and "$val" -ne "") { $cells[$c.r] = $val }
+                }
+            }
+            $result[$sName] = $cells
+        }
+        return $result
+    } finally {
+        $zip.Dispose()
+    }
+}
+
+function Parse-PayrollWorkbook {
+    param([System.IO.FileInfo]$FileObj, [string]$TaxYear)
+    $sheets = Get-XlsxCellMap -Path $FileObj.FullName -SheetNames @("Wages Input", "Wages Table")
+    $wi = $sheets["Wages Input"]
+    if (-not $wi) { return $null }
+
+    $wkStart = 0; $wkEnd = 0
+    if ($FileObj.Name -match "weeks?\s*(\d+)\s*-\s*(\d+)") {
+        $wkStart = [int]$Matches[1]
+        $wkEnd   = [int]$Matches[2]
+    }
+    $tyShort = if ($TaxYear -match "(\d{2})\d{2}-(\d{2})(\d{2})") { "$($TaxYear.Substring(2,2))-$($TaxYear.Substring(7,2))" } else { $TaxYear }
+    $rawPayDate = ConvertFrom-ExcelSerial $wi["M1"]
+    $wk1End     = ConvertFrom-ExcelSerial $wi["C5"]
+    $wk2End     = ConvertFrom-ExcelSerial $wi["C33"]
+
+    # Helper to safely get double
+    $num = { param($map, $key) if ($map.ContainsKey($key)) { try { [double]$map[$key] } catch { 0.0 } } else { 0.0 } }
+
+    # Fixed slot layout in "2 Week Totals" section (verified across all workbooks)
+    $slots = @(
+        @{ slot=1;  r=63; srvR=$null; holR=64;  totR=63;  w1R=8;  w1S=$null; w2R=36; w2S=$null },
+        @{ slot=2;  r=65; srvR=66;    holR=67;  totR=68;  w1R=9;  w1S=10;    w2R=37; w2S=38 },
+        @{ slot=3;  r=69; srvR=70;    holR=71;  totR=72;  w1R=11; w1S=12;    w2R=39; w2S=40 },
+        @{ slot=4;  r=73; srvR=74;    holR=75;  totR=76;  w1R=13; w1S=14;    w2R=41; w2S=42 },
+        @{ slot=5;  r=77; srvR=78;    holR=79;  totR=80;  w1R=15; w1S=16;    w2R=43; w2S=44 },
+        @{ slot=6;  r=81; srvR=82;    holR=83;  totR=84;  w1R=17; w1S=18;    w2R=45; w2S=46 },
+        @{ slot=7;  r=85; srvR=$null; holR=86;  totR=87;  w1R=19; w1S=$null; w2R=47; w2S=$null },
+        @{ slot=8;  r=88; srvR=$null; holR=89;  totR=90;  w1R=20; w1S=$null; w2R=48; w2S=$null },
+        @{ slot=9;  r=91; srvR=$null; holR=92;  totR=93;  w1R=21; w1S=$null; w2R=49; w2S=$null },
+        @{ slot=10; r=94; srvR=$null; holR=95;  totR=96;  w1R=22; w1S=$null; w2R=50; w2S=$null },
+        @{ slot=11; r=97; srvR=$null; holR=98;  totR=99;  w1R=23; w1S=$null; w2R=51; w2S=$null },
+        @{ slot=12; r=100;srvR=$null; holR=101; totR=102; w1R=24; w1S=$null; w2R=52; w2S=$null },
+        @{ slot=13; r=103;srvR=$null; holR=104; totR=105; w1R=25; w1S=$null; w2R=53; w2S=$null },
+        @{ slot=14; r=106;srvR=$null; holR=107; totR=108; w1R=26; w1S=$null; w2R=54; w2S=$null },
+        @{ slot=15; r=109;srvR=$null; holR=110; totR=111; w1R=27; w1S=$null; w2R=55; w2S=$null },
+        @{ slot=16; r=112;srvR=$null; holR=113; totR=114; w1R=28; w1S=$null; w2R=56; w2S=$null },
+        @{ slot=17; r=115;srvR=$null; holR=116; totR=117; w1R=29; w1S=$null; w2R=57; w2S=$null }
+    )
+    $dayCols = @('D','E','F','G','H','I','J')
+    $dowTotals = @(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+
+    $emps = New-Object System.Collections.ArrayList
+    $runSupHrs = 0.0; $runSrvHrs = 0.0; $runHolHrs = 0.0; $runHolPay = 0.0
+    $fpParts = New-Object System.Collections.ArrayList
+
+    foreach ($sl in $slots) {
+        $rawName = if ($wi.ContainsKey("B$($sl.r)")) { [string]$wi["B$($sl.r)"] } else { "" }
+        $name = Normalize-StaffName $rawName
+        if (-not $name) { continue }
+
+        $pos1 = if ($wi.ContainsKey("C$($sl.r)")) { ([string]$wi["C$($sl.r)"]).Trim() } else { "Server" }
+        $hrs1 = & $num $wi "K$($sl.r)"
+        $rate1 = & $num $wi "L$($sl.r)"
+        $hrs2 = if ($sl.srvR) { & $num $wi "K$($sl.srvR)" } else { 0.0 }
+        $rate2 = if ($sl.srvR) { & $num $wi "L$($sl.srvR)" } else { 0.0 }
+        $holHrs = & $num $wi "K$($sl.holR)"
+        $holPay = & $num $wi "M$($sl.holR)"
+
+        $supHrs = 0.0; $srvHrs = 0.0
+        if ($pos1 -match "Supervisor|Manager|Team Leader") {
+            $supHrs = $hrs1; $srvHrs = $hrs2
+        } else {
+            $srvHrs = $hrs1 + $hrs2
+        }
+        $regHrs = $supHrs + $srvHrs
+        $effRate = if ($supHrs -gt 0 -and $rate1 -gt 0) { $rate1 } elseif ($hrs2 -gt 0 -and $rate2 -gt 0) { $rate2 } elseif ($rate1 -gt 0) { $rate1 } else { & $num $wi "L$($sl.holR)" }
+
+        $gross  = & $num $wi "M$($sl.totR)"
+        $empNi  = & $num $wi "N$($sl.totR)"
+        $tax    = & $num $wi "O$($sl.totR)"
+        $net    = & $num $wi "P$($sl.totR)"
+        $empPen = & $num $wi "Q$($sl.totR)"
+        $erPen  = & $num $wi "R$($sl.totR)"
+        $erNi   = & $num $wi "S$($sl.totR)"
+
+        if ([Math]::Abs($regHrs) -lt 0.001 -and [Math]::Abs($holHrs) -lt 0.001 -and [Math]::Abs($gross) -lt 0.01) { continue }
+
+        # Positive daily shift hours (Mon..Sun) across Week 1 & Week 2 for shift-pattern visual
+        $empDow = @(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+        $srcRows = @($sl.w1R, $sl.w2R)
+        if ($sl.w1S) { $srcRows += $sl.w1S }
+        if ($sl.w2S) { $srcRows += $sl.w2S }
+        for ($di = 0; $di -lt 7; $di++) {
+            $col = $dayCols[$di]
+            foreach ($srRow in $srcRows) {
+                $dv = & $num $wi "$col$srRow"
+                if ($dv -gt 0) {
+                    $empDow[$di] += $dv
+                    $dowTotals[$di] += $dv
+                }
+            }
+        }
+
+        $roleLabel = if ($supHrs -gt 0 -and $srvHrs -gt 0) { "Supervisor / Server" } elseif ($supHrs -gt 0) { "Supervisor" } else { "Server" }
+        $totalCost = [Math]::Round($gross + $erNi + $erPen, 2)
+
+        $runSupHrs += $supHrs; $runSrvHrs += $srvHrs; $runHolHrs += $holHrs; $runHolPay += $holPay
+        [void]$fpParts.Add(("{0}:{1:F2}:{2:F2}" -f $name, $regHrs, $holHrs))
+
+        [void]$emps.Add([PSCustomObject]@{
+            name      = $name
+            role      = $roleLabel
+            supHrs    = [Math]::Round($supHrs, 2)
+            srvHrs    = [Math]::Round($srvHrs, 2)
+            regHrs    = [Math]::Round($regHrs, 2)
+            holHrs    = [Math]::Round($holHrs, 2)
+            holPay    = [Math]::Round($holPay, 2)
+            rate      = [Math]::Round($effRate, 2)
+            gross     = [Math]::Round($gross, 2)
+            empNi     = [Math]::Round($empNi, 2)
+            tax       = [Math]::Round($tax, 2)
+            net       = [Math]::Round($net, 2)
+            empPen    = [Math]::Round($empPen, 2)
+            erPen     = [Math]::Round($erPen, 2)
+            erNi      = [Math]::Round($erNi, 2)
+            totalCost = $totalCost
+        })
+    }
+
+    $rGross  = [Math]::Round((& $num $wi "M119"), 2)
+    $rEmpNi  = [Math]::Round((& $num $wi "N119"), 2)
+    $rTax    = [Math]::Round((& $num $wi "O119"), 2)
+    $rNet    = [Math]::Round((& $num $wi "P119"), 2)
+    $rEmpPen = [Math]::Round((& $num $wi "Q119"), 2)
+    $rErPen  = [Math]::Round((& $num $wi "R119"), 2)
+    $rErNi   = [Math]::Round((& $num $wi "S119"), 2)
+    $hmrcDue = [Math]::Round($rTax + $rEmpNi + $rErNi, 2)
+    $totCost = [Math]::Round($rGross + $rErNi + $rErPen, 2)
+    $fp      = (($fpParts | Sort-Object) -join "|")
+
+    return [PSCustomObject]@{
+        id           = "{0}_W{1:D2}-{2:D2}" -f $TaxYear, $wkStart, $wkEnd
+        taxYear      = $TaxYear
+        weekStart    = $wkStart
+        weekEnd      = $wkEnd
+        label        = "{0} W{1:D2}-{2:D2}" -f $tyShort, $wkStart, $wkEnd
+        file         = $FileObj.Name
+        lastWrite    = $FileObj.LastWriteTime.ToString("yyyy-MM-dd")
+        payDate      = $rawPayDate
+        rawPayDate   = $rawPayDate
+        dateStale    = $false
+        wk1End       = $wk1End
+        wk2End       = $wk2End
+        month        = if ($rawPayDate) { $rawPayDate.Substring(0, 7) } else { "" }
+        status       = "VERIFIED"
+        statusNote   = ""
+        fingerprint  = $fp
+        staffCount   = $emps.Count
+        regHrs       = [Math]::Round($runSupHrs + $runSrvHrs, 2)
+        supHrs       = [Math]::Round($runSupHrs, 2)
+        srvHrs       = [Math]::Round($runSrvHrs, 2)
+        holHrs       = [Math]::Round($runHolHrs, 2)
+        holPay       = [Math]::Round($runHolPay, 2)
+        gross        = $rGross
+        empNi        = $rEmpNi
+        tax          = $rTax
+        net          = $rNet
+        empPen       = $rEmpPen
+        erPen        = $rErPen
+        erNi         = $rErNi
+        hmrcDue      = $hmrcDue
+        totalCost    = $totCost
+        dow          = @($dowTotals | ForEach-Object { [Math]::Round($_, 2) })
+        bankMatchDate = $null
+        bankMatchAmt  = $null
+        bankMatchDiff = $null
+        employees    = @($emps)
+        wagesTable   = $sheets["Wages Table"]
+    }
+}
+
+# Scan all YYYY-YYYY payroll folders (e.g., 2025-2026, 2026-2027, ...)
+$payrollRunsRaw = New-Object System.Collections.ArrayList
+$tyDirs = @(Get-ChildItem -Path $RootDir -Directory | Where-Object { $_.Name -match "^\d{4}-\d{4}$" } | Sort-Object Name)
+foreach ($td in $tyDirs) {
+    $xlsxFiles = @(Get-ChildItem -Path $td.FullName -Filter "*.xlsx" | Where-Object { $_.Name -notmatch "^~\$" } | Sort-Object {
+        if ($_.Name -match "weeks?\s*(\d+)") { [int]$Matches[1] } else { 999 }
+    })
+    foreach ($xf in $xlsxFiles) {
+        $parsed = Parse-PayrollWorkbook -FileObj $xf -TaxYear $td.Name
+        if ($parsed) { [void]$payrollRunsRaw.Add($parsed) }
+    }
+}
+
+# 1. Detect duplicate copies & superseded rate-revision drafts within each tax year
+$auditNotes = New-Object System.Collections.ArrayList
+$byTy = $payrollRunsRaw | Group-Object taxYear
+foreach ($grp in $byTy) {
+    $seenFp = @{}
+    foreach ($run in $grp.Group) {
+        if (-not $run.fingerprint) { continue }
+        if ($seenFp.ContainsKey($run.fingerprint)) {
+            $prev = $seenFp[$run.fingerprint]
+            if ([Math]::Abs($run.net - $prev.net) -lt 0.05) {
+                $run.status = "DUPLICATE"
+                $run.statusNote = "Exact duplicate of $($prev.label) (identical staff hours & net pay)"
+                [void]$auditNotes.Add("$($run.file) flagged as DUPLICATE of $($prev.label) (identical hours & £$($run.net) net pay).")
+            } else {
+                # Rate adjustment revision: keep the newer/revised run, mark earlier draft as superseded
+                $prev.status = "SUPERSEDED_DRAFT"
+                $prev.statusNote = "Superseded by revised rate sheet $($run.label) (£$($prev.net) -> £$($run.net))"
+                $seenFp[$run.fingerprint] = $run
+                [void]$auditNotes.Add("$($prev.file) flagged as SUPERSEDED DRAFT of $($run.label) (same hours, revised hourly rate).")
+            }
+        } else {
+            $seenFp[$run.fingerprint] = $run
+        }
+    }
+}
+
+# 2. Build RBS Bank Statement fortnightly Staff Wages clusters for reconciliation
+$bankWageTxns = @($classified | Where-Object { $_.category -eq "Payroll & Wages" -and $_.subcat -eq "Staff Wages" } | Sort-Object date)
+$majorPayDays = @($bankWageTxns | Group-Object date | Where-Object {
+    ($_.Group | Measure-Object -Property withdrawn -Sum).Sum -ge 1500
+} | Sort-Object Name)
+
+$bankClusters = New-Object System.Collections.ArrayList
+$usedBankIds = @{}
+foreach ($mp in $majorPayDays) {
+    $dt = [DateTime]::Parse($mp.Name)
+    $winTxns = @($bankWageTxns | Where-Object {
+        if ($usedBankIds.ContainsKey($_.id)) { return $false }
+        $td = [DateTime]::Parse($_.date)
+        return ($td -ge $dt.AddDays(-3) -and $td -le $dt.AddDays(5))
+    })
+    foreach ($wt in $winTxns) { $usedBankIds[$wt.id] = $true }
+    $sumAmt = [Math]::Round(($winTxns | Measure-Object -Property withdrawn -Sum).Sum, 2)
+    $callumAmt = [Math]::Round((($winTxns | Where-Object { $_.supplier -match "Callum" } | Measure-Object -Property withdrawn -Sum).Sum), 2)
+    [void]$bankClusters.Add([PSCustomObject]@{
+        payDate   = $mp.Name
+        amount    = $sumAmt
+        count     = $winTxns.Count
+        callumAmt = $callumAmt
+        matched   = $false
+    })
+}
+
+# 3. Detect stale M1 pay dates and reconcile each VERIFIED payroll run to its RBS bank payday
+$lastRawPayDate = $null
+$lastEffectivePayDate = $null
+$latestStmtEnd = if ($statements.Count -gt 0) { $statements[$statements.Count - 1].PeriodEnd } else { "2099-12-31" }
+
+foreach ($run in $payrollRunsRaw) {
+    if ($run.status -ne "VERIFIED") { continue }
+
+    if ($lastRawPayDate -and $run.rawPayDate -eq $lastRawPayDate) {
+        $run.dateStale = $true
+    }
+    $lastRawPayDate = $run.rawPayDate
+
+    $callumEmp = $run.employees | Where-Object { $_.name -match "Callum" } | Select-Object -First 1
+    $callumNet = if ($callumEmp) { $callumEmp.net } else { -1 }
+
+    # Find best unmatched bank cluster
+    $best = $null; $bestScore = 999999.0
+    foreach ($bc in $bankClusters) {
+        if ($bc.matched) { continue }
+        $totDiff = [Math]::Abs($bc.amount - $run.net)
+        $calDiff = if ($callumNet -gt 0 -and $bc.callumAmt -gt 0) { [Math]::Abs($bc.callumAmt - $callumNet) } else { 999.0 }
+        $dayDiff = if ($run.rawPayDate) { [Math]::Abs(([DateTime]::Parse($bc.payDate) - [DateTime]::Parse($run.rawPayDate)).TotalDays) } else { 30 }
+
+        # Accept match if close in date (<=10 days) OR exact Callum+Total match (handles shifted/stale M1 dates!)
+        $isCandidate = $false
+        if (-not $run.dateStale -and $dayDiff -le 8) { $isCandidate = $true }
+        elseif ($calDiff -le 1.0 -and $totDiff -le 200) { $isCandidate = $true }
+        elseif ($totDiff -le 15.0 -and $dayDiff -le 35) { $isCandidate = $true }
+
+        if ($isCandidate) {
+            $score = $totDiff + ($calDiff * 15) + ($dayDiff * 2)
+            if ($score -lt $bestScore) { $bestScore = $score; $best = $bc }
+        }
+    }
+
+    if ($best) {
+        $best.matched = $true
+        $run.bankMatchDate = $best.payDate
+        $run.bankMatchAmt  = $best.amount
+        $run.bankMatchDiff = [Math]::Round($best.amount - $run.net, 2)
+        if ($run.dateStale -or ([Math]::Abs(([DateTime]::Parse($best.payDate) - [DateTime]::Parse($run.rawPayDate)).TotalDays) -ge 6)) {
+            $run.dateStale = $true
+            $run.payDate = $best.payDate
+            $run.month = $best.payDate.Substring(0, 7)
+            $run.statusNote = "Excel Pay Date ($($run.rawPayDate)) aligned to exact RBS Bank Payday ($($best.payDate))"
+        }
+    } elseif ($run.dateStale -and $lastEffectivePayDate) {
+        # Post-statement run with stale template date: step forward 14 days past previous run / latest statement
+        $inferredDt = [DateTime]::Parse($lastEffectivePayDate).AddDays(14)
+        while ($inferredDt.ToString("yyyy-MM-dd") -le $latestStmtEnd) {
+            $inferredDt = $inferredDt.AddDays(14)
+        }
+        $run.payDate = $inferredDt.ToString("yyyy-MM-dd")
+        $run.month = $run.payDate.Substring(0, 7)
+        $run.statusNote = "Excel Pay Date ($($run.rawPayDate)) was not updated; estimated as $($run.payDate) (after latest bank statement $latestStmtEnd)"
+    }
+    if ($run.payDate) { $lastEffectivePayDate = $run.payDate }
+}
+
+# 4. Extract Current Holiday Balances & Estimated Liability from latest workbook's Wages Table
+$latestRates = @{}
+foreach ($run in $payrollRunsRaw) {
+    if ($run.status -ne "VERIFIED") { continue }
+    foreach ($e in $run.employees) {
+        if ($e.rate -gt 0) { $latestRates[$e.name] = $e.rate }
+    }
+}
+
+$holidayBalances = New-Object System.Collections.ArrayList
+$latestRun = $payrollRunsRaw | Where-Object { $_.wagesTable } | Select-Object -Last 1
+if ($latestRun -and $latestRun.wagesTable) {
+    $wt = $latestRun.wagesTable
+    $slotCols = @(
+        @('B','C','D','E','F'), @('J','K','L','M','N'), @('R','S','T','U','V'), @('Z','AA','AB','AC','AD'),
+        @('AH','AI','AJ','AK','AL'), @('AP','AQ','AR','AS','AT'), @('AX','AY','AZ','BA','BB'), @('BF','BG','BH','BI','BJ'),
+        @('BN','BO','BP','BQ','BR'), @('BV','BW','BX','BY','BZ'), @('CD','CE','CF','CG','CH'), @('CL','CM','CN','CO','CP'),
+        @('CT','CU','CV','CW','CX'), @('DB','DC','DD','DE','DF'), @('DJ','DK','DL','DM','DN'), @('DR','DS','DT','DU','DV'),
+        @('DZ','EA','EB','EC','ED')
+    )
+    $wtNum = { param($k) if ($wt.ContainsKey($k)) { try { [double]$wt[$k] } catch { 0.0 } } else { 0.0 } }
+    for ($si = 0; $si -lt $slotCols.Count; $si++) {
+        $sc = $slotCols[$si]
+        $nm = Normalize-StaffName ([string]$wt["$($sc[0])3"])
+        if (-not $nm) { continue }
+        $co   = [Math]::Round((& $wtNum "$($sc[3])5"), 2)
+        $hrs  = [Math]::Round((& $wtNum "$($sc[0])32"), 2)
+        $acc  = [Math]::Round((& $wtNum "$($sc[1])32"), 2)
+        $tak  = [Math]::Round((& $wtNum "$($sc[2])32"), 2)
+        $bal  = [Math]::Round((& $wtNum "$($sc[3])32"), 2)
+        $rate = if ($latestRates.ContainsKey($nm)) { $latestRates[$nm] } else { 12.71 }
+        $liab = [Math]::Round([Math]::Max(0, $bal) * $rate, 2)
+        [void]$holidayBalances.Add([PSCustomObject]@{
+            name         = $nm
+            taxYear      = $latestRun.taxYear
+            carryOver    = $co
+            ytdHrs       = $hrs
+            holAccrued   = $acc
+            holTaken     = $tak
+            holBalance   = $bal
+            latestRate   = $rate
+            estLiability = $liab
+        })
+    }
+}
+
 # Export clean CSV datasets to 04_Exports_and_Data
 if (-not (Test-Path $exportDir)) { New-Item -ItemType Directory -Path $exportDir -Force | Out-Null }
 $txnCsvPath  = Join-Path $exportDir "Spill_The_Beans_Transactions_Reconciled.csv"
 $stmtCsvPath = Join-Path $exportDir "Spill_The_Beans_Statements_Audit.csv"
+$payRunsCsv  = Join-Path $exportDir "Spill_The_Beans_Payroll_Runs.csv"
+$payStaffCsv = Join-Path $exportDir "Spill_The_Beans_Payroll_Staff.csv"
 $classified | Export-Csv -Path $txnCsvPath -NoTypeInformation -Encoding UTF8
 $stmtSummaryObjs | Export-Csv -Path $stmtCsvPath -NoTypeInformation -Encoding UTF8
+
+$payrollRunsExport = @($payrollRunsRaw | ForEach-Object {
+    [PSCustomObject]@{
+        TaxYear = $_.taxYear; Period = $_.label; File = $_.file; Status = $_.status; StatusNote = $_.statusNote
+        PayDate = $_.payDate; RawExcelPayDate = $_.rawPayDate; StaffCount = $_.staffCount
+        WorkedHours = $_.regHrs; SupervisorHours = $_.supHrs; ServerHours = $_.srvHrs
+        HolidayHours = $_.holHrs; HolidayPay = $_.holPay; GrossPay = $_.gross
+        EmployeeNI = $_.empNi; IncomeTax = $_.tax; EmployeePension = $_.empPen; NetPay = $_.net
+        EmployerNI = $_.erNi; EmployerPension = $_.erPen; HMRCLiability = $_.hmrcDue
+        TotalEmployerCost = $_.totalCost; MatchedBankPayDate = $_.bankMatchDate; MatchedBankAmount = $_.bankMatchAmt
+    }
+})
+$payrollRunsExport | Export-Csv -Path $payRunsCsv -NoTypeInformation -Encoding UTF8
+
+$payrollStaffExport = New-Object System.Collections.ArrayList
+foreach ($run in $payrollRunsRaw) {
+    foreach ($e in $run.employees) {
+        [void]$payrollStaffExport.Add([PSCustomObject]@{
+            TaxYear = $run.taxYear; Period = $run.label; PayDate = $run.payDate; RunStatus = $run.status
+            Employee = $e.name; Role = $e.role; WorkedHours = $e.regHrs; SupervisorHours = $e.supHrs
+            ServerHours = $e.srvHrs; HolidayHours = $e.holHrs; HolidayPay = $e.holPay; Rate = $e.rate
+            GrossPay = $e.gross; EmployeeNI = $e.empNi; IncomeTax = $e.tax; EmployeePension = $e.empPen
+            NetPay = $e.net; EmployerNI = $e.erNi; EmployerPension = $e.erPen; TotalEmployerCost = $e.totalCost
+        })
+    }
+}
+$payrollStaffExport | Export-Csv -Path $payStaffCsv -NoTypeInformation -Encoding UTF8
+
+# Strip heavy raw wagesTable map before JSON serialization
+$compactPayrollRuns = @($payrollRunsRaw | ForEach-Object {
+    [PSCustomObject]@{
+        id = $_.id; ty = $_.taxYear; ws = $_.weekStart; we = $_.weekEnd; lbl = $_.label
+        file = $_.file; pd = $_.payDate; rpd = $_.rawPayDate; stale = $_.dateStale
+        w1 = $_.wk1End; w2 = $_.wk2End; m = $_.month; st = $_.status; note = $_.statusNote
+        sc = $_.staffCount; hrs = $_.regHrs; supH = $_.supHrs; srvH = $_.srvHrs
+        holH = $_.holHrs; holP = $_.holPay; grs = $_.gross; eNi = $_.empNi; tax = $_.tax
+        net = $_.net; ePen = $_.empPen; erPen = $_.erPen; erNi = $_.erNi
+        hmrc = $_.hmrcDue; cost = $_.totalCost; dow = $_.dow
+        bmDt = $_.bankMatchDate; bmAmt = $_.bankMatchAmt; bmDiff = $_.bankMatchDiff
+        emps = @($_.employees | ForEach-Object {
+            [PSCustomObject]@{
+                n = $_.name; r = $_.role; supH = $_.supHrs; srvH = $_.srvHrs; hrs = $_.regHrs
+                holH = $_.holHrs; holP = $_.holPay; rt = $_.rate; grs = $_.gross
+                eNi = $_.empNi; tax = $_.tax; net = $_.net; ePen = $_.empPen
+                erPen = $_.erPen; erNi = $_.erNi; cost = $_.totalCost
+            }
+        })
+    }
+})
+
+$uniqueRunsCount = @($compactPayrollRuns | Where-Object { $_.st -eq "VERIFIED" }).Count
+$dupRunsCount    = $compactPayrollRuns.Count - $uniqueRunsCount
+
+# ===================== WDB (WEEKLY DAY BOOK) .XLS PARSER =====================
+if (-not ("Biff8Reader" -as [type])) {
+    $biff8Cs = @"
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+
+public class Biff8Reader
+{
+    public class SheetData
+    {
+        public string Name;
+        public Dictionary<string, object> Cells = new Dictionary<string, object>();
+        public int MaxRow;
+        public int MaxCol;
+    }
+
+    public static List<SheetData> ReadXls(string path)
+    {
+        byte[] data = File.ReadAllBytes(path);
+        byte[] wbStream = ExtractOleStream(data, "Workbook");
+        if (wbStream == null) wbStream = ExtractOleStream(data, "Book");
+        if (wbStream == null) throw new Exception("No Workbook/Book stream in " + path);
+        return ParseBiff8Workbook(wbStream);
+    }
+
+    private static byte[] ExtractOleStream(byte[] file, string targetName)
+    {
+        if (file.Length < 512) return null;
+        if (file[0] != 0xD0 || file[1] != 0xCF || file[2] != 0x11 || file[3] != 0xE0) return null;
+
+        int sectorShift = BitConverter.ToUInt16(file, 30);
+        int miniSectorShift = BitConverter.ToUInt16(file, 32);
+        int sectorSize = 1 << sectorShift;
+        int miniSectorSize = 1 << miniSectorShift;
+        int firstDirSector = BitConverter.ToInt32(file, 48);
+        int miniStreamCutoff = BitConverter.ToInt32(file, 56);
+        int firstMiniFatSector = BitConverter.ToInt32(file, 60);
+        int firstDifatSector = BitConverter.ToInt32(file, 68);
+        int numDifatSectors = BitConverter.ToInt32(file, 72);
+
+        List<int> fatSectors = new List<int>();
+        for (int i = 0; i < 109; i++) { int s = BitConverter.ToInt32(file, 76 + i * 4); if (s >= 0) fatSectors.Add(s); }
+        int curDifat = firstDifatSector, difatGuard = 0;
+        while (curDifat >= 0 && difatGuard++ < numDifatSectors + 2)
+        {
+            int off = 512 + curDifat * sectorSize;
+            if (off + sectorSize > file.Length) break;
+            int entries = (sectorSize / 4) - 1;
+            for (int i = 0; i < entries; i++) { int s = BitConverter.ToInt32(file, off + i * 4); if (s >= 0) fatSectors.Add(s); }
+            curDifat = BitConverter.ToInt32(file, off + entries * 4);
+        }
+
+        List<int> fat = new List<int>(fatSectors.Count * (sectorSize / 4));
+        foreach (int fs in fatSectors)
+        {
+            int off = 512 + fs * sectorSize;
+            if (off + sectorSize > file.Length) continue;
+            for (int i = 0; i < sectorSize / 4; i++) fat.Add(BitConverter.ToInt32(file, off + i * 4));
+        }
+
+        Func<int, byte[]> readChain = (startSec) => {
+            MemoryStream ms = new MemoryStream();
+            int cur = startSec, guard = 0;
+            while (cur >= 0 && cur < fat.Count && guard++ < 200000)
+            {
+                int off = 512 + cur * sectorSize;
+                if (off + sectorSize > file.Length) break;
+                ms.Write(file, off, sectorSize);
+                cur = fat[cur];
+            }
+            return ms.ToArray();
+        };
+
+        byte[] dirBytes = readChain(firstDirSector);
+        int numDirs = dirBytes.Length / 128;
+        int rootStart = -1, targetStart = -1;
+        long targetSize = 0;
+
+        for (int i = 0; i < numDirs; i++)
+        {
+            int off = i * 128;
+            int nameLen = BitConverter.ToUInt16(dirBytes, off + 64);
+            byte type = dirBytes[off + 66];
+            if (nameLen < 2 || nameLen > 64) continue;
+            string name = Encoding.Unicode.GetString(dirBytes, off, nameLen - 2);
+            int startSec = BitConverter.ToInt32(dirBytes, off + 116);
+            uint size = BitConverter.ToUInt32(dirBytes, off + 120);
+            if (type == 5) { rootStart = startSec; }
+            if (type == 2 && string.Equals(name, targetName, StringComparison.OrdinalIgnoreCase)) { targetStart = startSec; targetSize = size; }
+        }
+
+        if (targetStart < 0) return null;
+        byte[] raw;
+        if (targetSize < miniStreamCutoff && rootStart >= 0 && firstMiniFatSector >= 0)
+        {
+            byte[] rootMiniStream = readChain(rootStart);
+            byte[] mfBytes = readChain(firstMiniFatSector);
+            List<int> miniFat = new List<int>(mfBytes.Length / 4);
+            for (int i = 0; i < mfBytes.Length / 4; i++) miniFat.Add(BitConverter.ToInt32(mfBytes, i * 4));
+            MemoryStream ms = new MemoryStream();
+            int cur = targetStart, guard = 0;
+            while (cur >= 0 && cur < miniFat.Count && guard++ < 200000)
+            {
+                int off = cur * miniSectorSize;
+                if (off + miniSectorSize > rootMiniStream.Length) break;
+                ms.Write(rootMiniStream, off, miniSectorSize);
+                cur = miniFat[cur];
+            }
+            raw = ms.ToArray();
+        }
+        else { raw = readChain(targetStart); }
+
+        if (raw.Length > targetSize) { byte[] trimmed = new byte[targetSize]; Array.Copy(raw, trimmed, targetSize); return trimmed; }
+        return raw;
+    }
+
+    private struct Record { public ushort Id; public byte[] Data; public int Offset; }
+
+    private static string ColName(int col)
+    {
+        string s = ""; int c = col + 1;
+        while (c > 0) { int rem = (c - 1) % 26; s = (char)('A' + rem) + s; c = (c - 1) / 26; }
+        return s;
+    }
+
+    private static double DecodeRk(int rk)
+    {
+        double val = ((rk & 0x02) != 0) ? (double)(rk >> 2) : BitConverter.Int64BitsToDouble(((long)(rk & unchecked((int)0xFFFFFFFC))) << 32);
+        if ((rk & 0x01) != 0) val /= 100.0;
+        return val;
+    }
+
+    private static List<string> ParseSst(List<byte[]> chunks)
+    {
+        List<string> res = new List<string>();
+        if (chunks.Count == 0 || chunks[0].Length < 8) return res;
+        int totalUnique = BitConverter.ToInt32(chunks[0], 4);
+        int ci = 0, pos = 8;
+
+        Func<int, byte[]> readBytes = (n) => {
+            byte[] buf = new byte[n]; int got = 0;
+            while (got < n && ci < chunks.Count)
+            {
+                int avail = chunks[ci].Length - pos;
+                if (avail <= 0) { ci++; pos = 0; continue; }
+                int take = Math.Min(n - got, avail);
+                Array.Copy(chunks[ci], pos, buf, got, take);
+                pos += take; got += take;
+            }
+            return buf;
+        };
+        Action<int> skipBytes = (n) => {
+            int rem = n;
+            while (rem > 0 && ci < chunks.Count)
+            {
+                int avail = chunks[ci].Length - pos;
+                if (avail <= 0) { ci++; pos = 0; continue; }
+                int take = Math.Min(rem, avail);
+                pos += take; rem -= take;
+            }
+        };
+
+        for (int sIdx = 0; sIdx < totalUnique && ci < chunks.Count; sIdx++)
+        {
+            if (pos >= chunks[ci].Length) { ci++; pos = 0; if (ci >= chunks.Count) break; }
+            byte[] hdr = readBytes(3);
+            int charLen = BitConverter.ToUInt16(hdr, 0);
+            byte flags = hdr[2];
+            bool isUtf16 = (flags & 0x01) != 0;
+            bool hasExt = (flags & 0x04) != 0;
+            bool hasRich = (flags & 0x08) != 0;
+            int rtRuns = hasRich ? BitConverter.ToUInt16(readBytes(2), 0) : 0;
+            int extLen = hasExt ? BitConverter.ToInt32(readBytes(4), 0) : 0;
+
+            StringBuilder sb = new StringBuilder(charLen);
+            int charsLeft = charLen;
+            while (charsLeft > 0 && ci < chunks.Count)
+            {
+                if (pos >= chunks[ci].Length)
+                {
+                    ci++; pos = 0;
+                    if (ci >= chunks.Count) break;
+                    byte cFlag = chunks[ci][pos++];
+                    isUtf16 = (cFlag & 0x01) != 0;
+                }
+                int bpc = isUtf16 ? 2 : 1;
+                int availChars = (chunks[ci].Length - pos) / bpc;
+                int takeChars = Math.Min(charsLeft, availChars);
+                if (takeChars <= 0) { ci++; pos = 0; continue; }
+                sb.Append(isUtf16 ? Encoding.Unicode.GetString(chunks[ci], pos, takeChars * 2) : Encoding.GetEncoding(1252).GetString(chunks[ci], pos, takeChars));
+                pos += takeChars * bpc; charsLeft -= takeChars;
+            }
+            if (rtRuns > 0) skipBytes(rtRuns * 4);
+            if (extLen > 0) skipBytes(extLen);
+            res.Add(sb.ToString());
+        }
+        return res;
+    }
+
+    private static List<SheetData> ParseBiff8Workbook(byte[] wb)
+    {
+        List<Record> recs = new List<Record>();
+        int pos = 0;
+        while (pos + 4 <= wb.Length)
+        {
+            ushort id = BitConverter.ToUInt16(wb, pos);
+            ushort len = BitConverter.ToUInt16(wb, pos + 2);
+            if (pos + 4 + len > wb.Length) break;
+            byte[] d = new byte[len];
+            Array.Copy(wb, pos + 4, d, 0, len);
+            recs.Add(new Record { Id = id, Data = d, Offset = pos });
+            pos += 4 + len;
+        }
+
+        List<string> sst = new List<string>();
+        List<Tuple<string, int>> sheetsMeta = new List<Tuple<string, int>>();
+
+        for (int i = 0; i < recs.Count; i++)
+        {
+            var r = recs[i];
+            if (r.Id == 0x000A) break;
+            if (r.Id == 0x0085 && r.Data.Length >= 8)
+            {
+                int bofOff = BitConverter.ToInt32(r.Data, 0);
+                int nameLen = r.Data[6]; byte flags = r.Data[7];
+                string sName = ((flags & 0x01) != 0)
+                    ? Encoding.Unicode.GetString(r.Data, 8, Math.Min(nameLen * 2, r.Data.Length - 8))
+                    : Encoding.GetEncoding(1252).GetString(r.Data, 8, Math.Min(nameLen, r.Data.Length - 8));
+                sheetsMeta.Add(Tuple.Create(sName, bofOff));
+            }
+            else if (r.Id == 0x00FC)
+            {
+                List<byte[]> chunks = new List<byte[]> { r.Data };
+                while (i + 1 < recs.Count && recs[i + 1].Id == 0x003C) { i++; chunks.Add(recs[i].Data); }
+                sst = ParseSst(chunks);
+            }
+        }
+
+        Dictionary<int, int> offToIdx = new Dictionary<int, int>();
+        for (int i = 0; i < recs.Count; i++) offToIdx[recs[i].Offset] = i;
+
+        List<SheetData> output = new List<SheetData>();
+        foreach (var meta in sheetsMeta)
+        {
+            SheetData sd = new SheetData { Name = meta.Item1 };
+            int idx;
+            if (!offToIdx.TryGetValue(meta.Item2, out idx)) { output.Add(sd); continue; }
+            int pfRow = -1, pfCol = -1;
+            for (int i = idx + 1; i < recs.Count; i++)
+            {
+                var r = recs[i];
+                if (r.Id == 0x000A || r.Id == 0x0809) break;
+                if (r.Id == 0x0207 && pfRow >= 0 && r.Data.Length >= 3)
+                {
+                    int slen = BitConverter.ToUInt16(r.Data, 0); byte fl = r.Data[2];
+                    string sv = ((fl & 0x01) != 0)
+                        ? Encoding.Unicode.GetString(r.Data, 3, Math.Min(slen * 2, r.Data.Length - 3))
+                        : Encoding.GetEncoding(1252).GetString(r.Data, 3, Math.Min(slen, r.Data.Length - 3));
+                    SetCell(sd, pfRow, pfCol, sv); pfRow = -1; continue;
+                }
+                pfRow = -1;
+                if (r.Id == 0x00FD && r.Data.Length >= 10)
+                {
+                    int sIdx = BitConverter.ToInt32(r.Data, 6);
+                    if (sIdx >= 0 && sIdx < sst.Count) SetCell(sd, BitConverter.ToUInt16(r.Data, 0), BitConverter.ToUInt16(r.Data, 2), sst[sIdx]);
+                }
+                else if (r.Id == 0x0204 && r.Data.Length >= 9)
+                {
+                    int slen = BitConverter.ToUInt16(r.Data, 6); byte fl = r.Data[8];
+                    string sv = ((fl & 0x01) != 0)
+                        ? Encoding.Unicode.GetString(r.Data, 9, Math.Min(slen * 2, r.Data.Length - 9))
+                        : Encoding.GetEncoding(1252).GetString(r.Data, 9, Math.Min(slen, r.Data.Length - 9));
+                    SetCell(sd, BitConverter.ToUInt16(r.Data, 0), BitConverter.ToUInt16(r.Data, 2), sv);
+                }
+                else if (r.Id == 0x0203 && r.Data.Length >= 14)
+                {
+                    SetCell(sd, BitConverter.ToUInt16(r.Data, 0), BitConverter.ToUInt16(r.Data, 2), BitConverter.ToDouble(r.Data, 6));
+                }
+                else if (r.Id == 0x027E && r.Data.Length >= 10)
+                {
+                    SetCell(sd, BitConverter.ToUInt16(r.Data, 0), BitConverter.ToUInt16(r.Data, 2), DecodeRk(BitConverter.ToInt32(r.Data, 6)));
+                }
+                else if (r.Id == 0x00BD && r.Data.Length >= 6)
+                {
+                    int row = BitConverter.ToUInt16(r.Data, 0);
+                    int colFirst = BitConverter.ToUInt16(r.Data, 2);
+                    int colLast = BitConverter.ToUInt16(r.Data, r.Data.Length - 2);
+                    int p = 4;
+                    for (int c = colFirst; c <= colLast && p + 6 <= r.Data.Length - 2; c++)
+                    {
+                        SetCell(sd, row, c, DecodeRk(BitConverter.ToInt32(r.Data, p + 2)));
+                        p += 6;
+                    }
+                }
+                else if (r.Id == 0x0006 && r.Data.Length >= 14)
+                {
+                    int row = BitConverter.ToUInt16(r.Data, 0), col = BitConverter.ToUInt16(r.Data, 2);
+                    if (r.Data[12] == 0xFF && r.Data[13] == 0xFF)
+                    {
+                        byte ft = r.Data[6];
+                        if (ft == 0) { pfRow = row; pfCol = col; }
+                        else if (ft == 1) SetCell(sd, row, col, r.Data[8] != 0);
+                    }
+                    else
+                    {
+                        double val = BitConverter.ToDouble(r.Data, 6);
+                        if (!double.IsNaN(val) && !double.IsInfinity(val)) SetCell(sd, row, col, val);
+                    }
+                }
+            }
+            output.Add(sd);
+        }
+        return output;
+    }
+
+    private static void SetCell(SheetData sd, int row, int col, object val)
+    {
+        if (val == null) return;
+        string s = val as string;
+        if (s != null && s.Trim().Length == 0) return;
+        sd.Cells[ColName(col) + (row + 1)] = val;
+        if (row + 1 > sd.MaxRow) sd.MaxRow = row + 1;
+        if (col + 1 > sd.MaxCol) sd.MaxCol = col + 1;
+    }
+}
+"@
+    Add-Type -TypeDefinition $biff8Cs -Language CSharp
+}
+
+function Resolve-WdbWeekEnding {
+    param([string]$FileName, [string]$FolderName, $RawSerial)
+    $months = @{
+        january=1; february=2; march=3; april=4; may=5; june=6;
+        july=7; august=8; september=9; october=10; november=11; december=12
+    }
+    if ($FileName -match "(\d{1,2})(?:st|nd|rd|th)?\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})") {
+        $d = [int]$Matches[1]; $m = $months[$Matches[2].ToLower()]; $y = [int]$Matches[3]
+        return (Get-Date -Year $y -Month $m -Day $d).ToString("yyyy-MM-dd")
+    }
+    if ($FileName -match "\b(\d{2})(\d{2})\.xls") {
+        $d = [int]$Matches[1]; $m = [int]$Matches[2]
+        $y = if ($FolderName -match "(\d{4})") { [int]$Matches[1] } elseif ($RawSerial) { try { ([DateTime]"1899-12-30").AddDays([double]$RawSerial).Year } catch { 2026 } } else { 2026 }
+        if ($m -ge 1 -and $m -le 12 -and $d -ge 1 -and $d -le 31) {
+            return (Get-Date -Year $y -Month $m -Day $d).ToString("yyyy-MM-dd")
+        }
+    }
+    $fromSer = ConvertFrom-ExcelSerial $RawSerial
+    if ($fromSer) { return $fromSer }
+    return ""
+}
+
+function Classify-PettyCash {
+    param([string]$Desc)
+    $d = if ($Desc) { $Desc.ToLower() } else { "" }
+    if ($d -match "co-?op") { return "Co-op Top-Ups" }
+    if ($d -match "sains") { return "Sainsbury's" }
+    if ($d -match "aldi|lidl|tesco|asda|morrisons|spar|londis|m&s|waitrose|erbil|iceland|b&m") { return "Other Supermarkets" }
+    if ($d -match "gas|repair|bulb|fuse|plumb|lock|key|paint|tool|screw|battery|batteries|window|clean|sponge|fairy|bleach|cloth|bin|bag|cup|lid|napkin|paper|roll|tissue|foil") { return "Supplies, Cleaning & Maint" }
+    if ($d -match "bread|loaf|milk|egg|apple|banana|fruit|veg|berry|berries|cheese|butter|cream|bacon|ham|cake|scone|coffee|tea|sugar|ice|juice|water|gluten|oat|soya|almond|salad|tomato|avocado|onion|potato|lemon|lime|herb") { return "Fresh Food & Groceries" }
+    return "General Petty Cash"
+}
+
+function Parse-WdbWorkbook {
+    param([System.IO.FileInfo]$FileObj)
+    $sheets = [Biff8Reader]::ReadXls($FileObj.FullName)
+    $sMap = @{}
+    foreach ($s in $sheets) { $sMap[$s.Name.Trim().ToUpper()] = $s }
+
+    $wbd = $sMap["WBD"]
+    if (-not $wbd) { return $null }
+    $hr  = $sMap["HOURLY FIGURES"]
+    $exp = $sMap["EXPENSES"]
+    $gr  = $sMap["GOODS RECEIVED"]
+    $rot = $sMap["ROTA"]
+
+    $getN = { param($sh, $k) if ($sh -and $sh.Cells.ContainsKey($k)) { try { [double]$sh.Cells[$k] } catch { 0.0 } } else { 0.0 } }
+    $getS = { param($sh, $k) if ($sh -and $sh.Cells.ContainsKey($k)) { ([string]$sh.Cells[$k]).Trim() } else { "" } }
+
+    $we = Resolve-WdbWeekEnding -FileName $FileObj.Name -FolderName $FileObj.Directory.Name -RawSerial $wbd.Cells["A5"]
+    if (-not $we) { return $null }
+    $weDt = [DateTime]::Parse($we)
+    $wsDt = $weDt.AddDays(-6)
+
+    # 1. WBD Daily Takings (Mon..Sun = C..I)
+    $dCols = @('C','D','E','F','G','H','I')
+    $dSales = @(); $dNet = @(); $dCard = @(); $dExp = @(); $dCash = @()
+    for ($i = 0; $i -lt 7; $i++) {
+        $c = $dCols[$i]
+        $dSales += [Math]::Round((& $getN $wbd "${c}9"), 2)
+        $dNet   += [Math]::Round((& $getN $wbd "${c}11"), 2)
+        $dCard  += [Math]::Round((& $getN $wbd "${c}46"), 2)
+        $dExp   += [Math]::Round((& $getN $wbd "${c}48"), 2)
+        $dCash  += [Math]::Round((& $getN $wbd "${c}51"), 2)
+    }
+    $grossSales = [Math]::Round((& $getN $wbd "J9"), 2)
+    $netSales   = [Math]::Round((& $getN $wbd "J11"), 2)
+    $vatSales   = [Math]::Round((& $getN $wbd "J12"), 2)
+    $cardSales  = [Math]::Round((& $getN $wbd "J46"), 2)
+    $wbdExpTot  = [Math]::Round((& $getN $wbd "J48"), 2)
+    $cashToBank = [Math]::Round((& $getN $wbd "J51"), 2)
+    $underBank  = [Math]::Round((& $getN $wbd "J52"), 2)
+    $overBank   = [Math]::Round((& $getN $wbd "J53"), 2)
+    $actCashBnk = [Math]::Round((& $getN $wbd "J54"), 2)
+    $hasSales   = ($grossSales -gt 10)
+
+    # 2. HOURLY FIGURES (Rows 6..18 = BEFORE 0800 .. 1900-2000; Cols B..H = Mon..Sun)
+    $hrTotal = [Math]::Round((& $getN $hr "I23"), 2)
+    $hrStatus = "EMPTY"
+    $hrGrid = $null
+    if ($hr -and $hrTotal -gt 0) {
+        if ([Math]::Abs($hrTotal - 8117.2) -lt 0.15 -and [Math]::Abs($grossSales - 8117.2) -gt 1.0) {
+            $hrStatus = "STALE_TEMPLATE"
+        } else {
+            $hrStatus = "VALID"
+            $hrCols = @('B','C','D','E','F','G','H')
+            $hrGrid = @()
+            for ($r = 6; $r -le 18; $r++) {
+                $rowArr = @()
+                foreach ($hc in $hrCols) {
+                    $v = & $getN $hr "$hc$r"
+                    $rowArr += [Math]::Round([Math]::Max(0, $v), 2)
+                }
+                $hrGrid += ,$rowArr
+            }
+        }
+    }
+
+    # 3. EXPENSES (Itemized Petty Cash)
+    $pcItems = New-Object System.Collections.ArrayList
+    $pcTotal = 0.0
+    if ($exp) {
+        $dayIdxMap = @{ monday=0; tuesday=1; wednesday=2; thursday=3; friday=4; saturday=5; sunday=6 }
+        $curDay = "Monday"; $curDayIdx = 0
+        for ($r = 7; $r -le [Math]::Min($exp.MaxRow, 65); $r++) {
+            $aVal = & $getS $exp "A$r"
+            $dVal = & $getS $exp "D$r"
+            if ($aVal -match "DAILY PETTY CASH|WEEKLY TOTAL" -or $dVal -match "WEEKLY TOTAL") { continue }
+            if ($aVal -and $dayIdxMap.ContainsKey($aVal.ToLower())) {
+                $curDay = $aVal.Substring(0,1).ToUpper() + $aVal.Substring(1).ToLower()
+                $curDayIdx = $dayIdxMap[$aVal.ToLower()]
+            }
+            $cost = & $getN $exp "E$r"
+            if ($cost -gt 0 -and ($dVal -or $aVal -notmatch "TOTAL")) {
+                $descClean = if ($dVal) { $dVal } else { "Petty Cash Item" }
+                $itemDt = $wsDt.AddDays($curDayIdx).ToString("yyyy-MM-dd")
+                $cat = Classify-PettyCash $descClean
+                $pcTotal += $cost
+                [void]$pcItems.Add([PSCustomObject]@{
+                    we   = $we
+                    dt   = $itemDt
+                    day  = $curDay.Substring(0,3)
+                    desc = $descClean
+                    cat  = $cat
+                    cost = [Math]::Round($cost, 2)
+                })
+            }
+        }
+    }
+    $pcTotal = [Math]::Round($pcTotal, 2)
+    if ($pcTotal -eq 0 -and $wbdExpTot -gt 0) { $pcTotal = $wbdExpTot }
+
+    # 4. GOODS RECEIVED (Supplier Deliveries + True Food GP%)
+    $grSuppliers = New-Object System.Collections.ArrayList
+    $foodPurch = 0.0; $nonFoodPurch = 0.0; $inNonFood = $false
+    if ($gr) {
+        for ($r = 8; $r -le [Math]::Min($gr.MaxRow, 42); $r++) {
+            $lbl = & $getS $gr "A$r"
+            if (-not $lbl) { continue }
+            if ($lbl -match "FOOD/DRINK TOTAL") { $inNonFood = $true; continue }
+            if ($lbl -match "NON FOOD TOTAL|Sales Info") { break }
+            if ($lbl -match "stock transfer") { continue }
+            $wkVal = & $getN $gr "K$r"
+            if ($wkVal -gt 0) {
+                $isFood = (-not $inNonFood)
+                if ($isFood) { $foodPurch += $wkVal } else { $nonFoodPurch += $wkVal }
+                [void]$grSuppliers.Add([PSCustomObject]@{
+                    sup  = $lbl
+                    amt  = [Math]::Round($wkVal, 2)
+                    food = $isFood
+                })
+            }
+        }
+    }
+    $foodPurch    = [Math]::Round($foodPurch, 2)
+    $nonFoodPurch = [Math]::Round($nonFoodPurch, 2)
+    $goodsTotal   = [Math]::Round($foodPurch + $nonFoodPurch, 2)
+    $foodGpPct    = if ($hasSales -and $netSales -gt 100 -and $foodPurch -gt 0) { [Math]::Round((($netSales - $foodPurch) / $netSales) * 100, 1) } else { $null }
+
+    # 5. ROTA (Staff Shifts + Daily Forecast vs Actual Hours)
+    $rotaStaff = New-Object System.Collections.ArrayList
+    $rotFcDay  = @(0,0,0,0,0,0,0); $rotActDay = @(0,0,0,0,0,0,0); $rotOpDay = @(0,0,0,0,0,0,0)
+    $rotFcTot  = 0.0; $rotActTot = 0.0; $rotOpTot = 0.0
+    if ($rot) {
+        # Find total rows dynamically (usually R72/R73/R74)
+        for ($r = 65; $r -le [Math]::Min($rot.MaxRow, 82); $r++) {
+            $bLbl = & $getS $rot "B$r"
+            if ($bLbl -match "Total Forecasted") {
+                for ($i=0; $i -lt 7; $i++) { $rotFcDay[$i] = [Math]::Round((& $getN $rot "$($dCols[$i])$r"), 2) }
+                $rotFcTot = [Math]::Round((& $getN $rot "J$r"), 2)
+            } elseif ($bLbl -match "Total Actual") {
+                for ($i=0; $i -lt 7; $i++) { $rotActDay[$i] = [Math]::Round((& $getN $rot "$($dCols[$i])$r"), 2) }
+                $rotActTot = [Math]::Round((& $getN $rot "J$r"), 2)
+            } elseif ($bLbl -match "OPERATIONAL HOURS") {
+                for ($i=0; $i -lt 7; $i++) { $rotOpDay[$i] = [Math]::Round((& $getN $rot "$($dCols[$i])$r"), 2) }
+                $rotOpTot = [Math]::Round((& $getN $rot "J$r"), 2)
+            }
+        }
+
+        # Parse individual employee blocks (rows 6..71)
+        $r = 6
+        while ($r -le 70) {
+            $bVal = & $getS $rot "B$r"
+            $nextB = & $getS $rot "B$($r+1)"
+            if ($bVal -and $bVal -notmatch "^(forecast|actual|server|Name|Total|OPERATIONAL|STAFFING|Number \d+|0)$" -and $nextB -match "^forecast$") {
+                $shifts = @()
+                $hasAnyShift = $false
+                foreach ($dc in $dCols) {
+                    $sv = & $getS $rot "$dc$r"
+                    $svClean = ($sv -replace "^`+", "").Trim()
+                    if ($svClean -and $svClean -notmatch "^[xX]+$") { $hasAnyShift = $true }
+                    $shifts += $svClean
+                }
+                $fcH  = & $getN $rot "J$($r+1)"
+                $actH = & $getN $rot "J$($r+2)"
+                # Check if slot has secondary server forecast/actual right below (r+3 is 'server' or blank, r+4 is 'forecast', r+5 is 'actual')
+                $b3 = & $getS $rot "B$($r+3)"
+                $b4 = & $getS $rot "B$($r+4)"
+                if (($b3 -eq "" -or $b3 -match "^server$") -and $b4 -match "^forecast$") {
+                    $fcH  += & $getN $rot "J$($r+4)"
+                    $actH += & $getN $rot "J$($r+5)"
+                    $step = 6
+                } else {
+                    $step = 3
+                }
+                if ($hasAnyShift -or $fcH -gt 0 -or $actH -gt 0) {
+                    [void]$rotaStaff.Add([PSCustomObject]@{
+                        n  = $bVal
+                        sh = $shifts
+                        fc = [Math]::Round($fcH, 2)
+                        ac = [Math]::Round($actH, 2)
+                    })
+                }
+                $r += $step
+            } else {
+                $r++
+            }
+        }
+        # If Row 72/73 totals were 0 (early templates), sum from staff rows if available
+        if ($rotFcTot -eq 0 -and $rotaStaff.Count -gt 0) { $rotFcTot = [Math]::Round(($rotaStaff | Measure-Object -Property fc -Sum).Sum, 2) }
+        if ($rotActTot -eq 0 -and $rotaStaff.Count -gt 0) { $rotActTot = [Math]::Round(($rotaStaff | Measure-Object -Property ac -Sum).Sum, 2) }
+    }
+
+    return [PSCustomObject]@{
+        we          = $we
+        ws          = $wsDt.ToString("yyyy-MM-dd")
+        m           = $we.Substring(0, 7)
+        file        = $FileObj.Name
+        folder      = $FileObj.Directory.Name
+        hasSales    = $hasSales
+        gross       = $grossSales
+        net         = $netSales
+        vat         = $vatSales
+        card        = $cardSales
+        pc          = $pcTotal
+        cash        = $cashToBank
+        actCash     = $actCashBnk
+        underBank   = $underBank
+        overBank    = $overBank
+        dSales      = $dSales
+        dNet        = $dNet
+        dCard       = $dCard
+        dExp        = $dExp
+        dCash       = $dCash
+        hrStatus    = $hrStatus
+        hrTotal     = $hrTotal
+        hrGrid      = $hrGrid
+        foodPurch   = $foodPurch
+        nonFoodPurch = $nonFoodPurch
+        goodsTotal  = $goodsTotal
+        gpPct       = $foodGpPct
+        grSups      = @($grSuppliers)
+        pcItems     = @($pcItems)
+        rotFc       = $rotFcTot
+        rotAct      = $rotActTot
+        rotOp       = $rotOpTot
+        rotFcDay    = $rotFcDay
+        rotActDay   = $rotActDay
+        rotStaff    = @($rotaStaff)
+    }
+}
+
+$wdbDir = if (Test-Path (Join-Path $RootDir "WDB")) { Join-Path $RootDir "WDB" } elseif (Test-Path (Join-Path $RootDir "WBD")) { Join-Path $RootDir "WBD" } else { $null }
+$wdbWeeks = New-Object System.Collections.ArrayList
+$wdbExcluded = New-Object System.Collections.ArrayList
+$allPcItems = New-Object System.Collections.ArrayList
+$allGrExport = New-Object System.Collections.ArrayList
+
+if ($wdbDir) {
+    $wdbFiles = @(Get-ChildItem -Path $wdbDir -Filter "*.xls" -Recurse | Where-Object { $_.Name -notmatch "^~\$" } | Sort-Object FullName)
+    foreach ($wf in $wdbFiles) {
+        if ($wf.Name -match "AutoRecovered") {
+            [void]$wdbExcluded.Add([PSCustomObject]@{
+                file = $wf.Name
+                folder = $wf.Directory.Name
+                reason = "AutoRecovered backup copy excluded (primary week workbook used)"
+            })
+            continue
+        }
+        $parsedWdb = Parse-WdbWorkbook -FileObj $wf
+        if ($parsedWdb) {
+            [void]$wdbWeeks.Add($parsedWdb)
+            foreach ($pi in $parsedWdb.pcItems) { [void]$allPcItems.Add($pi) }
+            foreach ($gs in $parsedWdb.grSups) {
+                [void]$allGrExport.Add([PSCustomObject]@{
+                    WeekEnding = $parsedWdb.we; File = $parsedWdb.file; Supplier = $gs.sup
+                    Type = if ($gs.food) { "Food & Drink" } else { "Non-Food" }; Amount = $gs.amt
+                })
+            }
+        }
+    }
+}
+
+$wdbWeeksSorted = @($wdbWeeks | Sort-Object we)
+
+# Compute aggregated genuine Hourly x Day-of-Week Heatmap (dividing each day ONLY by populated days!)
+$hourLabels = @("Before 08:00","08:00–09:00","09:00–10:00","10:00–11:00","11:00–12:00","12:00–13:00","13:00–14:00","14:00–15:00","15:00–16:00","16:00–17:00","17:00–18:00","18:00–19:00","19:00–20:00")
+$hrSum = @(); $hrMax = @()
+for ($h = 0; $h -lt 13; $h++) {
+    $hrSum += ,@(0.0,0.0,0.0,0.0,0.0,0.0,0.0)
+    $hrMax += ,@(0.0,0.0,0.0,0.0,0.0,0.0,0.0)
+}
+$dayPopCount = @(0,0,0,0,0,0,0)
+$validHrWeeks = 0; $staleHrWeeks = 0
+foreach ($w in $wdbWeeksSorted) {
+    if ($w.hrStatus -eq "STALE_TEMPLATE") { $staleHrWeeks++; continue }
+    if ($w.hrStatus -ne "VALID" -or -not $w.hrGrid) { continue }
+    $validHrWeeks++
+    for ($d = 0; $d -lt 7; $d++) {
+        $dSum = 0.0
+        for ($h = 0; $h -lt 13; $h++) { $dSum += $w.hrGrid[$h][$d] }
+        if ($dSum -gt 20) {
+            $dayPopCount[$d]++
+            for ($h = 0; $h -lt 13; $h++) {
+                $v = $w.hrGrid[$h][$d]
+                $hrSum[$h][$d] += $v
+                if ($v -gt $hrMax[$h][$d]) { $hrMax[$h][$d] = $v }
+            }
+        }
+    }
+}
+$hrAvgGrid = @()
+for ($h = 0; $h -lt 13; $h++) {
+    $rowAvg = @()
+    for ($d = 0; $d -lt 7; $d++) {
+        $cnt = $dayPopCount[$d]
+        $rowAvg += if ($cnt -gt 0) { [Math]::Round($hrSum[$h][$d] / $cnt, 2) } else { 0.0 }
+    }
+    $hrAvgGrid += ,$rowAvg
+}
+
+# Export clean WDB CSV datasets to 04_Exports_and_Data
+$wdbWkCsv = Join-Path $exportDir "Spill_The_Beans_WDB_Weekly.csv"
+$wdbPcCsv = Join-Path $exportDir "Spill_The_Beans_WDB_PettyCash.csv"
+$wdbGrCsv = Join-Path $exportDir "Spill_The_Beans_WDB_GoodsReceived.csv"
+
+@($wdbWeeksSorted | ForEach-Object {
+    [PSCustomObject]@{
+        WeekStart = $_.ws; WeekEnding = $_.we; Month = $_.m; File = $_.file
+        HasSales = $_.hasSales; GrossSales = $_.gross; NetSales = $_.net; VAT = $_.vat
+        CardTakings = $_.card; PettyCash = $_.pc; CashToBank = $_.cash; ActualCashBanked = $_.actCash
+        FoodPurchases = $_.foodPurch; NonFoodPurchases = $_.nonFoodPurch; FoodGP_Pct = $_.gpPct
+        HourlyStatus = $_.hrStatus; RotaForecastHrs = $_.rotFc; RotaActualHrs = $_.rotAct; RotaOperationalHrs = $_.rotOp
+    }
+}) | Export-Csv -Path $wdbWkCsv -NoTypeInformation -Encoding UTF8
+@($allPcItems | Sort-Object dt) | Export-Csv -Path $wdbPcCsv -NoTypeInformation -Encoding UTF8
+@($allGrExport | Sort-Object WeekEnding, Supplier) | Export-Csv -Path $wdbGrCsv -NoTypeInformation -Encoding UTF8
+
+# Strip bulky per-week hrGrid & pcItems from individual weeks before JSON (keep compact global pcItems + aggregated heatmap + per-week summary/rota/goods)
+$compactWdbWeeks = @($wdbWeeksSorted | ForEach-Object {
+    [PSCustomObject]@{
+        we = $_.we; ws = $_.ws; m = $_.m; file = $_.file; hs = $_.hasSales
+        grs = $_.gross; net = $_.net; vat = $_.vat; card = $_.card; pc = $_.pc
+        cash = $_.cash; aCash = $_.actCash; uBnk = $_.underBank; oBnk = $_.overBank
+        dS = $_.dSales; dC = $_.dCard; dE = $_.dExp; dK = $_.dCash
+        hrSt = $_.hrStatus; hrTot = $_.hrTotal
+        fPur = $_.foodPurch; nfPur = $_.nonFoodPurch; gTot = $_.goodsTotal; gp = $_.gpPct
+        sups = $_.grSups
+        rFc = $_.rotFc; rAct = $_.rotAct; rOp = $_.rotOp
+        rFcD = $_.rotFcDay; rActD = $_.rotActDay; rStaff = $_.rotStaff
+    }
+})
 
 # Build embedded JSON and inject into dashboard template
 $compactTxns = @($classified | ForEach-Object {
@@ -548,9 +1719,31 @@ $payload = [PSCustomObject]@{
     statements = $stmtSummaryObjs
     excluded = @($excludedList)
     txns = $compactTxns
+    payroll = [PSCustomObject]@{
+        filesCount = $compactPayrollRuns.Count
+        uniqueRunsCount = $uniqueRunsCount
+        duplicateFilesCount = $dupRunsCount
+        taxYears = @($tyDirs | ForEach-Object { $_.Name })
+        runs = $compactPayrollRuns
+        holidayBalances = @($holidayBalances)
+        auditNotes = @($auditNotes)
+    }
+    wdb = [PSCustomObject]@{
+        weeksCount = $compactWdbWeeks.Count
+        excludedCount = $wdbExcluded.Count
+        validHrWeeks = $validHrWeeks
+        staleHrWeeks = $staleHrWeeks
+        dayPopCount = $dayPopCount
+        hourLabels = $hourLabels
+        hrAvgGrid = $hrAvgGrid
+        hrMaxGrid = $hrMax
+        weeks = $compactWdbWeeks
+        pettyCash = @($allPcItems | Sort-Object dt)
+        excluded = @($wdbExcluded)
+    }
 }
 
-$jsonData = $payload | ConvertTo-Json -Depth 5 -Compress
+$jsonData = $payload | ConvertTo-Json -Depth 8 -Compress
 $tplHtml  = [System.IO.File]::ReadAllText($templatePath, [System.Text.Encoding]::UTF8)
 if ($tplHtml.IndexOf("/*__DATA_PLACEHOLDER__*/") -lt 0) {
     throw "Template placeholder /*__DATA_PLACEHOLDER__*/ not found in $templatePath"
@@ -561,4 +1754,4 @@ $tmpHtml = "$htmlOutPath.tmp"
 Move-Item -LiteralPath $tmpHtml -Destination $htmlOutPath -Force
 
 $kb = [Math]::Round((Get-Item $htmlOutPath).Length / 1024, 1)
-Write-BuildLog ("Rebuilt Spill_The_Beans_Finance_Management.html ({0} KB) & CSV exports | Statements={1} | Txns={2} | ReconciliationErrors={3}" -f $kb, $statements.Count, $classified.Count, $totalErrors)
+Write-BuildLog ("Rebuilt Spill_The_Beans_Finance_Management.html ({0} KB) & CSV exports | Statements={1} | Txns={2} | PayrollFiles={3} (Unique={4}) | WDBWeeks={5} | ReconciliationErrors={6}" -f $kb, $statements.Count, $classified.Count, $compactPayrollRuns.Count, $uniqueRunsCount, $compactWdbWeeks.Count, $totalErrors)

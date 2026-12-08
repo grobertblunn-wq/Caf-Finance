@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -151,6 +151,7 @@
   .kpi.kpi-amber::before { background: var(--amber); }
   .kpi.kpi-accent::before { background: var(--accent); }
   .kpi.kpi-blue::before { background: var(--blue); }
+  .kpi.kpi-purple::before { background: var(--purple); }
   .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-muted); font-weight: 700; }
   .kpi-val { font-size: 24px; font-weight: 800; margin: 5px 0 4px; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
   .kpi-sub { font-size: 11.5px; color: var(--ink-muted); }
@@ -261,7 +262,78 @@
   .b-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid #F5D7A1; }
   .b-green { background: var(--green-soft); color: var(--green); border: 1px solid #B6E4CF; }
   .b-blue { background: var(--blue-soft); color: var(--blue); border: 1px solid #BFD9EE; }
+  .b-purple { background: #F3EBF8; color: var(--purple); border: 1px solid #D9C2E9; }
   .b-gray { background: #EFECE6; color: var(--ink-muted); border: 1px solid var(--border-strong); }
+
+  /* Payroll Visual Helpers */
+  .stat-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px; margin-bottom: 14px;
+  }
+  .stat-tile {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px;
+  }
+  .stat-tile .st-lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--ink-muted); font-weight: 700; }
+  .stat-tile .st-val { font-size: 16px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat-tile .st-sub { font-size: 11px; color: var(--ink-muted); margin-top: 1px; }
+  .tab-badge-ok {
+    font-size: 10.5px; padding: 1px 6px; border-radius: 99px; font-weight: 700;
+    background: rgba(20,120,82,0.88); color: #FFF;
+  }
+  .tab-btn.active .tab-badge-ok { background: var(--green); }
+  .stacked-pill {
+    height: 14px; border-radius: 99px; overflow: hidden; display: flex; background: #EDE8E0;
+  }
+  .stacked-pill > div { height: 100%; transition: width 0.2s; }
+  .payroll-toolbar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 11px 16px; margin-bottom: 16px; box-shadow: var(--shadow);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .payroll-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  tr.row-excluded td { opacity: 0.56; background: #FAF8F6; }
+
+  /* WDB Heatmap & Rota Board */
+  .hm-table { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: 12px; }
+  .hm-table th {
+    padding: 6px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;
+    color: var(--ink-muted); font-weight: 700; text-align: center;
+  }
+  .hm-table th:first-child { text-align: left; }
+  .hm-cell {
+    padding: 7px 6px; border-radius: 6px; text-align: center; font-weight: 700;
+    font-family: "Cascadia Mono", Consolas, monospace; font-size: 11.5px;
+    cursor: default; transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .hm-cell:hover { transform: scale(1.04); box-shadow: 0 2px 8px rgba(35,25,21,0.18); z-index: 2; position: relative; }
+  .hm-time { font-weight: 700; color: var(--espresso); white-space: nowrap; padding: 6px 8px; font-size: 11.5px; }
+
+  .rota-pill {
+    display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11.5px;
+    font-weight: 700; font-family: "Cascadia Mono", Consolas, monospace; white-space: nowrap;
+  }
+  .rp-open  { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+  .rp-mid   { background: #E6F5EE; color: #147852; border: 1px solid #A7F3D0; }
+  .rp-close { background: #E8F2FA; color: #1E4E75; border: 1px solid #BFDBFE; }
+  .rp-hol   { background: #F3EBF8; color: #6A3D8A; border: 1px solid #D8B4FE; }
+  .rp-off   { color: #B8AFA6; font-weight: 500; }
+
+  .tier-peak { background: #FCEBEC; color: #B42318; border: 1px solid #F5C6C4; }
+  .tier-core { background: #E6F5EE; color: #147852; border: 1px solid #B6E4CF; }
+  .tier-low  { background: #FEF4E2; color: #B86E08; border: 1px solid #F5D7A1; }
+
+  .dow-strip {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 14px;
+  }
+  @media (max-width: 820px) { .dow-strip { grid-template-columns: repeat(2, 1fr); } }
+  .dow-card {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 10px; text-align: center;
+  }
+  .dow-card.dow-peak { background: #FFF7ED; border-color: #E7A977; }
+  .dow-card .dc-day { font-size: 11px; font-weight: 800; color: var(--ink-muted); text-transform: uppercase; }
+  .dow-card .dc-val { font-size: 15px; font-weight: 800; color: var(--espresso); margin: 3px 0 2px; font-variant-numeric: tabular-nums; }
+  .dow-card .dc-sub { font-size: 10.5px; color: var(--ink-muted); }
 
   /* Alert Cards (Supplier Hikes) */
   .alert-grid {
@@ -373,11 +445,13 @@
   </div>
   <nav class="tabs" id="tabBar">
     <button class="tab-btn active" data-tab="pnl">1. Money In &amp; Out (P&amp;L)</button>
-    <button class="tab-btn" data-tab="forecast">2. 12-Month Forecast</button>
-    <button class="tab-btn" data-tab="drivers">3. Key Cost Drivers</button>
-    <button class="tab-btn" data-tab="suppliers">4. Supplier &amp; Price Tracker <span class="tab-badge" id="alertCountBadge">9</span></button>
-    <button class="tab-btn" data-tab="ledger">5. Transaction Ledger</button>
-    <button class="tab-btn" data-tab="audit">6. Reconciliation &amp; Data Import</button>
+    <button class="tab-btn" data-tab="wdb">2. Daily Ops &amp; Rota (WDB) <span class="tab-badge-ok" id="wdbCountBadge">26 Wks</span></button>
+    <button class="tab-btn" data-tab="forecast">3. 12-Month Forecast</button>
+    <button class="tab-btn" data-tab="drivers">4. Key Cost Drivers</button>
+    <button class="tab-btn" data-tab="payroll">5. Payroll &amp; Workforce <span class="tab-badge-ok" id="payrollCountBadge">23</span></button>
+    <button class="tab-btn" data-tab="suppliers">6. Supplier &amp; Price Tracker <span class="tab-badge" id="alertCountBadge">9</span></button>
+    <button class="tab-btn" data-tab="ledger">7. Transaction Ledger</button>
+    <button class="tab-btn" data-tab="audit">8. Reconciliation &amp; Data Import</button>
   </nav>
 </header>
 
@@ -424,7 +498,153 @@
     </div>
   </section>
 
-  <!-- ==================== SHEET 2: 12-MONTH FORECAST ==================== -->
+  <!-- ==================== SHEET 2: DAILY OPS & ROTA (WDB) ==================== -->
+  <section class="sheet" id="sheet-wdb">
+    <div class="payroll-toolbar">
+      <div class="payroll-toolbar-group" id="wdbMonthPills">
+        <span style="font-size:11.5px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.4px;margin-right:4px;">WDB Window:</span>
+        <button class="btn-preset active" data-wm="ALL" onclick="setWdbMonth('ALL', this)">All 26 Weeks</button>
+      </div>
+      <div class="payroll-toolbar-group">
+        <button class="btn-light" onclick="document.getElementById('wdbHeatmapCard').scrollIntoView({behavior:'smooth'})">🔥 Hourly Heatmap</button>
+        <button class="btn-light" onclick="document.getElementById('wdbRotaCard').scrollIntoView({behavior:'smooth'})">📅 Weekly Rota</button>
+        <button class="btn-light" onclick="exportWdbWeeklyCsv()">⬇ Weekly CSV</button>
+        <button class="btn-light" onclick="exportWdbPettyCsv()">⬇ Petty Cash CSV</button>
+      </div>
+    </div>
+
+    <div class="banner" id="wdbAuditBanner" style="display:none;"></div>
+
+    <div class="kpi-grid" id="wdbKpis"></div>
+
+    <!-- Hero Visual 1: Weekly Takings (Card vs Cash vs Petty Cash) + Food GP% Trend -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Weekly Gross Till Takings (Card vs. Cash) &amp; True Food GP% Trend</div>
+          <div class="card-sub">Stacked weekly takings from WDB workbooks overlaid with actual Food Gross Profit % (dashed gold line = 72% cafe benchmark). Click any week bar to load its Rota &amp; daily breakdown below.</div>
+        </div>
+        <div style="display:flex;gap:12px;font-size:11.5px;align-items:center;flex-wrap:wrap;">
+          <span><span style="display:inline-block;width:10px;height:10px;background:#147852;border-radius:2px;margin-right:4px;"></span>Card Takings</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#D97706;border-radius:2px;margin-right:4px;"></span>Cash to Bank</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#C0322B;border-radius:2px;margin-right:4px;"></span>Petty Cash</span>
+          <span><span style="display:inline-block;width:14px;height:3px;background:#225E8A;vertical-align:middle;margin-right:4px;"></span>Food GP %</span>
+        </div>
+      </div>
+      <div class="card-body" id="wdbTrendChartWrap" style="padding:10px 14px 6px;"></div>
+    </div>
+
+    <!-- Hero Visual 2: Hour-by-Hour x Day-of-Week Trading Heatmap + Opening Hours Profitability -->
+    <div class="grid-2" id="wdbHeatmapCard">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Hour-by-Hour × Day-of-Week Sales Intensity Heatmap (£ Avg / Hr)</div>
+            <div class="card-sub" id="wdbHeatmapSub">Computed exclusively from genuine hourly trading days (stale template copies auto-excluded)</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;font-size:11px;color:var(--ink-muted);">
+            <span>Quiet</span>
+            <span style="display:inline-block;width:64px;height:10px;border-radius:99px;background:linear-gradient(90deg,#FAF6F0,#FDE68A,#F59E0B,#B45309,#7C2D12);"></span>
+            <span>Peak Rush</span>
+          </div>
+        </div>
+        <div class="card-body" style="padding:12px 14px;">
+          <div class="table-wrap" id="wdbHeatmapWrap"></div>
+          <div class="dow-strip" id="wdbDowStrip"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Opening-Hours Profitability Analyzer</div>
+            <div class="card-sub">Average hourly takings across the week to spot Golden Peak vs. low-yield shoulder hours</div>
+          </div>
+        </div>
+        <div class="card-body" id="wdbHourProfitWrap"></div>
+      </div>
+    </div>
+
+    <!-- Hero Visual 3: Interactive Weekly Rota Board & Daily Sales vs Staffing Control -->
+    <div class="card" id="wdbRotaCard">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Interactive Weekly Rota Board &amp; Daily Sales-vs-Staffing Control</div>
+          <div class="card-sub" id="wdbRotaSub">Color-coded shift schedule aligned with daily gross takings, operational hours &amp; revenue per rota hour</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="btn-light" onclick="stepWdbRota(-1)">◀ Prev Week</button>
+          <select id="wdbRotaWeekSelect" style="padding:6px 10px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;font-weight:700;background:#FFF;"></select>
+          <button class="btn-light" onclick="stepWdbRota(1)">Next Week ▶</button>
+        </div>
+      </div>
+      <div class="card-body" style="padding:14px 16px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <div id="wdbRotaStatsStrip" class="stat-strip" style="flex:1;margin-bottom:0;"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:11px;align-items:center;">
+          <span class="muted" style="font-weight:700;">SHIFT KEY:</span>
+          <span class="rota-pill rp-open">Open / Morning (&lt;09:00)</span>
+          <span class="rota-pill rp-mid">Mid Shift (09:00–11:00)</span>
+          <span class="rota-pill rp-close">Close / Late (11:00+)</span>
+          <span class="rota-pill rp-hol">Holiday (H)</span>
+          <span class="rota-pill rp-off" style="border:1px dashed var(--border);">Off (x)</span>
+        </div>
+        <div class="table-wrap" id="wdbRotaBoardWrap"></div>
+      </div>
+    </div>
+
+    <!-- Two-Column Operations Deep-Dive: Goods Received & Petty Cash -->
+    <div class="grid-2-eq">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Goods Received (Supplier Deliveries) &amp; Margin Impact</div>
+            <div class="card-sub">Weekly delivery invoices logged in WDB ranked by spend &amp; % of Net Sales</div>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:460px;" id="wdbGoodsWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Petty Cash Till Outflows &amp; Itemized Receipt Log</div>
+            <div class="card-sub" id="wdbPettySub">Every receipt paid out of daily cash takings</div>
+          </div>
+        </div>
+        <div class="card-body" style="padding:12px 16px 8px;border-bottom:1px solid var(--border);" id="wdbPettyCatsWrap"></div>
+        <div class="filter-bar">
+          <input type="search" id="pcSearch" placeholder="Search receipt item (e.g. coop, milk, gas)...">
+          <select id="pcCatFilter"><option value="ALL">All Categories</option></select>
+        </div>
+        <div class="table-wrap" style="max-height:310px;" id="wdbPettyTableWrap"></div>
+      </div>
+    </div>
+
+    <!-- WDB vs RBS Bank Cash & Card Control + Weekly Operations Register -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Cash &amp; Card Control — WDB Till Figures vs. RBS Bank Statement Deposits</div>
+          <div class="card-sub">Monthly cross-check comparing WDB Card Takings &amp; Cash-to-Bank against actual cash &amp; card settlements hitting RBS Account 19241641</div>
+        </div>
+      </div>
+      <div class="table-wrap" id="wdbBankReconWrap"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Weekly Day Book (WDB) Master Operations Register</div>
+          <div class="card-sub">Click any week to jump straight to its Rota &amp; daily sales breakdown above</div>
+        </div>
+      </div>
+      <div class="table-wrap" id="wdbWeeksTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SHEET 3: 12-MONTH FORECAST ==================== -->
   <section class="sheet" id="sheet-forecast">
     <div class="banner">
       <div>
@@ -545,11 +765,153 @@
         <div class="card-head">
           <div>
             <div class="card-title">Top Cost Driver #1 Deep-Dive: Payroll Breakdown by Staff</div>
-            <div class="card-sub">Total paid across selected period (fortnightly wages, pensions &amp; training)</div>
+            <div class="card-sub">Bank statement net wages paid across selected period — click button for full hours, tax, NI, pension &amp; holiday analytics</div>
           </div>
+          <button class="btn-primary" onclick="switchTab('payroll')">Payroll &amp; Hours Sheet →</button>
         </div>
+        <div id="driverPayrollBridge" style="padding:10px 16px;background:#FFF9F0;border-bottom:1px solid var(--border);font-size:12px;display:none;"></div>
         <div class="table-wrap" id="payrollTableWrap"></div>
       </div>
+    </div>
+  </section>
+
+  <!-- ==================== SHEET 4: PAYROLL & WORKFORCE ==================== -->
+  <section class="sheet" id="sheet-payroll">
+    <div class="payroll-toolbar">
+      <div class="payroll-toolbar-group" id="payrollYearPills">
+        <span style="font-size:11.5px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.4px;margin-right:4px;">Tax Year:</span>
+        <button class="btn-preset active" data-ty="ALL" onclick="setPayrollTaxYear('ALL', this)">All Loaded (2025–27)</button>
+        <button class="btn-preset" data-ty="2026-2027" onclick="setPayrollTaxYear('2026-2027', this)">2026–2027</button>
+        <button class="btn-preset" data-ty="2025-2026" onclick="setPayrollTaxYear('2025-2026', this)">2025–2026</button>
+      </div>
+      <div class="payroll-toolbar-group">
+        <label style="font-size:12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--ink);">
+          <input type="checkbox" id="payExcludeDups" checked> Exclude duplicate / superseded draft sheets
+        </label>
+        <button class="btn-light" onclick="exportPayrollRunsCsv()">⬇ Runs CSV</button>
+        <button class="btn-light" onclick="exportPayrollStaffCsv()">⬇ Staff CSV</button>
+      </div>
+    </div>
+
+    <div class="banner" id="payrollAuditBanner" style="display:none;"></div>
+
+    <div class="kpi-grid" id="payrollKpis"></div>
+
+    <!-- Stacked Cost & Hours Hero Chart -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Fortnightly True Employer Payroll Cost Breakdown &amp; Team Hours</div>
+          <div class="card-sub">Stacked bars show every pound of true employment cost (Net Pay + Employee Tax/NI + Employer NI + Pensions) overlaid with Total Hours Worked. Click any bar to inspect that fortnight.</div>
+        </div>
+        <div style="display:flex;gap:12px;font-size:11.5px;align-items:center;flex-wrap:wrap;">
+          <span><span style="display:inline-block;width:10px;height:10px;background:#147852;border-radius:2px;margin-right:4px;"></span>Net Pay</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#D97706;border-radius:2px;margin-right:4px;"></span>Emp Tax &amp; NI</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#C0322B;border-radius:2px;margin-right:4px;"></span>Employer NI</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#6A3D8A;border-radius:2px;margin-right:4px;"></span>Pensions</span>
+          <span><span style="display:inline-block;width:14px;height:3px;background:#225E8A;vertical-align:middle;margin-right:4px;"></span>Hours Worked</span>
+        </div>
+      </div>
+      <div class="card-body" id="payrollCostChartWrap" style="padding:10px 14px 6px;"></div>
+    </div>
+
+    <!-- Fortnight Pay Run Deep-Dive Inspector (opens on clicking a chart bar or pay run row) -->
+    <div class="inspector-panel" id="payRunInspector">
+      <div class="card-head" style="background:var(--accent-soft);">
+        <div>
+          <div class="card-title" id="runInspTitle">Fortnight Pay Run Breakdown</div>
+          <div class="card-sub" id="runInspSub">Employee-by-employee hours, rates, deductions &amp; employer on-costs</div>
+        </div>
+        <button class="btn-light" onclick="closePayRunInspector()">✕ Close</button>
+      </div>
+      <div class="card-body">
+        <div class="stat-strip" id="runInspStats"></div>
+        <div class="table-wrap" style="max-height:360px;" id="runInspTableWrap"></div>
+      </div>
+    </div>
+
+    <!-- Two-Column Mid-Page Visual Digest -->
+    <div class="grid-2-eq">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Weekly Staffing Rhythm (Mon–Sun) &amp; Role Mix</div>
+            <div class="card-sub">Average scheduled team hours per day of week &amp; Supervisor vs. Server hours balance</div>
+          </div>
+        </div>
+        <div class="card-body" id="payrollDowWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Labour Efficiency vs. Revenue &amp; HMRC Liability Tracker</div>
+            <div class="card-sub">Joins Excel true employer cost &amp; hours against RBS trading revenue and actual HMRC bank payments</div>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:360px;" id="payrollEfficiencyWrap"></div>
+      </div>
+    </div>
+
+    <!-- Employee Deep-Dive Inspector (opens when clicking any employee row) -->
+    <div class="inspector-panel" id="empInspector">
+      <div class="card-head" style="background:var(--accent-soft);">
+        <div>
+          <div class="card-title" id="empInspTitle">Employee Payroll Timeline</div>
+          <div class="card-sub" id="empInspSub">Fortnightly hours, hourly rate history, holiday pay &amp; payslip breakdown</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-light" id="empInspLedgerBtn">View Bank Wages in Ledger</button>
+          <button class="btn-light" onclick="closeEmpInspector()">✕ Close</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="stat-strip" id="empInspStats"></div>
+        <div id="empInspChartWrap" style="margin-bottom:14px;"></div>
+        <div class="table-wrap" style="max-height:300px;" id="empInspTableWrap"></div>
+      </div>
+    </div>
+
+    <!-- Staff Scorecard & Holiday Liability Table -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Staff Directory, Pay Rates &amp; Accrued Holiday Liability Scorecard</div>
+          <div class="card-sub">Click any staff member to open their full fortnightly hours, pay-rate progression &amp; payslip timeline. Holiday balances pulled from latest 2026–27 Wages Table.</div>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <input type="search" id="empSearch" placeholder="Search staff name or role...">
+        <select id="empStatusFilter">
+          <option value="ALL">All Staff (Active &amp; Former)</option>
+          <option value="ACTIVE">Active Staff (Recent 3 Runs)</option>
+          <option value="FORMER">Former / Inactive Staff</option>
+        </select>
+        <select id="empRoleFilter">
+          <option value="ALL">All Roles</option>
+          <option value="Supervisor">Supervisors</option>
+          <option value="Server">Servers</option>
+        </select>
+        <select id="empSort">
+          <option value="cost_desc">Sort: Total Employer Cost (High → Low)</option>
+          <option value="hrs_desc">Sort: Total Hours Worked (High → Low)</option>
+          <option value="hol_desc">Sort: Holiday Liability £ (High → Low)</option>
+          <option value="rate_desc">Sort: Latest Hourly Rate (High → Low)</option>
+          <option value="name_asc">Sort: Name (A → Z)</option>
+        </select>
+      </div>
+      <div class="table-wrap" id="empDirectoryWrap"></div>
+    </div>
+
+    <!-- Fortnightly Pay Run Register & Bank Reconciliation -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Fortnightly Pay Run Register &amp; RBS Bank Reconciliation</div>
+          <div class="card-sub">Every Excel workbook from 2025–2026 &amp; 2026–2027 cross-matched to RBS bank statement wage runs. Click any row to inspect staff payslips for that fortnight.</div>
+        </div>
+      </div>
+      <div class="table-wrap" id="payRunsTableWrap"></div>
     </div>
   </section>
 
@@ -656,6 +1018,28 @@
         </div>
       </div>
       <div class="table-wrap" id="auditStmtTableWrap"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title" id="auditPayrollTitle">Payroll Excel Workbooks Audit (2025–2026 &amp; 2026–2027)</div>
+          <div class="card-sub">All fortnightly payroll spreadsheets automatically scanned from tax-year folders, deduplicated, and cross-checked against RBS bank wage payments.</div>
+        </div>
+        <button class="btn-light" onclick="switchTab('payroll')">Open Payroll Sheet →</button>
+      </div>
+      <div class="table-wrap" style="max-height:360px;" id="auditPayrollTableWrap"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title" id="auditWdbTitle">Daily Operations (WDB) Workbooks Audit</div>
+          <div class="card-sub">All weekly .xls files scanned from c:\Cafe Finance\WDB — shows AutoRecovered exclusions, hourly sheet hygiene, and sales completeness.</div>
+        </div>
+        <button class="btn-light" onclick="switchTab('wdb')">Open Daily Ops Sheet →</button>
+      </div>
+      <div class="table-wrap" style="max-height:340px;" id="auditWdbTableWrap"></div>
     </div>
 
     <div class="grid-2-eq">
@@ -1484,9 +1868,696 @@ function renderDriversSheet() {
   });
   pt += `</tbody></table>`;
   document.getElementById('payrollTableWrap').innerHTML = pt;
+
+  // Bridge note linking Bank Net Wages to Excel True Employer Payroll Cost & Holiday Liability
+  const pData = RAW_DATA.payroll;
+  const bridgeEl = document.getElementById('driverPayrollBridge');
+  if (pData && pData.runs && pData.runs.length && bridgeEl) {
+    const vRuns = pData.runs.filter(r => r.st === 'VERIFIED');
+    const totCost = vRuns.reduce((s,r)=>s+r.cost, 0);
+    const totHmrc = vRuns.reduce((s,r)=>s+r.hmrc, 0);
+    const totHrs  = vRuns.reduce((s,r)=>s+r.hrs, 0);
+    const holLiab = (pData.holidayBalances || []).reduce((s,h)=>s+h.estLiability, 0);
+    bridgeEl.style.display = 'block';
+    bridgeEl.innerHTML = `<strong>Excel Payroll Bridge (${vRuns.length} verified runs):</strong> True Employer Cost <strong>${fmt0(totCost)}</strong> (${fmt(totCost/Math.max(1,totHrs))}/hr all-in across ${totHrs.toLocaleString('en-GB',{maximumFractionDigits:1})} hrs) · HMRC PAYE/NI Accrued: <strong>${fmt0(totHmrc)}</strong> · Unpaid 26–27 Holiday Liability: <strong class="warn">${fmt0(holLiab)}</strong>.`;
+  }
 }
 
-// ===================== SHEET 4: SUPPLIER & PRICE TRACKER =====================
+// ===================== SHEET 4: PAYROLL & WORKFORCE =====================
+let payrollTaxYear = 'ALL';
+let PAYROLL_STAFF_STATS = [];
+
+function getPayrollData() {
+  return RAW_DATA.payroll || { filesCount: 0, uniqueRunsCount: 0, duplicateFilesCount: 0, taxYears: [], runs: [], holidayBalances: [], auditNotes: [] };
+}
+
+function getFilteredPayrollRuns(includeAllStatuses = false) {
+  const pd = getPayrollData();
+  const exclDups = document.getElementById('payExcludeDups')?.checked ?? true;
+  return (pd.runs || []).filter(r => {
+    if (payrollTaxYear !== 'ALL' && r.ty !== payrollTaxYear) return false;
+    if (!includeAllStatuses && exclDups && r.st !== 'VERIFIED') return false;
+    return true;
+  });
+}
+
+window.setPayrollTaxYear = function(ty, btn) {
+  payrollTaxYear = ty;
+  document.querySelectorAll('#payrollYearPills .btn-preset').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  closeEmpInspector();
+  closePayRunInspector();
+  renderPayrollSheet();
+};
+
+function makePayrollSparkline(vals) {
+  if (!vals || vals.length < 2) return '<span class="muted">—</span>';
+  const w = 96, h = 22, p = 3;
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const span = Math.max(0.01, max - min);
+  const pts = vals.map((v,i) => [p + (i / (vals.length - 1)) * (w - 2*p), h - p - ((v - min) / span) * (h - 2*p)]);
+  const d = pts.map((pt,i)=>(i===0?'M':'L')+pt[0].toFixed(1)+','+pt[1].toFixed(1)).join(' ');
+  const last = pts[pts.length-1];
+  const stroke = '#225E8A';
+  return `<svg width="${w}" height="${h}" style="vertical-align:middle;"><path d="${d}" fill="none" stroke="${stroke}" stroke-width="1.6"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.3" fill="${stroke}"/></svg>`;
+}
+
+function findLedgerStaffSupplier(empName) {
+  const parts = empName.toLowerCase().split(/\s+/);
+  const first = parts[0];
+  const staffSups = [...new Set(ALL_TXNS.filter(t => t.cat === 'Payroll & Wages').map(t => t.sup))];
+  const exact = staffSups.find(s => s.toLowerCase() === 'staff: ' + empName.toLowerCase());
+  if (exact) return exact;
+  const byFirst = staffSups.find(s => s.toLowerCase() === 'staff: ' + first || s.toLowerCase().startsWith('staff: ' + first + ' '));
+  return byFirst || 'ALL';
+}
+
+function buildPayrollStaffStats(runs) {
+  const pd = getPayrollData();
+  const holMap = {};
+  (pd.holidayBalances || []).forEach(h => { holMap[h.name] = h; });
+
+  // Determine active staff from the 3 latest verified runs globally
+  const allVerified = (pd.runs || []).filter(r => r.st === 'VERIFIED');
+  const recentRunIds = new Set(allVerified.slice(-3).map(r => r.id));
+  const activeNames = new Set();
+  allVerified.forEach(r => {
+    if (recentRunIds.has(r.id)) (r.emps || []).forEach(e => activeNames.add(e.n));
+  });
+
+  const map = {};
+  for (const r of runs) {
+    for (const e of (r.emps || [])) {
+      if (!map[e.n]) {
+        map[e.n] = {
+          name: e.n, role: e.r, active: activeNames.has(e.n),
+          runsCount: 0, supHrs: 0, srvHrs: 0, hrs: 0, holHrs: 0, holPay: 0,
+          gross: 0, empNi: 0, tax: 0, net: 0, empPen: 0, erPen: 0, erNi: 0, cost: 0,
+          firstRate: e.rt, latestRate: e.rt, history: []
+        };
+      }
+      const s = map[e.n];
+      s.runsCount++;
+      s.supHrs += e.supH; s.srvHrs += e.srvH; s.hrs += e.hrs;
+      s.holHrs += e.holH; s.holPay += e.holP;
+      s.gross += e.grs; s.empNi += e.eNi; s.tax += e.tax; s.net += e.net;
+      s.empPen += e.ePen; s.erPen += e.erPen; s.erNi += e.erNi; s.cost += e.cost;
+      if (e.rt > 0) {
+        if (!s.firstRate) s.firstRate = e.rt;
+        s.latestRate = e.rt;
+      }
+      if (e.supH > 0) s.role = 'Supervisor';
+      s.history.push({ runId: r.id, lbl: r.lbl, pd: r.pd, ty: r.ty, ...e });
+    }
+  }
+
+  return Object.values(map).map(s => {
+    const hb = holMap[s.name] || null;
+    const avgHrsWk = s.runsCount > 0 ? (s.hrs / (s.runsCount * 2)) : 0;
+    const onCosts = s.erNi + s.erPen;
+    const rateChgPct = (s.firstRate > 0 && s.latestRate > 0) ? ((s.latestRate - s.firstRate) / s.firstRate * 100) : 0;
+    return {
+      ...s,
+      avgHrsWk,
+      onCosts,
+      rateChgPct,
+      holBalHrs: hb ? hb.holBalance : null,
+      holBalLiab: hb ? hb.estLiability : 0,
+      holAccrued: hb ? hb.holAccrued : null,
+      holTakenYtd: hb ? hb.holTaken : null
+    };
+  });
+}
+
+function renderPayrollSheet() {
+  const pd = getPayrollData();
+  const runs = getFilteredPayrollRuns(false);
+  const allScopeRuns = getFilteredPayrollRuns(true);
+
+  // Update header badge & pill dynamically
+  const badgeEl = document.getElementById('payrollCountBadge');
+  if (badgeEl) badgeEl.textContent = pd.uniqueRunsCount || 0;
+  const wdbData = getWdbData();
+  const wdbBadgeEl = document.getElementById('wdbCountBadge');
+  if (wdbBadgeEl) wdbBadgeEl.textContent = (wdbData.weeksCount || 0) + ' Wks';
+  const pillEl = document.getElementById('reconcilePill');
+  if (pillEl && pd.filesCount > 0) {
+    pillEl.textContent = `✓ ${RAW_DATA.statements.length} Statements · ${ALL_TXNS.length.toLocaleString()} Txns · ${pd.uniqueRunsCount} Payroll Runs · ${wdbData.weeksCount || 0} WDB Weeks`;
+  }
+
+  // Data Quality & Deduplication Banner
+  const bannerEl = document.getElementById('payrollAuditBanner');
+  const dupCount = allScopeRuns.filter(r => r.st !== 'VERIFIED').length;
+  const staleCount = runs.filter(r => r.stale).length;
+  if (dupCount > 0 || staleCount > 0) {
+    const excludedLabels = allScopeRuns.filter(r => r.st !== 'VERIFIED').map(r => `<strong>${esc(r.lbl)}</strong> (${r.st === 'DUPLICATE' ? 'exact copy' : 'superseded draft'})`).join(', ');
+    bannerEl.style.display = 'flex';
+    bannerEl.innerHTML = `<div>
+      <strong>Smart Payroll File Audit:</strong> Loaded <strong>${allScopeRuns.length}</strong> Excel workbooks from your tax-year folders.
+      ${dupCount > 0 ? `Automatically flagged <strong>${dupCount}</strong> duplicate/draft sheets (${excludedLabels}) to prevent ~${fmt0(allScopeRuns.filter(r=>r.st!=='VERIFIED').reduce((s,r)=>s+r.cost,0))} of double-counting.` : ''}
+      ${staleCount > 0 ? ` <strong>${staleCount}</strong> files with un-incremented Excel pay dates were automatically aligned to their exact RBS bank paydays.` : ''}
+    </div>
+    <button class="btn-light" onclick="switchTab('audit')">Full File Audit →</button>`;
+  } else {
+    bannerEl.style.display = 'none';
+  }
+
+  // Aggregate KPIs
+  const nRuns = Math.max(1, runs.length);
+  const totCost = runs.reduce((s,r)=>s+r.cost, 0);
+  const totGross = runs.reduce((s,r)=>s+r.grs, 0);
+  const totNet = runs.reduce((s,r)=>s+r.net, 0);
+  const totHrs = runs.reduce((s,r)=>s+r.hrs, 0);
+  const totHolHrs = runs.reduce((s,r)=>s+r.holH, 0);
+  const totHmrc = runs.reduce((s,r)=>s+r.hmrc, 0);
+  const totTax = runs.reduce((s,r)=>s+r.tax, 0);
+  const totEmpNi = runs.reduce((s,r)=>s+r.eNi, 0);
+  const totErNi = runs.reduce((s,r)=>s+r.erNi, 0);
+  const totEmpPen = runs.reduce((s,r)=>s+r.ePen, 0);
+  const totErPen = runs.reduce((s,r)=>s+r.erPen, 0);
+  const totPen = totEmpPen + totErPen;
+  const onCostPct = totGross > 0 ? ((totErNi + totErPen) / totGross * 100) : 0;
+  const effRate = totHrs > 0 ? (totCost / totHrs) : 0;
+
+  // Compare HMRC accrued vs actual RBS bank HMRC payments over the same date span
+  const minPd = runs.length ? runs[0].pd : '2000-01-01';
+  const maxPd = runs.length ? runs[runs.length-1].pd : '2099-12-31';
+  const bankHmrcPaid = ALL_TXNS.filter(t => t.sup === 'HMRC' && t.d >= minPd && t.d <= maxPd).reduce((s,t)=>s+t.out, 0);
+  const matchedRuns = runs.filter(r => r.bmAmt !== null && r.bmAmt !== undefined);
+  const bankMatchedSum = matchedRuns.reduce((s,r)=>s+r.bmAmt, 0);
+  const excelMatchedNet = matchedRuns.reduce((s,r)=>s+r.net, 0);
+
+  // Accrued 26-27 holiday liability from latest Wages Table
+  const holList = pd.holidayBalances || [];
+  const holTotHrs = holList.reduce((s,h)=>s+Math.max(0,h.holBalance), 0);
+  const holTotLiab = holList.reduce((s,h)=>s+h.estLiability, 0);
+
+  document.getElementById('payrollKpis').innerHTML = `
+    <div class="kpi kpi-accent">
+      <div class="kpi-label">True Employer Payroll Cost</div>
+      <div class="kpi-val">${fmt0(totCost)}</div>
+      <div class="kpi-sub">${fmt0(totCost/nRuns)}/fortnight · +${onCostPct.toFixed(1)}% Employer NI &amp; Pension on-cost</div>
+    </div>
+    <div class="kpi kpi-blue">
+      <div class="kpi-label">Total Hours Worked</div>
+      <div class="kpi-val">${totHrs.toLocaleString('en-GB',{maximumFractionDigits:1})} hrs</div>
+      <div class="kpi-sub">${(totHrs/(nRuns*2)).toFixed(0)} hrs/wk avg · <strong>${fmt(effRate)}/hr</strong> all-in · +${totHolHrs.toFixed(0)} hol hrs</div>
+    </div>
+    <div class="kpi kpi-green">
+      <div class="kpi-label">Net Take-Home Paid</div>
+      <div class="kpi-val pos">${fmt0(totNet)}</div>
+      <div class="kpi-sub">${matchedRuns.length}/${runs.length} runs matched to RBS bank (${fmtSigned(bankMatchedSum - excelMatchedNet)} net diff)</div>
+    </div>
+    <div class="kpi kpi-red">
+      <div class="kpi-label">HMRC PAYE &amp; NI Accrued</div>
+      <div class="kpi-val neg">${fmt0(totHmrc)}</div>
+      <div class="kpi-sub">Tax ${fmt0(totTax)} · Emp NI ${fmt0(totEmpNi)} · Er NI ${fmt0(totErNi)} · Bank HMRC: ${fmt0(bankHmrcPaid)}</div>
+    </div>
+    <div class="kpi kpi-purple">
+      <div class="kpi-label">Workplace Pensions (NEST)</div>
+      <div class="kpi-val" style="color:var(--purple);">${fmt0(totPen)}</div>
+      <div class="kpi-sub">Employee ${fmt(totEmpPen)} + Employer ${fmt(totErPen)} (active from Sep 26)</div>
+    </div>
+    <div class="kpi ${holTotLiab > 5000 ? 'kpi-amber' : 'kpi-green'}">
+      <div class="kpi-label">Accrued Holiday Liability (26–27)</div>
+      <div class="kpi-val ${holTotLiab > 5000 ? 'warn' : 'pos'}">${fmt0(holTotLiab)}</div>
+      <div class="kpi-sub">${holTotHrs.toFixed(1)} unpaid hrs across ${holList.length} active staff (Wages Table)</div>
+    </div>
+  `;
+
+  PAYROLL_STAFF_STATS = buildPayrollStaffStats(runs);
+  renderPayrollCostChart(runs);
+  renderPayrollDowChart(runs);
+  renderPayrollEfficiency(runs);
+  renderEmpDirectory();
+  renderPayRunsTable(allScopeRuns);
+}
+
+function renderPayrollCostChart(runs) {
+  const wrap = document.getElementById('payrollCostChartWrap');
+  if (!runs.length) {
+    wrap.innerHTML = '<div style="padding:24px;text-align:center;color:var(--ink-muted);">No payroll runs in selected filter.</div>';
+    return;
+  }
+  const W = 1220, H = 300, padL = 62, padR = 58, padT = 22, padB = 48;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxCost = Math.max(...runs.map(r => r.cost), 1) * 1.14;
+  const maxHrs  = Math.max(...runs.map(r => r.hrs), 1) * 1.16;
+  const step = plotW / runs.length;
+  const bw = Math.min(34, Math.max(12, step * 0.62));
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">`;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + plotH * (1 - i / 4);
+    const cv = maxCost * i / 4;
+    const hv = maxHrs * i / 4;
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#EAE4DC" stroke-dasharray="${i===0?'':'3,3'}"/>`;
+    svg += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#7D7369" font-family="Consolas,monospace">£${(cv/1000).toFixed(1)}k</text>`;
+    svg += `<text x="${W-padR+8}" y="${y+4}" text-anchor="start" font-size="10.5" fill="#225E8A" font-family="Consolas,monospace">${Math.round(hv)}h</text>`;
+  }
+
+  const hrsPts = [];
+  runs.forEach((r, idx) => {
+    const cx = padL + step * (idx + 0.5);
+    const x0 = cx - bw / 2;
+    const empTaxNi = r.tax + r.eNi;
+    const pens = r.ePen + r.erPen;
+    const segs = [
+      { v: r.net, col: '#147852' },
+      { v: empTaxNi, col: '#D97706' },
+      { v: r.erNi, col: '#C0322B' },
+      { v: pens, col: '#6A3D8A' }
+    ];
+    let curY = padT + plotH;
+    const tipRows = [
+      ['Pay Date', r.pd + (r.stale ? ' (Aligned)' : ''), ''],
+      ['Total Employer Cost', fmt(r.cost), ''],
+      ['Net Pay to Staff', fmt(r.net), 'pos'],
+      ['Employee Tax & NI', fmt(empTaxNi), 'warn'],
+      ['Employer NI On-Cost', fmt(r.erNi), 'neg'],
+      ['Pensions (Emp + Er)', fmt(pens), ''],
+      ['Hours Worked', `${r.hrs.toFixed(1)}h (+${r.holH.toFixed(1)}h hol)`, ''],
+      ['All-In Cost / Hr', fmt(r.hrs > 0 ? r.cost / r.hrs : 0) + '/hr', '']
+    ];
+    if (r.bmAmt !== null && r.bmAmt !== undefined) {
+      tipRows.push(['RBS Bank Match', `${fmt(r.bmAmt)} (${fmtSigned(r.bmDiff)})`, Math.abs(r.bmDiff) < 5 ? 'pos' : 'warn']);
+    }
+    const tipJson = esc(JSON.stringify(tipRows));
+
+    svg += `<g style="cursor:pointer;" onclick="openPayRunInspector('${esc(r.id)}')"
+      onmousemove="showTip(event,'${esc(r.lbl)} — Click to Inspect', JSON.parse(this.dataset.tip))"
+      onmouseleave="hideTip()" data-tip="${tipJson}">`;
+    segs.forEach(sg => {
+      if (sg.v <= 0) return;
+      const sh = (sg.v / maxCost) * plotH;
+      curY -= sh;
+      svg += `<rect x="${x0.toFixed(1)}" y="${curY.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, sh).toFixed(1)}" fill="${sg.col}" opacity="0.9"/>`;
+    });
+    svg += `</g>`;
+
+    const yH = padT + plotH - (r.hrs / maxHrs) * plotH;
+    hrsPts.push([cx, yH, r]);
+
+    // Tax year separator marker
+    if (idx > 0 && r.ty !== runs[idx-1].ty) {
+      const sepX = padL + step * idx;
+      svg += `<line x1="${sepX.toFixed(1)}" y1="${padT}" x2="${sepX.toFixed(1)}" y2="${padT+plotH}" stroke="#B45F2D" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+      svg += `<text x="${(sepX+4).toFixed(1)}" y="${padT+11}" font-size="9.5" font-weight="700" fill="#B45F2D">${r.ty}</text>`;
+    }
+
+    const shortLbl = r.lbl.replace(/^2\d-2\d\s+/, '');
+    const showDate = runs.length <= 16 || idx % 2 === 0;
+    svg += `<text x="${cx.toFixed(1)}" y="${padT+plotH+15}" text-anchor="middle" font-size="10" font-weight="700" fill="#362620">${shortLbl}</text>`;
+    if (showDate && r.pd) {
+      svg += `<text x="${cx.toFixed(1)}" y="${padT+plotH+28}" text-anchor="middle" font-size="9" fill="#8C8278">${r.pd.slice(5)}</text>`;
+    }
+  });
+
+  // Hours Line
+  if (hrsPts.length > 1) {
+    const pathD = hrsPts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+    svg += `<path d="${pathD}" fill="none" stroke="#225E8A" stroke-width="2.4"/>`;
+  }
+  hrsPts.forEach(([x,y,r]) => {
+    svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" fill="#FFF" stroke="#225E8A" stroke-width="2.2" style="cursor:pointer;"
+      onclick="openPayRunInspector('${esc(r.id)}')"
+      onmousemove="showTip(event,'${esc(r.lbl)} Hours',[['Worked Hours','${r.hrs.toFixed(2)} hrs',''],['Supervisor Hours','${r.supH.toFixed(1)} hrs',''],['Server Hours','${r.srvH.toFixed(1)} hrs',''],['Holiday Hours Paid','${r.holH.toFixed(1)} hrs','']])"
+      onmouseleave="hideTip()"/>`;
+  });
+
+  svg += `</svg>`;
+  wrap.innerHTML = svg;
+}
+
+function renderPayrollDowChart(runs) {
+  const wrap = document.getElementById('payrollDowWrap');
+  if (!runs.length) { wrap.innerHTML = '<div class="muted">No data.</div>'; return; }
+  const dayNames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const totals = [0,0,0,0,0,0,0];
+  let totSup = 0, totSrv = 0;
+  runs.forEach(r => {
+    totSup += r.supH; totSrv += r.srvH;
+    (r.dow || []).forEach((v, i) => { totals[i] += v; });
+  });
+  // Each run covers 2 weeks, so average hours per individual weekday = totals[i] / (runs.length * 2)
+  const avgDay = totals.map(t => t / (runs.length * 2));
+  const maxDay = Math.max(...avgDay, 1);
+  const peakIdx = avgDay.indexOf(Math.max(...avgDay));
+  const quietIdx = avgDay.indexOf(Math.min(...avgDay));
+
+  const W = 540, H = 195, padL = 36, padR = 16, padT = 22, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const step = plotW / 7, bw = 40;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin-bottom:14px;">`;
+  for (let i = 0; i <= 3; i++) {
+    const y = padT + plotH * (1 - i / 3);
+    const v = maxDay * i / 3;
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#EAE4DC" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${padL-6}" y="${y+3.5}" text-anchor="end" font-size="10" fill="#8C8278" font-family="Consolas,monospace">${v.toFixed(0)}h</text>`;
+  }
+  avgDay.forEach((v, i) => {
+    const cx = padL + step * (i + 0.5);
+    const bh = (v / maxDay) * plotH;
+    const y = padT + plotH - bh;
+    const isPeak = i === peakIdx;
+    const isWknd = i >= 5;
+    const col = isPeak ? '#B45F2D' : (isWknd ? '#D17B45' : '#225E8A');
+    svg += `<rect x="${(cx-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${Math.max(2,bh).toFixed(1)}" rx="5" fill="${col}" opacity="0.9"
+      onmousemove="showTip(event,'${dayNames[i]} Average Staffing',[['Avg Team Hours / Day','${v.toFixed(1)} hrs',''],['Est. Staff Equivalent (7.5h shifts)','${(v/7.5).toFixed(1)} staff',''],['Cumulative Hours (${runs.length} runs)','${totals[i].toFixed(0)} hrs','']])"
+      onmouseleave="hideTip()"/>`;
+    svg += `<text x="${cx.toFixed(1)}" y="${(y-5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${isPeak?'#B45F2D':'#362620'}">${v.toFixed(1)}h</text>`;
+    svg += `<text x="${cx.toFixed(1)}" y="${H-12}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${isWknd?'#B45F2D':'#362620'}">${dayNames[i]}</text>`;
+  });
+  svg += `</svg>`;
+
+  const totRoleHrs = Math.max(1, totSup + totSrv);
+  const supPct = totSup / totRoleHrs * 100;
+  const srvPct = totSrv / totRoleHrs * 100;
+
+  wrap.innerHTML = svg + `
+    <div style="border-top:1px solid var(--border);padding-top:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;">
+        <span>Supervisor vs. Server Hours Split</span>
+        <span><span style="color:#B45F2D;">Supervisors ${supPct.toFixed(1)}%</span> · <span style="color:#225E8A;">Servers ${srvPct.toFixed(1)}%</span></span>
+      </div>
+      <div class="stacked-pill">
+        <div style="width:${supPct.toFixed(1)}%;background:#B45F2D;"></div>
+        <div style="width:${srvPct.toFixed(1)}%;background:#225E8A;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-muted);margin-top:8px;flex-wrap:wrap;gap:6px;">
+        <span>Busiest day: <strong style="color:var(--espresso);">${dayNames[peakIdx]} (${avgDay[peakIdx].toFixed(1)} hrs/day)</strong></span>
+        <span>Quietest day: <strong style="color:var(--espresso);">${dayNames[quietIdx]} (${avgDay[quietIdx].toFixed(1)} hrs/day)</strong></span>
+      </div>
+    </div>`;
+}
+
+function renderPayrollEfficiency(runs) {
+  const wrap = document.getElementById('payrollEfficiencyWrap');
+  const bankMonthly = {};
+  getMonthlyAgg(ALL_TXNS).forEach(m => { bankMonthly[m.m] = m; });
+  const bankHmrcByMo = {};
+  ALL_TXNS.filter(t => t.sup === 'HMRC').forEach(t => {
+    bankHmrcByMo[t.m] = (bankHmrcByMo[t.m] || 0) + t.out;
+  });
+
+  const payByMo = {};
+  runs.forEach(r => {
+    if (!r.m) return;
+    if (!payByMo[r.m]) payByMo[r.m] = { m: r.m, runs: 0, cost: 0, hrs: 0, hmrc: 0, net: 0 };
+    payByMo[r.m].runs++;
+    payByMo[r.m].cost += r.cost;
+    payByMo[r.m].hrs  += r.hrs;
+    payByMo[r.m].hmrc += r.hmrc;
+    payByMo[r.m].net  += r.net;
+  });
+
+  const rows = Object.values(payByMo).sort((a,b) => a.m.localeCompare(b.m));
+  let totRev = 0, totCost = 0, totHrs = 0, totHmrcAcc = 0, totHmrcPaid = 0;
+
+  let html = `<table class="sheet-table"><thead><tr>
+    <th class="sticky-col" style="min-width:100px;">Month</th><th class="num">Runs</th>
+    <th class="num">Trading Rev</th><th class="num">True Payroll</th>
+    <th class="num">Labour %</th><th class="num">Rev / Hr</th>
+    <th class="num">HMRC Accrued</th><th class="num">HMRC Paid</th>
+  </tr></thead><tbody>`;
+
+  rows.forEach(p => {
+    const bm = bankMonthly[p.m];
+    const rev = bm ? bm.opIn : 0;
+    const isPartial = PARTIAL_MONTHS.has(p.m);
+    const labPct = rev > 0 ? (p.cost / rev * 100) : 0;
+    const revPerHr = (rev > 0 && p.hrs > 0) ? (rev / p.hrs) : 0;
+    const hmrcPaid = bankHmrcByMo[p.m] || 0;
+    if (!isPartial && rev > 0) {
+      totRev += rev; totCost += p.cost; totHrs += p.hrs;
+    }
+    totHmrcAcc += p.hmrc; totHmrcPaid += hmrcPaid;
+    const hot = !isPartial && labPct > 45;
+    html += `<tr class="${isPartial?'partial-col':''}">
+      <td class="sticky-col" style="min-width:100px;font-weight:700;">${monthLabel(p.m)}${isPartial?'*':''}</td>
+      <td class="num">${p.runs}</td>
+      <td class="num">${rev ? fmt0(rev) : '—'}</td>
+      <td class="num" style="font-weight:700;">${fmt0(p.cost)}</td>
+      <td class="num ${hot?'neg':(labPct>0&&labPct<=38?'pos':'')}" style="font-weight:700;">${rev ? labPct.toFixed(1)+'%' : '—'}</td>
+      <td class="num">${revPerHr ? fmt(revPerHr) : '—'}</td>
+      <td class="num">${fmt0(p.hmrc)}</td>
+      <td class="num ${hmrcPaid===0?'muted':''}">${hmrcPaid ? fmt0(hmrcPaid) : '£0'}</td>
+    </tr>`;
+  });
+
+  const avgLab = totRev > 0 ? (totCost / totRev * 100) : 0;
+  const avgRph = totHrs > 0 ? (totRev / totHrs) : 0;
+  html += `<tr class="subtotal">
+    <td class="sticky-col" style="min-width:100px;">Full-Mo Total</td>
+    <td class="num">${runs.length}</td>
+    <td class="num">${fmt0(totRev)}</td>
+    <td class="num">${fmt0(totCost)}</td>
+    <td class="num ${avgLab>45?'neg':'pos'}">${avgLab.toFixed(1)}%</td>
+    <td class="num">${fmt(avgRph)}</td>
+    <td class="num">${fmt0(totHmrcAcc)}</td>
+    <td class="num">${fmt0(totHmrcPaid)}</td>
+  </tr></tbody></table>`;
+  wrap.innerHTML = html;
+}
+
+function renderEmpDirectory() {
+  const q = (document.getElementById('empSearch')?.value || '').toLowerCase().trim();
+  const st = document.getElementById('empStatusFilter')?.value || 'ALL';
+  const role = document.getElementById('empRoleFilter')?.value || 'ALL';
+  const sortBy = document.getElementById('empSort')?.value || 'cost_desc';
+
+  let list = PAYROLL_STAFF_STATS.filter(s => {
+    if (q && !s.name.toLowerCase().includes(q) && !s.role.toLowerCase().includes(q)) return false;
+    if (st === 'ACTIVE' && !s.active) return false;
+    if (st === 'FORMER' && s.active) return false;
+    if (role !== 'ALL' && !s.role.includes(role)) return false;
+    return true;
+  });
+
+  if (sortBy === 'cost_desc') list.sort((a,b) => b.cost - a.cost);
+  else if (sortBy === 'hrs_desc') list.sort((a,b) => b.hrs - a.hrs);
+  else if (sortBy === 'hol_desc') list.sort((a,b) => b.holBalLiab - a.holBalLiab);
+  else if (sortBy === 'rate_desc') list.sort((a,b) => b.latestRate - a.latestRate);
+  else if (sortBy === 'name_asc') list.sort((a,b) => a.name.localeCompare(b.name));
+
+  let html = `<table class="sheet-table"><thead><tr>
+    <th class="sticky-col">Employee</th><th>Status</th><th>Role</th><th class="num">Hourly Rate</th>
+    <th class="num">Runs</th><th class="num">Worked Hrs</th><th class="num">Avg/Wk</th>
+    <th class="num">Gross Pay</th><th class="num">Net Pay</th><th class="num">Er NI + Pen</th>
+    <th class="num">Total Cost</th><th class="num">26–27 Hol Bal (Est £)</th><th>Pay Trend</th>
+  </tr></thead><tbody>`;
+
+  list.forEach(s => {
+    const rateHtml = Math.abs(s.latestRate - s.firstRate) > 0.05
+      ? `<span class="muted" style="font-size:11px;">${fmt(s.firstRate)}→</span><strong>${fmt(s.latestRate)}</strong>`
+      : `<strong>${fmt(s.latestRate)}</strong>`;
+    const holCell = s.holBalHrs !== null
+      ? `<span class="${s.holBalLiab > 800 ? 'warn' : ''}" style="font-weight:700;">${s.holBalHrs.toFixed(1)}h</span> <span class="muted">(${fmt0(s.holBalLiab)})</span>`
+      : '<span class="muted">—</span>';
+    html += `<tr class="drill-cell" data-emp="${esc(s.name)}" onclick="openEmpInspector(this.dataset.emp)">
+      <td class="sticky-col" style="font-weight:700;">${esc(s.name)}</td>
+      <td>${s.active ? '<span class="badge b-green">● Active</span>' : '<span class="badge b-gray">Former</span>'}</td>
+      <td><span class="badge ${s.role.includes('Supervisor') ? 'b-blue' : 'b-gray'}">${esc(s.role)}</span></td>
+      <td class="num">${rateHtml}</td>
+      <td class="num">${s.runsCount}</td>
+      <td class="num" style="font-weight:600;">${s.hrs.toFixed(1)}</td>
+      <td class="num muted">${s.avgHrsWk.toFixed(1)}h</td>
+      <td class="num">${fmt(s.gross)}</td>
+      <td class="num pos">${fmt(s.net)}</td>
+      <td class="num muted">${fmt(s.onCosts)}</td>
+      <td class="num" style="font-weight:800;">${fmt(s.cost)}</td>
+      <td class="num">${holCell}</td>
+      <td>${makePayrollSparkline(s.history.map(h => h.grs))}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  document.getElementById('empDirectoryWrap').innerHTML = html;
+}
+['empSearch','empStatusFilter','empRoleFilter','empSort','payExcludeDups'].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const handler = id === 'payExcludeDups' ? renderPayrollSheet : renderEmpDirectory;
+  el.addEventListener('input', handler);
+  el.addEventListener('change', handler);
+});
+
+window.openEmpInspector = function(empName) {
+  const s = PAYROLL_STAFF_STATS.find(x => x.name === empName);
+  if (!s) return;
+  const panel = document.getElementById('empInspector');
+  panel.classList.add('open');
+  document.getElementById('empInspTitle').textContent = `${s.name} — Payroll History (${s.runsCount} fortnights · ${fmt(s.cost)} Employer Cost)`;
+  document.getElementById('empInspSub').textContent = `${s.role} · ${s.active ? 'Active Staff' : 'Former / Inactive'} · Latest Rate ${fmt(s.latestRate)}/hr · Click Ledger button to view bank transfers`;
+  const ledgerSup = findLedgerStaffSupplier(s.name);
+  document.getElementById('empInspLedgerBtn').onclick = () => drillToLedger('ALL', 'Payroll & Wages', ledgerSup);
+
+  document.getElementById('empInspStats').innerHTML = `
+    <div class="stat-tile"><div class="st-lbl">Total Employer Cost</div><div class="st-val">${fmt(s.cost)}</div><div class="st-sub">Gross ${fmt(s.gross)} + On-Costs ${fmt(s.onCosts)}</div></div>
+    <div class="stat-tile"><div class="st-lbl">Hours &amp; Cadence</div><div class="st-val">${s.hrs.toFixed(1)} hrs</div><div class="st-sub">${s.avgHrsWk.toFixed(1)} hrs/wk avg · ${s.holHrs.toFixed(1)} hol hrs paid</div></div>
+    <div class="stat-tile"><div class="st-lbl">Hourly Rate Trend</div><div class="st-val">${fmt(s.latestRate)}/hr</div><div class="st-sub">${Math.abs(s.rateChgPct)>0.2 ? 'From '+fmt(s.firstRate)+'/hr ('+fmtPct(s.rateChgPct)+')' : 'Unchanged across period'}</div></div>
+    <div class="stat-tile"><div class="st-lbl">26–27 Holiday Balance</div><div class="st-val ${s.holBalLiab>800?'warn':''}">${s.holBalHrs !== null ? s.holBalHrs.toFixed(1)+' hrs' : 'N/A'}</div><div class="st-sub">${s.holBalHrs !== null ? 'Est. Liability: '+fmt(s.holBalLiab)+' (Taken: '+s.holTakenYtd+'h)' : 'Not on current 26–27 sheet'}</div></div>
+  `;
+
+  // Render SVG timeline (Gross Pay bars + Hours line)
+  const hist = s.history;
+  const W = 1140, H = 195, padL = 58, padR = 50, padT = 18, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxG = Math.max(...hist.map(h => h.grs), 1) * 1.15;
+  const maxH = Math.max(...hist.map(h => h.hrs + h.holH), 1) * 1.18;
+  const step = plotW / Math.max(1, hist.length);
+  const bw = Math.min(34, Math.max(10, step * 0.56));
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:#FFF;border:1px solid var(--border);border-radius:8px;">`;
+  for (let i = 0; i <= 3; i++) {
+    const y = padT + plotH * (1 - i / 3);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#EFECE6"/>`;
+    svg += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="10" fill="#7D7369" font-family="Consolas,monospace">${fmt0(maxG*i/3)}</text>`;
+    svg += `<text x="${W-padR+8}" y="${y+4}" text-anchor="start" font-size="10" fill="#225E8A" font-family="Consolas,monospace">${Math.round(maxH*i/3)}h</text>`;
+  }
+  const hPts = [];
+  hist.forEach((h, i) => {
+    const cx = padL + step * (i + 0.5);
+    const bh = (h.grs / maxG) * plotH;
+    const yG = padT + plotH - bh;
+    const col = h.holH > 0 ? '#D97706' : '#147852';
+    svg += `<rect x="${(cx-bw/2).toFixed(1)}" y="${yG.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2,bh).toFixed(1)}" rx="3" fill="${col}" opacity="0.78"
+      onmousemove="showTip(event,'${esc(h.lbl)} (${h.pd})',[['Gross Pay','${fmt(h.grs)}',''],['Net Pay','${fmt(h.net)}','pos'],['Worked Hours','${h.hrs.toFixed(2)}h @ ${fmt(h.rt)}',''],['Holiday Paid','${h.holH.toFixed(1)}h (${fmt(h.holP)})','warn'],['Total Employer Cost','${fmt(h.cost)}','']])"
+      onmouseleave="hideTip()"/>`;
+    hPts.push([cx, padT + plotH - ((h.hrs + h.holH) / maxH) * plotH]);
+    if (hist.length <= 16 || i % 2 === 0 || i === hist.length - 1) {
+      svg += `<text x="${cx.toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="9.5" fill="#645A52">${h.lbl.replace(/^2\d-2\d\s+/,'')}</text>`;
+    }
+  });
+  if (hPts.length > 1) {
+    svg += `<path d="${hPts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="#225E8A" stroke-width="2.2"/>`;
+  }
+  hPts.forEach(([x,y]) => { svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#FFF" stroke="#225E8A" stroke-width="2"/>`; });
+  svg += `</svg>`;
+  document.getElementById('empInspChartWrap').innerHTML = svg;
+
+  let th = `<table class="sheet-table"><thead><tr>
+    <th>Period</th><th>Pay Date</th><th class="num">Worked Hrs</th><th class="num">Hol Hrs</th><th class="num">Rate</th>
+    <th class="num">Gross</th><th class="num">Tax</th><th class="num">Emp NI</th><th class="num">Emp Pen</th>
+    <th class="num">Net Pay</th><th class="num">Er NI</th><th class="num">Er Pen</th><th class="num">Total Cost</th>
+  </tr></thead><tbody>`;
+  hist.slice().reverse().forEach(h => {
+    th += `<tr>
+      <td style="font-weight:700;">${esc(h.lbl)}</td>
+      <td class="num muted" style="text-align:left;">${h.pd}</td>
+      <td class="num">${h.hrs.toFixed(2)}</td>
+      <td class="num ${h.holH>0?'warn':''}">${h.holH ? h.holH.toFixed(1) : '—'}</td>
+      <td class="num">${fmt(h.rt)}</td>
+      <td class="num">${fmt(h.grs)}</td>
+      <td class="num muted">${h.tax ? fmt(h.tax) : '—'}</td>
+      <td class="num muted">${h.eNi ? fmt(h.eNi) : '—'}</td>
+      <td class="num muted">${h.ePen ? fmt(h.ePen) : '—'}</td>
+      <td class="num pos" style="font-weight:700;">${fmt(h.net)}</td>
+      <td class="num muted">${h.erNi ? fmt(h.erNi) : '—'}</td>
+      <td class="num muted">${h.erPen ? fmt(h.erPen) : '—'}</td>
+      <td class="num" style="font-weight:700;">${fmt(h.cost)}</td>
+    </tr>`;
+  });
+  th += `</tbody></table>`;
+  document.getElementById('empInspTableWrap').innerHTML = th;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+window.closeEmpInspector = () => document.getElementById('empInspector').classList.remove('open');
+
+function renderPayRunsTable(runs) {
+  let html = `<table class="sheet-table"><thead><tr>
+    <th class="sticky-col" style="min-width:130px;">Period</th><th>Pay Date</th><th>Status</th>
+    <th class="num">Staff</th><th class="num">Hrs</th><th class="num">Hol Hrs</th>
+    <th class="num">Gross Pay</th><th class="num">Net Pay</th><th class="num">HMRC Due</th>
+    <th class="num">Pensions</th><th class="num">Total Cost</th><th class="num">£/Hr</th>
+    <th class="num">RBS Bank Match</th>
+  </tr></thead><tbody>`;
+
+  runs.slice().reverse().forEach(r => {
+    const isExcl = r.st !== 'VERIFIED';
+    const stBadge = r.st === 'VERIFIED'
+      ? (r.stale ? `<span class="badge b-blue" title="${esc(r.note)}">✓ Verified · Date Aligned</span>` : `<span class="badge b-green">✓ Verified</span>`)
+      : (r.st === 'DUPLICATE' ? `<span class="badge b-red" title="${esc(r.note)}">✕ Duplicate</span>` : `<span class="badge b-amber" title="${esc(r.note)}">↺ Superseded Draft</span>`);
+    const pens = r.ePen + r.erPen;
+    const eff = r.hrs > 0 ? r.cost / r.hrs : 0;
+    let bmHtml = '<span class="muted">—</span>';
+    if (r.bmAmt !== null && r.bmAmt !== undefined) {
+      const ok = Math.abs(r.bmDiff) <= 25;
+      bmHtml = `<span class="${ok?'pos':'warn'}" style="font-weight:600;" title="Matched RBS Bank payday ${r.bmDt}">${fmt(r.bmAmt)}</span> <span class="muted" style="font-size:11px;">(${fmtSigned(r.bmDiff)})</span>`;
+    } else if (r.st === 'VERIFIED') {
+      bmHtml = `<span class="muted" style="font-size:11px;">Post-statement</span>`;
+    }
+    html += `<tr class="drill-cell ${isExcl?'row-excluded':''}" onclick="openPayRunInspector('${esc(r.id)}')">
+      <td class="sticky-col" style="min-width:130px;font-weight:700;">${esc(r.lbl)}</td>
+      <td class="num" style="text-align:left;">${r.pd || '—'}</td>
+      <td>${stBadge}</td>
+      <td class="num">${r.sc}</td>
+      <td class="num">${r.hrs.toFixed(1)}</td>
+      <td class="num ${r.holH>0?'warn':'muted'}">${r.holH ? r.holH.toFixed(1) : '—'}</td>
+      <td class="num">${fmt(r.grs)}</td>
+      <td class="num pos" style="font-weight:600;">${fmt(r.net)}</td>
+      <td class="num">${fmt(r.hmrc)}</td>
+      <td class="num ${pens>0?'':'muted'}">${pens ? fmt(pens) : '—'}</td>
+      <td class="num" style="font-weight:800;">${fmt(r.cost)}</td>
+      <td class="num muted">${fmt(eff)}</td>
+      <td class="num">${bmHtml}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  document.getElementById('payRunsTableWrap').innerHTML = html;
+}
+
+window.openPayRunInspector = function(runId) {
+  const pd = getPayrollData();
+  const r = (pd.runs || []).find(x => x.id === runId);
+  if (!r) return;
+  const panel = document.getElementById('payRunInspector');
+  panel.classList.add('open');
+  document.getElementById('runInspTitle').textContent = `${r.lbl} — Fortnight Pay Run (${r.file})`;
+  document.getElementById('runInspSub').textContent = `Pay Date: ${r.pd}${r.stale ? ' (Excel M1: '+r.rpd+')' : ''} · ${r.sc} staff paid · ${r.note || 'Verified Excel payroll sheet'}`;
+
+  document.getElementById('runInspStats').innerHTML = `
+    <div class="stat-tile"><div class="st-lbl">Total Employer Cost</div><div class="st-val">${fmt(r.cost)}</div><div class="st-sub">Gross ${fmt(r.grs)} + Er NI ${fmt(r.erNi)} + Er Pen ${fmt(r.erPen)}</div></div>
+    <div class="stat-tile"><div class="st-lbl">Net Pay to Staff</div><div class="st-val pos">${fmt(r.net)}</div><div class="st-sub">${r.bmAmt!==null&&r.bmAmt!==undefined ? 'RBS Bank ('+r.bmDt+'): '+fmt(r.bmAmt)+' ('+fmtSigned(r.bmDiff)+')' : 'No bank statement match yet'}</div></div>
+    <div class="stat-tile"><div class="st-lbl">HMRC PAYE &amp; NI Due</div><div class="st-val neg">${fmt(r.hmrc)}</div><div class="st-sub">Tax ${fmt(r.tax)} · Emp NI ${fmt(r.eNi)} · Er NI ${fmt(r.erNi)}</div></div>
+    <div class="stat-tile"><div class="st-lbl">Hours &amp; Efficiency</div><div class="st-val">${r.hrs.toFixed(1)} hrs</div><div class="st-sub">${fmt(r.hrs>0?r.cost/r.hrs:0)}/hr all-in · Hol Paid: ${r.holH.toFixed(1)}h</div></div>
+  `;
+
+  let th = `<table class="sheet-table"><thead><tr>
+    <th class="sticky-col">Employee</th><th>Role</th><th class="num">Worked Hrs</th><th class="num">Hol Hrs</th>
+    <th class="num">Rate</th><th class="num">Gross</th><th class="num">Tax</th><th class="num">Emp NI</th>
+    <th class="num">Emp Pen</th><th class="num">Net Pay</th><th class="num">Er NI</th><th class="num">Er Pen</th><th class="num">Total Cost</th>
+  </tr></thead><tbody>`;
+  (r.emps || []).slice().sort((a,b)=>b.cost-a.cost).forEach(e => {
+    th += `<tr class="drill-cell" data-emp="${esc(e.n)}" onclick="openEmpInspector(this.dataset.emp)">
+      <td class="sticky-col" style="font-weight:700;">${esc(e.n)}</td>
+      <td><span class="badge ${e.r.includes('Supervisor')?'b-blue':'b-gray'}">${esc(e.r)}</span></td>
+      <td class="num">${e.hrs.toFixed(2)}</td>
+      <td class="num ${e.holH>0?'warn':'muted'}">${e.holH ? e.holH.toFixed(1) : '—'}</td>
+      <td class="num">${fmt(e.rt)}</td>
+      <td class="num">${fmt(e.grs)}</td>
+      <td class="num muted">${e.tax ? fmt(e.tax) : '—'}</td>
+      <td class="num muted">${e.eNi ? fmt(e.eNi) : '—'}</td>
+      <td class="num muted">${e.ePen ? fmt(e.ePen) : '—'}</td>
+      <td class="num pos" style="font-weight:700;">${fmt(e.net)}</td>
+      <td class="num muted">${e.erNi ? fmt(e.erNi) : '—'}</td>
+      <td class="num muted">${e.erPen ? fmt(e.erPen) : '—'}</td>
+      <td class="num" style="font-weight:700;">${fmt(e.cost)}</td>
+    </tr>`;
+  });
+  th += `<tr class="subtotal">
+    <td class="sticky-col">FORTNIGHT TOTAL</td><td></td>
+    <td class="num">${r.hrs.toFixed(2)}</td><td class="num">${r.holH.toFixed(1)}</td><td></td>
+    <td class="num">${fmt(r.grs)}</td><td class="num">${fmt(r.tax)}</td><td class="num">${fmt(r.eNi)}</td>
+    <td class="num">${fmt(r.ePen)}</td><td class="num pos">${fmt(r.net)}</td><td class="num">${fmt(r.erNi)}</td>
+    <td class="num">${fmt(r.erPen)}</td><td class="num">${fmt(r.cost)}</td>
+  </tr></tbody></table>`;
+  document.getElementById('runInspTableWrap').innerHTML = th;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+window.closePayRunInspector = () => document.getElementById('payRunInspector').classList.remove('open');
+
+// ===================== SHEET 5: SUPPLIER & PRICE TRACKER =====================
 function buildSupplierStats() {
   const revByMonth = {};
   for (const t of ALL_TXNS) {
@@ -1834,6 +2905,714 @@ function renderAuditSheet() {
   });
   ex += `</tbody></table>`;
   document.getElementById('excludedTableWrap').innerHTML = ex;
+
+  // Payroll Excel Workbooks Audit Table
+  const pd = getPayrollData();
+  const pTitle = document.getElementById('auditPayrollTitle');
+  if (pTitle) pTitle.textContent = `Payroll Excel Workbooks Audit (${pd.filesCount} Files · ${pd.uniqueRunsCount} Unique Runs · ${pd.duplicateFilesCount} Flagged)`;
+  const pWrap = document.getElementById('auditPayrollTableWrap');
+  if (pWrap) {
+    let pa = `<table class="sheet-table"><thead><tr>
+      <th>Tax Year</th><th>File Name</th><th>Excel M1 Date</th><th>Effective Pay Date</th>
+      <th class="num">Worked Hrs</th><th class="num">Net Pay</th><th class="num">Bank Match</th><th>Audit Status &amp; Notes</th>
+    </tr></thead><tbody>`;
+    (pd.runs || []).forEach(r => {
+      const bdg = r.st === 'VERIFIED'
+        ? (r.stale ? `<span class="badge b-blue">✓ Date Aligned</span>` : `<span class="badge b-green">✓ Verified</span>`)
+        : (r.st === 'DUPLICATE' ? `<span class="badge b-red">✕ Duplicate</span>` : `<span class="badge b-amber">↺ Superseded Draft</span>`);
+      pa += `<tr class="${r.st!=='VERIFIED'?'row-excluded':''}">
+        <td style="font-weight:700;">${esc(r.ty)}</td>
+        <td style="font-family:Consolas,monospace;font-size:11.5px;">${esc(r.file)}</td>
+        <td class="num muted" style="text-align:left;">${r.rpd || '—'}</td>
+        <td class="num" style="text-align:left;font-weight:600;">${r.pd || '—'}</td>
+        <td class="num">${r.hrs.toFixed(1)}</td>
+        <td class="num">${fmt(r.net)}</td>
+        <td class="num">${r.bmAmt!==null&&r.bmAmt!==undefined ? fmt(r.bmAmt) : '—'}</td>
+        <td>${bdg} <span class="muted" style="font-size:11.5px;margin-left:5px;">${esc(r.note)}</span></td>
+      </tr>`;
+    });
+    pa += `</tbody></table>`;
+    pWrap.innerHTML = pa;
+  }
+
+  // WDB Weekly Workbooks Audit Table
+  const wd = getWdbData();
+  const wTitle = document.getElementById('auditWdbTitle');
+  if (wTitle) wTitle.textContent = `Daily Operations (WDB) Workbooks Audit (${wd.weeksCount} Primary Weeks · ${wd.excludedCount} AutoRecovered Excluded)`;
+  const wWrap = document.getElementById('auditWdbTableWrap');
+  if (wWrap) {
+    let wa = `<table class="sheet-table"><thead><tr>
+      <th>Week Ending</th><th>File Name</th><th class="num">Gross Sales</th><th class="num">Food GP%</th>
+      <th class="num">Petty Cash</th><th class="num">Rota Hrs</th><th>Hourly Sheet</th><th>Status</th>
+    </tr></thead><tbody>`;
+    (wd.weeks || []).forEach(w => {
+      const hrBdg = w.hrSt === 'VALID' ? `<span class="badge b-green">✓ Genuine</span>`
+        : (w.hrSt === 'STALE_TEMPLATE' ? `<span class="badge b-amber">⚠ Stale Copy (Excl)</span>` : `<span class="badge b-gray">Blank</span>`);
+      const stBdg = w.hs ? `<span class="badge b-green">✓ Complete</span>` : `<span class="badge b-amber">⚠ Sales Blank (Goods/Rota Only)</span>`;
+      wa += `<tr>
+        <td style="font-weight:700;">${w.we}</td>
+        <td style="font-family:Consolas,monospace;font-size:11.5px;">${esc(w.file)}</td>
+        <td class="num">${w.hs ? fmt(w.grs) : '—'}</td>
+        <td class="num">${w.gp !== null && w.gp !== undefined ? w.gp.toFixed(1)+'%' : '—'}</td>
+        <td class="num">${fmt(w.pc)}</td>
+        <td class="num">${w.rFc ? w.rFc.toFixed(1)+'h' : '—'}</td>
+        <td>${hrBdg}</td>
+        <td>${stBdg}</td>
+      </tr>`;
+    });
+    (wd.excluded || []).forEach(e => {
+      wa += `<tr class="row-excluded">
+        <td class="muted">Excluded</td>
+        <td style="font-family:Consolas,monospace;font-size:11.5px;">${esc(e.file)}</td>
+        <td colspan="4" class="muted">${esc(e.reason)}</td>
+        <td>—</td>
+        <td><span class="badge b-red">✕ AutoRecovered</span></td>
+      </tr>`;
+    });
+    wa += `</tbody></table>`;
+    wWrap.innerHTML = wa;
+  }
+}
+
+// ===================== SHEET 2: DAILY OPS & ROTA (WDB) =====================
+let wdbMonthFilter = 'ALL';
+let wdbSelectedRotaWe = null;
+
+function getWdbData() {
+  return RAW_DATA.wdb || { weeksCount: 0, excludedCount: 0, validHrWeeks: 0, staleHrWeeks: 0, dayPopCount: [0,0,0,0,0,0,0], hourLabels: [], hrAvgGrid: [], hrMaxGrid: [], weeks: [], pettyCash: [], excluded: [] };
+}
+
+function getFilteredWdbWeeks() {
+  const wd = getWdbData();
+  return (wd.weeks || []).filter(w => wdbMonthFilter === 'ALL' || w.m === wdbMonthFilter);
+}
+
+window.setWdbMonth = function(m, btn) {
+  wdbMonthFilter = m;
+  document.querySelectorAll('#wdbMonthPills .btn-preset').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderWdbSheet();
+};
+
+function heatColor(val, maxVal) {
+  if (!val || val <= 0 || maxVal <= 0) return { bg: '#FAF8F5', fg: '#B8AFA6' };
+  const t = Math.min(1, Math.max(0, val / maxVal));
+  // 5-stop warm cafe intensity palette: cream -> butter -> amber -> burnt orange -> espresso
+  const stops = [
+    [0.00, 254, 249, 235],
+    [0.25, 253, 230, 138],
+    [0.52, 245, 158, 11],
+    [0.78, 194, 65, 12],
+    [1.00, 124, 45, 18]
+  ];
+  let r = 254, g = 249, b = 235;
+  for (let i = 0; i < stops.length - 1; i++) {
+    const [t0, r0, g0, b0] = stops[i];
+    const [t1, r1, g1, b1] = stops[i + 1];
+    if (t >= t0 && t <= t1) {
+      const f = (t - t0) / Math.max(0.0001, t1 - t0);
+      r = Math.round(r0 + (r1 - r0) * f);
+      g = Math.round(g0 + (g1 - g0) * f);
+      b = Math.round(b0 + (b1 - b0) * f);
+      break;
+    }
+  }
+  return { bg: `rgb(${r},${g},${b})`, fg: t > 0.56 ? '#FFFFFF' : '#231915' };
+}
+
+function classifyShiftPill(raw) {
+  const s = String(raw || '').trim();
+  if (!s || /^[xX\-]+$/.test(s)) return `<span class="rota-pill rp-off">—</span>`;
+  if (/^h(ol|oliday)?$/i.test(s)) return `<span class="rota-pill rp-hol">Holiday</span>`;
+  const m = s.match(/^(\d{1,2})/);
+  let cls = 'rp-mid';
+  if (m) {
+    const hr = parseInt(m[1], 10);
+    if (hr >= 6 && hr <= 8) cls = 'rp-open';
+    else if (hr >= 9 && hr <= 10) cls = 'rp-mid';
+    else cls = 'rp-close';
+  }
+  return `<span class="rota-pill ${cls}">${esc(s)}</span>`;
+}
+
+function renderWdbSheet() {
+  const wd = getWdbData();
+  const allWeeks = wd.weeks || [];
+
+  // Populate dynamic month filter pills once
+  const pillWrap = document.getElementById('wdbMonthPills');
+  if (pillWrap && pillWrap.querySelectorAll('.btn-preset').length <= 1 && allWeeks.length) {
+    const months = [...new Set(allWeeks.map(w => w.m))].sort();
+    pillWrap.innerHTML = `<span style="font-size:11.5px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.4px;margin-right:4px;">WDB Window:</span>
+      <button class="btn-preset ${wdbMonthFilter==='ALL'?'active':''}" data-wm="ALL" onclick="setWdbMonth('ALL', this)">All ${allWeeks.length} Weeks</button>` +
+      months.map(ym => `<button class="btn-preset ${wdbMonthFilter===ym?'active':''}" data-wm="${ym}" onclick="setWdbMonth('${ym}', this)">${monthLabel(ym)}</button>`).join('');
+  }
+
+  const weeks = getFilteredWdbWeeks();
+  const salesWeeks = weeks.filter(w => w.hs);
+  const nSales = Math.max(1, salesWeeks.length);
+
+  // Audit / Hygiene Banner
+  const banner = document.getElementById('wdbAuditBanner');
+  const missingSalesWks = allWeeks.filter(w => !w.hs).map(w => w.we);
+  if (banner) {
+    banner.style.display = 'flex';
+    banner.innerHTML = `<div>
+      <strong>WDB Operational Data Hygiene:</strong> Parsed <strong>${wd.weeksCount} primary weekly workbooks</strong> (${allWeeks[0]?.ws || ''} → ${allWeeks[allWeeks.length-1]?.we || ''}) and excluded <strong>${wd.excludedCount} AutoRecovered copies</strong>.
+      Hourly Heatmap uses <strong>${wd.validHrWeeks} genuine hourly trading weeks</strong> (${wd.staleHrWeeks} stale template copies auto-excluded).
+      ${missingSalesWks.length ? `Note: <strong>${missingSalesWks.join(' & ')}</strong> had Goods Received, Petty Cash &amp; Rota uploaded without Daily Takings — excluded from sales averages.` : ''}
+    </div>
+    <button class="btn-light" onclick="switchTab('audit')">View WDB Audit →</button>`;
+  }
+
+  // KPI Aggregates
+  const totGross = salesWeeks.reduce((s,w)=>s+w.grs, 0);
+  const totNet   = salesWeeks.reduce((s,w)=>s+w.net, 0);
+  const totCard  = salesWeeks.reduce((s,w)=>s+w.card, 0);
+  const totCash  = salesWeeks.reduce((s,w)=>s+w.cash, 0);
+  const totPc    = weeks.reduce((s,w)=>s+w.pc, 0);
+
+  // Weighted Food GP% across weeks with both Sales & Food Purchases (excluding opening launch week 2025-10-05 stock-up if >1 week)
+  const gpWeeks = salesWeeks.filter(w => w.fPur > 0 && (salesWeeks.length === 1 || w.we !== '2025-10-05'));
+  const gpNetSum = gpWeeks.reduce((s,w)=>s+w.net, 0);
+  const gpFoodSum = gpWeeks.reduce((s,w)=>s+w.fPur, 0);
+  const weightedGp = gpNetSum > 0 ? ((gpNetSum - gpFoodSum) / gpNetSum * 100) : 0;
+
+  // Peak hour & day from genuine heatmap
+  let peakVal = 0, peakH = 0, peakD = 0;
+  const dayNames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  (wd.hrAvgGrid || []).forEach((row, hIdx) => {
+    row.forEach((v, dIdx) => { if (v > peakVal) { peakVal = v; peakH = hIdx; peakD = dIdx; } });
+  });
+  // Weekend share of daily sales
+  const dowTotals = [0,0,0,0,0,0,0];
+  salesWeeks.forEach(w => (w.dS || []).forEach((v,i) => { dowTotals[i] += v; }));
+  const totDowSales = dowTotals.reduce((a,b)=>a+b, 0) || 1;
+  const wkndShare = ((dowTotals[5] + dowTotals[6]) / totDowSales * 100);
+
+  // Rota efficiency across weeks with both sales and actual/forecast rota hours
+  const rotaWeeks = salesWeeks.filter(w => (w.rAct > 20 || w.rFc > 20));
+  const rotFcSum = rotaWeeks.reduce((s,w)=>s+w.rFc, 0);
+  const rotActSum = rotaWeeks.reduce((s,w)=>s+(w.rAct > 0 ? w.rAct : w.rFc), 0);
+  const rotSalesSum = rotaWeeks.reduce((s,w)=>s+w.grs, 0);
+  const salesPerRotaHr = rotActSum > 0 ? (rotSalesSum / rotActSum) : 0;
+  const rotaVarHrs = rotActSum - rotFcSum;
+
+  // Top Petty Cash Category
+  const scopeWeSet = new Set(weeks.map(w => w.we));
+  const scopePc = (wd.pettyCash || []).filter(p => scopeWeSet.has(p.we));
+  const pcByCat = {};
+  scopePc.forEach(p => { pcByCat[p.cat] = (pcByCat[p.cat] || 0) + p.cost; });
+  const topPcCat = Object.entries(pcByCat).sort((a,b)=>b[1]-a[1])[0];
+
+  // Cash banking cross-check vs RBS Bank Cash Deposits over overlapping months
+  const wdbMonths = [...new Set(salesWeeks.map(w => w.m))];
+  const rbsCashDep = ALL_TXNS.filter(t => t.cat === 'Cash Deposits' && wdbMonths.includes(t.m)).reduce((s,t)=>s+t.in, 0);
+  const cashGap = rbsCashDep - totCash;
+
+  document.getElementById('wdbKpis').innerHTML = `
+    <div class="kpi kpi-green">
+      <div class="kpi-label">Gross Till Takings (${salesWeeks.length} Wks)</div>
+      <div class="kpi-val pos">${fmt0(totGross)}</div>
+      <div class="kpi-sub">${fmt0(totGross/nSales)}/wk avg · Card ${(totCard/Math.max(1,totGross)*100).toFixed(1)}% / Cash ${(100 - totCard/Math.max(1,totGross)*100).toFixed(1)}%</div>
+    </div>
+    <div class="kpi ${weightedGp>=72?'kpi-green':'kpi-amber'}">
+      <div class="kpi-label">True Food Gross Profit (GP%)</div>
+      <div class="kpi-val ${weightedGp>=72?'pos':'warn'}">${weightedGp.toFixed(1)}%</div>
+      <div class="kpi-sub">Cafe Gold Target: ≥72% · Food Spend: ${fmt0(gpFoodSum)} on ${fmt0(gpNetSum)} Net</div>
+    </div>
+    <div class="kpi kpi-accent">
+      <div class="kpi-label">Golden Peak Trading Hour</div>
+      <div class="kpi-val">${dayNames[peakD]} ${(wd.hourLabels[peakH]||'').split('–')[0]}</div>
+      <div class="kpi-sub">${fmt0(peakVal)}/hr avg rush · Sat+Sun generate <strong>${wkndShare.toFixed(1)}%</strong> of weekly sales</div>
+    </div>
+    <div class="kpi kpi-red">
+      <div class="kpi-label">Petty Cash Till Outflows</div>
+      <div class="kpi-val neg">${fmt(totPc)}</div>
+      <div class="kpi-sub">${fmt(totPc/Math.max(1,weeks.length))}/wk · ${scopePc.length} receipts${topPcCat ? ' · #1: '+esc(topPcCat[0]) : ''}</div>
+    </div>
+    <div class="kpi kpi-blue">
+      <div class="kpi-label">Cash Banking Control (WDB vs RBS)</div>
+      <div class="kpi-val">${fmt0(totCash)}</div>
+      <div class="kpi-sub">RBS Cash Banked: ${fmt0(rbsCashDep)} (${fmtSigned(cashGap)} timing/float diff)</div>
+    </div>
+    <div class="kpi kpi-purple">
+      <div class="kpi-label">Sales per Rota Hour</div>
+      <div class="kpi-val" style="color:var(--purple);">${fmt(salesPerRotaHr)}/hr</div>
+      <div class="kpi-sub">${rotaWeeks.length} rota wks · Actual vs Forecast: ${rotaVarHrs>=0?'+':''}${rotaVarHrs.toFixed(1)} hrs</div>
+    </div>
+  `;
+
+  renderWdbTrendChart(weeks);
+  renderWdbHeatmap(salesWeeks);
+  populateWdbRotaSelector(weeks);
+  renderWdbRotaBoard();
+  renderWdbGoodsAndPetty(weeks, scopePc);
+  renderWdbBankRecon(allWeeks);
+  renderWdbWeeksTable(weeks);
+}
+
+function renderWdbTrendChart(weeks) {
+  const wrap = document.getElementById('wdbTrendChartWrap');
+  if (!weeks.length) { wrap.innerHTML = '<div class="muted" style="padding:20px;">No WDB weeks in window.</div>'; return; }
+  const W = 1220, H = 295, padL = 58, padR = 52, padT = 22, padB = 46;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxSales = Math.max(...weeks.map(w => w.grs), 1000) * 1.15;
+  const step = plotW / weeks.length;
+  const bw = Math.min(34, Math.max(12, step * 0.62));
+  const yGp = pct => padT + plotH * (1 - Math.max(40, Math.min(95, pct) - 40) / 55); // GP axis: 40%..95%
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">`;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + plotH * (1 - i / 4);
+    const sv = maxSales * i / 4;
+    const gpv = 40 + (55 * i / 4);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#EAE4DC" stroke-dasharray="${i===0?'':'3,3'}"/>`;
+    svg += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#7D7369" font-family="Consolas,monospace">£${(sv/1000).toFixed(1)}k</text>`;
+    svg += `<text x="${W-padR+8}" y="${y+4}" text-anchor="start" font-size="10.5" fill="#225E8A" font-family="Consolas,monospace">${gpv.toFixed(0)}%</text>`;
+  }
+
+  // 72% Cafe GP Gold Standard reference line
+  const yTarget = padT + plotH * (1 - (72 - 40) / 55);
+  svg += `<line x1="${padL}" y1="${yTarget.toFixed(1)}" x2="${W-padR}" y2="${yTarget.toFixed(1)}" stroke="#B86E08" stroke-width="1.4" stroke-dasharray="5,4" opacity="0.75"/>`;
+  svg += `<text x="${W-padR-6}" y="${(yTarget-5).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="700" fill="#B86E08">72% GP Target</text>`;
+
+  const gpPts = [];
+  weeks.forEach((w, idx) => {
+    const cx = padL + step * (idx + 0.5);
+    const x0 = cx - bw / 2;
+    const tipRows = [
+      ['Week Ending', w.we, ''],
+      ['Gross Till Sales', w.hs ? fmt(w.grs) : 'Not Entered', w.hs ? 'pos' : 'warn'],
+      ['Card Takings', w.hs ? fmt(w.card) : '—', ''],
+      ['Cash to Bank', w.hs ? fmt(w.cash) : '—', ''],
+      ['Petty Cash Out', fmt(w.pc), 'neg'],
+      ['Goods Received (Food)', fmt(w.fPur), ''],
+      ['Food GP %', w.gp !== null && w.gp !== undefined ? w.gp.toFixed(1)+'%' : '—', (w.gp>=72?'pos':'warn')],
+      ['Rota Forecast / Actual', w.rFc ? `${w.rFc.toFixed(1)}h / ${w.rAct.toFixed(1)}h` : 'Not Logged', '']
+    ];
+    const tipJson = esc(JSON.stringify(tipRows));
+
+    svg += `<g style="cursor:pointer;" onclick="selectWdbRotaWeek('${w.we}', true)"
+      onmousemove="showTip(event,'W/E ${w.we} — Click for Rota', JSON.parse(this.dataset.tip))"
+      onmouseleave="hideTip()" data-tip="${tipJson}">`;
+    if (w.hs) {
+      let curY = padT + plotH;
+      const segs = [
+        { v: Math.max(0, w.card), col: '#147852' },
+        { v: Math.max(0, w.cash), col: '#D97706' },
+        { v: Math.max(0, w.pc),   col: '#C0322B' }
+      ];
+      segs.forEach(sg => {
+        if (sg.v <= 0) return;
+        const sh = (sg.v / maxSales) * plotH;
+        curY -= sh;
+        svg += `<rect x="${x0.toFixed(1)}" y="${curY.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1.5, sh).toFixed(1)}" fill="${sg.col}" opacity="0.9"/>`;
+      });
+    } else {
+      svg += `<rect x="${x0.toFixed(1)}" y="${(padT+plotH-14).toFixed(1)}" width="${bw.toFixed(1)}" height="14" rx="2" fill="#E5DFD5" stroke="#CFC6B8" stroke-dasharray="2,2"/>`;
+    }
+    svg += `</g>`;
+
+    if (w.gp !== null && w.gp !== undefined && w.gp > 35 && w.gp <= 98) {
+      const py = padT + plotH * (1 - (Math.max(40, Math.min(95, w.gp)) - 40) / 55);
+      gpPts.push([cx, py, w]);
+    }
+    if (weeks.length <= 14 || idx % 2 === 0 || idx === weeks.length - 1) {
+      svg += `<text x="${cx.toFixed(1)}" y="${padT+plotH+16}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#362620">${w.we.slice(5)}</text>`;
+    }
+  });
+
+  if (gpPts.length > 1) {
+    svg += `<path d="${gpPts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="#225E8A" stroke-width="2.4"/>`;
+  }
+  gpPts.forEach(([x,y,w]) => {
+    const col = w.gp >= 72 ? '#147852' : '#C0322B';
+    svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" fill="#FFF" stroke="${col}" stroke-width="2.2" style="cursor:pointer;"
+      onclick="selectWdbRotaWeek('${w.we}', true)"
+      onmousemove="showTip(event,'Food GP% — W/E ${w.we}',[['True Food GP%','${w.gp.toFixed(1)}%','${w.gp>=72?'pos':'neg'}'],['Net Sales (ex-VAT)','${fmt(w.net)}',''],['Food & Drink Purchases','${fmt(w.fPur)}','']])"
+      onmouseleave="hideTip()"/>`;
+  });
+
+  svg += `</svg>`;
+  wrap.innerHTML = svg;
+}
+
+function renderWdbHeatmap(salesWeeks) {
+  const wd = getWdbData();
+  const grid = wd.hrAvgGrid || [];
+  const maxGrid = wd.hrMaxGrid || [];
+  const labels = wd.hourLabels || [];
+  const pops = wd.dayPopCount || [0,0,0,0,0,0,0];
+  const dayNames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+  const subEl = document.getElementById('wdbHeatmapSub');
+  if (subEl) subEl.textContent = `Averaged across ${wd.validHrWeeks} genuine hourly weeks (${Math.min(...pops)}–${Math.max(...pops)} sampled days per weekday; ${wd.staleHrWeeks} stale template sheets auto-excluded)`;
+
+  // Find global max across active hours (rows 1..12 = 08:00..20:00)
+  let gMax = 1;
+  const activeRows = [];
+  for (let h = 0; h < grid.length; h++) {
+    const rowSum = grid[h].reduce((a,b)=>a+b, 0);
+    if (rowSum > 0.5) {
+      activeRows.push(h);
+      grid[h].forEach(v => { if (v > gMax) gMax = v; });
+    }
+  }
+
+  let html = `<table class="hm-table"><thead><tr><th>Hour Slot</th>`;
+  dayNames.forEach((d, i) => html += `<th>${d}<div style="font-size:9.5px;font-weight:500;color:var(--ink-light);">n=${pops[i]}</div></th>`);
+  html += `<th>Wk Avg</th></tr></thead><tbody>`;
+
+  const hourSummary = [];
+  let grandHourAvgSum = 0;
+  activeRows.forEach(h => {
+    const row = grid[h];
+    const rowAvg = row.reduce((a,b)=>a+b, 0) / 7;
+    grandHourAvgSum += rowAvg;
+    const peakDayIdx = row.indexOf(Math.max(...row));
+    hourSummary.push({ label: labels[h], avg: rowAvg, peakVal: row[peakDayIdx], peakDay: dayNames[peakDayIdx] });
+
+    html += `<tr><td class="hm-time">${esc(labels[h])}</td>`;
+    row.forEach((v, dIdx) => {
+      const c = heatColor(v, gMax);
+      const maxRec = maxGrid[h] ? maxGrid[h][dIdx] : v;
+      html += `<td class="hm-cell" style="background:${c.bg};color:${c.fg};"
+        onmousemove="showTip(event,'${dayNames[dIdx]} ${esc(labels[h])}',[['Avg Hourly Takings','${fmt(v)}',''],['Highest Recorded Hour','${fmt(maxRec)}','pos'],['Days Sampled','${pops[dIdx]} days','']])"
+        onmouseleave="hideTip()">${v > 0.5 ? fmt0(v) : '—'}</td>`;
+    });
+    html += `<td class="hm-cell" style="background:#EFECE6;color:var(--espresso);">${fmt0(rowAvg)}</td></tr>`;
+  });
+  html += `</tbody></table>`;
+  document.getElementById('wdbHeatmapWrap').innerHTML = html;
+
+  // Day-of-Week Average Sales Strip (from all genuine salesWeeks!)
+  const dowSum = [0,0,0,0,0,0,0], dowCnt = [0,0,0,0,0,0,0], dowCard = [0,0,0,0,0,0,0];
+  salesWeeks.forEach(w => {
+    (w.dS || []).forEach((v, i) => {
+      if (v > 10) { dowSum[i] += v; dowCnt[i]++; dowCard[i] += (w.dC ? w.dC[i] : 0); }
+    });
+  });
+  const dowAvg = dowSum.map((s,i) => dowCnt[i] > 0 ? s / dowCnt[i] : 0);
+  const bestDow = dowAvg.indexOf(Math.max(...dowAvg));
+  document.getElementById('wdbDowStrip').innerHTML = dayNames.map((d, i) => `
+    <div class="dow-card ${i===bestDow?'dow-peak':''}">
+      <div class="dc-day">${d}${i===bestDow?' ★':''}</div>
+      <div class="dc-val">${fmt0(dowAvg[i])}</div>
+      <div class="dc-sub">${dowSum[i]>0 ? (dowCard[i]/dowSum[i]*100).toFixed(0)+'% card' : '—'}</div>
+    </div>
+  `).join('');
+
+  // Opening-Hours Profitability Analyzer (right card)
+  const maxAvg = Math.max(...hourSummary.map(x => x.avg), 1);
+  let hpHtml = `<div style="display:flex;flex-direction:column;gap:10px;">`;
+  hourSummary.forEach(x => {
+    const share = grandHourAvgSum > 0 ? (x.avg / grandHourAvgSum * 100) : 0;
+    let tierCls = 'tier-low', tierTxt = '⚠ Shoulder', barCol = '#D97706';
+    if (x.avg >= 120) { tierCls = 'tier-peak'; tierTxt = '🔥 Peak'; barCol = '#B42318'; }
+    else if (x.avg >= 55) { tierCls = 'tier-core'; tierTxt = '✓ Core'; barCol = '#147852'; }
+    hpHtml += `<div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:3px;gap:6px;">
+        <span style="font-weight:700;color:var(--espresso);">${esc(x.label)}</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <span class="num" style="font-weight:800;">${fmt(x.avg)}/hr</span>
+          <span class="muted" style="font-size:11px;">(${share.toFixed(1)}%)</span>
+          <span class="badge ${tierCls}" style="font-size:10px;padding:1px 6px;">${tierTxt}</span>
+        </span>
+      </div>
+      <div style="height:8px;background:#EDE8E0;border-radius:99px;overflow:hidden;">
+        <div style="width:${(x.avg/maxAvg*100).toFixed(1)}%;height:100%;background:${barCol};border-radius:99px;"></div>
+      </div>
+    </div>`;
+  });
+  hpHtml += `<div style="margin-top:6px;padding:9px 11px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;font-size:11.5px;color:var(--ink-muted);">
+    <strong>Staffing Insight:</strong> Hours earning <strong>&lt;£45/hr</strong> (before 09:00 &amp; after 17:00) barely cover 2 staff on shift (~£30/hr all-in) plus COGS — ideal slots for tight 1–2 person open/close cover while shifting peak capacity to <strong>10:00–15:00</strong>.
+  </div></div>`;
+  document.getElementById('wdbHourProfitWrap').innerHTML = hpHtml;
+}
+
+function populateWdbRotaSelector(weeks) {
+  const sel = document.getElementById('wdbRotaWeekSelect');
+  if (!sel) return;
+  const allWeeks = getWdbData().weeks || [];
+  sel.innerHTML = allWeeks.slice().reverse().map(w => {
+    const tag = w.rStaff && w.rStaff.length ? `${w.rStaff.length} staff` : 'No rota';
+    return `<option value="${w.we}">W/E ${w.we} (${w.hs ? fmt0(w.grs) : 'No Sales'} · ${tag})</option>`;
+  }).join('');
+  if (!wdbSelectedRotaWe || !allWeeks.some(w => w.we === wdbSelectedRotaWe)) {
+    const latestWithRota = allWeeks.slice().reverse().find(w => w.rStaff && w.rStaff.length > 0 && w.hs);
+    wdbSelectedRotaWe = latestWithRota ? latestWithRota.we : (allWeeks[allWeeks.length-1]?.we || '');
+  }
+  sel.value = wdbSelectedRotaWe;
+}
+
+window.selectWdbRotaWeek = function(we, scrollToRota = false) {
+  wdbSelectedRotaWe = we;
+  const sel = document.getElementById('wdbRotaWeekSelect');
+  if (sel) sel.value = we;
+  renderWdbRotaBoard();
+  if (scrollToRota) document.getElementById('wdbRotaCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+window.stepWdbRota = function(delta) {
+  const allWeeks = getWdbData().weeks || [];
+  const idx = allWeeks.findIndex(w => w.we === wdbSelectedRotaWe);
+  if (idx < 0) return;
+  const next = allWeeks[idx + delta];
+  if (next) selectWdbRotaWeek(next.we, false);
+};
+
+function renderWdbRotaBoard() {
+  const allWeeks = getWdbData().weeks || [];
+  const w = allWeeks.find(x => x.we === wdbSelectedRotaWe);
+  const wrap = document.getElementById('wdbRotaBoardWrap');
+  const strip = document.getElementById('wdbRotaStatsStrip');
+  if (!w || !wrap) return;
+
+  const dayNames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const subEl = document.getElementById('wdbRotaSub');
+  if (subEl) subEl.textContent = `Week ${w.ws} → ${w.we} (${w.file}) · Synchronized daily shift schedule, rota hours & till takings`;
+
+  const effHrs = w.rAct > 0 ? w.rAct : w.rFc;
+  const revPerHr = (w.hs && effHrs > 0) ? (w.grs / effHrs) : 0;
+  const hrsVar = (w.rAct > 0 && w.rFc > 0) ? (w.rAct - w.rFc) : 0;
+
+  strip.innerHTML = `
+    <div class="stat-tile"><div class="st-lbl">Week Gross Takings</div><div class="st-val pos">${w.hs ? fmt(w.grs) : 'Not Logged'}</div><div class="st-sub">Card ${fmt0(w.card)} · Cash ${fmt0(w.cash)} · PC ${fmt(w.pc)}</div></div>
+    <div class="stat-tile"><div class="st-lbl">Food GP% (This Week)</div><div class="st-val ${w.gp>=72?'pos':'warn'}">${w.gp!==null&&w.gp!==undefined ? w.gp.toFixed(1)+'%' : '—'}</div><div class="st-sub">Goods In: ${fmt(w.fPur)} food / ${fmt(w.nfPur)} non-food</div></div>
+    <div class="stat-tile"><div class="st-lbl">Rota Forecast vs Actual</div><div class="st-val">${w.rFc ? w.rFc.toFixed(1)+'h' : '—'} <span class="muted" style="font-size:13px;">/ ${w.rAct ? w.rAct.toFixed(1)+'h' : '—'}</span></div><div class="st-sub">${hrsVar!==0 ? 'Variance: '+(hrsVar>0?'+':'')+hrsVar.toFixed(1)+' hrs' : 'Operational: '+(w.rOp?w.rOp.toFixed(1)+'h':'—')}</div></div>
+    <div class="stat-tile"><div class="st-lbl">Sales per Rota Hour</div><div class="st-val" style="color:var(--purple);">${revPerHr ? fmt(revPerHr)+'/hr' : '—'}</div><div class="st-sub">${(w.rStaff||[]).length} staff scheduled this week</div></div>
+  `;
+
+  let html = `<table class="sheet-table"><thead><tr><th class="sticky-col" style="min-width:140px;">Staff Member</th>`;
+  const startDt = new Date(w.ws + 'T12:00:00');
+  for (let i = 0; i < 7; i++) {
+    const dt = new Date(startDt.getTime() + i * 86400000);
+    const dd = String(dt.getDate()).padStart(2,'0') + '/' + String(dt.getMonth()+1).padStart(2,'0');
+    html += `<th style="text-align:center;">${dayNames[i]} <span class="muted" style="font-weight:500;">${dd}</span></th>`;
+  }
+  html += `<th class="num">Fcst Hrs</th><th class="num">Act Hrs</th><th class="num">Var</th></tr></thead><tbody>`;
+
+  const staff = w.rStaff || [];
+  if (staff.length === 0) {
+    html += `<tr><td colspan="11" style="text-align:center;padding:18px;color:var(--ink-muted);">No individual staff shifts were recorded on the Rota sheet for W/E ${w.we}. Use Prev/Next Week above to browse populated rotas.</td></tr>`;
+  } else {
+    staff.forEach(s => {
+      const v = (s.ac > 0 && s.fc > 0) ? (s.ac - s.fc) : 0;
+      html += `<tr><td class="sticky-col" style="min-width:140px;font-weight:700;">${esc(s.n)}</td>`;
+      for (let i = 0; i < 7; i++) {
+        html += `<td style="text-align:center;">${classifyShiftPill(s.sh ? s.sh[i] : '')}</td>`;
+      }
+      html += `<td class="num">${s.fc ? s.fc.toFixed(2) : '—'}</td>
+        <td class="num" style="font-weight:700;">${s.ac ? s.ac.toFixed(2) : '—'}</td>
+        <td class="num ${v>0.2?'neg':(v<-0.2?'pos':'muted')}">${Math.abs(v)>0.01 ? (v>0?'+':'')+v.toFixed(2) : '—'}</td></tr>`;
+    });
+  }
+
+  // Synchronized Daily Performance Footer Rows
+  html += `<tr class="sec-hdr"><td class="sticky-col" style="min-width:140px;">DAILY ROTA HOURS &amp; TRADING PERFORMANCE</td><td colspan="10"></td></tr>`;
+  html += `<tr class="subtotal"><td class="sticky-col" style="min-width:140px;">Daily Rota Hours (Act / Fcst)</td>`;
+  for (let i = 0; i < 7; i++) {
+    const a = w.rActD ? w.rActD[i] : 0;
+    const f = w.rFcD ? w.rFcD[i] : 0;
+    html += `<td class="num" style="text-align:center;">${a||f ? (a||f).toFixed(1)+'h' : '—'}</td>`;
+  }
+  html += `<td class="num">${w.rFc ? w.rFc.toFixed(1)+'h' : '—'}</td><td class="num">${w.rAct ? w.rAct.toFixed(1)+'h' : '—'}</td><td class="num">—</td></tr>`;
+
+  html += `<tr><td class="sticky-col" style="min-width:140px;font-weight:700;">Daily Gross Sales (£)</td>`;
+  for (let i = 0; i < 7; i++) {
+    const ds = w.dS ? w.dS[i] : 0;
+    html += `<td class="num pos" style="text-align:center;font-weight:700;">${ds > 0 ? fmt0(ds) : '—'}</td>`;
+  }
+  html += `<td colspan="3" class="num pos" style="font-weight:800;">${w.hs ? fmt(w.grs) : '—'}</td></tr>`;
+
+  html += `<tr class="grand-total"><td class="sticky-col" style="min-width:140px;">Sales per Rota Hour (£/hr)</td>`;
+  for (let i = 0; i < 7; i++) {
+    const ds = w.dS ? w.dS[i] : 0;
+    const dh = (w.rActD && w.rActD[i] > 0) ? w.rActD[i] : ((w.rFcD && w.rFcD[i] > 0) ? w.rFcD[i] : 0);
+    const rph = (ds > 0 && dh > 0) ? (ds / dh) : 0;
+    html += `<td class="num" style="text-align:center;color:${rph>=30?'var(--green)':(rph>0?'var(--amber)':'var(--ink-muted)')};">${rph > 0 ? fmt(rph) : '—'}</td>`;
+  }
+  html += `<td colspan="3" class="num" style="color:var(--purple);">${revPerHr ? fmt(revPerHr)+'/hr' : '—'}</td></tr>`;
+
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+}
+document.getElementById('wdbRotaWeekSelect')?.addEventListener('change', e => selectWdbRotaWeek(e.target.value, false));
+
+let WDB_SCOPE_PC = [];
+function renderWdbGoodsAndPetty(weeks, scopePc) {
+  // 1. Goods Received Supplier Leaderboard
+  const supMap = {};
+  const totNet = weeks.filter(w => w.hs).reduce((s,w)=>s+w.net, 0) || 1;
+  weeks.forEach(w => {
+    (w.sups || []).forEach(s => {
+      if (!supMap[s.sup]) supMap[s.sup] = { sup: s.sup, amt: 0, wks: 0, food: s.food };
+      supMap[s.sup].amt += s.amt;
+      supMap[s.sup].wks++;
+    });
+  });
+  const sups = Object.values(supMap).sort((a,b)=>b.amt-a.amt);
+  const maxAmt = sups.length ? sups[0].amt : 1;
+  const totGoods = sups.reduce((s,x)=>s+x.amt, 0);
+
+  let gh = `<table class="sheet-table"><thead><tr>
+    <th>Supplier (Goods In)</th><th>Type</th><th class="num">Wks</th><th class="num">Total Spend</th>
+    <th class="num">Avg/Wk</th><th class="num">% Net Sales</th><th>Share</th>
+  </tr></thead><tbody>`;
+  sups.forEach(s => {
+    gh += `<tr>
+      <td style="font-weight:700;">${esc(s.sup)}</td>
+      <td><span class="badge ${s.food?'b-green':'b-gray'}">${s.food?'Food/Drink':'Non-Food'}</span></td>
+      <td class="num">${s.wks}</td>
+      <td class="num" style="font-weight:700;">${fmt(s.amt)}</td>
+      <td class="num muted">${fmt(s.amt/s.wks)}</td>
+      <td class="num">${(s.amt/totNet*100).toFixed(1)}%</td>
+      <td><div class="bar-track" style="width:80px;"><div class="bar-fill" style="width:${(s.amt/maxAmt*100).toFixed(0)}%;background:${s.food?'#B45F2D':'#645A52'};"></div></div></td>
+    </tr>`;
+  });
+  gh += `<tr class="subtotal"><td colspan="3">TOTAL GOODS RECEIVED</td><td class="num">${fmt(totGoods)}</td><td class="num">${fmt(totGoods/Math.max(1,weeks.length))}</td><td class="num">${(totGoods/totNet*100).toFixed(1)}%</td><td></td></tr>`;
+  gh += `</tbody></table>`;
+  document.getElementById('wdbGoodsWrap').innerHTML = gh;
+
+  // 2. Petty Cash Categories & Filterable Itemized Log
+  WDB_SCOPE_PC = scopePc;
+  const pcTot = scopePc.reduce((s,p)=>s+p.cost, 0);
+  const pcSub = document.getElementById('wdbPettySub');
+  if (pcSub) pcSub.textContent = `${scopePc.length} itemized till receipts totalling ${fmt(pcTot)} across selected window`;
+
+  const byCat = {};
+  scopePc.forEach(p => { byCat[p.cat] = (byCat[p.cat] || 0) + p.cost; });
+  const catArr = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  const catColors = ['#B45F2D','#225E8A','#147852','#D97706','#6A3D8A','#645A52'];
+  let catHtml = `<div style="display:flex;flex-direction:column;gap:7px;">`;
+  catArr.forEach(([cat, amt], i) => {
+    const pct = pcTot > 0 ? (amt / pcTot * 100) : 0;
+    catHtml += `<div style="display:flex;align-items:center;gap:10px;font-size:12px;">
+      <span style="min-width:170px;font-weight:600;">${esc(cat)}</span>
+      <div style="flex:1;height:8px;background:#EDE8E0;border-radius:99px;overflow:hidden;"><div style="width:${pct.toFixed(1)}%;height:100%;background:${catColors[i%catColors.length]};border-radius:99px;"></div></div>
+      <span class="num" style="min-width:68px;font-weight:700;">${fmt(amt)}</span>
+      <span class="num muted" style="min-width:40px;">${pct.toFixed(0)}%</span>
+    </div>`;
+  });
+  catHtml += `</div>`;
+  document.getElementById('wdbPettyCatsWrap').innerHTML = catHtml;
+
+  const catSel = document.getElementById('pcCatFilter');
+  if (catSel) {
+    const cur = catSel.value;
+    catSel.innerHTML = `<option value="ALL">All Categories (${catArr.length})</option>` + catArr.map(([c]) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    if ([...catSel.options].some(o => o.value === cur)) catSel.value = cur;
+  }
+  renderWdbPettyTable();
+}
+
+function renderWdbPettyTable() {
+  const q = (document.getElementById('pcSearch')?.value || '').toLowerCase().trim();
+  const cat = document.getElementById('pcCatFilter')?.value || 'ALL';
+  const rows = WDB_SCOPE_PC.filter(p => {
+    if (cat !== 'ALL' && p.cat !== cat) return false;
+    if (q && !p.desc.toLowerCase().includes(q) && !p.cat.toLowerCase().includes(q) && !p.dt.includes(q)) return false;
+    return true;
+  });
+  const display = rows.slice().reverse().slice(0, 200);
+  let html = `<table class="sheet-table"><thead><tr><th>Date</th><th>Day</th><th>Item / Merchant</th><th>Category</th><th class="num">Cost (£)</th></tr></thead><tbody>`;
+  display.forEach(p => {
+    html += `<tr>
+      <td class="num muted" style="text-align:left;">${p.dt}</td>
+      <td>${p.day}</td>
+      <td style="font-weight:600;">${esc(p.desc)}</td>
+      <td><span class="badge b-gray">${esc(p.cat)}</span></td>
+      <td class="num neg" style="font-weight:700;">${fmt(p.cost)}</td>
+    </tr>`;
+  });
+  if (rows.length > 200) {
+    html += `<tr><td colspan="5" style="text-align:center;color:var(--ink-muted);padding:8px;">Showing latest 200 of ${rows.length} receipts — use Search or Export Petty Cash CSV for all rows.</td></tr>`;
+  }
+  html += `</tbody></table>`;
+  document.getElementById('wdbPettyTableWrap').innerHTML = html;
+}
+['pcSearch','pcCatFilter'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) { el.addEventListener('input', renderWdbPettyTable); el.addEventListener('change', renderWdbPettyTable); }
+});
+
+function renderWdbBankRecon(allWeeks) {
+  const rbsByMo = {};
+  getMonthlyAgg(ALL_TXNS).forEach(m => { rbsByMo[m.m] = m; });
+  const wdbByMo = {};
+  allWeeks.forEach(w => {
+    if (!w.hs) return;
+    if (!wdbByMo[w.m]) wdbByMo[w.m] = { m: w.m, wks: 0, card: 0, cash: 0, pc: 0, grs: 0 };
+    wdbByMo[w.m].wks++;
+    wdbByMo[w.m].card += w.card;
+    wdbByMo[w.m].cash += w.cash;
+    wdbByMo[w.m].pc   += w.pc;
+    wdbByMo[w.m].grs  += w.grs;
+  });
+  const rows = Object.values(wdbByMo).sort((a,b) => a.m.localeCompare(b.m));
+  let tWCard=0, tRCard=0, tWCash=0, tRCash=0, tPc=0;
+
+  let html = `<table class="sheet-table"><thead><tr>
+    <th class="sticky-col" style="min-width:110px;">Month</th><th class="num">WDB Wks</th>
+    <th class="num">WDB Card Takings</th><th class="num">RBS Card Settled</th><th class="num">Card Timing Δ</th>
+    <th class="num">WDB Cash to Bank</th><th class="num">RBS Cash Banked</th><th class="num">Cash Variance</th>
+    <th class="num">Till Petty Cash</th>
+  </tr></thead><tbody>`;
+  rows.forEach(r => {
+    const bm = rbsByMo[r.m] || { cardIn: 0, cashIn: 0 };
+    const cardDiff = bm.cardIn - r.card;
+    const cashDiff = bm.cashIn - r.cash;
+    tWCard += r.card; tRCard += bm.cardIn; tWCash += r.cash; tRCash += bm.cashIn; tPc += r.pc;
+    html += `<tr>
+      <td class="sticky-col" style="min-width:110px;font-weight:700;">${monthLabel(r.m)}</td>
+      <td class="num">${r.wks}</td>
+      <td class="num">${fmt(r.card)}</td>
+      <td class="num">${fmt(bm.cardIn)}</td>
+      <td class="num muted">${fmtSigned(cardDiff)}</td>
+      <td class="num">${fmt(r.cash)}</td>
+      <td class="num pos">${fmt(bm.cashIn)}</td>
+      <td class="num ${Math.abs(cashDiff)>500?'warn':'pos'}" style="font-weight:700;">${fmtSigned(cashDiff)}</td>
+      <td class="num neg">${fmt(r.pc)}</td>
+    </tr>`;
+  });
+  html += `<tr class="subtotal">
+    <td class="sticky-col" style="min-width:110px;">6-MONTH TOTAL</td><td class="num">${rows.reduce((s,r)=>s+r.wks,0)}</td>
+    <td class="num">${fmt(tWCard)}</td><td class="num">${fmt(tRCard)}</td><td class="num muted">${fmtSigned(tRCard-tWCard)}</td>
+    <td class="num">${fmt(tWCash)}</td><td class="num pos">${fmt(tRCash)}</td><td class="num" style="font-weight:800;">${fmtSigned(tRCash-tWCash)}</td>
+    <td class="num neg">${fmt(tPc)}</td>
+  </tr></tbody></table>`;
+  document.getElementById('wdbBankReconWrap').innerHTML = html;
+}
+
+function renderWdbWeeksTable(weeks) {
+  let html = `<table class="sheet-table"><thead><tr>
+    <th class="sticky-col" style="min-width:115px;">Week Ending</th><th class="num">Gross Sales</th><th class="num">Net (ex-VAT)</th>
+    <th class="num">Card %</th><th class="num">Cash to Bank</th><th class="num">Petty Cash</th>
+    <th class="num">Food Goods In</th><th class="num">Food GP%</th><th class="num">Rota Hrs</th><th class="num">Sales / Hr</th><th>Hourly</th>
+  </tr></thead><tbody>`;
+  weeks.slice().reverse().forEach(w => {
+    const cardPct = (w.hs && w.grs > 0) ? (w.card / w.grs * 100) : 0;
+    const effHrs = w.rAct > 0 ? w.rAct : w.rFc;
+    const rph = (w.hs && effHrs > 0) ? (w.grs / effHrs) : 0;
+    const hrBdg = w.hrSt === 'VALID' ? `<span class="badge b-green">✓ Live</span>`
+      : (w.hrSt === 'STALE_TEMPLATE' ? `<span class="badge b-amber">Stale</span>` : `<span class="badge b-gray">—</span>`);
+    html += `<tr class="drill-cell ${!w.hs?'row-excluded':''}" onclick="selectWdbRotaWeek('${w.we}', true)">
+      <td class="sticky-col" style="min-width:115px;font-weight:700;">${w.we}</td>
+      <td class="num pos" style="font-weight:700;">${w.hs ? fmt(w.grs) : 'Not Logged'}</td>
+      <td class="num">${w.hs ? fmt(w.net) : '—'}</td>
+      <td class="num">${w.hs ? cardPct.toFixed(1)+'%' : '—'}</td>
+      <td class="num">${w.hs ? fmt(w.cash) : '—'}</td>
+      <td class="num neg">${fmt(w.pc)}</td>
+      <td class="num">${fmt(w.fPur)}</td>
+      <td class="num ${w.gp!==null&&w.gp!==undefined ? (w.gp>=72?'pos':'neg') : 'muted'}" style="font-weight:700;">${w.gp!==null&&w.gp!==undefined ? w.gp.toFixed(1)+'%' : '—'}</td>
+      <td class="num">${effHrs ? effHrs.toFixed(1)+'h' : '—'}</td>
+      <td class="num">${rph ? fmt(rph) : '—'}</td>
+      <td>${hrBdg}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  document.getElementById('wdbWeeksTableWrap').innerHTML = html;
 }
 
 // Client-side RBS CSV importer
@@ -1913,13 +3692,37 @@ window.exportLedgerCsv = () => {
   const rows = [hdr, ...list.map(t => [t.d, t.m, t.sup, t.cat, t.sub, t.ft, t.desc, t.in.toFixed(2), t.out.toFixed(2), t.bal.toFixed(2)])];
   downloadCsv('Spill_The_Beans_Transactions.csv', rows);
 };
+window.exportPayrollRunsCsv = () => {
+  const runs = getFilteredPayrollRuns(true);
+  const hdr = ['Tax Year','Period','File','Status','Pay Date','Excel Raw Pay Date','Staff Count','Worked Hours','Supervisor Hours','Server Hours','Holiday Hours','Gross Pay','Income Tax','Employee NI','Employee Pension','Net Pay','Employer NI','Employer Pension','HMRC Liability','Total Employer Cost','Matched Bank Pay Date','Matched Bank Amount'];
+  const rows = [hdr, ...runs.map(r => [r.ty, r.lbl, r.file, r.st, r.pd, r.rpd, r.sc, r.hrs.toFixed(2), r.supH.toFixed(2), r.srvH.toFixed(2), r.holH.toFixed(2), r.grs.toFixed(2), r.tax.toFixed(2), r.eNi.toFixed(2), r.ePen.toFixed(2), r.net.toFixed(2), r.erNi.toFixed(2), r.erPen.toFixed(2), r.hmrc.toFixed(2), r.cost.toFixed(2), r.bmDt || '', r.bmAmt !== null && r.bmAmt !== undefined ? r.bmAmt.toFixed(2) : ''])];
+  downloadCsv('Spill_The_Beans_Payroll_Runs.csv', rows);
+};
+window.exportPayrollStaffCsv = () => {
+  const hdr = ['Employee','Status','Role','First Rate','Latest Rate','Fortnights Worked','Total Hours','Avg Hours/Wk','Holiday Hours Paid','Gross Pay','Income Tax','Employee NI','Employee Pension','Net Pay','Employer NI','Employer Pension','Total Employer Cost','26-27 Holiday Balance (Hrs)','26-27 Est Holiday Liability (£)'];
+  const rows = [hdr, ...PAYROLL_STAFF_STATS.slice().sort((a,b)=>b.cost-a.cost).map(s => [s.name, s.active?'Active':'Former', s.role, s.firstRate.toFixed(2), s.latestRate.toFixed(2), s.runsCount, s.hrs.toFixed(2), s.avgHrsWk.toFixed(2), s.holHrs.toFixed(2), s.gross.toFixed(2), s.tax.toFixed(2), s.empNi.toFixed(2), s.empPen.toFixed(2), s.net.toFixed(2), s.erNi.toFixed(2), s.erPen.toFixed(2), s.cost.toFixed(2), s.holBalHrs !== null ? s.holBalHrs.toFixed(2) : '', s.holBalLiab.toFixed(2)])];
+  downloadCsv('Spill_The_Beans_Payroll_Staff_Summary.csv', rows);
+};
+window.exportWdbWeeklyCsv = () => {
+  const wks = getFilteredWdbWeeks();
+  const hdr = ['Week Start','Week Ending','Has Sales','Gross Sales','Net Sales','VAT','Card Takings','Petty Cash','Cash to Bank','Food Purchases','Non-Food Purchases','Food GP %','Hourly Status','Rota Forecast Hrs','Rota Actual Hrs'];
+  const rows = [hdr, ...wks.map(w => [w.ws, w.we, w.hs?'Yes':'No', w.grs.toFixed(2), w.net.toFixed(2), w.vat.toFixed(2), w.card.toFixed(2), w.pc.toFixed(2), w.cash.toFixed(2), w.fPur.toFixed(2), w.nfPur.toFixed(2), w.gp!==null&&w.gp!==undefined?w.gp.toFixed(1)+'%':'', w.hrSt, w.rFc.toFixed(2), w.rAct.toFixed(2)])];
+  downloadCsv('Spill_The_Beans_WDB_Weekly.csv', rows);
+};
+window.exportWdbPettyCsv = () => {
+  const hdr = ['Week Ending','Date','Day','Description','Category','Cost'];
+  const rows = [hdr, ...WDB_SCOPE_PC.map(p => [p.we, p.dt, p.day, p.desc, p.cat, p.cost.toFixed(2)])];
+  downloadCsv('Spill_The_Beans_WDB_PettyCash.csv', rows);
+};
 
 // ===================== INIT =====================
 function refreshAll() {
   populateLedgerFilters();
   renderPnlSheet();
+  renderWdbSheet();
   renderForecastSheet();
   renderDriversSheet();
+  renderPayrollSheet();
   renderSuppliersSheet();
   renderLedgerSheet();
   renderAuditSheet();
