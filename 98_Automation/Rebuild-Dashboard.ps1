@@ -1630,7 +1630,7 @@ if ($wdbDir) {
 $wdbWeeksSorted = @($wdbWeeks | Sort-Object we)
 
 # Compute aggregated genuine Hourly x Day-of-Week Heatmap (dividing each day ONLY by populated days!)
-$hourLabels = @("Before 08:00","08:00–09:00","09:00–10:00","10:00–11:00","11:00–12:00","12:00–13:00","13:00–14:00","14:00–15:00","15:00–16:00","16:00–17:00","17:00–18:00","18:00–19:00","19:00–20:00")
+$hourLabels = @("Before 08:00","08:00-09:00","09:00-10:00","10:00-11:00","11:00-12:00","12:00-13:00","13:00-14:00","14:00-15:00","15:00-16:00","16:00-17:00","17:00-18:00","18:00-19:00","19:00-20:00")
 $hrSum = @(); $hrMax = @()
 for ($h = 0; $h -lt 13; $h++) {
     $hrSum += ,@(0.0,0.0,0.0,0.0,0.0,0.0,0.0)
@@ -1707,6 +1707,29 @@ $compactTxns = @($classified | ForEach-Object {
     }
 })
 
+# ===================== MENU COSTING CSV LOADER =====================
+$menuCsvPath = Join-Path $exportDir "Spill_The_Beans_Menu_Costing.csv"
+$menuItems = New-Object System.Collections.ArrayList
+if (Test-Path $menuCsvPath) {
+    $idxM = 1
+    foreach ($row in @(Import-Csv -Path $menuCsvPath)) {
+        if (-not $row.Item) { continue }
+        $price = try { [Math]::Round([double]$row.MenuPriceIncVat, 2) } catch { 0.0 }
+        $cost  = try { [Math]::Round([double]$row.EstIngredientCost, 2) } catch { 0.0 }
+        [void]$menuItems.Add([PSCustomObject]@{
+            id    = $idxM++
+            cat   = $row.Category.Trim()
+            item  = $row.Item.Trim()
+            vr    = $row.SizeOrVariant.Trim()
+            price = $price
+            cost  = $cost
+            sup   = $row.PrimarySupplier.Trim()
+            notes = $row.DietaryNotes.Trim()
+            audit = $row.PriceAuditNote.Trim()
+        })
+    }
+}
+
 $payload = [PSCustomObject]@{
     account = [PSCustomObject]@{
         name = "SPILL THE BEANS BATTLEFIELD LTD"
@@ -1741,6 +1764,11 @@ $payload = [PSCustomObject]@{
         pettyCash = @($allPcItems | Sort-Object dt)
         excluded = @($wdbExcluded)
     }
+    menu = [PSCustomObject]@{
+        itemsCount = $menuItems.Count
+        vatRate = 0.20
+        items = @($menuItems)
+    }
 }
 
 $jsonData = $payload | ConvertTo-Json -Depth 8 -Compress
@@ -1754,4 +1782,4 @@ $tmpHtml = "$htmlOutPath.tmp"
 Move-Item -LiteralPath $tmpHtml -Destination $htmlOutPath -Force
 
 $kb = [Math]::Round((Get-Item $htmlOutPath).Length / 1024, 1)
-Write-BuildLog ("Rebuilt Spill_The_Beans_Finance_Management.html ({0} KB) & CSV exports | Statements={1} | Txns={2} | PayrollFiles={3} (Unique={4}) | WDBWeeks={5} | ReconciliationErrors={6}" -f $kb, $statements.Count, $classified.Count, $compactPayrollRuns.Count, $uniqueRunsCount, $compactWdbWeeks.Count, $totalErrors)
+Write-BuildLog ("Rebuilt Spill_The_Beans_Finance_Management.html ({0} KB) & CSV exports | Statements={1} | Txns={2} | PayrollFiles={3} (Unique={4}) | WDBWeeks={5} | MenuItems={6} | ReconciliationErrors={7}" -f $kb, $statements.Count, $classified.Count, $compactPayrollRuns.Count, $uniqueRunsCount, $compactWdbWeeks.Count, $menuItems.Count, $totalErrors)

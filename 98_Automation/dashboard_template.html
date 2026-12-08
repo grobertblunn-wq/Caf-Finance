@@ -446,12 +446,14 @@
   <nav class="tabs" id="tabBar">
     <button class="tab-btn active" data-tab="pnl">1. Money In &amp; Out (P&amp;L)</button>
     <button class="tab-btn" data-tab="wdb">2. Daily Ops &amp; Rota (WDB) <span class="tab-badge-ok" id="wdbCountBadge">26 Wks</span></button>
-    <button class="tab-btn" data-tab="forecast">3. 12-Month Forecast</button>
-    <button class="tab-btn" data-tab="drivers">4. Key Cost Drivers</button>
-    <button class="tab-btn" data-tab="payroll">5. Payroll &amp; Workforce <span class="tab-badge-ok" id="payrollCountBadge">23</span></button>
-    <button class="tab-btn" data-tab="suppliers">6. Supplier &amp; Price Tracker <span class="tab-badge" id="alertCountBadge">9</span></button>
-    <button class="tab-btn" data-tab="ledger">7. Transaction Ledger</button>
-    <button class="tab-btn" data-tab="audit">8. Reconciliation &amp; Data Import</button>
+    <button class="tab-btn" data-tab="menu">3. Menu &amp; Margin Engine <span class="tab-badge-ok" id="menuCountBadge">64</span></button>
+    <button class="tab-btn" data-tab="forecast">4. 12-Month Forecast</button>
+    <button class="tab-btn" data-tab="hypothetical">5. Hypothetical Forecast <span class="tab-badge-ok" style="background:var(--accent);color:#FFF;">NEW</span></button>
+    <button class="tab-btn" data-tab="drivers">6. Key Cost Drivers</button>
+    <button class="tab-btn" data-tab="payroll">7. Payroll &amp; Workforce <span class="tab-badge-ok" id="payrollCountBadge">23</span></button>
+    <button class="tab-btn" data-tab="suppliers">8. Supplier &amp; Price Tracker <span class="tab-badge" id="alertCountBadge">9</span></button>
+    <button class="tab-btn" data-tab="ledger">9. Transaction Ledger</button>
+    <button class="tab-btn" data-tab="audit">10. Reconciliation &amp; Data Import</button>
   </nav>
 </header>
 
@@ -644,18 +646,130 @@
     </div>
   </section>
 
-  <!-- ==================== SHEET 3: 12-MONTH FORECAST ==================== -->
+  <!-- ==================== SHEET 3: MENU & MARGIN ENGINE ==================== -->
+  <section class="sheet" id="sheet-menu">
+    <div class="banner">
+      <div>
+        <strong>Menu Pricing &amp; Recipe Costing Engine:</strong> Loaded all <strong>64 menu items</strong> from your wall chalkboards &amp; printed menus (with Blended Drinks aligned at <strong>£7.00</strong> for incoming menus).
+        Ingredient costs start with calibrated UK cafe wholesale baselines — <strong>click any Price or Ingredient Cost cell below</strong> to type your exact recipe figures (auto-saved &amp; exportable to CSV).
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-light" onclick="resetMenuEdits()">↺ Reset Custom Edits</button>
+        <button class="btn-light" onclick="exportMenuCsv()">⬇ Export Menu CSV</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Interactive Menu Repricing &amp; Supplier Inflation Simulator</div>
+          <div class="card-sub">Test menu price adjustments or wholesale ingredient inflation shocks across all 64 items and see the estimated annual bottom-line impact</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-preset active" data-mp="base" onclick="applyMenuPreset('base', this)">Current Menu</button>
+          <button class="btn-preset" data-mp="up5" onclick="applyMenuPreset('up5', this)">+5% Repricing</button>
+          <button class="btn-preset" data-mp="shock10" onclick="applyMenuPreset('shock10', this)">+10% Supplier Shock</button>
+          <button class="btn-preset" data-mp="recover" onclick="applyMenuPreset('recover', this)">Offset +10% Inflation</button>
+        </div>
+      </div>
+      <div class="controls-grid">
+        <div class="ctrl-box">
+          <label>Menu Price Adjustment <span class="val" id="lblMenuPriceAdj">+0.0%</span></label>
+          <input type="range" id="menuPriceAdj" min="-10" max="15" step="0.5" value="0">
+        </div>
+        <div class="ctrl-box">
+          <label>Ingredient Cost Inflation <span class="val" id="lblMenuCostInf">+0.0%</span></label>
+          <input type="range" id="menuCostInf" min="-10" max="25" step="1" value="0">
+        </div>
+        <div class="ctrl-box">
+          <label>Target Cafe GP% Benchmark <span class="val" id="lblMenuTargetGp">72%</span></label>
+          <input type="range" id="menuTargetGp" min="60" max="85" step="1" value="72">
+        </div>
+        <div class="ctrl-box" style="display:flex;flex-direction:column;justify-content:center;gap:6px;">
+          <label style="cursor:pointer;justify-content:flex-start;gap:7px;font-size:12px;color:var(--ink);">
+            <input type="checkbox" id="menuIncludeVat" checked> Deduct 20% UK VAT (Dine-In / Hot)
+          </label>
+          <div id="menuSimImpact" style="font-size:11.5px;color:var(--ink-muted);font-weight:600;">Adjust sliders to model annual profit impact</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="menuKpis"></div>
+
+    <div class="grid-2-eq">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Category Gross Margin (GP%) vs. Cafe Target</div>
+            <div class="card-sub">Average GP% &amp; average cash profit (£/item) per menu section after VAT &amp; ingredient cost</div>
+          </div>
+        </div>
+        <div class="card-body" id="menuCatBarsWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Menu Engineering Matrix (Net Price vs. Gross Margin %)</div>
+            <div class="card-sub">Spots High-Value Stars (top-right), Everyday Cash Cows (top-left), and Margin Squeeze items (bottom-right). Hover any dot.</div>
+          </div>
+        </div>
+        <div class="card-body" id="menuScatterWrap" style="padding:10px 14px 6px;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Complete Menu Costing, Margin &amp; Suggested Repricing Sheet (Editable)</div>
+          <div class="card-sub">Click any Selling Price or Est. Ingredient Cost cell to customize your exact recipe cost — margins, cash profit &amp; suggested prices update live</div>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <input type="search" id="menuSearch" placeholder="Search item, ingredient, dietary tag, supplier...">
+        <select id="menuCatFilter"><option value="ALL">All Categories</option></select>
+        <select id="menuStatusFilter">
+          <option value="ALL">All Items</option>
+          <option value="LOW">Below Target GP% (Watchlist)</option>
+          <option value="OK">Healthy (≥ Target GP%)</option>
+          <option value="AUDIT">Price Discrepancy / Audit Flag</option>
+          <option value="HIKE">Exposed to Active Supplier Hike</option>
+        </select>
+        <select id="menuSort">
+          <option value="gp_asc">Sort: Margin GP% (Low → High Watchlist)</option>
+          <option value="gp_desc">Sort: Margin GP% (High → Low)</option>
+          <option value="cash_desc">Sort: Cash Profit £ (High → Low)</option>
+          <option value="price_desc">Sort: Menu Price (High → Low)</option>
+          <option value="cat_asc">Sort: Menu Category</option>
+        </select>
+      </div>
+      <div class="table-wrap" style="max-height:640px;" id="menuTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SHEET 4: 12-MONTH FORECAST ==================== -->
   <section class="sheet" id="sheet-forecast">
     <div class="banner">
       <div>
-        <strong>12-Month Forecast Methodology (Dec 2026 – Nov 2027):</strong> Anchored to your actual closing bank balance of <strong>£8,507.62</strong> (18 Nov 2026) and your 12-month trading baseline, incorporating <strong>actual monthly seasonality</strong>, <strong>quarterly rent timing (£7,000 in Dec/Mar/Jun/Sep)</strong>, and your <strong>current Ruby Energy electricity run-rate (£1,650/mo)</strong>. Adjust any lever below—or click directly inside any monthly cell to type a custom override.
+        <strong>Updated 12-Month Forecast (Dec 2026 – Nov 2027 — New Menu Pricing, Full HMRC £3,840/mo &amp; Fixed £1,650 Elec):</strong> Anchored to your actual closing bank balance of <strong>£8,507.62</strong> (18 Nov 2026), actual monthly seasonality, <strong>£7,000 quarterly rent (Dec/Mar/Jun/Sep)</strong>, <strong>£1,650/mo fixed Ruby Energy</strong>, <strong>£3,840/mo full HMRC</strong> (£2,640 staff PAYE/NI + £1,200 director £3,500 gross vs £2,300 take-home differential), and your <strong>new pricing mix (+5.5% pure price/deal lift</strong> — keeping COGS flat and deducting incremental 20% VAT).
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn-preset active" data-preset="base" onclick="applyForecastPreset('base', this)">Base Case</button>
-        <button class="btn-preset" data-preset="energy" onclick="applyForecastPreset('energy', this)">Renegotiate Energy (£650/mo)</button>
-        <button class="btn-preset" data-preset="target" onclick="applyForecastPreset('target', this)">Margin Recovery Plan</button>
-        <button class="btn-preset" data-preset="stress" onclick="applyForecastPreset('stress', this)">Stress Test (-10% Sales)</button>
+        <button class="btn-preset active" data-preset="newmenu" onclick="applyForecastPreset('newmenu', this)">New Menu Base (£3,840 HMRC)</button>
+        <button class="btn-preset" data-preset="newmenu_control" onclick="applyForecastPreset('newmenu_control', this)">Cost Control (0%/0%)</button>
+        <button class="btn-preset" data-preset="newmenu_rota" onclick="applyForecastPreset('newmenu_rota', this)">Cost Control + -10% Rota</button>
+        <button class="btn-preset" data-preset="newmenu_breakeven" onclick="applyForecastPreset('newmenu_breakeven', this)">Breakeven Mix (+8.5%P/+5%V/-5%R)</button>
+        <button class="btn-preset" data-preset="oldbase" onclick="applyForecastPreset('oldbase', this)">Old Pre-Menu (£3,840 HMRC)</button>
       </div>
+    </div>
+
+    <div class="banner" style="background:#FCEBEC;border-color:#F5C6C4;border-left-color:var(--red);color:#5A1D1B;">
+      <div>
+        <strong>Payroll &amp; Tax Cash-Flow Watchlist (From Excel Wage Sheets &amp; Director Salary):</strong>
+        (1) <strong>Full HMRC PAYE/NI (£3,840/mo)</strong> is now active by default: <strong>£2,640/mo</strong> staff PAYE/NI accrual + <strong>£1,200/mo</strong> director salary differential (£3,500 gross topline − £2,300 net take-home). Confirm with your accountant whether Employer NI on the director salary is inside £3,500 or extra.
+        (2) <strong>NEST Pensions</strong> (~£550/mo combined) began Sep 2026.
+        (3) <strong>£8,608 Accrued Holiday Liability</strong> (664 hrs across 10 active staff) sits off-bank-statement for spring/summer leave.
+      </div>
+      <button class="btn-light" onclick="switchTab('payroll')">Inspect Payroll →</button>
     </div>
 
     <div class="card">
@@ -671,12 +785,16 @@
       </div>
       <div class="controls-grid">
         <div class="ctrl-box">
-          <label>Revenue Growth vs TTM <span class="val" id="lblRevGrowth">+3.0%</span></label>
-          <input type="range" id="fcRevGrowth" min="-20" max="25" step="0.5" value="3">
+          <label>Menu Price &amp; Deal Lift <span class="val" id="lblPriceLift">+5.5%</span></label>
+          <input type="range" id="fcPriceLift" min="-5" max="15" step="0.5" value="5.5">
         </div>
         <div class="ctrl-box">
-          <label>Supplier / COGS Inflation <span class="val" id="lblCogsInf">+5.0%</span></label>
-          <input type="range" id="fcCogsInf" min="-10" max="20" step="0.5" value="5">
+          <label>Customer Volume Change <span class="val" id="lblRevGrowth">+0.0%</span></label>
+          <input type="range" id="fcRevGrowth" min="-20" max="20" step="0.5" value="0">
+        </div>
+        <div class="ctrl-box">
+          <label>Supplier / COGS Inflation <span class="val" id="lblCogsInf">+4.0%</span></label>
+          <input type="range" id="fcCogsInf" min="-10" max="20" step="0.5" value="4">
         </div>
         <div class="ctrl-box">
           <label>Payroll / Staffing Change <span class="val" id="lblWageInf">+3.0%</span></label>
@@ -691,11 +809,11 @@
           <input type="number" id="fcRent" value="7000" step="250" min="0">
         </div>
         <div class="ctrl-box">
-          <label>Monthly HMRC / Tax Provision £</label>
-          <input type="number" id="fcTax" value="1100" step="50" min="0">
+          <label>Base HMRC / PAYE &amp; Dir Tax £</label>
+          <input type="number" id="fcTax" value="3840" step="50" min="0">
         </div>
         <div class="ctrl-box">
-          <label>Monthly Director Drawings £</label>
+          <label>Director Take-Home (£3.5k Gross) £</label>
           <input type="number" id="fcDrawings" value="2300" step="100" min="0">
         </div>
       </div>
@@ -721,6 +839,142 @@
         </div>
       </div>
       <div class="table-wrap" id="forecastTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SHEET 5: HYPOTHETICAL FORECAST ==================== -->
+  <section class="sheet" id="sheet-hypothetical">
+    <div class="banner">
+      <div>
+        <strong>Hypothetical 12-Month Forecast (Dec 2026 – Nov 2027 — Full Tax, £3,500 Gross Director Salary &amp; Fixed £1,650 Electricity):</strong>
+        Anchored to your reconciled <strong>£8,507.62</strong> closing balance (18 Nov 2026), TTM seasonality (£347,971/yr baseline), <strong>+5.5% menu price increases</strong> (+20p rises, £7 blended drinks &amp; dropping the £10 lunch deal), <strong>£1,650/mo fixed Ruby Energy</strong> (no supplier switch), <strong>£2,640/mo full staff PAYE/NI accrual</strong>, and <strong>£3,500/mo gross director salary</strong> (£2,300 take-home + £1,200 tax/NI differential → <strong>£3,840/mo base HMRC</strong>).
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-preset active" data-hyp="base" onclick="applyHypPreset('base', this)">Base (£3,840 HMRC)</button>
+        <button class="btn-preset" data-hyp="control" onclick="applyHypPreset('control', this)">Cost Control (0%/0%)</button>
+        <button class="btn-preset" data-hyp="rota10" onclick="applyHypPreset('rota10', this)">Cost Control + -10% Rota</button>
+        <button class="btn-preset" data-hyp="breakeven" onclick="applyHypPreset('breakeven', this)">Breakeven Mix (+8.5%P/+5%V/-5%R)</button>
+        <button class="btn-preset" data-hyp="stress_full" onclick="applyHypPreset('stress_full', this)">Full Stress (+ErNI &amp; NEST)</button>
+        <button class="btn-preset" data-hyp="old_pricing" onclick="applyHypPreset('old_pricing', this)">Old Pricing (0% Lift)</button>
+      </div>
+    </div>
+
+    <div class="banner" id="hypAlertBanner" style="background:#FCEBEC;border-color:#F5C6C4;border-left-color:var(--red);color:#5A1D1B;">
+      <div id="hypAlertBannerText"></div>
+      <button class="btn-light" onclick="switchTab('payroll')">Inspect Wage Sheets →</button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Hypothetical Model Controls — Pricing, Staffing, Director Salary &amp; Full Tax Liabilities</div>
+          <div class="card-sub">Adjust any lever to test breakeven paths. The director tax differential (Gross − Take-Home) is added automatically to the monthly HMRC bill.</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="btn-light" onclick="resetHypOverrides()">↺ Reset Overrides</button>
+          <button class="btn-light" onclick="exportHypotheticalCsv()">⬇ Export Hypothetical CSV</button>
+        </div>
+      </div>
+      <div class="controls-grid">
+        <div class="ctrl-box">
+          <label>Menu Price &amp; Deal Lift <span class="val" id="lblHypPrice">+5.5%</span></label>
+          <input type="range" id="hypPriceLift" min="-5" max="15" step="0.5" value="5.5">
+        </div>
+        <div class="ctrl-box">
+          <label>Customer Volume Change <span class="val" id="lblHypVol">+0.0%</span></label>
+          <input type="range" id="hypVolGrowth" min="-15" max="15" step="0.5" value="0">
+        </div>
+        <div class="ctrl-box">
+          <label>Supplier / COGS Inflation <span class="val" id="lblHypCogs">+4.0%</span></label>
+          <input type="range" id="hypCogsInf" min="-10" max="15" step="0.5" value="4">
+        </div>
+        <div class="ctrl-box">
+          <label>Staff Rota / Wage Change <span class="val" id="lblHypWage">+3.0%</span></label>
+          <input type="range" id="hypWageInf" min="-20" max="15" step="0.5" value="3">
+        </div>
+        <div class="ctrl-box">
+          <label>Director Gross Topline (£/mo) <span class="val" id="lblHypDirDiff">Tax Diff: £1,200</span></label>
+          <input type="number" id="hypDirGross" value="3500" step="100" min="0">
+        </div>
+        <div class="ctrl-box">
+          <label>Director Net Take-Home (£/mo)</label>
+          <input type="number" id="hypDirNet" value="2300" step="100" min="0">
+        </div>
+        <div class="ctrl-box">
+          <label>Staff HMRC PAYE/NI Accrual (£/mo)</label>
+          <input type="number" id="hypStaffHmrc" value="2640" step="40" min="0">
+        </div>
+        <div class="ctrl-box">
+          <label>Ruby Energy Electricity (Fixed £/mo)</label>
+          <input type="number" id="hypElec" value="1650" step="50" min="0">
+        </div>
+        <div class="ctrl-box">
+          <label>Quarterly Rent (Dec/Mar/Jun/Sep £)</label>
+          <input type="number" id="hypRent" value="7000" step="250" min="0">
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:18px;padding:10px 18px;background:#FFFDFB;border-top:1px solid var(--border);font-size:12px;align-items:center;">
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
+          <input type="checkbox" id="hypSeasonality" checked> Apply TTM Monthly Seasonality
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--red);">
+          <input type="checkbox" id="hypIncDirErNi"> Add Director Employer's NI (+£462/mo · £5,544/yr)
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--amber);">
+          <input type="checkbox" id="hypIncNest"> Add Ongoing NEST Pensions (+£550/mo · £6,600/yr)
+        </label>
+        <span style="margin-left:auto;font-family:'Cascadia Mono',Consolas,monospace;font-size:11.5px;color:var(--ink-muted);" id="hypCombinedTaxPill"></span>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="hypKpis"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Multi-Scenario Closing Cash Trajectory (Dec 2026 – Nov 2027)</div>
+          <div class="card-sub">Compares your live hypothetical scenario against Base Case (£3,840 HMRC), Cost Control + -10% Rota, and the Cash-Positive Breakeven Mix. Shaded zone below £2,000 safety buffer.</div>
+        </div>
+        <div style="display:flex;gap:14px;font-size:11.5px;align-items:center;flex-wrap:wrap;">
+          <span><span style="display:inline-block;width:14px;height:3px;background:#225E8A;vertical-align:middle;margin-right:4px;"></span><strong>Active Scenario</strong></span>
+          <span><span style="display:inline-block;width:14px;height:2px;border-top:2px dashed #C0322B;vertical-align:middle;margin-right:4px;"></span>Base (£3,840 HMRC)</span>
+          <span><span style="display:inline-block;width:14px;height:2px;border-top:2px dashed #B86E08;vertical-align:middle;margin-right:4px;"></span>Cost Ctrl + -10% Rota</span>
+          <span><span style="display:inline-block;width:14px;height:2px;border-top:2px dashed #147852;vertical-align:middle;margin-right:4px;"></span>Breakeven Mix</span>
+        </div>
+      </div>
+      <div class="card-body" id="hypChartWrap" style="padding:10px 14px 6px;"></div>
+    </div>
+
+    <div class="grid-2-eq">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Full HMRC, Director Salary &amp; Prime Cost Diagnosis</div>
+            <div class="card-sub">Live breakdown of all payroll, tax, and food cost components vs. UK independent cafe benchmarks</div>
+          </div>
+        </div>
+        <div class="table-wrap" id="hypBreakdownWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Hypothetical Scenario Matrix (Click Any Row to Load)</div>
+            <div class="card-sub">All scenarios hold Ruby Energy fixed at £1,650/mo and Director Gross Salary at £3,500/mo (£2,300 take-home)</div>
+          </div>
+        </div>
+        <div class="table-wrap" id="hypScenarioMatrixWrap"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">12-Month Hypothetical Cash-Flow Spreadsheet (Editable Monthly Overrides)</div>
+          <div class="card-sub">Click any projected numeric cell to enter a custom month-specific figure. Overridden cells highlight in amber.</div>
+        </div>
+      </div>
+      <div class="table-wrap" id="hypTableWrap"></div>
     </div>
   </section>
 
@@ -1093,6 +1347,7 @@ const PARTIAL_MONTHS = new Set(['2025-10', '2026-11']);
 let ALL_TXNS = RAW_DATA.txns.slice();
 let currentPeriod = 'ttm';
 let fcOverrides = {}; // key: "YYYY-MM|field" -> number
+let hypOverrides = {}; // key: "YYYY-MM|field" -> number
 
 // Tooltip helpers
 const tooltipEl = document.getElementById('chartTooltip');
@@ -1468,8 +1723,9 @@ function renderPnlMatrix(months) {
   document.getElementById('pnlMatrixWrap').innerHTML = html;
 }
 
-// ===================== SHEET 2: 12-MONTH FORECAST =====================
+// ===================== SHEET 4: 12-MONTH FORECAST =====================
 function computeForecast() {
+  const priceLift = parseFloat(document.getElementById('fcPriceLift').value) / 100;
   const revGrowth = parseFloat(document.getElementById('fcRevGrowth').value) / 100;
   const cogsInf   = parseFloat(document.getElementById('fcCogsInf').value) / 100;
   const wageInf   = parseFloat(document.getElementById('fcWageInf').value) / 100;
@@ -1479,6 +1735,7 @@ function computeForecast() {
   const drawMo    = parseFloat(document.getElementById('fcDrawings').value) || 0;
   const useSeason = document.getElementById('fcSeasonality').checked;
 
+  document.getElementById('lblPriceLift').textContent = fmtPct(priceLift * 100);
   document.getElementById('lblRevGrowth').textContent = fmtPct(revGrowth * 100);
   document.getElementById('lblCogsInf').textContent = fmtPct(cogsInf * 100);
   document.getElementById('lblWageInf').textContent = fmtPct(wageInf * 100);
@@ -1519,12 +1776,14 @@ function computeForecast() {
       return (k in fcOverrides) ? fcOverrides[k] : Math.round(def * 100) / 100;
     };
 
-    const rev     = getVal('rev', avgRev * sIdx * (1 + revGrowth));
-    const cogs    = getVal('cogs', rev * avgCogsRatio * (1 + cogsInf));
+    const volRev  = avgRev * sIdx * (1 + revGrowth);
+    const rev     = getVal('rev', volRev * (1 + priceLift));
+    const cogs    = getVal('cogs', volRev * avgCogsRatio * (1 + cogsInf));
     const payroll = getVal('payroll', avgPayroll * (0.65 + 0.35 * sIdx) * (1 + wageInf));
     const rent    = getVal('rent', rentMonths.has(cm) ? rentQtr : 0);
     const util    = getVal('util', elecMo + nonElecUtil);
-    const tax     = getVal('tax', taxMo);
+    const extraVat = Math.max(0, rev - volRev) / 6;
+    const tax     = getVal('tax', taxMo + extraVat);
     const other   = getVal('other', (rev * avgFeeRatio) + avgOtherOpex);
     const draw    = getVal('draw', drawMo);
 
@@ -1694,23 +1953,380 @@ window.resetForecastOverrides = function() {
 };
 window.applyForecastPreset = function(preset, btn) {
   fcOverrides = {};
-  document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#sheet-forecast .btn-preset').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   const setV = (id, v) => { document.getElementById(id).value = v; };
-  if (preset === 'base') {
-    setV('fcRevGrowth', 3); setV('fcCogsInf', 5); setV('fcWageInf', 3); setV('fcElec', 1650); setV('fcRent', 7000); setV('fcTax', 1100); setV('fcDrawings', 2300);
-  } else if (preset === 'energy') {
-    setV('fcRevGrowth', 3); setV('fcCogsInf', 4); setV('fcWageInf', 3); setV('fcElec', 650); setV('fcRent', 7000); setV('fcTax', 1100); setV('fcDrawings', 2300);
-  } else if (preset === 'target') {
-    setV('fcRevGrowth', 6); setV('fcCogsInf', 1); setV('fcWageInf', -4); setV('fcElec', 650); setV('fcRent', 7000); setV('fcTax', 1100); setV('fcDrawings', 2300);
-  } else if (preset === 'stress') {
-    setV('fcRevGrowth', -10); setV('fcCogsInf', 6); setV('fcWageInf', 3); setV('fcElec', 1650); setV('fcRent', 7000); setV('fcTax', 1100); setV('fcDrawings', 2300);
+  if (preset === 'newmenu') {
+    setV('fcPriceLift', 5.5); setV('fcRevGrowth', 0); setV('fcCogsInf', 4); setV('fcWageInf', 3); setV('fcElec', 1650); setV('fcRent', 7000); setV('fcTax', 3840); setV('fcDrawings', 2300);
+  } else if (preset === 'newmenu_control') {
+    setV('fcPriceLift', 5.5); setV('fcRevGrowth', 0); setV('fcCogsInf', 0); setV('fcWageInf', 0); setV('fcElec', 1650); setV('fcRent', 7000); setV('fcTax', 3840); setV('fcDrawings', 2300);
+  } else if (preset === 'newmenu_rota') {
+    setV('fcPriceLift', 5.5); setV('fcRevGrowth', 0); setV('fcCogsInf', 0); setV('fcWageInf', -10); setV('fcElec', 1650); setV('fcRent', 7000); setV('fcTax', 3840); setV('fcDrawings', 2300);
+  } else if (preset === 'newmenu_breakeven') {
+    setV('fcPriceLift', 8.5); setV('fcRevGrowth', 5); setV('fcCogsInf', 0); setV('fcWageInf', -5); setV('fcElec', 1650); setV('fcRent', 7000); setV('fcTax', 3840); setV('fcDrawings', 2300);
+  } else if (preset === 'oldbase') {
+    setV('fcPriceLift', 0); setV('fcRevGrowth', 3); setV('fcCogsInf', 5); setV('fcWageInf', 3); setV('fcElec', 1650); setV('fcRent', 7000); setV('fcTax', 3840); setV('fcDrawings', 2300);
   }
   renderForecastSheet();
 };
-['fcRevGrowth','fcCogsInf','fcWageInf','fcElec','fcRent','fcTax','fcDrawings','fcSeasonality'].forEach(id => {
+['fcPriceLift','fcRevGrowth','fcCogsInf','fcWageInf','fcElec','fcRent','fcTax','fcDrawings','fcSeasonality'].forEach(id => {
   document.getElementById(id).addEventListener('input', renderForecastSheet);
   document.getElementById(id).addEventListener('change', renderForecastSheet);
+});
+
+// ===================== SHEET 5: HYPOTHETICAL FORECAST =====================
+function getHypBaselineStats() {
+  const allM = getMonthlyAgg(ALL_TXNS);
+  const full12 = allM.filter(m => m.m >= '2025-11' && m.m <= '2026-10');
+  const avgRev = full12.reduce((s,m) => s + m.opIn, 0) / 12;
+  const avgPayroll = full12.reduce((s,m) => s + (m.cats['Payroll & Wages']||0), 0) / 12;
+  const avgCogsRatio = full12.reduce((s,m) => s + (m.cats['Food & Drink COGS']||0) + (m.cats['Packaging & Disposables']||0), 0) / (avgRev * 12);
+  const avgFeeRatio = full12.reduce((s,m) => s + (m.cats['Card & Bank Fees']||0), 0) / (avgRev * 12);
+  const otherCats = ['Equipment & Maintenance','Contractors & Misc Transfers','Business Credit Card','Professional & Legal','Admin & Supplies','Hospitality & Misc Card'];
+  const avgOtherOpex = full12.reduce((s,m) => s + otherCats.reduce((x,c)=>x+(m.cats[c]||0),0), 0) / 12;
+  const seasonByCalMonth = {};
+  full12.forEach(m => { seasonByCalMonth[parseInt(m.m.split('-')[1], 10)] = m.opIn / avgRev; });
+  const openBal0 = ALL_TXNS[ALL_TXNS.length - 1].bal;
+  return { avgRev, avgPayroll, avgCogsRatio, avgFeeRatio, avgOtherOpex, seasonByCalMonth, openBal0 };
+}
+
+function runHypModel(cfg, useOverrides = false) {
+  const st = getHypBaselineStats();
+  const fcMonths = ['2026-12','2027-01','2027-02','2027-03','2027-04','2027-05','2027-06','2027-07','2027-08','2027-09','2027-10','2027-11'];
+  const rentMonths = new Set([12, 3, 6, 9]);
+  const nonElecUtil = 260;
+  const dirTaxDiff = Math.max(0, cfg.dirGross - cfg.dirNet);
+  const dirErNiMo = cfg.incDirErNi ? 462 : 0;
+  const nestMo = cfg.incNest ? 550 : 0;
+  const baseHmrcMo = cfg.staffHmrc + dirTaxDiff + dirErNiMo;
+  let openBal = st.openBal0;
+
+  const rows = fcMonths.map(ym => {
+    const cm = parseInt(ym.split('-')[1], 10);
+    const sIdx = cfg.useSeason ? (st.seasonByCalMonth[cm] || 1.0) : 1.0;
+    const getV = (field, def) => {
+      const k = ym + '|' + field;
+      return (useOverrides && (k in hypOverrides)) ? hypOverrides[k] : Math.round(def * 100) / 100;
+    };
+
+    const volRev   = st.avgRev * sIdx * (1 + cfg.volGrowth);
+    const rev      = getV('rev', volRev * (1 + cfg.priceLift));
+    const cogs     = getV('cogs', volRev * st.avgCogsRatio * (1 + cfg.cogsInf));
+    const payroll  = getV('payroll', (st.avgPayroll * (0.65 + 0.35 * sIdx) * (1 + cfg.wageInf)) + nestMo);
+    const rent     = getV('rent', rentMonths.has(cm) ? cfg.rentQtr : 0);
+    const util     = getV('util', cfg.elecMo + nonElecUtil);
+    const extraVat = Math.max(0, rev - volRev) / 6;
+    const tax      = getV('tax', baseHmrcMo + extraVat);
+    const other    = getV('other', (rev * st.avgFeeRatio) + st.avgOtherOpex);
+    const draw     = getV('draw', cfg.dirNet);
+
+    const totOut   = Math.round((cogs + payroll + rent + util + tax + other) * 100) / 100;
+    const opNet    = Math.round((rev - totOut) * 100) / 100;
+    const netCash  = Math.round((opNet - draw) * 100) / 100;
+    const closeBal = Math.round((openBal + netCash) * 100) / 100;
+
+    const obj = { m: ym, openBal, rev, cogs, payroll, rent, util, tax, extraVat, other, totOut, opNet, draw, netCash, closeBal };
+    openBal = closeBal;
+    return obj;
+  });
+
+  return { rows, meta: { dirTaxDiff, dirErNiMo, nestMo, baseHmrcMo } };
+}
+
+function getActiveHypConfig() {
+  return {
+    priceLift: (parseFloat(document.getElementById('hypPriceLift').value) || 0) / 100,
+    volGrowth: (parseFloat(document.getElementById('hypVolGrowth').value) || 0) / 100,
+    cogsInf:   (parseFloat(document.getElementById('hypCogsInf').value) || 0) / 100,
+    wageInf:   (parseFloat(document.getElementById('hypWageInf').value) || 0) / 100,
+    dirGross:  parseFloat(document.getElementById('hypDirGross').value) || 0,
+    dirNet:    parseFloat(document.getElementById('hypDirNet').value) || 0,
+    staffHmrc: parseFloat(document.getElementById('hypStaffHmrc').value) || 0,
+    elecMo:    parseFloat(document.getElementById('hypElec').value) || 0,
+    rentQtr:   parseFloat(document.getElementById('hypRent').value) || 0,
+    useSeason: document.getElementById('hypSeasonality').checked,
+    incDirErNi: document.getElementById('hypIncDirErNi').checked,
+    incNest:    document.getElementById('hypIncNest').checked
+  };
+}
+
+const HYP_SCENARIO_DEFS = [
+  { key: 'base',        name: '1. New Menu Base (£3,840 HMRC)',           cfg: { priceLift: 0.055, volGrowth: 0,     cogsInf: 0.04, wageInf: 0.03,  dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: false, incNest: false } },
+  { key: 'control',     name: '2. Cost Control (0% COGS / 0% Wage)',      cfg: { priceLift: 0.055, volGrowth: 0,     cogsInf: 0,    wageInf: 0,     dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: false, incNest: false } },
+  { key: 'rota10',      name: '3. Cost Control + -10% Staff Rota',        cfg: { priceLift: 0.055, volGrowth: 0,     cogsInf: 0,    wageInf: -0.10, dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: false, incNest: false } },
+  { key: 'breakeven',   name: '4. Breakeven Mix (+8.5%P / +5%V / -5%R)',  cfg: { priceLift: 0.085, volGrowth: 0.05,  cogsInf: 0,    wageInf: -0.05, dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: false, incNest: false } },
+  { key: 'stress_full', name: '5. Full Stress (+£462 ErNI & +£550 NEST)', cfg: { priceLift: 0.055, volGrowth: 0,     cogsInf: 0.04, wageInf: 0.03,  dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: true,  incNest: true  } },
+  { key: 'old_pricing', name: '6. Old Pre-Menu Pricing (0% Lift)',        cfg: { priceLift: 0,     volGrowth: 0,     cogsInf: 0.04, wageInf: 0.03,  dirGross: 3500, dirNet: 2300, staffHmrc: 2640, elecMo: 1650, rentQtr: 7000, useSeason: true, incDirErNi: false, incNest: false } }
+];
+
+function renderHypotheticalSheet() {
+  const cfg = getActiveHypConfig();
+  const { rows, meta } = runHypModel(cfg, true);
+
+  document.getElementById('lblHypPrice').textContent = fmtPct(cfg.priceLift * 100);
+  document.getElementById('lblHypVol').textContent   = fmtPct(cfg.volGrowth * 100);
+  document.getElementById('lblHypCogs').textContent  = fmtPct(cfg.cogsInf * 100);
+  document.getElementById('lblHypWage').textContent  = fmtPct(cfg.wageInf * 100);
+  document.getElementById('lblHypDirDiff').textContent = 'Tax Diff: ' + fmt0(meta.dirTaxDiff);
+  document.getElementById('hypCombinedTaxPill').textContent =
+    `Effective Base HMRC: ${fmt0(meta.baseHmrcMo)}/mo (Staff ${fmt0(cfg.staffHmrc)} + Dir Diff ${fmt0(meta.dirTaxDiff)}${meta.dirErNiMo ? ' + Dir ErNI ' + fmt0(meta.dirErNiMo) : ''}) + Inc. 20% VAT`;
+
+  const sum = f => rows.reduce((s,r)=>s+r[f], 0);
+  const totRev = sum('rev'), totCogs = sum('cogs'), totPayroll = sum('payroll'), totTax = sum('tax');
+  const totExtraVat = sum('extraVat'), totOut = sum('totOut'), totOpNet = sum('opNet'), totDraw = sum('draw');
+  const totNetCash = sum('netCash');
+  const endBal = rows[rows.length - 1].closeBal;
+  const minBal = Math.min(...rows.map(r => r.closeBal));
+  const minMo = rows.find(r => r.closeBal === minBal).m;
+  const firstNeg = rows.find(r => r.closeBal < 0);
+
+  // Compare against old pricing (0% lift) on same assumptions
+  const oldRef = runHypModel({ ...cfg, priceLift: 0 }, false).rows;
+  const oldRev = oldRef.reduce((s,r)=>s+r.rev, 0);
+  const oldEnd = oldRef[oldRef.length - 1].closeBal;
+  const priceBenefitCash = endBal - oldEnd;
+
+  // Prime cost: Staff Net + Staff HMRC + Director Gross (+ optional ErNI/NEST) + COGS
+  const totalPeople12M = totPayroll + (cfg.staffHmrc * 12) + (cfg.dirGross * 12) + (meta.dirErNiMo * 12);
+  const primeCost12M = totalPeople12M + totCogs;
+  const peoplePctGross = totRev > 0 ? (totalPeople12M / totRev * 100) : 0;
+  const primePctGross  = totRev > 0 ? (primeCost12M / totRev * 100) : 0;
+  const netSalesExVat  = totRev / 1.2;
+  const primePctNet    = netSalesExVat > 0 ? (primeCost12M / netSalesExVat * 100) : 0;
+
+  // Alert banner
+  const banner = document.getElementById('hypAlertBanner');
+  const bannerTxt = document.getElementById('hypAlertBannerText');
+  if (minBal < 0) {
+    banner.style.background = '#FCEBEC'; banner.style.borderColor = '#F5C6C4'; banner.style.borderLeftColor = 'var(--red)'; banner.style.color = '#5A1D1B';
+    bannerTxt.innerHTML = `<strong>⚠ Structural Cash-Flow Alert:</strong> Under this hypothetical scenario, bank cash turns negative in <strong>${monthLabel(firstNeg.m)} (${fmt(firstNeg.closeBal)})</strong> and troughs at <strong>${fmt(minBal)} in ${monthLabel(minMo)}</strong> (ending Nov 27 at <strong>${fmt(endBal)}</strong>). Total People Cost is <strong>${peoplePctGross.toFixed(1)}%</strong> of gross sales (${fmt0(totalPeople12M)}/yr) and Prime Cost is <strong>${primePctGross.toFixed(1)}%</strong> of gross sales (${primePctNet.toFixed(1)}% ex-VAT). Test the <em>Breakeven Mix</em> preset above or adjust rota/pricing sliders to find a cash-positive path.`;
+  } else if (minBal < 2000) {
+    banner.style.background = '#FEF5E7'; banner.style.borderColor = '#F5CBA7'; banner.style.borderLeftColor = 'var(--amber)'; banner.style.color = '#5C3904';
+    bannerTxt.innerHTML = `<strong>⚠ Tight Cash Buffer:</strong> Cash stays positive all 12 months (ending Nov 27 at <strong>${fmt(endBal)}</strong>), but dips below your £2,000 safety buffer to <strong>${fmt(minBal)} in ${monthLabel(minMo)}</strong>. Also remember £8,608 accrued staff holiday liability sits off-statement.`;
+  } else {
+    banner.style.background = '#E8F6F0'; banner.style.borderColor = '#A9DFBF'; banner.style.borderLeftColor = 'var(--green)'; banner.style.color = '#0F4D34';
+    bannerTxt.innerHTML = `<strong>✓ Cash-Positive Across All 12 Months:</strong> Closing balance reaches <strong>${fmt(endBal)}</strong> by Nov 2027 with a lowest cash point of <strong>${fmt(minBal)}</strong> in ${monthLabel(minMo)} (safely above the £2,000 buffer) while funding full HMRC (${fmt0(meta.baseHmrcMo)}/mo) and £1,650/mo electricity.`;
+  }
+
+  document.getElementById('hypKpis').innerHTML = `
+    <div class="kpi kpi-green">
+      <div class="kpi-label">Projected 12M Revenue</div>
+      <div class="kpi-val pos">${fmt0(totRev)}</div>
+      <div class="kpi-sub">${fmt0(totRev/52)}/wk avg · Price lift adds ${fmtSigned(totRev - oldRev)} gross (${fmtSigned(priceBenefitCash)} net cash)</div>
+    </div>
+    <div class="kpi kpi-red">
+      <div class="kpi-label">Full HMRC &amp; Tax Bill (12M)</div>
+      <div class="kpi-val neg">${fmt0(totTax)}</div>
+      <div class="kpi-sub">${fmt0(totTax/12)}/mo avg · Staff ${fmt0(cfg.staffHmrc*12)} + Dir Diff ${fmt0(meta.dirTaxDiff*12)} + VAT ${fmt0(totExtraVat)}${meta.dirErNiMo ? ' + ErNI ' + fmt0(meta.dirErNiMo*12) : ''}</div>
+    </div>
+    <div class="kpi ${primePctGross <= 65 ? 'kpi-green' : (primePctGross <= 75 ? 'kpi-amber' : 'kpi-red')}">
+      <div class="kpi-label">Prime Cost (People + COGS)</div>
+      <div class="kpi-val ${primePctGross <= 65 ? 'pos' : (primePctGross <= 75 ? 'warn' : 'neg')}">${primePctGross.toFixed(1)}%</div>
+      <div class="kpi-sub">${fmt0(primeCost12M)}/yr · People ${peoplePctGross.toFixed(1)}% + COGS ${(totCogs/totRev*100).toFixed(1)}% (${primePctNet.toFixed(1)}% of ex-VAT)</div>
+    </div>
+    <div class="kpi ${totNetCash >= 0 ? 'kpi-green' : 'kpi-red'}">
+      <div class="kpi-label">Net 12M Cash Movement</div>
+      <div class="kpi-val ${totNetCash >= 0 ? 'pos' : 'neg'}">${fmtSigned(totNetCash)}</div>
+      <div class="kpi-sub">After ${fmt0(totDraw)} director take-home (${fmtSigned(totNetCash/12)}/mo avg)</div>
+    </div>
+    <div class="kpi ${endBal >= 2000 ? 'kpi-blue' : (endBal >= 0 ? 'kpi-amber' : 'kpi-red')}">
+      <div class="kpi-label">Projected Nov 2027 Balance</div>
+      <div class="kpi-val ${endBal >= 0 ? '' : 'neg'}">${fmt(endBal)}</div>
+      <div class="kpi-sub">From £8,507.62 opening balance (18 Nov 2026)</div>
+    </div>
+    <div class="kpi ${minBal >= 2000 ? 'kpi-green' : (minBal >= 0 ? 'kpi-amber' : 'kpi-red')}">
+      <div class="kpi-label">Lowest Cash Point (12M)</div>
+      <div class="kpi-val ${minBal < 0 ? 'neg' : (minBal < 2000 ? 'warn' : 'pos')}">${fmt(minBal)}</div>
+      <div class="kpi-sub">${firstNeg ? '⚠ Negative from ' + monthLabel(firstNeg.m) + ' · Trough ' + monthLabel(minMo) : 'Trough in ' + monthLabel(minMo)}</div>
+    </div>
+  `;
+
+  renderHypChart(rows);
+  renderHypBreakdown(cfg, rows, meta, totRev, totCogs, totPayroll, totTax, totExtraVat, totalPeople12M, primeCost12M, netSalesExVat);
+  renderHypScenarioMatrix();
+  renderHypTable(rows);
+}
+
+function renderHypChart(activeRows) {
+  const baseRows = runHypModel(HYP_SCENARIO_DEFS[0].cfg, false).rows;
+  const rotaRows = runHypModel(HYP_SCENARIO_DEFS[2].cfg, false).rows;
+  const beRows   = runHypModel(HYP_SCENARIO_DEFS[3].cfg, false).rows;
+
+  const W = 1220, H = 290, padL = 70, padR = 30, padT = 22, padB = 36;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const allVals = [
+    ...activeRows.map(r => r.closeBal),
+    ...baseRows.map(r => r.closeBal),
+    ...rotaRows.map(r => r.closeBal),
+    ...beRows.map(r => r.closeBal),
+    0, 2000
+  ];
+  const minV = Math.min(...allVals) * 1.12;
+  const maxV = Math.max(...allVals) * 1.15;
+  const span = Math.max(1, maxV - minV);
+  const yOf = v => padT + plotH * (1 - (v - minV) / span);
+  const step = plotW / activeRows.length;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">`;
+  const yBuf = yOf(2000), yZero = yOf(0), yBot = padT + plotH;
+  if (yBuf < yBot) {
+    svg += `<rect x="${padL}" y="${Math.max(padT, yBuf)}" width="${plotW}" height="${Math.max(0, yBot - Math.max(padT, yBuf))}" fill="#FCEBEC" opacity="0.48"/>`;
+  }
+  for (let i = 0; i <= 5; i++) {
+    const v = minV + span * i / 5;
+    const y = yOf(v);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#EAE4DC" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#7D7369" font-family="Consolas,monospace">${fmt0(v)}</text>`;
+  }
+  svg += `<line x1="${padL}" y1="${yZero}" x2="${W-padR}" y2="${yZero}" stroke="#6E655D" stroke-width="1.4"/>`;
+
+  const makePath = arr => arr.map((r,i) => (i===0?'M':'L') + (padL + step*(i+0.5)).toFixed(1) + ',' + yOf(r.closeBal).toFixed(1)).join(' ');
+  svg += `<path d="${makePath(baseRows)}" fill="none" stroke="#C0322B" stroke-width="1.9" stroke-dasharray="6,4" opacity="0.8"/>`;
+  svg += `<path d="${makePath(rotaRows)}" fill="none" stroke="#B86E08" stroke-width="1.9" stroke-dasharray="6,4" opacity="0.85"/>`;
+  svg += `<path d="${makePath(beRows)}"   fill="none" stroke="#147852" stroke-width="1.9" stroke-dasharray="6,4" opacity="0.85"/>`;
+  svg += `<path d="${makePath(activeRows)}" fill="none" stroke="#225E8A" stroke-width="3.2"/>`;
+
+  activeRows.forEach((r, i) => {
+    const cx = padL + step * (i + 0.5);
+    const cy = yOf(r.closeBal);
+    const col = r.closeBal < 0 ? '#C0322B' : (r.closeBal < 2000 ? '#B86E08' : '#225E8A');
+    svg += `<text x="${cx}" y="${H-12}" text-anchor="middle" font-size="11" font-weight="700" fill="#362620">${monthLabel(r.m)}</text>`;
+    if (r.rent > 0) svg += `<text x="${cx}" y="${padT-6}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45F2D">RENT</text>`;
+    svg += `<circle cx="${cx}" cy="${cy}" r="5" fill="#FFF" stroke="${col}" stroke-width="2.7" style="cursor:pointer;"
+      onmousemove="showTip(event,'${monthLabel(r.m)} — Hypothetical Comparison',[['Active Closing Cash','${fmt(r.closeBal)}','${r.closeBal>=0?'pos':'neg'}'],['Active Net Move','${fmtSigned(r.netCash)}','${r.netCash>=0?'pos':'neg'}'],['Base (£3,840 HMRC)','${fmt(baseRows[i].closeBal)}','neg'],['Cost Ctrl + -10% Rota','${fmt(rotaRows[i].closeBal)}',''],['Breakeven Mix','${fmt(beRows[i].closeBal)}','pos']])"
+      onmouseleave="hideTip()"/>`;
+  });
+  svg += `</svg>`;
+  document.getElementById('hypChartWrap').innerHTML = svg;
+}
+
+function renderHypBreakdown(cfg, rows, meta, totRev, totCogs, totPayroll, totTax, totExtraVat, totalPeople12M, primeCost12M, netSalesExVat) {
+  const pctG = v => totRev > 0 ? (v / totRev * 100).toFixed(1) + '%' : '—';
+  const pctN = v => netSalesExVat > 0 ? (v / netSalesExVat * 100).toFixed(1) + '%' : '—';
+  const lines = [
+    ['Staff Net Wages (TTM + Wage Change' + (meta.nestMo ? ' + NEST' : '') + ')', totPayroll/12, totPayroll, 'Staff'],
+    ['Staff HMRC PAYE / Employee NI / Employer NI', cfg.staffHmrc, cfg.staffHmrc*12, 'HMRC'],
+    ['Director Net Take-Home Pay', cfg.dirNet, cfg.dirNet*12, 'Director'],
+    ['Director Salary Tax / NI Differential (Gross − Net)', meta.dirTaxDiff, meta.dirTaxDiff*12, 'HMRC'],
+    ['Director Employer\'s NI (' + (meta.dirErNiMo ? 'INCLUDED' : 'Optional Toggle OFF') + ')', meta.dirErNiMo, meta.dirErNiMo*12, 'HMRC'],
+    ['TOTAL PEOPLE COST (Staff + Director + Payroll Taxes)', totalPeople12M/12, totalPeople12M, 'SUB'],
+    ['Food, Drink & Packaging COGS', totCogs/12, totCogs, 'COGS'],
+    ['TOTAL PRIME COST (People + COGS — UK Benchmark ≤65% Net)', primeCost12M/12, primeCost12M, 'GRAND'],
+    ['Incremental 20% VAT on Pure Menu Price Lift', totExtraVat/12, totExtraVat, 'HMRC'],
+    ['TOTAL ANNUAL HMRC / TAX OUTFLOW (All Tax Rows)', totTax/12, totTax, 'SUB']
+  ];
+  let html = `<table class="sheet-table"><thead><tr><th>Component</th><th class="num">Monthly Avg</th><th class="num">12M Total</th><th class="num">% Gross Rev</th><th class="num">% Ex-VAT</th></tr></thead><tbody>`;
+  lines.forEach(([lbl, mo, yr, kind]) => {
+    const cls = kind === 'GRAND' ? 'grand-total' : (kind === 'SUB' ? 'subtotal' : '');
+    const badge = kind === 'HMRC' ? '<span class="badge b-red" style="margin-left:6px;font-size:10px;">HMRC</span>' : '';
+    html += `<tr class="${cls}"><td>${lbl}${badge}</td><td class="num">${fmt(mo)}</td><td class="num">${fmt(yr)}</td><td class="num">${pctG(yr)}</td><td class="num">${pctN(yr)}</td></tr>`;
+  });
+  html += `</tbody></table>`;
+  document.getElementById('hypBreakdownWrap').innerHTML = html;
+}
+
+function renderHypScenarioMatrix() {
+  let html = `<table class="sheet-table"><thead><tr><th>Scenario (Click to Load)</th><th class="num">12M Rev</th><th class="num">Op Profit</th><th class="num">Net Cash</th><th class="num">End Bal</th><th class="num">Lowest Pt</th></tr></thead><tbody>`;
+  HYP_SCENARIO_DEFS.forEach(def => {
+    const { rows } = runHypModel(def.cfg, false);
+    const rev = rows.reduce((s,r)=>s+r.rev, 0);
+    const op  = rows.reduce((s,r)=>s+r.opNet, 0);
+    const net = rows.reduce((s,r)=>s+r.netCash, 0);
+    const end = rows[rows.length - 1].closeBal;
+    const min = Math.min(...rows.map(r=>r.closeBal));
+    const minMo = rows.find(r=>r.closeBal === min).m;
+    html += `<tr style="cursor:pointer;" onclick="applyHypPreset('${def.key}')" title="Click to load this scenario into controls">
+      <td style="font-weight:700;color:var(--espresso);">${def.name}</td>
+      <td class="num">${fmt0(rev)}</td>
+      <td class="num ${op>=0?'pos':'neg'}">${fmtSigned(op)}</td>
+      <td class="num ${net>=0?'pos':'neg'}">${fmtSigned(net)}</td>
+      <td class="num ${end>=0?'pos':'neg'}" style="font-weight:700;">${fmt0(end)}</td>
+      <td class="num ${min>=2000?'pos':(min>=0?'warn':'neg')}">${fmt0(min)} <span class="muted" style="font-size:10.5px;">(${monthLabel(minMo)})</span></td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  document.getElementById('hypScenarioMatrixWrap').innerHTML = html;
+}
+
+function renderHypTable(rows) {
+  const sum = f => rows.reduce((s,r)=>s+r[f], 0);
+  let html = `<table class="sheet-table"><thead><tr><th class="sticky-col">Hypothetical 12-Month Line (£)</th>`;
+  rows.forEach(r => html += `<th class="num">${monthLabel(r.m)}</th>`);
+  html += `<th class="num" style="background:#E6DFD5;">12M Total</th></tr></thead><tbody>`;
+
+  const makeRow = (label, field, editable, cls='') => {
+    let tr = `<tr class="${cls}"><td class="sticky-col">${label}</td>`;
+    rows.forEach(r => {
+      const k = r.m + '|' + field;
+      const isOv = k in hypOverrides;
+      if (editable) {
+        tr += `<td class="num"><input class="fc-input ${isOv?'overridden':''}" type="number" step="50" value="${Math.round(r[field])}" onchange="setHypOverride('${r.m}','${field}',this.value)" title="Click to override ${monthLabel(r.m)}"></td>`;
+      } else {
+        const val = r[field];
+        const c = (field==='opNet'||field==='netCash'||field==='closeBal') ? (val>=0?'pos':'neg') : '';
+        tr += `<td class="num ${c}">${(field==='opNet'||field==='netCash') ? fmtSigned(val) : fmt(val)}</td>`;
+      }
+    });
+    const tot = field === 'openBal' ? rows[0].openBal : (field === 'closeBal' ? rows[rows.length-1].closeBal : sum(field));
+    const tc = (field==='opNet'||field==='netCash'||field==='closeBal') ? (tot>=0?'pos':'neg') : '';
+    tr += `<td class="num ${tc}" style="font-weight:700;background:#FAF7F2;">${(field==='opNet'||field==='netCash') ? fmtSigned(tot) : fmt(tot)}</td></tr>`;
+    return tr;
+  };
+
+  html += makeRow('Opening Bank Balance', 'openBal', false, 'subtotal');
+  html += `<tr class="sec-hdr"><td class="sticky-col">PROJECTED INFLOWS (EDITABLE)</td><td colspan="13"></td></tr>`;
+  html += makeRow('Projected Trading Revenue', 'rev', true);
+  html += `<tr class="sec-hdr"><td class="sticky-col">PROJECTED OPERATING &amp; FULL TAX OUTFLOWS (EDITABLE)</td><td colspan="13"></td></tr>`;
+  html += makeRow('Food, Drink & Packaging COGS', 'cogs', true);
+  html += makeRow('Staff Net Payroll (+ Optional NEST)', 'payroll', true);
+  html += makeRow('Rent & Property (Quarterly)', 'rent', true);
+  html += makeRow('Utilities & Energy (Fixed £1,650 + £260)', 'util', true);
+  html += makeRow('Full HMRC (Staff + Dir Tax Diff + Inc. VAT)', 'tax', true);
+  html += makeRow('Card Fees, Maintenance & Other OpEx', 'other', true);
+  html += makeRow('Total Operating & Full Tax Outflows', 'totOut', false, 'subtotal');
+  html += makeRow('Operating Profit (Pre Director Take-Home)', 'opNet', false, 'subtotal');
+  html += `<tr class="sec-hdr"><td class="sticky-col">DIRECTOR TAKE-HOME &amp; CLOSING CASH</td><td colspan="13"></td></tr>`;
+  html += makeRow('Director Net Take-Home (Editable)', 'draw', true);
+  html += makeRow('Net Monthly Cash Movement', 'netCash', false);
+  html += makeRow('Projected Closing Bank Balance', 'closeBal', false, 'grand-total');
+  html += `</tbody></table>`;
+  document.getElementById('hypTableWrap').innerHTML = html;
+}
+
+window.setHypOverride = function(ym, field, val) {
+  const num = parseFloat(val);
+  if (!isNaN(num)) hypOverrides[ym + '|' + field] = num;
+  renderHypotheticalSheet();
+};
+window.resetHypOverrides = function() {
+  hypOverrides = {};
+  renderHypotheticalSheet();
+};
+window.applyHypPreset = function(presetKey, btn) {
+  hypOverrides = {};
+  const targetBtn = btn || document.querySelector('#sheet-hypothetical .btn-preset[data-hyp="' + presetKey + '"]');
+  document.querySelectorAll('#sheet-hypothetical .btn-preset').forEach(b => b.classList.remove('active'));
+  if (targetBtn) targetBtn.classList.add('active');
+  const def = HYP_SCENARIO_DEFS.find(d => d.key === presetKey) || HYP_SCENARIO_DEFS[0];
+  const c = def.cfg;
+  const setV = (id, v) => { document.getElementById(id).value = v; };
+  setV('hypPriceLift', +(c.priceLift * 100).toFixed(1));
+  setV('hypVolGrowth', +(c.volGrowth * 100).toFixed(1));
+  setV('hypCogsInf',   +(c.cogsInf * 100).toFixed(1));
+  setV('hypWageInf',   +(c.wageInf * 100).toFixed(1));
+  setV('hypDirGross',  c.dirGross);
+  setV('hypDirNet',    c.dirNet);
+  setV('hypStaffHmrc', c.staffHmrc);
+  setV('hypElec',      c.elecMo);
+  setV('hypRent',      c.rentQtr);
+  document.getElementById('hypSeasonality').checked = c.useSeason;
+  document.getElementById('hypIncDirErNi').checked  = c.incDirErNi;
+  document.getElementById('hypIncNest').checked     = c.incNest;
+  renderHypotheticalSheet();
+};
+['hypPriceLift','hypVolGrowth','hypCogsInf','hypWageInf','hypDirGross','hypDirNet','hypStaffHmrc','hypElec','hypRent','hypSeasonality','hypIncDirErNi','hypIncNest'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) { el.addEventListener('input', renderHypotheticalSheet); el.addEventListener('change', renderHypotheticalSheet); }
 });
 
 // ===================== SHEET 3: KEY COST DRIVERS =====================
@@ -3123,7 +3739,7 @@ function renderWdbSheet() {
     </div>
     <div class="kpi kpi-accent">
       <div class="kpi-label">Golden Peak Trading Hour</div>
-      <div class="kpi-val">${dayNames[peakD]} ${(wd.hourLabels[peakH]||'').split('–')[0]}</div>
+      <div class="kpi-val">${dayNames[peakD]} ${(wd.hourLabels[peakH]||'').split(/[-–]/)[0]}</div>
       <div class="kpi-sub">${fmt0(peakVal)}/hr avg rush · Sat+Sun generate <strong>${wkndShare.toFixed(1)}%</strong> of weekly sales</div>
     </div>
     <div class="kpi kpi-red">
@@ -3615,6 +4231,365 @@ function renderWdbWeeksTable(weeks) {
   document.getElementById('wdbWeeksTableWrap').innerHTML = html;
 }
 
+// ===================== SHEET 3: MENU & MARGIN ENGINE =====================
+let menuEdits = {};
+try { menuEdits = JSON.parse(localStorage.getItem('stb_menu_edits_v1') || '{}'); } catch (e) { menuEdits = {}; }
+let MENU_COMPUTED = [];
+
+function saveMenuEdits() {
+  try { localStorage.setItem('stb_menu_edits_v1', JSON.stringify(menuEdits)); } catch (e) {}
+}
+
+function getMenuRawItems() {
+  return (RAW_DATA.menu && RAW_DATA.menu.items) ? RAW_DATA.menu.items : [];
+}
+
+function computeMenuRows() {
+  const priceAdj = (parseFloat(document.getElementById('menuPriceAdj')?.value || '0') || 0) / 100;
+  const costInf  = (parseFloat(document.getElementById('menuCostInf')?.value || '0') || 0) / 100;
+  const targetGp = parseFloat(document.getElementById('menuTargetGp')?.value || '72') || 72;
+  const incVat   = document.getElementById('menuIncludeVat')?.checked ?? true;
+  const vatDiv   = incVat ? 1.20 : 1.0;
+
+  const lblP = document.getElementById('lblMenuPriceAdj');
+  const lblC = document.getElementById('lblMenuCostInf');
+  const lblT = document.getElementById('lblMenuTargetGp');
+  if (lblP) lblP.textContent = fmtPct(priceAdj * 100);
+  if (lblC) lblC.textContent = fmtPct(costInf * 100);
+  if (lblT) lblT.textContent = targetGp.toFixed(0) + '%';
+
+  const hikeRegex = /Italian Aroma|Lomond|Graham's|Adamsons/i;
+
+  return getMenuRawItems().map(m => {
+    const ed = menuEdits[m.id] || {};
+    const basePrice = (ed.price !== undefined) ? ed.price : m.price;
+    const baseCost  = (ed.cost  !== undefined) ? ed.cost  : m.cost;
+    const priceEdited = ed.price !== undefined;
+    const costEdited  = ed.cost  !== undefined;
+
+    const simPrice = Math.round(basePrice * (1 + priceAdj) * 100) / 100;
+    const netPrice = simPrice / vatDiv;
+    const simCost  = Math.round(baseCost * (1 + costInf) * 100) / 100;
+    const cashProf = netPrice - simCost;
+    const gpPct    = netPrice > 0 ? (cashProf / netPrice * 100) : 0;
+
+    // Baseline (0% adj / 0% inf) GP for delta comparison
+    const baseNet = basePrice / vatDiv;
+    const baseGp  = baseNet > 0 ? ((baseNet - baseCost) / baseNet * 100) : 0;
+
+    const reqNet   = simCost / Math.max(0.05, 1 - targetGp / 100);
+    const sugPrice = Math.ceil((reqNet * vatDiv) * 10) / 10;
+    const isLow    = gpPct < targetGp - 0.05;
+    const hikeExp  = hikeRegex.test(m.sup || '');
+    const hasAudit = !!(m.audit && m.audit.length > 0);
+
+    return {
+      ...m, basePrice, baseCost, priceEdited, costEdited,
+      simPrice, netPrice, simCost, cashProf, gpPct, baseGp,
+      sugPrice, isLow, hikeExp, hasAudit, targetGp, incVat
+    };
+  });
+}
+
+function renderMenuSheet() {
+  const rows = computeMenuRows();
+  MENU_COMPUTED = rows;
+  const badge = document.getElementById('menuCountBadge');
+  if (badge) badge.textContent = rows.length;
+  if (!rows.length) return;
+
+  const targetGp = rows[0].targetGp;
+  const priceAdj = (parseFloat(document.getElementById('menuPriceAdj')?.value || '0') || 0) / 100;
+  const costInf  = (parseFloat(document.getElementById('menuCostInf')?.value || '0') || 0) / 100;
+
+  const avgPrice = rows.reduce((s,r)=>s+r.simPrice, 0) / rows.length;
+  const avgNet   = rows.reduce((s,r)=>s+r.netPrice, 0) / rows.length;
+  const avgGp    = rows.reduce((s,r)=>s+r.gpPct, 0) / rows.length;
+  const baseAvgGp = rows.reduce((s,r)=>s+r.baseGp, 0) / rows.length;
+  const avgCash  = rows.reduce((s,r)=>s+r.cashProf, 0) / rows.length;
+  const lowRows  = rows.filter(r => r.isLow);
+  const hikeRows = rows.filter(r => r.hikeExp);
+  const topCash  = rows.slice().sort((a,b)=>b.cashProf - a.cashProf)[0];
+
+  // Actual WDB Food GP% benchmark for comparison
+  const wd = getWdbData();
+  const gpWks = (wd.weeks || []).filter(w => w.hs && w.fPur > 0 && w.we !== '2025-10-05');
+  const wdbNet = gpWks.reduce((s,w)=>s+w.net, 0);
+  const wdbFood = gpWks.reduce((s,w)=>s+w.fPur, 0);
+  const actualWdbGp = wdbNet > 0 ? ((wdbNet - wdbFood) / wdbNet * 100) : 75.9;
+
+  // Estimate annual profit impact against TTM trading revenue
+  const ttmRev = getPeriodTxns('ttm').filter(t => t.ft === 'Operating Income').reduce((s,t)=>s+t.in, 0) || 350000;
+  const ttmNetRev = ttmRev / 1.20;
+  const baseAnnualGp = ttmNetRev * (baseAvgGp / 100);
+  const simAnnualGp  = (ttmNetRev * (1 + priceAdj)) * (avgGp / 100);
+  const annualDelta  = simAnnualGp - baseAnnualGp;
+  const impactEl = document.getElementById('menuSimImpact');
+  if (impactEl) {
+    if (Math.abs(priceAdj) < 0.0001 && Math.abs(costInf) < 0.0001) {
+      impactEl.innerHTML = `Baseline mode · Actual WDB Food GP: <strong class="pos">${actualWdbGp.toFixed(1)}%</strong>`;
+    } else {
+      impactEl.innerHTML = `Est. Annual Gross Profit Impact: <strong class="${annualDelta>=0?'pos':'neg'}">${fmtSigned(annualDelta)}/yr</strong> (on ~${fmt0(ttmRev)} TTM sales)`;
+    }
+  }
+
+  document.getElementById('menuKpis').innerHTML = `
+    <div class="kpi kpi-blue">
+      <div class="kpi-label">Menu Items Priced</div>
+      <div class="kpi-val">${rows.length} Items</div>
+      <div class="kpi-sub">Avg ${fmt(avgPrice)} inc VAT · ${fmt(avgNet)} ex-VAT across ${[...new Set(rows.map(r=>r.cat))].length} sections</div>
+    </div>
+    <div class="kpi ${avgGp>=targetGp?'kpi-green':'kpi-amber'}">
+      <div class="kpi-label">Avg Menu Gross Margin</div>
+      <div class="kpi-val ${avgGp>=targetGp?'pos':'warn'}">${avgGp.toFixed(1)}%</div>
+      <div class="kpi-sub">Actual WDB Food GP: <strong>${actualWdbGp.toFixed(1)}%</strong> · Target: ≥${targetGp}%</div>
+    </div>
+    <div class="kpi kpi-green">
+      <div class="kpi-label">Avg Cash Profit / Item</div>
+      <div class="kpi-val pos">${fmt(avgCash)}</div>
+      <div class="kpi-sub">Net contribution after ${rows[0].incVat?'20% VAT &amp; ':''}ingredient cost</div>
+    </div>
+    <div class="kpi kpi-purple">
+      <div class="kpi-label">Top Cash-Margin Hero</div>
+      <div class="kpi-val" style="font-size:18px;line-height:1.2;margin:6px 0 4px;color:var(--purple);">${esc(topCash.item.split('(')[0].trim())}</div>
+      <div class="kpi-sub"><strong>${fmt(topCash.cashProf)}</strong> cash profit/plate (${topCash.gpPct.toFixed(1)}% GP at ${fmt(topCash.simPrice)})</div>
+    </div>
+    <div class="kpi ${lowRows.length>0?'kpi-red':'kpi-green'}" style="cursor:pointer;" onclick="filterMenuWatchlist()">
+      <div class="kpi-label">Below ${targetGp}% Target Watchlist</div>
+      <div class="kpi-val ${lowRows.length>0?'neg':'pos'}">${lowRows.length} Items</div>
+      <div class="kpi-sub">${lowRows.length>0 ? 'Click to filter thin-margin items &amp; see suggested prices' : 'Every menu item meets target GP%!'}</div>
+    </div>
+    <div class="kpi kpi-amber" style="cursor:pointer;" onclick="filterMenuHikeExposed()">
+      <div class="kpi-label">Supplier Hike Exposure</div>
+      <div class="kpi-val warn">${hikeRows.length} Items</div>
+      <div class="kpi-sub">Linked to Italian Aroma, Lomond, Graham's &amp; Adamsons</div>
+    </div>
+  `;
+
+  // Populate category filter once
+  const catSel = document.getElementById('menuCatFilter');
+  if (catSel && catSel.options.length <= 1) {
+    const cats = [...new Set(rows.map(r => r.cat))];
+    catSel.innerHTML = `<option value="ALL">All Categories (${cats.length})</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  }
+
+  renderMenuCatBars(rows, targetGp);
+  renderMenuScatter(rows, targetGp);
+  renderMenuTable();
+}
+
+function renderMenuCatBars(rows, targetGp) {
+  const byCat = {};
+  rows.forEach(r => {
+    if (!byCat[r.cat]) byCat[r.cat] = { cat: r.cat, n: 0, gpSum: 0, cashSum: 0, low: 0 };
+    byCat[r.cat].n++;
+    byCat[r.cat].gpSum += r.gpPct;
+    byCat[r.cat].cashSum += r.cashProf;
+    if (r.isLow) byCat[r.cat].low++;
+  });
+  const list = Object.values(byCat).map(c => ({ ...c, avgGp: c.gpSum / c.n, avgCash: c.cashSum / c.n })).sort((a,b)=>b.avgGp - a.avgGp);
+
+  let html = `<div style="display:flex;flex-direction:column;gap:10px;">`;
+  list.forEach(c => {
+    const ok = c.avgGp >= targetGp;
+    const barCol = c.avgGp >= 80 ? '#147852' : (ok ? '#225E8A' : '#C0322B');
+    html += `<div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;gap:8px;">
+        <span style="font-weight:700;color:var(--espresso);">${esc(c.cat)} <span class="muted" style="font-weight:500;">(${c.n})</span></span>
+        <span class="num">
+          <strong class="${ok?'pos':'neg'}">${c.avgGp.toFixed(1)}% GP</strong>
+          <span class="muted" style="font-size:11px;margin-left:6px;">avg ${fmt(c.avgCash)}/item</span>
+        </span>
+      </div>
+      <div style="position:relative;height:10px;background:#EDE8E0;border-radius:99px;overflow:visible;">
+        <div style="width:${Math.max(4, Math.min(100, c.avgGp)).toFixed(1)}%;height:100%;background:${barCol};border-radius:99px;"></div>
+        <div style="position:absolute;left:${targetGp}%;top:-3px;bottom:-3px;width:2px;background:#231915;" title="Target ${targetGp}% GP"></div>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  document.getElementById('menuCatBarsWrap').innerHTML = html;
+}
+
+function renderMenuScatter(rows, targetGp) {
+  const W = 580, H = 315, padL = 48, padR = 20, padT = 20, padB = 38;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxNet = Math.max(...rows.map(r => r.netPrice), 10) * 1.1;
+  const minGp = Math.min(55, Math.floor(Math.min(...rows.map(r => r.gpPct)) / 5) * 5);
+  const maxGp = 96;
+  const xOf = v => padL + (v / maxNet) * plotW;
+  const yOf = gp => padT + plotH * (1 - (Math.max(minGp, Math.min(maxGp, gp)) - minGp) / (maxGp - minGp));
+  const avgNet = rows.reduce((s,r)=>s+r.netPrice, 0) / rows.length;
+
+  const catColors = {
+    'Coffee':'#7C2D12', 'Teas':'#147852', 'Blended Drinks & Shakes':'#6A3D8A',
+    'Bakery & Counter':'#D97706', 'Breakfast':'#B45F2D', 'Lights & Salads':'#2A9D8F',
+    'Mains':'#225E8A', 'Stone Baked Pizza':'#C0322B', 'Deals':'#DC2626',
+    "Kid's Stuff":'#6366F1', 'Desserts & Sundaes':'#DB2777', 'Ice-Cream':'#0891B2'
+  };
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">`;
+  // Quadrant shading
+  const xMid = xOf(avgNet), yTgt = yOf(targetGp);
+  svg += `<rect x="${xMid.toFixed(1)}" y="${padT}" width="${(padL+plotW-xMid).toFixed(1)}" height="${(yTgt-padT).toFixed(1)}" fill="#E6F5EE" opacity="0.45"/>`;
+  svg += `<rect x="${xMid.toFixed(1)}" y="${yTgt.toFixed(1)}" width="${(padL+plotW-xMid).toFixed(1)}" height="${(padT+plotH-yTgt).toFixed(1)}" fill="#FCEBEC" opacity="0.45"/>`;
+
+  // Gridlines
+  for (let i = 0; i <= 4; i++) {
+    const gp = minGp + (maxGp - minGp) * i / 4;
+    const y = yOf(gp);
+    svg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="#EAE4DC" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${padL-6}" y="${(y+3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#7D7369" font-family="Consolas,monospace">${gp.toFixed(0)}%</text>`;
+  }
+  for (let p = 0; p <= Math.ceil(maxNet); p += 2) {
+    const x = xOf(p);
+    svg += `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT+plotH}" stroke="#F0ECE6"/>`;
+    svg += `<text x="${x.toFixed(1)}" y="${padT+plotH+15}" text-anchor="middle" font-size="10" fill="#7D7369" font-family="Consolas,monospace">£${p}</text>`;
+  }
+  // Target GP & Avg Price crosshairs
+  svg += `<line x1="${padL}" y1="${yTgt.toFixed(1)}" x2="${W-padR}" y2="${yTgt.toFixed(1)}" stroke="#C0322B" stroke-width="1.4" stroke-dasharray="5,3"/>`;
+  svg += `<line x1="${xMid.toFixed(1)}" y1="${padT}" x2="${xMid.toFixed(1)}" y2="${padT+plotH}" stroke="#8C8278" stroke-width="1.2" stroke-dasharray="4,4"/>`;
+
+  // Quadrant Labels
+  svg += `<text x="${padL+6}" y="${padT+13}" font-size="9.5" font-weight="700" fill="#147852">CASH COWS (High GP, Everyday)</text>`;
+  svg += `<text x="${W-padR-6}" y="${padT+13}" text-anchor="end" font-size="9.5" font-weight="700" fill="#147852">★ STARS (High Price + High GP)</text>`;
+  svg += `<text x="${W-padR-6}" y="${padT+plotH-6}" text-anchor="end" font-size="9.5" font-weight="700" fill="#C0322B">⚠ MARGIN SQUEEZE (Review Price/Portion)</text>`;
+  svg += `<text x="${padL+plotW/2}" y="${H-4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#645A52">Net Selling Price (ex-VAT £)</text>`;
+
+  // Dots
+  rows.forEach(r => {
+    const cx = xOf(r.netPrice), cy = yOf(r.gpPct);
+    const col = catColors[r.cat] || '#225E8A';
+    const rad = r.isLow ? 5.6 : 4.6;
+    const tipRows = [
+      ['Category', r.cat, ''],
+      ['Menu Price (inc VAT)', fmt(r.simPrice), ''],
+      ['Net Price (ex-VAT)', fmt(r.netPrice), ''],
+      ['Est. Ingredient Cost', fmt(r.simCost), 'neg'],
+      ['Cash Profit / Plate', fmt(r.cashProf), 'pos'],
+      ['Gross Margin (GP%)', r.gpPct.toFixed(1) + '%', r.isLow ? 'neg' : 'pos'],
+      ['Suggested Price ('+r.targetGp+'% GP)', fmt(r.sugPrice), '']
+    ];
+    svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad}" fill="${col}" fill-opacity="0.82" stroke="${r.isLow?'#C0322B':'#FFF'}" stroke-width="${r.isLow?1.8:1.2}"
+      data-tip="${esc(JSON.stringify(tipRows))}"
+      onmousemove="showTip(event,'${esc(r.item)}', JSON.parse(this.dataset.tip))"
+      onmouseleave="hideTip()"/>`;
+  });
+  svg += `</svg>`;
+  document.getElementById('menuScatterWrap').innerHTML = svg;
+}
+
+function renderMenuTable() {
+  const q = (document.getElementById('menuSearch')?.value || '').toLowerCase().trim();
+  const cat = document.getElementById('menuCatFilter')?.value || 'ALL';
+  const st  = document.getElementById('menuStatusFilter')?.value || 'ALL';
+  const sortBy = document.getElementById('menuSort')?.value || 'gp_asc';
+
+  let list = MENU_COMPUTED.filter(r => {
+    if (cat !== 'ALL' && r.cat !== cat) return false;
+    if (st === 'LOW' && !r.isLow) return false;
+    if (st === 'OK' && r.isLow) return false;
+    if (st === 'AUDIT' && !r.hasAudit) return false;
+    if (st === 'HIKE' && !r.hikeExp) return false;
+    if (q && !(r.item.toLowerCase().includes(q) || r.cat.toLowerCase().includes(q) || (r.sup||'').toLowerCase().includes(q) || (r.notes||'').toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  if (sortBy === 'gp_asc') list.sort((a,b)=>a.gpPct - b.gpPct);
+  else if (sortBy === 'gp_desc') list.sort((a,b)=>b.gpPct - a.gpPct);
+  else if (sortBy === 'cash_desc') list.sort((a,b)=>b.cashProf - a.cashProf);
+  else if (sortBy === 'price_desc') list.sort((a,b)=>b.simPrice - a.simPrice);
+  else if (sortBy === 'cat_asc') list.sort((a,b)=>a.cat.localeCompare(b.cat) || a.item.localeCompare(b.item));
+
+  let html = `<table class="sheet-table"><thead><tr>
+    <th class="sticky-col" style="min-width:230px;">Menu Item</th><th>Category</th>
+    <th class="num">Menu Price (£)</th><th class="num">Net ex-VAT</th>
+    <th class="num">Ingred. Cost (£)</th><th class="num">Cash Profit</th>
+    <th class="num">GP %</th><th class="num">Target Price</th>
+    <th>Primary Supplier</th><th>Status / Audit</th>
+  </tr></thead><tbody>`;
+
+  list.forEach(r => {
+    let badge = `<span class="badge b-green">✓ Healthy</span>`;
+    if (r.hasAudit) badge = `<span class="badge b-amber" title="${esc(r.audit)}">⚠ ${esc(r.audit.slice(0,26))}${r.audit.length>26?'…':''}</span>`;
+    else if (r.isLow) badge = `<span class="badge b-red">▼ Below ${r.targetGp}%</span>`;
+
+    const supHtml = r.hikeExp
+      ? `<span style="font-weight:600;">${esc(r.sup)}</span> <span class="badge b-amber" style="font-size:9.5px;padding:1px 5px;" title="Supplier has active price hike/creep alert">▲ Hike</span>`
+      : `<span class="muted">${esc(r.sup)}</span>`;
+
+    html += `<tr>
+      <td class="sticky-col" style="min-width:230px;">
+        <div style="font-weight:700;white-space:normal;max-width:260px;">${esc(r.item)}</div>
+        <div style="font-size:10.5px;color:var(--ink-muted);white-space:normal;max-width:260px;">${esc(r.vr)}${r.notes ? ' · ' + esc(r.notes) : ''}</div>
+      </td>
+      <td><span class="badge b-gray">${esc(r.cat)}</span></td>
+      <td class="num"><input class="fc-input ${r.priceEdited?'overridden':''}" style="width:68px;" type="number" step="0.10" min="0" value="${r.simPrice.toFixed(2)}" onchange="setMenuCell(${r.id},'price',this.value)" title="Click to edit selling price (inc VAT)"></td>
+      <td class="num muted">${fmt(r.netPrice)}</td>
+      <td class="num"><input class="fc-input ${r.costEdited?'overridden':''}" style="width:68px;" type="number" step="0.05" min="0" value="${r.simCost.toFixed(2)}" onchange="setMenuCell(${r.id},'cost',this.value)" title="Click to enter your exact recipe ingredient cost"></td>
+      <td class="num pos" style="font-weight:700;">${fmt(r.cashProf)}</td>
+      <td class="num ${r.isLow?'neg':'pos'}" style="font-weight:800;">${r.gpPct.toFixed(1)}%</td>
+      <td class="num ${r.sugPrice > r.simPrice + 0.05 ? 'warn' : 'muted'}" style="font-weight:${r.sugPrice > r.simPrice + 0.05 ? '700' : '500'};">${fmt(r.sugPrice)}</td>
+      <td style="font-size:11.5px;">${supHtml}</td>
+      <td>${badge}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  document.getElementById('menuTableWrap').innerHTML = html;
+}
+
+window.setMenuCell = function(id, field, val) {
+  const num = parseFloat(val);
+  if (isNaN(num) || num < 0) return;
+  if (!menuEdits[id]) menuEdits[id] = {};
+  // Reverse out global slider so edited value becomes the exact baseline
+  const priceAdj = (parseFloat(document.getElementById('menuPriceAdj')?.value || '0') || 0) / 100;
+  const costInf  = (parseFloat(document.getElementById('menuCostInf')?.value || '0') || 0) / 100;
+  menuEdits[id][field] = field === 'price' ? (num / (1 + priceAdj)) : (num / (1 + costInf));
+  saveMenuEdits();
+  renderMenuSheet();
+};
+
+window.resetMenuEdits = function() {
+  menuEdits = {};
+  saveMenuEdits();
+  applyMenuPreset('base', document.querySelector('[data-mp="base"]'));
+};
+
+window.applyMenuPreset = function(preset, btn) {
+  document.querySelectorAll('[data-mp]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  if (preset === 'base') { setV('menuPriceAdj', 0); setV('menuCostInf', 0); }
+  else if (preset === 'up5') { setV('menuPriceAdj', 5); setV('menuCostInf', 0); }
+  else if (preset === 'shock10') { setV('menuPriceAdj', 0); setV('menuCostInf', 10); }
+  else if (preset === 'recover') { setV('menuPriceAdj', 4.5); setV('menuCostInf', 10); }
+  renderMenuSheet();
+};
+
+window.filterMenuWatchlist = function() {
+  document.getElementById('menuStatusFilter').value = 'LOW';
+  document.getElementById('menuSort').value = 'gp_asc';
+  renderMenuTable();
+  document.getElementById('menuTableWrap')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+
+window.filterMenuHikeExposed = function() {
+  document.getElementById('menuStatusFilter').value = 'HIKE';
+  document.getElementById('menuSort').value = 'gp_asc';
+  renderMenuTable();
+  document.getElementById('menuTableWrap')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+
+['menuPriceAdj','menuCostInf','menuTargetGp','menuIncludeVat'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) { el.addEventListener('input', renderMenuSheet); el.addEventListener('change', renderMenuSheet); }
+});
+['menuSearch','menuCatFilter','menuStatusFilter','menuSort'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) { el.addEventListener('input', renderMenuTable); el.addEventListener('change', renderMenuTable); }
+});
+
 // Client-side RBS CSV importer
 document.getElementById('csvImportInput').addEventListener('change', function(evt) {
   const file = evt.target.files[0];
@@ -3681,6 +4656,12 @@ window.exportForecastCsv = () => {
   const rows = [hdr, ...r.map(x => [x.m, x.openBal.toFixed(2), x.rev.toFixed(2), x.cogs.toFixed(2), x.payroll.toFixed(2), x.rent.toFixed(2), x.util.toFixed(2), x.tax.toFixed(2), x.other.toFixed(2), x.totOut.toFixed(2), x.opNet.toFixed(2), x.draw.toFixed(2), x.netCash.toFixed(2), x.closeBal.toFixed(2)])];
   downloadCsv('Spill_The_Beans_12M_Forecast.csv', rows);
 };
+window.exportHypotheticalCsv = () => {
+  const { rows: r } = runHypModel(getActiveHypConfig(), true);
+  const hdr = ['Month','Opening Balance','Projected Revenue','COGS & Packaging','Staff Payroll','Rent','Utilities & Energy','Full HMRC & Inc VAT','Fees & Other OpEx','Total Op Outflows','Operating Profit (Pre Dir Net)','Director Take-Home','Net Cash Move','Closing Balance'];
+  const out = [hdr, ...r.map(x => [x.m, x.openBal.toFixed(2), x.rev.toFixed(2), x.cogs.toFixed(2), x.payroll.toFixed(2), x.rent.toFixed(2), x.util.toFixed(2), x.tax.toFixed(2), x.other.toFixed(2), x.totOut.toFixed(2), x.opNet.toFixed(2), x.draw.toFixed(2), x.netCash.toFixed(2), x.closeBal.toFixed(2)])];
+  downloadCsv('Spill_The_Beans_Hypothetical_Forecast.csv', out);
+};
 window.exportSuppliersCsv = () => {
   const hdr = ['Supplier','Category','Cadence','Payments','Total Spend','Early Avg','Recent Avg','Change %','Early % Rev','Recent % Rev','Status'];
   const rows = [hdr, ...SUPPLIER_STATS.sort((a,b)=>b.total-a.total).map(s => [s.sup, s.cat, s.cadence, s.n, s.total.toFixed(2), s.earlyAvg.toFixed(2), s.lateAvg.toFixed(2), s.pctChg.toFixed(1)+'%', s.earlyRevPct.toFixed(2)+'%', s.lateRevPct.toFixed(2)+'%', s.status])];
@@ -3714,13 +4695,20 @@ window.exportWdbPettyCsv = () => {
   const rows = [hdr, ...WDB_SCOPE_PC.map(p => [p.we, p.dt, p.day, p.desc, p.cat, p.cost.toFixed(2)])];
   downloadCsv('Spill_The_Beans_WDB_PettyCash.csv', rows);
 };
+window.exportMenuCsv = () => {
+  const hdr = ['Category','Item','SizeOrVariant','MenuPriceIncVat','EstIngredientCost','PrimarySupplier','DietaryNotes','PriceAuditNote'];
+  const rows = [hdr, ...MENU_COMPUTED.map(r => [r.cat, r.item, r.vr, r.simPrice.toFixed(2), r.simCost.toFixed(2), r.sup, r.notes, r.audit])];
+  downloadCsv('Spill_The_Beans_Menu_Costing.csv', rows);
+};
 
 // ===================== INIT =====================
 function refreshAll() {
   populateLedgerFilters();
   renderPnlSheet();
   renderWdbSheet();
+  renderMenuSheet();
   renderForecastSheet();
+  renderHypotheticalSheet();
   renderDriversSheet();
   renderPayrollSheet();
   renderSuppliersSheet();
