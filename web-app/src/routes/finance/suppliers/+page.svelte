@@ -1,0 +1,278 @@
+<script lang="ts">
+	import { AlertTriangle, Download, Package, Receipt, Search, TrendingUp, X } from '@lucide/svelte';
+	import KpiCard from '$lib/components/KpiCard.svelte';
+	import StatusPill from '$lib/components/StatusPill.svelte';
+	import { downloadFile, formatGBP, formatPct, formatUKDate, toCsv } from '$lib/format';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	let search = $state('');
+	let sourceFilter = $state('all');
+	let onlyCreepAlerts = $state(false);
+	let selectedSupplier = $state<string | null>(null);
+
+	const filteredSuppliers = $derived(
+		data.scorecards.filter((s) => {
+			if (sourceFilter !== 'all' && s.primarySource !== sourceFilter) return false;
+			if (onlyCreepAlerts && s.creepPct < 10) return false;
+			if (search.trim()) {
+				const q = search.trim().toLowerCase();
+				if (!s.supplier.toLowerCase().includes(q) && !s.category.toLowerCase().includes(q)) {
+					return false;
+				}
+			}
+			return true;
+		})
+	);
+
+	const summary = $derived.by(() => {
+		const totalSpend = filteredSuppliers.reduce((s, r) => s + r.totalSpend, 0);
+		const creepAlerts = data.scorecards.filter(
+			(s) => s.creepPct >= 15 && s.invoiceCount >= 4
+		).length;
+		const topSupplier = data.scorecards[0];
+		return { totalSpend, creepAlerts, topSupplier };
+	});
+
+	const supplierInvoices = $derived.by(() => {
+		if (!selectedSupplier) return [];
+		return data.events
+			.filter((e) => e.supplier === selectedSupplier)
+			.sort((a, b) => b.date.localeCompare(a.date));
+	});
+
+	function exportSuppliersCsv(): void {
+		const rows = filteredSuppliers.map((s) => ({
+			Supplier: s.supplier,
+			Source: s.primarySource,
+			Category: s.category,
+			TotalSpend: s.totalSpend.toFixed(2),
+			Invoices: s.invoiceCount,
+			AvgOrder: s.avgOrder.toFixed(2),
+			PriorAvg: s.priorAvg.toFixed(2),
+			LatestOrder: s.latestAmount.toFixed(2),
+			CreepPct: s.creepPct.toFixed(1),
+			LatestDate: s.latestDate
+		}));
+		downloadFile(
+			toCsv(rows),
+			`STB_Suppliers_Scorecard_${new Date().toISOString().slice(0, 10)}.csv`
+		);
+	}
+</script>
+
+<svelte:head>
+	<title>Supplier &amp; Price Creep Tracker — Spill The Beans</title>
+</svelte:head>
+
+<div class="space-y-5">
+	<!-- 4 KPI Cards -->
+	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+		<KpiCard
+			label="Active Suppliers Tracked"
+			value={String(data.scorecards.length)}
+			subtext={`Bank (${data.counts.bankEvents}) · WDB Goods (${data.counts.goodsEvents}) · Petty Cash (${data.counts.pettyEvents})`}
+			tone="default"
+			icon={Package}
+		/>
+		<KpiCard
+			label="Filtered Cumulative Spend"
+			value={formatGBP(summary.totalSpend)}
+			subtext={`Across ${filteredSuppliers.length} matching suppliers`}
+			tone="dark"
+			icon={Receipt}
+		/>
+		<KpiCard
+			label="Largest Supplier"
+			value={summary.topSupplier ? formatGBP(summary.topSupplier.totalSpend) : '—'}
+			subtext={summary.topSupplier ? summary.topSupplier.supplier : 'No supplier data'}
+			tone="info"
+			icon={TrendingUp}
+		/>
+		<KpiCard
+			label="Price Creep Alerts (≥ +15%)"
+			value={String(summary.creepAlerts)}
+			subtext="Recent 3-order avg vs prior historical avg"
+			tone={summary.creepAlerts > 0 ? 'caution' : 'pass'}
+			icon={AlertTriangle}
+		/>
+	</div>
+
+	<!-- Filter Bar -->
+	<div
+		class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-sage bg-white p-4 shadow-xs"
+	>
+		<div class="flex flex-wrap items-center gap-3">
+			<div class="relative">
+				<Search
+					class="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-ink-light"
+				/>
+				<input
+					type="search"
+					bind:value={search}
+					placeholder="Search supplier or category..."
+					class="w-60 rounded-xl border border-border-mid bg-white py-1.5 pr-3 pl-8 text-xs"
+				/>
+			</div>
+			<select
+				bind:value={sourceFilter}
+				class="rounded-xl border border-border-mid bg-white px-3 py-1.5 text-xs font-semibold"
+			>
+				<option value="all">All Sources</option>
+				<option value="Bank">Bank Ledger</option>
+				<option value="WDB Goods">WDB Goods Received</option>
+				<option value="Petty Cash">WDB Petty Cash</option>
+			</select>
+			<label class="inline-flex items-center gap-2 text-xs font-semibold text-ink-primary">
+				<input type="checkbox" bind:checked={onlyCreepAlerts} class="size-4 accent-[#B86E08]" />
+				<span>Show Creep ≥ +10% Only</span>
+			</label>
+		</div>
+
+		<button
+			type="button"
+			onclick={exportSuppliersCsv}
+			class="inline-flex items-center gap-1.5 rounded-xl border border-border-strong bg-surface-tint px-3.5 py-2 text-xs font-semibold text-pine-dark hover:bg-surface-banner"
+		>
+			<Download class="size-3.5" />
+			Export Suppliers CSV
+		</button>
+	</div>
+
+	<!-- Interactive Supplier Invoice Timeline Card -->
+	{#if selectedSupplier}
+		<section class="rounded-2xl border-2 border-sage-accent bg-white p-5 shadow-md">
+			<div
+				class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border-sage pb-3"
+			>
+				<div>
+					<span class="text-[11px] font-semibold tracking-wider text-sage-accent uppercase">
+						Supplier Invoice Timeline
+					</span>
+					<h3 class="text-base font-bold text-pine-dark">
+						{selectedSupplier} ({supplierInvoices.length} records · Total {formatGBP(
+							supplierInvoices.reduce((s, e) => s + e.amount, 0)
+						)})
+					</h3>
+				</div>
+				<button
+					type="button"
+					onclick={() => (selectedSupplier = null)}
+					class="inline-flex items-center gap-1 rounded-xl border border-border-sage px-3 py-1.5 text-xs font-semibold text-ink-muted hover:bg-surface-subtle"
+				>
+					<X class="size-3.5" />
+					Close Timeline
+				</button>
+			</div>
+
+			<div class="max-h-72 overflow-auto">
+				<table class="w-full border-collapse text-left text-xs">
+					<thead class="sticky top-0 bg-table-head text-white">
+						<tr>
+							<th class="px-3.5 py-2 font-semibold">Date</th>
+							<th class="px-3.5 py-2 font-semibold">Source</th>
+							<th class="px-3.5 py-2 font-semibold">Category</th>
+							<th class="px-3.5 py-2 font-semibold">Description</th>
+							<th class="px-3.5 py-2 text-right font-semibold">Amount</th>
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-border-sage/70">
+						{#each supplierInvoices as inv (inv.id)}
+							<tr class="hover:bg-surface-subtle">
+								<td class="px-3.5 py-2 font-semibold whitespace-nowrap">
+									{formatUKDate(inv.date)}
+								</td>
+								<td class="px-3.5 py-2">
+									<StatusPill
+										tone={inv.source === 'Bank'
+											? 'info'
+											: inv.source === 'WDB Goods'
+												? 'pass'
+												: 'neutral'}
+										label={inv.source}
+									/>
+								</td>
+								<td class="px-3.5 py-2 text-ink-muted">{inv.category}</td>
+								<td class="max-w-md truncate px-3.5 py-2 text-ink-primary">{inv.description}</td>
+								<td class="px-3.5 py-2 text-right font-bold tabular-nums">
+									{formatGBP(inv.amount)}
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</section>
+	{/if}
+
+	<!-- Supplier Scorecard Table -->
+	<section class="overflow-hidden rounded-2xl border border-border-sage bg-white shadow-xs">
+		<div class="max-h-[540px] overflow-auto">
+			<table class="w-full border-collapse text-left text-xs">
+				<thead class="sticky top-0 bg-table-head text-white">
+					<tr>
+						<th class="px-4 py-3 font-semibold">Supplier (Click for Timeline)</th>
+						<th class="px-4 py-3 font-semibold">Source</th>
+						<th class="px-4 py-3 font-semibold">Category</th>
+						<th class="px-4 py-3 text-right font-semibold">Orders</th>
+						<th class="px-4 py-3 text-right font-semibold">Total Spend</th>
+						<th class="px-4 py-3 text-right font-semibold">Avg Order</th>
+						<th class="px-4 py-3 text-right font-semibold">Latest Order</th>
+						<th class="px-4 py-3 text-right font-semibold">Price Creep</th>
+						<th class="px-4 py-3 font-semibold">Last Seen</th>
+					</tr>
+				</thead>
+				<tbody class="divide-y divide-border-sage/70">
+					{#each filteredSuppliers as s (s.supplier)}
+						<tr
+							class={`cursor-pointer hover:bg-surface-tint/60 ${
+								selectedSupplier === s.supplier ? 'bg-surface-tint' : ''
+							}`}
+							onclick={() => (selectedSupplier = s.supplier)}
+						>
+							<td class="px-4 py-2.5 font-bold text-sage-accent underline-offset-2 hover:underline">
+								{s.supplier}
+							</td>
+							<td class="px-4 py-2.5">
+								<StatusPill
+									tone={s.primarySource === 'Bank'
+										? 'info'
+										: s.primarySource === 'WDB Goods'
+											? 'pass'
+											: 'neutral'}
+									label={s.primarySource}
+								/>
+							</td>
+							<td class="px-4 py-2.5 text-ink-muted">{s.category}</td>
+							<td class="px-4 py-2.5 text-right text-ink-muted tabular-nums">{s.invoiceCount}</td>
+							<td class="px-4 py-2.5 text-right font-bold text-ink-primary tabular-nums">
+								{formatGBP(s.totalSpend)}
+							</td>
+							<td class="px-4 py-2.5 text-right tabular-nums">{formatGBP(s.avgOrder)}</td>
+							<td class="px-4 py-2.5 text-right font-semibold tabular-nums">
+								{formatGBP(s.latestAmount)}
+							</td>
+							<td class="px-4 py-2.5 text-right">
+								{#if s.invoiceCount < 3}
+									<StatusPill tone="neutral" label="New" />
+								{:else if s.creepPct >= 15}
+									<StatusPill tone="critical" label={formatPct(s.creepPct, 1, true)} />
+								{:else if s.creepPct >= 7}
+									<StatusPill tone="caution" label={formatPct(s.creepPct, 1, true)} />
+								{:else if s.creepPct <= -7}
+									<StatusPill tone="pass" label={formatPct(s.creepPct, 1, true)} />
+								{:else}
+									<StatusPill tone="neutral" label={formatPct(s.creepPct, 1, true)} />
+								{/if}
+							</td>
+							<td class="px-4 py-2.5 whitespace-nowrap text-ink-muted">
+								{formatUKDate(s.latestDate)}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	</section>
+</div>

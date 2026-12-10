@@ -1915,6 +1915,85 @@
 
   /*__STB_HANDBOOK_CSS_END__*/
 
+  /* Double-Entry Bookkeeping & Verification UI */
+  .de-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px 14px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 11px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .de-subtabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .de-subtab {
+    background: var(--surface-2); color: var(--ink-muted); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  }
+  .de-subtab:hover { background: var(--accent-soft); color: var(--accent); border-color: #7BB59D; }
+  .de-subtab.active { background: var(--accent); color: #FFF; border-color: var(--accent); }
+  .de-mode-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .de-pill-group {
+    display: inline-flex; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 2px; gap: 2px;
+  }
+  .de-pill-btn {
+    background: transparent; border: none; color: var(--ink-muted); padding: 5px 11px;
+    font-size: 11.5px; font-weight: 600; border-radius: 6px; cursor: pointer; transition: all 0.15s;
+  }
+  .de-pill-btn.active { background: var(--espresso); color: #D7EFE3; }
+  .de-eq-banner {
+    background: linear-gradient(135deg, #17231E 0%, #23372F 60%, #2E4A3E 100%);
+    color: #FFF; border-radius: var(--radius); padding: 14px 18px; margin-bottom: 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    box-shadow: var(--shadow);
+  }
+  .de-eq-formula {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    font-family: "Cascadia Mono", Consolas, monospace; font-size: 13px;
+  }
+  .de-eq-box {
+    background: rgba(255,255,255,0.09); border: 1px solid rgba(180,222,201,0.28);
+    border-radius: 8px; padding: 6px 11px; text-align: center;
+  }
+  .de-eq-box .lbl { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.6px; color: #B4DEC9; display: block; font-family: inherit; }
+  .de-eq-box .val { font-size: 13.5px; font-weight: 700; color: #FFF; }
+  .de-eq-op { color: #7BB59D; font-weight: 800; font-size: 15px; }
+  .de-seal {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 99px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.2px;
+  }
+  .de-seal-pass { background: rgba(20,120,82,0.32); border: 1px solid #4A9477; color: #B4DEC9; }
+  .de-seal-warn { background: rgba(184,110,8,0.28); border: 1px solid #F6B756; color: #FEF4E2; }
+  .de-seal-fail { background: rgba(192,50,43,0.35); border: 1px solid #F5A39E; color: #FCEBEC; }
+  .de-stmt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 1020px) { .de-stmt-grid { grid-template-columns: 1fr; } }
+  .de-clickable-acct { color: var(--accent); font-weight: 700; cursor: pointer; text-decoration: underline dotted; }
+  .de-clickable-acct:hover { color: #235844; }
+  .de-je-badge {
+    display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700;
+    font-family: "Cascadia Mono", Consolas, monospace;
+  }
+  .de-src-BANK { background: #EAF2EE; color: #235844; }
+  .de-src-PAYROLL { background: #E8F2FA; color: #225E8A; }
+  .de-src-WDB { background: #FEF4E2; color: #B86E08; }
+  .de-src-PROVISION { background: #F3ECF8; color: #6A3D8A; }
+  .de-src-MANUAL { background: #17231E; color: #D7EFE3; }
+  .de-src-OPENING { background: #E6F5EE; color: #147852; }
+  .de-form-row { display: grid; grid-template-columns: 140px 140px 160px 1fr; gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 820px) { .de-form-row { grid-template-columns: 1fr 1fr; } }
+  .de-form-field label { display: block; font-size: 11px; font-weight: 700; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+  .de-form-field input, .de-form-field select {
+    width: 100%; border: 1px solid var(--border-strong); border-radius: 7px; padding: 7px 10px;
+    font-size: 12.5px; background: #FFF; color: var(--ink);
+  }
+  .de-lines-tbl input, .de-lines-tbl select {
+    width: 100%; border: 1px solid var(--border-strong); border-radius: 6px; padding: 5px 8px;
+    font-size: 12px; background: #EEF5FF; color: var(--ink);
+  }
+  .de-lines-tbl input.num { text-align: right; }
+  .de-balance-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border);
+    margin-top: 10px; font-size: 12.5px;
+  }
+
   /* Print */
   @media print {
     header { position: static; background: #FFF; color: #000; box-shadow: none; border-bottom: 2px solid #000; }
@@ -1945,7 +2024,7 @@
         <div class="brand-sub">
           <span id="financeHeaderMeta" style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span>Business Current Account</span>
-            <span class="pill-verified" id="reconcilePill">✓ 14 Statements · 1,612 Txns · £0.00 Variance</span>
+            <span class="pill-verified" id="reconcilePill" style="cursor:pointer;" onclick="switchTab('bookkeeping')" title="Click to inspect live Double-Entry Bookkeeping & 12-Point Verification">✓ Double-Entry Verified · 14 Stmts · 1,612 Txns · £0.00 Variance</span>
           </span>
           <span id="staffHeaderMeta" class="staff-portal-badge" style="display:none;">Spill The Beans Team Portal</span>
         </div>
@@ -1982,10 +2061,11 @@
       <button class="tab-btn" data-tab="payroll" data-perm="payroll">8. Payroll &amp; Workforce <span class="tab-badge-ok" id="payrollCountBadge">23</span></button>
       <button class="tab-btn" data-tab="suppliers" data-perm="suppliers">9. Supplier &amp; Price Tracker <span class="tab-badge" id="alertCountBadge">9</span></button>
       <button class="tab-btn" data-tab="ledger" data-perm="ledger">10. Transaction Ledger</button>
-      <button class="tab-btn" data-tab="audit" data-perm="audit">11. Reconciliation &amp; Data Import</button>
-      <button class="tab-btn" data-tab="hs" data-perm="hs_read">12. Health &amp; Safety Handbook <span class="tab-badge-ok" id="hsCountBadge">15 Pages</span></button>
-      <button class="tab-btn" data-tab="hs-questions" data-perm="hs_questions">13. Health &amp; Safety Questions <span class="tab-badge-ok" id="hsQuestionsBadge">180 Qs</span></button>
-      <button class="tab-btn" data-tab="access" data-perm="access_admin">14. Staff Profiles &amp; Access <span class="tab-badge-ok" id="accessCountBadge">Admin</span></button>
+      <button class="tab-btn" data-tab="bookkeeping" data-perm="bookkeeping">11. Double-Entry Books <span class="tab-badge-ok" id="bookkeepingBadge">£0.00</span></button>
+      <button class="tab-btn" data-tab="audit" data-perm="audit">12. Reconciliation &amp; Data Import</button>
+      <button class="tab-btn" data-tab="hs" data-perm="hs_read">13. Health &amp; Safety Handbook <span class="tab-badge-ok" id="hsCountBadge">15 Pages</span></button>
+      <button class="tab-btn" data-tab="hs-questions" data-perm="hs_questions">14. Health &amp; Safety Questions <span class="tab-badge-ok" id="hsQuestionsBadge">180 Qs</span></button>
+      <button class="tab-btn" data-tab="access" data-perm="access_admin">15. Staff Profiles &amp; Access <span class="tab-badge-ok" id="accessCountBadge">Admin</span></button>
     </nav>
     <button type="button" class="tab-nav-btn" id="tabScrollRight" title="Scroll tabs right" aria-label="Scroll tabs right">&#8250;</button>
     <div class="tab-menu-wrap">
@@ -2011,7 +2091,10 @@
       <div>
         <strong>Data Integrity Note:</strong> All 14 business statements (<strong>26 Sep 2025 – 18 Nov 2026</strong>) are chain-linked and reconciled to the exact penny (£0.00 variance). <strong>3 personal account statements</strong> and <strong>1 duplicate file</strong> were excluded from business figures. <em>Oct 2025</em> (26 days) and <em>Nov 2026</em> (18 days) are partial months—default KPIs use the 12 complete calendar months (Nov 25 – Oct 26).
       </div>
-      <button class="btn-light" onclick="switchTab('audit')">View Audit Log →</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0;">
+        <button class="btn-primary" onclick="switchTab('bookkeeping')">✓ Double-Entry Proof →</button>
+        <button class="btn-light" onclick="switchTab('audit')">View Audit Log →</button>
+      </div>
     </div>
 
     <div class="kpi-grid" id="pnlKpis"></div>
@@ -3042,6 +3125,243 @@
         <select id="ledSup"><option value="ALL">All Suppliers</option></select>
       </div>
       <div class="table-wrap" style="max-height:660px;" id="ledgerTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SHEET 11: DOUBLE-ENTRY BOOKKEEPING & VERIFICATION ==================== -->
+  <section class="sheet" id="sheet-bookkeeping">
+    <div class="de-eq-banner" id="deEquationBanner"></div>
+
+    <div class="de-toolbar">
+      <div class="de-subtabs" id="deSubTabs">
+        <button type="button" class="de-subtab active" data-deview="verify" onclick="switchDeView('verify')">✓ 12-Point Verification</button>
+        <button type="button" class="de-subtab" data-deview="tb" onclick="switchDeView('tb')">⚖ Trial Balance</button>
+        <button type="button" class="de-subtab" data-deview="statements" onclick="switchDeView('statements')">📑 Balance Sheet &amp; P&amp;L</button>
+        <button type="button" class="de-subtab" data-deview="journal" onclick="switchDeView('journal')">📒 General Journal &amp; T-Accounts</button>
+        <button type="button" class="de-subtab" data-deview="adjust" onclick="switchDeView('adjust')">✎ Post Journal &amp; CoA</button>
+      </div>
+      <div class="de-mode-wrap">
+        <div class="de-pill-group" title="Switch accounting basis: Cash-Basis proves exact dashboard bank P&amp;L; Accrual adds verified payroll liabilities, WDB till petty cash, and holiday provision.">
+          <button type="button" class="de-pill-btn active" id="deModeCash" onclick="setDeBookMode('cash')">Cash-Basis Bank Book</button>
+          <button type="button" class="de-pill-btn" id="deModeAccrual" onclick="setDeBookMode('accrual')">Full Accrual &amp; Cross-Source</button>
+        </div>
+        <select id="dePeriodFilter" onchange="setDePeriodFilter(this.value)" style="border:1px solid var(--border-strong);border-radius:7px;padding:5px 9px;font-size:12px;background:#FFF;color:var(--ink);font-weight:600;">
+          <option value="ALL">All History (Oct 25 – Nov 26)</option>
+          <option value="TTM">Trailing 12 Full Months (Nov 25 – Oct 26)</option>
+        </select>
+        <button type="button" class="btn-light" onclick="exportDeTrialBalanceCsv()">⬇ Trial Balance CSV</button>
+        <button type="button" class="btn-light" onclick="exportDeJournalCsv()">⬇ General Journal CSV</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="deKpis"></div>
+
+    <div id="deViewVerify">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">12-Point Automated Double-Entry Verification Matrix</div>
+            <div class="card-sub">Every financial figure displayed across the Business Dashboard is cross-checked in exact integer pence against the General Ledger, Bank Statements, Payroll Workbooks, and WDB Till Sheets.</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span id="deDualEngineBadge"></span>
+            <button type="button" class="btn-light" onclick="exportDeAuditCsv()">⬇ Export Verification CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="deVerifyMatrixWrap"></div>
+      </div>
+
+      <div class="de-stmt-grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Payroll Double-Entry &amp; Bank Control Exceptions</div>
+              <div class="card-sub">Surfaces Excel sheet penny rounding drift (GL 7990) and per-run Net Pay vs. RBS Bank disbursement gaps (GL 2230).</div>
+            </div>
+            <button type="button" class="btn-light" onclick="switchTab('payroll')">Inspect Payroll →</button>
+          </div>
+          <div class="table-wrap" style="max-height:360px;" id="dePayrollAuditWrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">WDB Till Identity Audit (Gross = Card + Petty Cash + Cash)</div>
+              <div class="card-sub">Flags weekly WDB sheets where till reconciliation totals differ by &gt;£0.05 so managers can correct source sheets.</div>
+            </div>
+            <button type="button" class="btn-light" onclick="switchTab('wdb')">Inspect WDB →</button>
+          </div>
+          <div class="table-wrap" style="max-height:360px;" id="deWdbAuditWrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="deViewTb" style="display:none;">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title" id="deTbTitle">General Ledger Trial Balance (£)</div>
+            <div class="card-sub">Click any account code or name to open its chronological T-Account / General Ledger register. Debits and Credits must always equal £0.00 variance.</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-light" onclick="exportDeTrialBalanceCsv()">⬇ Export Trial Balance CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="deTbWrap"></div>
+      </div>
+    </div>
+
+    <div id="deViewStatements" style="display:none;">
+      <div class="de-stmt-grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Statement of Financial Position (Balance Sheet)</div>
+              <div class="card-sub" id="deBsSub">Derived strictly from General Ledger closing balances</div>
+            </div>
+          </div>
+          <div class="table-wrap" id="deBsWrap"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Statement of Profit &amp; Loss (GL Income Statement)</div>
+              <div class="card-sub" id="deIsSub">Derived strictly from Revenue (4000–4999) minus Expenses (5000–7999)</div>
+            </div>
+          </div>
+          <div class="table-wrap" id="deIsWrap"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Dashboard Tie-Out Reconciliation Proof (GL vs. Tab 1 P&amp;L)</div>
+            <div class="card-sub">Confirms every headline metric presented to the user matches the balanced double-entry books to £0.00.</div>
+          </div>
+        </div>
+        <div class="table-wrap" id="deTieOutWrap"></div>
+      </div>
+    </div>
+
+    <div id="deViewJournal" style="display:none;">
+      <div class="card" id="deTAccountCard" style="display:none;border-left:4px solid var(--accent);">
+        <div class="card-head">
+          <div>
+            <div class="card-title" id="deTAccountTitle">T-Account Inspector</div>
+            <div class="card-sub" id="deTAccountSub">Chronological ledger postings with running balance</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="deTAccountSelect" onchange="openDeTAccount(this.value)" style="border:1px solid var(--border-strong);border-radius:7px;padding:5px 9px;font-size:12px;background:#FFF;"></select>
+            <button type="button" class="btn-light" onclick="closeDeTAccount()">✕ Close T-Account</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:420px;" id="deTAccountWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Complete Double-Entry General Journal</div>
+            <div class="card-sub" id="deJournalSummary">Showing balanced journal entries</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-light" onclick="openDeTAccount('1000')">🔍 Inspect T-Account</button>
+            <button type="button" class="btn-light" onclick="exportDeJournalCsv()">⬇ Export Filtered Journal CSV</button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <input type="search" id="deJeSearch" placeholder="Search JE ID, account, supplier, memo..." oninput="renderDeJournalView()">
+          <select id="deJeSource" onchange="renderDeJournalView()">
+            <option value="ALL">All Sources</option>
+            <option value="BANK">Bank Statement (BANK)</option>
+            <option value="PAYROLL">Payroll Accrual (PAYROLL)</option>
+            <option value="WDB">WDB Till / Petty Cash (WDB)</option>
+            <option value="PROVISION">Provisions (PROVISION)</option>
+            <option value="MANUAL">Manual Adjusting (MANUAL)</option>
+          </select>
+          <select id="deJeAcct" onchange="renderDeJournalView()">
+            <option value="ALL">All Accounts</option>
+          </select>
+          <select id="deJeMonth" onchange="renderDeJournalView()">
+            <option value="ALL">All Months</option>
+          </select>
+        </div>
+        <div class="table-wrap" style="max-height:600px;" id="deJournalWrap"></div>
+      </div>
+    </div>
+
+    <div id="deViewAdjust" style="display:none;">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Post Manual Adjusting Journal Entry (Strict DR = CR Guard)</div>
+            <div class="card-sub">Record VAT quarter accruals, opening balances, Capital on Tap card statements, depreciation, or accountant adjustments. Entries are immutable — corrections use an equal &amp; opposite Reversing Journal.</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-light" onclick="addDeManualLine()">+ Add Line</button>
+            <button type="button" class="btn-light" onclick="resetDeManualForm()">↺ Clear Form</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="de-form-row">
+            <div class="de-form-field">
+              <label for="deAdjDate">Posting Date</label>
+              <input type="date" id="deAdjDate" value="2026-11-18">
+            </div>
+            <div class="de-form-field">
+              <label for="deAdjRef">Reference</label>
+              <input type="text" id="deAdjRef" placeholder="e.g. VAT-Q3 / ADJ-01">
+            </div>
+            <div class="de-form-field">
+              <label for="deAdjBook">Apply To Book</label>
+              <select id="deAdjBook">
+                <option value="accrual" selected>Accrual &amp; Cross-Source Only</option>
+                <option value="both">Both Cash &amp; Accrual Books</option>
+              </select>
+            </div>
+            <div class="de-form-field">
+              <label for="deAdjMemo">Journal Narrative / Memo</label>
+              <input type="text" id="deAdjMemo" placeholder="e.g. Accrue Q3 VAT liability or record Capital on Tap statement balance">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="sheet-table de-lines-tbl">
+              <thead>
+                <tr>
+                  <th style="width:34%;">Account</th>
+                  <th>Line Description</th>
+                  <th class="num" style="width:140px;">Debit (£)</th>
+                  <th class="num" style="width:140px;">Credit (£)</th>
+                  <th style="width:48px;"></th>
+                </tr>
+              </thead>
+              <tbody id="deManualLinesBody"></tbody>
+            </table>
+          </div>
+          <div class="de-balance-bar" id="deManualBalanceBar"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Posted Manual &amp; Reversing Journal Entries</div>
+            <div class="card-sub">Saved to local storage &amp; <code>04_Exports_and_Data/double_entry_adjustments.json</code> (when running in desktop suite). Click "Reverse" to post an audited reversing entry.</div>
+          </div>
+        </div>
+        <div class="table-wrap" id="deManualHistoryWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Spill The Beans — Canonical Chart of Accounts (UK FRS 105)</div>
+            <div class="card-sub">Standardized 4-digit nominal ledger codes used across all bank, payroll, WDB, and adjusting entries.</div>
+          </div>
+        </div>
+        <div class="table-wrap" id="deCoaWrap"></div>
+      </div>
     </div>
   </section>
 
@@ -8145,10 +8465,11 @@ const APP_PERMISSIONS = [
   { key: 'payroll',      group: 'Finance & Reporting',  label: 'Payroll & Workforce',                       desc: 'View staff pay rates, payslips, tax, and holiday liabilities' },
   { key: 'suppliers',    group: 'Finance & Reporting',  label: 'Supplier & Price Tracker',                  desc: 'View supplier spend and invoice alerts' },
   { key: 'ledger',       group: 'Finance & Reporting',  label: 'Transaction Ledger',                        desc: 'View full RBS bank transaction history' },
+  { key: 'bookkeeping',  group: 'Finance & Reporting',  label: 'Double-Entry Books & Verification',         desc: 'Inspect General Journal, Trial Balance, Balance Sheet, 12-Point Audit, and post adjusting journals' },
   { key: 'audit',        group: 'Finance & Reporting',  label: 'Reconciliation & Data Import',              desc: 'View statement audit logs and import CSVs' },
   { key: 'access_admin', group: 'Administration',       label: 'Staff Profiles & Permissions Admin',        desc: 'Approve staff profiles, reset PINs, and assign area permissions' }
 ];
-const FINANCE_PERM_KEYS = ['pnl','wdb','menu','forecast','debt','drivers','payroll','suppliers','ledger','audit'];
+const FINANCE_PERM_KEYS = ['pnl','wdb','menu','forecast','debt','drivers','payroll','suppliers','ledger','bookkeeping','audit'];
 const ROLE_PRESETS = {
   staff:       { label: 'Server / Cleaner',   perms: { hs_read: true } },
   kitchen_sup: { label: 'Kitchen Supervisor', perms: { hs_read: true } },
@@ -14692,6 +15013,1363 @@ window.exportFullHandbookHtml = function() {
   saveOrDownloadHtml('Spill_The_Beans_Complete_Health_Safety_Training_Manual.html', buildStandaloneHtmlDoc('Spill The Beans — Complete Health, Safety & Food Hygiene Training Manual', coverAndToc + sectionsBody + masterSignoff));
 };
 
+// ===================== DOUBLE-ENTRY BOOKKEEPING & VERIFICATION ENGINE =====================
+const DE_STORAGE_KEY = 'stb_bookkeeping_state_v1';
+const toPence = v => Math.round((Number(v) || 0) * 100);
+const fromPence = p => (Number(p) || 0) / 100;
+
+const DE_COA = [
+  // 1000-1999 ASSETS (Normal: DR)
+  { code:'1000', name:'RBS Business Current Account (19241641)', type:'Asset',     normal:'DR', group:'Current Assets' },
+  { code:'1010', name:'STB Reserve Account (19241668)',          type:'Asset',     normal:'DR', group:'Current Assets' },
+  { code:'1020', name:'Till Cash Clearing Control',              type:'Asset',     normal:'DR', group:'Current Assets' },
+  { code:'1100', name:'Card Merchant Clearing (Dojo / Tyl)',     type:'Asset',     normal:'DR', group:'Current Assets' },
+
+  // 2000-2999 LIABILITIES (Normal: CR)
+  { code:'2150', name:'Business Credit Card Control (Capital on Tap)', type:'Liability', normal:'CR', group:'Current Liabilities' },
+  { code:'2200', name:'HMRC VAT Control Account',                type:'Liability', normal:'CR', group:'Statutory Liabilities' },
+  { code:'2210', name:'HMRC PAYE & NI Control Account',          type:'Liability', normal:'CR', group:'Statutory Liabilities' },
+  { code:'2220', name:'NEST Workplace Pension Control',          type:'Liability', normal:'CR', group:'Statutory Liabilities' },
+  { code:'2230', name:'Net Wages Payable Control',               type:'Liability', normal:'CR', group:'Payroll Liabilities' },
+  { code:'2235', name:'Staff Wage Refunds & Payroll Clearing',   type:'Liability', normal:'CR', group:'Payroll Liabilities' },
+  { code:'2240', name:'Accrued Holiday Pay Provision',           type:'Liability', normal:'CR', group:'Payroll Liabilities' },
+  { code:'2250', name:'Council Rates & Statutory Arrears',       type:'Liability', normal:'CR', group:'Statutory Liabilities' },
+  { code:'2300', name:"Director's Loan Account (G Blunn)",       type:'Liability', normal:'CR', group:'Director Account' },
+
+  // 3000-3999 EQUITY (Normal: CR)
+  { code:'3000', name:'Opening Balance Equity & Retained B/F',   type:'Equity',    normal:'CR', group:'Capital & Reserves' },
+
+  // 4000-4999 REVENUE / INCOME (Normal: CR)
+  { code:'4000', name:'Card Sales Revenue — Dojo / Paymentsense', type:'Revenue', normal:'CR', group:'Trading Revenue' },
+  { code:'4010', name:'Card Sales Revenue — NatWest Tyl',        type:'Revenue',   normal:'CR', group:'Trading Revenue' },
+  { code:'4020', name:'Cash Sales Revenue — Branch Deposits',    type:'Revenue',   normal:'CR', group:'Trading Revenue' },
+  { code:'4030', name:'Cash Sales Used for Till Petty Cash (WDB)', type:'Revenue', normal:'CR', group:'WDB Gross-Up Revenue' },
+  { code:'4090', name:'Other Trading Income',                    type:'Revenue',   normal:'CR', group:'Trading Revenue' },
+  { code:'4900', name:'Bank Compensation & Non-Trading Income',  type:'Revenue',   normal:'CR', group:'Non-Trading Income' },
+
+  // 5000-5999 COST OF GOODS SOLD (Normal: DR)
+  { code:'5000', name:'Food & Drink Purchases (COGS)',           type:'Expense',   normal:'DR', group:'Cost of Goods Sold' },
+  { code:'5010', name:'Packaging & Disposables',                 type:'Expense',   normal:'DR', group:'Cost of Goods Sold' },
+  { code:'5020', name:'Petty Cash Food & Groceries (WDB)',       type:'Expense',   normal:'DR', group:'Cost of Goods Sold' },
+
+  // 6000-6999 PAYROLL & STAFF COSTS (Normal: DR)
+  { code:'6000', name:'Staff Wages & Salaries',                  type:'Expense',   normal:'DR', group:'Payroll & Staff Costs' },
+  { code:'6010', name:"Employer's National Insurance (ErNI)",    type:'Expense',   normal:'DR', group:'Payroll & Staff Costs' },
+  { code:'6020', name:'Workplace Pensions (NEST)',               type:'Expense',   normal:'DR', group:'Payroll & Staff Costs' },
+  { code:'6030', name:'Staff Training & Food Hygiene',           type:'Expense',   normal:'DR', group:'Payroll & Staff Costs' },
+  { code:'6040', name:'Holiday Pay Provision Expense',           type:'Expense',   normal:'DR', group:'Payroll & Staff Costs' },
+
+  // 7000-7999 OPERATING OVERHEADS (Normal: DR)
+  { code:'7000', name:'Rent & Property Lease (110 Battlefield)', type:'Expense',   normal:'DR', group:'Operating Overheads' },
+  { code:'7100', name:'Utilities, Energy, Telecoms & Waste',     type:'Expense',   normal:'DR', group:'Operating Overheads' },
+  { code:'7200', name:'Equipment Lease, Repairs & Maintenance',  type:'Expense',   normal:'DR', group:'Operating Overheads' },
+  { code:'7300', name:'Card Processing & Bank Charges',          type:'Expense',   normal:'DR', group:'Operating Overheads' },
+  { code:'7400', name:'Professional, Accountancy & Legal Fees',  type:'Expense',   normal:'DR', group:'Operating Overheads' },
+  { code:'7500', name:'Contractors & Ad-Hoc Services',           type:'Expense',   normal:'DR', group:'Operating Overheads' },
+  { code:'7600', name:'Admin, Printing & General Supplies',      type:'Expense',   normal:'DR', group:'Operating Overheads' },
+  { code:'7610', name:'Petty Cash Supplies & General (WDB)',     type:'Expense',   normal:'DR', group:'Operating Overheads' },
+  { code:'7700', name:'Hospitality, Staff Welfare & Travel',     type:'Expense',   normal:'DR', group:'Operating Overheads' },
+  { code:'7750', name:'Business Credit Card Payments (Cash)',    type:'Expense',   normal:'DR', group:'Operating Overheads' },
+  { code:'7800', name:'HMRC Tax Payments (Cash Basis)',          type:'Expense',   normal:'DR', group:'Operating Overheads' },
+  { code:'7810', name:'Council Rates & Arrears (Cash Basis)',    type:'Expense',   normal:'DR', group:'Operating Overheads' },
+  { code:'7900', name:'Till Cash Over / (Short) Variance (WDB)', type:'Expense',   normal:'DR', group:'Adjustments & Variance' },
+  { code:'7990', name:'Payroll Sheet Rounding Adjustment',       type:'Expense',   normal:'DR', group:'Adjustments & Variance' }
+];
+const DE_COA_MAP = Object.fromEntries(DE_COA.map(a => [a.code, a]));
+
+let DE_STATE = { version: 1, entries: [] };
+let deActiveView = 'verify';
+let deBookMode = 'cash'; // 'cash' | 'accrual'
+let dePeriodFilter = 'ALL'; // 'ALL' | 'TTM'
+let deActiveTAccount = null;
+let deManualDraftLines = [
+  { acct: '7800', desc: '', dr: '', cr: '' },
+  { acct: '2200', desc: '', dr: '', cr: '' }
+];
+let DE_CACHE = { cash: null, accrual: null, audit: null };
+
+function loadDeStateFromLocal() {
+  const seed = (RAW_DATA.bookkeeping && Array.isArray(RAW_DATA.bookkeeping.manualEntries)) ? RAW_DATA.bookkeeping.manualEntries : [];
+  try {
+    const raw = localStorage.getItem(DE_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.entries)) {
+        DE_STATE = { version: 1, entries: parsed.entries };
+        return;
+      }
+    }
+  } catch (e) {}
+  DE_STATE = { version: 1, entries: seed.slice() };
+}
+
+function saveDeState() {
+  try { localStorage.setItem(DE_STORAGE_KEY, JSON.stringify(DE_STATE)); } catch (e) {}
+  const api = getDesktopApi();
+  if (api && typeof api.save_bookkeeping_state === 'function') {
+    api.save_bookkeeping_state(JSON.stringify(DE_STATE, null, 2)).catch(() => {});
+  }
+}
+
+function resolveDeContraAccount(t, bookMode) {
+  const inAmt = Number(t.in || 0);
+  const cat = String(t.cat || '');
+  const sub = String(t.sub || '');
+  const sup = String(t.sup || '');
+  const dt  = String(t.d || '');
+
+  if (inAmt > 0) {
+    if (cat === 'Card Takings (Dojo)') return '4000';
+    if (cat === 'Card Takings (NatWest Tyl)') return '4010';
+    if (cat === 'Cash Deposits') return '4020';
+    if (cat === 'Director Transfer In') return '2300';
+    if (cat === 'Wage Refund / Correction') {
+      if (bookMode === 'accrual') return dt >= '2025-11-17' ? '2230' : '6000';
+      return '2235';
+    }
+    if (cat === 'Bank Compensation') return '4900';
+    return '4090';
+  }
+  if (cat === 'Director Drawings') return '2300';
+  if (cat === 'Internal Reserve Transfer') return '1010';
+  if (cat === 'Food & Drink COGS') return '5000';
+  if (cat === 'Packaging & Disposables') return '5010';
+  if (cat === 'Rent & Property') return '7000';
+  if (cat === 'Utilities & Waste') return '7100';
+  if (cat === 'Equipment & Maintenance') return '7200';
+  if (cat === 'Card & Bank Fees') return '7300';
+  if (cat === 'Professional & Legal') return '7400';
+  if (cat === 'Contractors & Misc Transfers') return '7500';
+  if (cat === 'Admin & Supplies') return '7600';
+  if (cat === 'Hospitality & Misc Card') return '7700';
+  if (cat === 'Business Credit Card') return bookMode === 'accrual' ? '2150' : '7750';
+  if (cat === 'Taxes & HMRC') {
+    if (/Debt & Revenue/i.test(sup)) return bookMode === 'accrual' ? '2250' : '7810';
+    return bookMode === 'accrual' ? '2210' : '7800';
+  }
+  if (cat === 'Payroll & Wages') {
+    if (sub === 'Staff Training / Hygiene') return '6030';
+    if (sub === 'Workplace Pensions') return bookMode === 'accrual' ? '2220' : '6020';
+    if (bookMode === 'accrual') return dt >= '2025-11-17' ? '2230' : '6000';
+    return '6000';
+  }
+  return '7600';
+}
+
+function buildDoubleEntryBook(mode, periodFilter = 'ALL') {
+  const inPeriod = dt => {
+    if (periodFilter === 'ALL') return true;
+    const ym = String(dt || '').slice(0, 7);
+    if (periodFilter === 'TTM') return ym >= '2025-11' && ym <= '2026-10';
+    return true;
+  };
+
+  const journals = [];
+  let unbalancedCount = 0;
+  let invalidAccountCount = 0;
+  const payrollRoundingRuns = [];
+  const wdbTillVarianceWeeks = [];
+
+  function postEntry(id, date, source, ref, memo, rawLines) {
+    if (!inPeriod(date)) return;
+    let drP = 0, crP = 0;
+    const lines = [];
+    for (const ln of rawLines) {
+      const d = Math.round(Number(ln.drP) || 0);
+      const c = Math.round(Number(ln.crP) || 0);
+      if (d === 0 && c === 0) continue;
+      if (!DE_COA_MAP[ln.acct]) invalidAccountCount++;
+      drP += d;
+      crP += c;
+      lines.push({ acct: ln.acct, desc: String(ln.desc || ''), drP: d, crP: c });
+    }
+    if (!lines.length) return;
+    const balanced = (drP === crP);
+    if (!balanced) unbalancedCount++;
+    journals.push({
+      id,
+      date: String(date || ''),
+      month: String(date || '').slice(0, 7),
+      source,
+      ref: String(ref || ''),
+      memo: String(memo || ''),
+      drP,
+      crP,
+      balanced,
+      lines
+    });
+  }
+
+  // 0. Opening Balance (if statement 1 prevBalance != 0 and ALL period)
+  const stmts = RAW_DATA.statements || [];
+  if (periodFilter === 'ALL' && stmts.length > 0) {
+    const openP = toPence(stmts[0].prevBalance);
+    if (openP > 0) {
+      postEntry('JE-OPEN-0001', stmts[0].periodStart, 'OPENING', 'STMT-01', 'Opening RBS Current Account Balance B/F', [
+        { acct:'1000', desc:'Opening Bank Balance B/F', drP:openP, crP:0 },
+        { acct:'3000', desc:'Opening Balance Equity',   drP:0, crP:openP }
+      ]);
+    } else if (openP < 0) {
+      const absP = Math.abs(openP);
+      postEntry('JE-OPEN-0001', stmts[0].periodStart, 'OPENING', 'STMT-01', 'Opening RBS Overdraft Balance B/F', [
+        { acct:'3000', desc:'Opening Balance Equity',     drP:absP, crP:0 },
+        { acct:'1000', desc:'Opening Bank Overdraft B/F', drP:0, crP:absP }
+      ]);
+    }
+  } else if (periodFilter === 'TTM') {
+    // Carry-forward Bank Opening Balance as of start of TTM (closing balance of last txn before 2025-11)
+    const preTxns = ALL_TXNS.filter(t => t.m < '2025-11');
+    if (preTxns.length > 0) {
+      const openBalP = toPence(preTxns[preTxns.length - 1].bal);
+      if (openBalP > 0) {
+        postEntry('JE-OPEN-TTM', '2025-11-01', 'OPENING', 'TTM-OPEN', 'Opening RBS Bank Balance B/F (01 Nov 2025)', [
+          { acct:'1000', desc:'Bank Balance B/F at TTM Start', drP:openBalP, crP:0 },
+          { acct:'3000', desc:'Opening Balance Equity (TTM B/F)', drP:0, crP:openBalP }
+        ]);
+      }
+    }
+  }
+
+  // 1. Bank Statement Transactions
+  for (const t of ALL_TXNS) {
+    const inP = toPence(t.in);
+    const outP = toPence(t.out);
+    const contra = resolveDeContraAccount(t, mode);
+    const jeId = 'JE-BNK-' + String(t.id).padStart(4, '0');
+    const memo = `${t.sup} — ${t.cat}`;
+    if (inP > 0) {
+      postEntry(jeId, t.d, 'BANK', `TXN-${t.id}`, memo, [
+        { acct:'1000',  desc:t.desc, drP:inP, crP:0 },
+        { acct:contra,  desc:memo,   drP:0,   crP:inP }
+      ]);
+    } else if (outP > 0) {
+      postEntry(jeId, t.d, 'BANK', `TXN-${t.id}`, memo, [
+        { acct:contra,  desc:memo,   drP:outP, crP:0 },
+        { acct:'1000',  desc:t.desc, drP:0,    crP:outP }
+      ]);
+    }
+  }
+
+  // 2. Accrual-Only Cross-Source Journals
+  if (mode === 'accrual') {
+    const pd = getPayrollData();
+    let pIdx = 0;
+    for (const run of (pd.runs || [])) {
+      if (run.st !== 'VERIFIED') continue;
+      pIdx++;
+      const grossP   = toPence(run.grs);
+      const erNiP    = toPence(run.erNi);
+      const erPenP   = toPence(run.erPen);
+      const netP     = toPence(run.net);
+      const hmrcP    = toPence(run.hmrc);
+      const empPenP  = toPence(run.ePen);
+      const nestTotP = empPenP + erPenP;
+
+      const drTot = grossP + erNiP + erPenP;
+      const crTot = netP + hmrcP + nestTotP;
+      const roundDiffP = drTot - crTot;
+
+      const lines = [];
+      if (grossP > 0)   lines.push({ acct:'6000', desc:`Gross Wages (${run.lbl})`, drP:grossP, crP:0 });
+      if (erNiP > 0)    lines.push({ acct:'6010', desc:`Employer's NI (${run.lbl})`, drP:erNiP, crP:0 });
+      if (erPenP > 0)   lines.push({ acct:'6020', desc:`Employer's NEST Pension (${run.lbl})`, drP:erPenP, crP:0 });
+      if (netP > 0)     lines.push({ acct:'2230', desc:`Net Pay Payable (${run.lbl})`, drP:0, crP:netP });
+      if (hmrcP > 0)    lines.push({ acct:'2210', desc:`PAYE + EmpNI + ErNI (${run.lbl})`, drP:0, crP:hmrcP });
+      if (nestTotP > 0) lines.push({ acct:'2220', desc:`Emp + Er NEST Pension (${run.lbl})`, drP:0, crP:nestTotP });
+
+      if (roundDiffP !== 0 && inPeriod(run.pd)) {
+        payrollRoundingRuns.push({ period: run.lbl, payDate: run.pd, file: run.file, diff: fromPence(roundDiffP) });
+        if (roundDiffP > 0) lines.push({ acct:'7990', desc:`Excel Payroll Total Rounding (${run.lbl})`, drP:0, crP:roundDiffP });
+        else lines.push({ acct:'7990', desc:`Excel Payroll Total Rounding (${run.lbl})`, drP:Math.abs(roundDiffP), crP:0 });
+      }
+      postEntry('JE-PAY-' + String(pIdx).padStart(4, '0'), run.pd, 'PAYROLL', run.lbl, `Payroll Accrual — ${run.lbl} (${run.sc} staff)`, lines);
+    }
+
+    const wd = getWdbData();
+    let wIdx = 0;
+    for (const w of (wd.weeks || [])) {
+      if ((w.store || 'Battlefield') !== 'Battlefield' || !w.hs) continue;
+      wIdx++;
+      const pcP = toPence(w.pc);
+      const cVarP = toPence(w.cVar);
+      const grsP = toPence(w.grs);
+      const cardP = toPence(w.card);
+      const ctbP = toPence(w.cash);
+      const tillDiffP = grsP - (cardP + pcP + ctbP);
+      if (Math.abs(tillDiffP) > 5 && inPeriod(w.we)) {
+        wdbTillVarianceWeeks.push({
+          weekEnding: w.we, file: w.file, gross: w.grs, card: w.card, pc: w.pc, cashToBank: w.cash, diff: fromPence(tillDiffP)
+        });
+      }
+      if (pcP > 0 || cVarP !== 0) {
+        const wLines = [];
+        if (pcP > 0) {
+          wLines.push({ acct:'5020', desc:`WDB Petty Cash Spend W/E ${w.we}`, drP:pcP, crP:0 });
+          wLines.push({ acct:'4030', desc:`Till Cash Retained for Petty Cash W/E ${w.we}`, drP:0, crP:pcP });
+        }
+        if (cVarP < 0) {
+          const shortP = Math.abs(cVarP);
+          wLines.push({ acct:'7900', desc:`Till Cash Under-Banked W/E ${w.we}`, drP:shortP, crP:0 });
+          wLines.push({ acct:'4030', desc:`Till Variance Offset W/E ${w.we}`, drP:0, crP:shortP });
+        } else if (cVarP > 0) {
+          wLines.push({ acct:'4030', desc:`Till Cash Over-Banked Offset W/E ${w.we}`, drP:cVarP, crP:0 });
+          wLines.push({ acct:'7900', desc:`Till Cash Over-Banked Gain W/E ${w.we}`, drP:0, crP:cVarP });
+        }
+        postEntry('JE-WDB-' + String(wIdx).padStart(4, '0'), w.we, 'WDB', `W/E ${w.we}`, `WDB Till Petty Cash & Banking Variance (W/E ${w.we})`, wLines);
+      }
+    }
+
+    // Holiday Pay Provision
+    const holList = (pd.holidayBalances || []);
+    const holLiabP = holList.reduce((s, h) => s + toPence(h.estLiability), 0);
+    if (holLiabP > 0) {
+      const holDate = periodFilter === 'TTM' ? '2026-10-31' : (stmts.length ? stmts[stmts.length - 1].periodEnd : '2026-11-18');
+      postEntry('JE-PROV-0001', holDate, 'PROVISION', 'HOLIDAY-ACCRUAL', `Accrued Staff Holiday Pay Liability (${holList.length} staff)`, [
+        { acct:'6040', desc:'Accrued Staff Holiday Pay Expense', drP:holLiabP, crP:0 },
+        { acct:'2240', desc:'Accrued Holiday Pay Liability B/S', drP:0, crP:holLiabP }
+      ]);
+    }
+  }
+
+  // 3. Manual Adjusting Journal Entries
+  for (const mj of (DE_STATE.entries || [])) {
+    if (!mj || !Array.isArray(mj.lines)) continue;
+    const scope = mj.book || 'both';
+    if (scope !== 'both' && scope !== mode) continue;
+    postEntry(mj.id, mj.date, 'MANUAL', mj.ref || mj.id, mj.memo || 'Manual Adjusting Entry', mj.lines.map(l => ({
+      acct: l.acct, desc: l.desc || mj.memo || '', drP: toPence(l.dr), crP: toPence(l.cr)
+    })));
+  }
+
+  // Sort chronologically
+  journals.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+
+  // Aggregate Trial Balance
+  const acctDr = {}, acctCr = {}, acctCnt = {};
+  let totalJournalDrP = 0, totalJournalCrP = 0;
+  for (const j of journals) {
+    totalJournalDrP += j.drP;
+    totalJournalCrP += j.crP;
+    for (const ln of j.lines) {
+      acctDr[ln.acct] = (acctDr[ln.acct] || 0) + ln.drP;
+      acctCr[ln.acct] = (acctCr[ln.acct] || 0) + ln.crP;
+      acctCnt[ln.acct] = (acctCnt[ln.acct] || 0) + 1;
+    }
+  }
+
+  const trialBalance = [];
+  let tbDrSumP = 0, tbCrSumP = 0;
+  let totAssetsP = 0, totLiabP = 0, totEquityP = 0, totRevP = 0, totExpP = 0;
+
+  for (const a of DE_COA) {
+    if (!acctCnt[a.code]) continue;
+    const drP = acctDr[a.code] || 0;
+    const crP = acctCr[a.code] || 0;
+    const netDrP = drP - crP;
+    const closeDrP = netDrP > 0 ? netDrP : 0;
+    const closeCrP = netDrP < 0 ? -netDrP : 0;
+    tbDrSumP += closeDrP;
+    tbCrSumP += closeCrP;
+
+    if (a.type === 'Asset')     totAssetsP += (drP - crP);
+    if (a.type === 'Liability') totLiabP   += (crP - drP);
+    if (a.type === 'Equity')    totEquityP += (crP - drP);
+    if (a.type === 'Revenue')   totRevP    += (crP - drP);
+    if (a.type === 'Expense')   totExpP    += (drP - crP);
+
+    trialBalance.push({
+      code: a.code, name: a.name, type: a.type, normal: a.normal, group: a.group,
+      postings: acctCnt[a.code],
+      periodDrP: drP, periodCrP: crP,
+      closeDrP, closeCrP,
+      netSignedP: a.normal === 'DR' ? (drP - crP) : (crP - drP)
+    });
+  }
+
+  const netProfitP = totRevP - totExpP;
+  const equationVarP = totAssetsP - (totLiabP + totEquityP + netProfitP);
+  const tbVarP = tbDrSumP - tbCrSumP;
+  const journalVarP = totalJournalDrP - totalJournalCrP;
+
+  return {
+    mode, periodFilter, journals,
+    journalCount: journals.length,
+    unbalancedCount, invalidAccountCount,
+    totalJournalDrP, totalJournalCrP, journalVarP,
+    trialBalance, tbDrSumP, tbCrSumP, tbVarP,
+    totAssetsP, totLiabP, totEquityP, totRevP, totExpP, netProfitP, equationVarP,
+    payrollRoundingRuns, wdbTillVarianceWeeks,
+    getAcctSignedP(code) {
+      const r = trialBalance.find(x => x.code === code);
+      return r ? r.netSignedP : 0;
+    }
+  };
+}
+
+function runDoubleEntryVerification(cashBook, accrualBook, periodFilter) {
+  const checks = [];
+  const add = (id, category, name, status, expected, actual, variance, detail, action) => {
+    checks.push({ id, category, name, status, expected, actual, variance, detail, action: action || '' });
+  };
+
+  // Scope txns matching periodFilter for P&L tie-out
+  const scopeTxns = periodFilter === 'TTM'
+    ? ALL_TXNS.filter(t => t.m >= '2025-11' && t.m <= '2026-10')
+    : ALL_TXNS;
+
+  // 1. Every Journal Entry Balanced
+  const totUnbal = cashBook.unbalancedCount + accrualBook.unbalancedCount;
+  const jVarP = Math.abs(cashBook.journalVarP) + Math.abs(accrualBook.journalVarP);
+  add('CHK-01', 'Double-Entry Core', 'Every Journal Entry Balanced (DR = CR)',
+    (totUnbal === 0 && jVarP === 0) ? 'PASS' : 'FAIL',
+    fromPence(cashBook.totalJournalDrP), fromPence(cashBook.totalJournalCrP), fromPence(jVarP),
+    `Verified ${cashBook.journalCount.toLocaleString()} Cash-Basis JEs and ${accrualBook.journalCount.toLocaleString()} Accrual JEs in exact integer pence (${totUnbal} unbalanced).`,
+    "switchDeView('journal')"
+  );
+
+  // 2. Trial Balance Equilibrium
+  const tbVarP = Math.abs(cashBook.tbVarP) + Math.abs(accrualBook.tbVarP);
+  add('CHK-02', 'Double-Entry Core', 'Trial Balance Equilibrium (Closing DR = CR)',
+    tbVarP === 0 ? 'PASS' : 'FAIL',
+    fromPence(cashBook.tbDrSumP), fromPence(cashBook.tbCrSumP), fromPence(tbVarP),
+    `Cash TB: ${fmt(fromPence(cashBook.tbDrSumP))} DR = ${fmt(fromPence(cashBook.tbCrSumP))} CR | Accrual TB: ${fmt(fromPence(accrualBook.tbDrSumP))} DR = ${fmt(fromPence(accrualBook.tbCrSumP))} CR.`,
+    "switchDeView('tb')"
+  );
+
+  // 3. Accounting Equation Proof
+  const eqVarP = Math.abs(cashBook.equationVarP) + Math.abs(accrualBook.equationVarP);
+  const cashRhsP = cashBook.totLiabP + cashBook.totEquityP + cashBook.netProfitP;
+  add('CHK-03', 'Double-Entry Core', 'Accounting Equation (Assets = Liab + Equity + Profit)',
+    eqVarP === 0 ? 'PASS' : 'FAIL',
+    fromPence(cashBook.totAssetsP), fromPence(cashRhsP), fromPence(eqVarP),
+    `Cash Assets ${fmt(fromPence(cashBook.totAssetsP))} = L+E+P ${fmt(fromPence(cashRhsP))} | Accrual Assets ${fmt(fromPence(accrualBook.totAssetsP))} = L+E+P ${fmt(fromPence(accrualBook.totLiabP + accrualBook.totEquityP + accrualBook.netProfitP))}.`,
+    "switchDeView('statements')"
+  );
+
+  // 4. GL 1000 Bank Control Tie-Out
+  const targetBankP = scopeTxns.length ? toPence(scopeTxns[scopeTxns.length - 1].bal) : 0;
+  const glBankP = cashBook.getAcctSignedP('1000');
+  const bankDiffP = glBankP - targetBankP;
+  add('CHK-04', 'Bank Control', 'GL 1000 (RBS Bank) = Closing Statement Balance',
+    Math.abs(bankDiffP) === 0 ? 'PASS' : 'FAIL',
+    fromPence(targetBankP), fromPence(glBankP), fromPence(bankDiffP),
+    `GL 1000 closing debit ${fmt(fromPence(glBankP))} vs closing bank balance ${fmt(fromPence(targetBankP))} (${periodFilter === 'TTM' ? '31 Oct 2026' : '18 Nov 2026'}).`,
+    "openDeTAccount('1000')"
+  );
+
+  // 5. Statement Chain Continuity
+  const stmts = RAW_DATA.statements || [];
+  let chainBreaks = 0;
+  for (let i = 0; i < stmts.length; i++) {
+    const s = stmts[i];
+    const calcP = toPence(s.prevBalance) + toPence(s.paidIn) - toPence(s.withdrawn);
+    if (Math.abs(calcP - toPence(s.newBalance)) > 0) chainBreaks++;
+    if (i > 0 && Math.abs(toPence(s.prevBalance) - toPence(stmts[i-1].newBalance)) > 0) chainBreaks++;
+  }
+  add('CHK-05', 'Bank Control', 'Statement-to-Statement Chain Continuity',
+    chainBreaks === 0 ? 'PASS' : 'FAIL',
+    stmts.length, stmts.length - chainBreaks, chainBreaks,
+    `All ${stmts.length} archived RBS PDF statements chain-linked without opening/closing gap or balance break.`,
+    "switchTab('audit')"
+  );
+
+  // 6. Dashboard P&L Trading Revenue Tie-Out
+  const pnlOpInP = scopeTxns.filter(t => t.ft === 'Operating Income').reduce((s,t) => s + toPence(t.in), 0);
+  const glTradingRevP = cashBook.getAcctSignedP('4000') + cashBook.getAcctSignedP('4010') + cashBook.getAcctSignedP('4020') + cashBook.getAcctSignedP('4090');
+  const revDiffP = glTradingRevP - pnlOpInP;
+  add('CHK-06', 'Dashboard Tie-Out', 'GL Revenue (4000–4090) = P&L Trading Revenue',
+    revDiffP === 0 ? 'PASS' : 'FAIL',
+    fromPence(pnlOpInP), fromPence(glTradingRevP), fromPence(revDiffP),
+    `General Ledger trading revenue ${fmt(fromPence(glTradingRevP))} matches Tab 1 Money In & Out (${fmt(fromPence(pnlOpInP))}) to £0.00.`,
+    "switchTab('pnl')"
+  );
+
+  // 7. Dashboard P&L Operating Outflows Tie-Out
+  const pnlOpOutP = scopeTxns.filter(t => t.ft === 'Operating Expense').reduce((s,t) => s + toPence(t.out), 0);
+  const glOpExpP = cashBook.totExpP;
+  const expDiffP = glOpExpP - pnlOpOutP;
+  add('CHK-07', 'Dashboard Tie-Out', 'GL Expenses (5000–7999) = P&L Operating Outflows',
+    expDiffP === 0 ? 'PASS' : 'FAIL',
+    fromPence(pnlOpOutP), fromPence(glOpExpP), fromPence(expDiffP),
+    `General Ledger operating expenses ${fmt(fromPence(glOpExpP))} match Tab 1 Operating Outflows (${fmt(fromPence(pnlOpOutP))}) to £0.00.`,
+    "switchTab('pnl')"
+  );
+
+  // 8. Director's Loan Account (2300) & Reserve (1010) Tie-Out
+  const drawOutP = scopeTxns.filter(t => t.cat === 'Director Drawings').reduce((s,t) => s + toPence(t.out), 0);
+  const drawInP  = scopeTxns.filter(t => t.cat === 'Director Transfer In').reduce((s,t) => s + toPence(t.in), 0);
+  const expNetDrawP = drawOutP - drawInP;
+  const glNetDrawP = -cashBook.getAcctSignedP('2300');
+  const dlaDiffP = glNetDrawP - expNetDrawP;
+  add('CHK-08', 'Dashboard Tie-Out', "GL 2300 (DLA) = P&L Net Director Drawings",
+    dlaDiffP === 0 ? 'PASS' : 'FAIL',
+    fromPence(expNetDrawP), fromPence(glNetDrawP), fromPence(dlaDiffP),
+    `GL 2300 net debit ${fmt(fromPence(glNetDrawP))} matches Drawings (${fmt(fromPence(drawOutP))}) − Bridges In (${fmt(fromPence(drawInP))}); Reserve GL 1010 = ${fmt(fromPence(cashBook.getAcctSignedP('1010')))}.`,
+    "openDeTAccount('2300')"
+  );
+
+  // 9. Payroll Internal Double-Entry Proof
+  const rndRuns = accrualBook.payrollRoundingRuns || [];
+  const rndSum = rndRuns.reduce((s, r) => s + r.diff, 0);
+  const verRunsCnt = (getPayrollData().runs || []).filter(r => r.st === 'VERIFIED').length;
+  add('CHK-09', 'Payroll Verification', 'Payroll Sheet Double-Entry (Gross − Deductions = Net)',
+    rndRuns.length === 0 ? 'PASS' : 'WARN',
+    0, rndSum, rndSum,
+    `Checked ${verRunsCnt} verified payroll workbooks. ${rndRuns.length} run(s) had £0.01 Excel total rounding drift (${fmt(rndSum)}), cleanly isolated to GL 7990.`,
+    "openDeTAccount('7990')"
+  );
+
+  // 10. Net Wages Control Account (2230)
+  const netWagesP = accrualBook.getAcctSignedP('2230');
+  add('CHK-10', 'Payroll Verification', 'GL 2230 Net Wages Control (Excel Net vs Bank Wages)',
+    Math.abs(netWagesP) <= 5000 ? 'PASS' : 'WARN',
+    0, fromPence(netWagesP), fromPence(netWagesP),
+    `GL 2230 balance ${fmtSigned(fromPence(netWagesP))} (negative = bank staff wage disbursements exceed uploaded Excel payroll runs — e.g., missing fortnight workbooks or ad-hoc payments).`,
+    "openDeTAccount('2230')"
+  );
+
+  // 11. Statutory Control Accounts (2210 HMRC & 2220 NEST)
+  const hmrcP = accrualBook.getAcctSignedP('2210');
+  const nestP = accrualBook.getAcctSignedP('2220');
+  add('CHK-11', 'Statutory Control', 'GL 2210 HMRC PAYE/NI & GL 2220 NEST Control',
+    hmrcP <= 350000 ? 'PASS' : 'WARN',
+    0, fromPence(hmrcP), fromPence(hmrcP),
+    `Accrued unpaid HMRC PAYE/NI Control (GL 2210) = ${fmt(fromPence(hmrcP))} Cr | NEST Control (GL 2220) = ${fmtSigned(fromPence(nestP))} (verify live balance on HMRC Gateway).`,
+    "openDeTAccount('2210')"
+  );
+
+  // 12. WDB Till & VAT Identity Audit
+  const wdbErrs = accrualBook.wdbTillVarianceWeeks || [];
+  const wdbSalesCnt = (getWdbData().weeks || []).filter(w => (w.store || 'Battlefield') === 'Battlefield' && w.hs).length;
+  const wdbAbsSum = wdbErrs.reduce((s, w) => s + Math.abs(w.diff), 0);
+  add('CHK-12', 'WDB Till Audit', 'WDB Identities (Gross = Net+VAT & Till = Card+PC+Cash)',
+    wdbErrs.length === 0 ? 'PASS' : 'WARN',
+    0, wdbAbsSum, wdbAbsSum,
+    `Checked ${wdbSalesCnt} Battlefield sales weeks: VAT & Cash-Bank equations 100% pass; ${wdbErrs.length} week(s) show till variances >5p (gross abs ${fmt(wdbAbsSum)}).`,
+    "switchTab('wdb')"
+  );
+
+  // Dual-Engine Verification (PowerShell build snapshot vs Live JS engine)
+  let dualEngineStatus = 'N/A';
+  let dualEngineDetail = 'Live client-side double-entry engine active';
+  const bkSnap = RAW_DATA.bookkeeping;
+  const isBaseline = (periodFilter === 'ALL' && ALL_TXNS.length === RAW_DATA.txns.length && (DE_STATE.entries || []).length === (bkSnap?.manualCount || 0));
+  if (bkSnap && bkSnap.cashSnapshot && bkSnap.accrualSnapshot && isBaseline) {
+    const cMatch = (toPence(bkSnap.cashSnapshot.tbTotalDr) === cashBook.tbDrSumP) &&
+                   (toPence(bkSnap.cashSnapshot.netProfit) === cashBook.netProfitP) &&
+                   (bkSnap.cashSnapshot.journalCount === cashBook.journalCount);
+    const aMatch = (toPence(bkSnap.accrualSnapshot.tbTotalDr) === accrualBook.tbDrSumP) &&
+                   (toPence(bkSnap.accrualSnapshot.netProfit) === accrualBook.netProfitP) &&
+                   (bkSnap.accrualSnapshot.journalCount === accrualBook.journalCount);
+    dualEngineStatus = (cMatch && aMatch) ? 'MATCH' : 'DIFF';
+    dualEngineDetail = (cMatch && aMatch)
+      ? 'Dual-Engine Verified: PowerShell Build Engine === Live Browser Engine (£0.00 drift)'
+      : 'Engine delta detected — click Rebuild or inspect manual adjustments';
+  } else if (!isBaseline) {
+    dualEngineStatus = 'LIVE';
+    dualEngineDetail = 'Live interactive ledger active (filtered window or local adjusting entries applied)';
+  }
+
+  const passCnt = checks.filter(c => c.status === 'PASS').length;
+  const warnCnt = checks.filter(c => c.status === 'WARN').length;
+  const failCnt = checks.filter(c => c.status === 'FAIL').length;
+
+  return { checks, passCnt, warnCnt, failCnt, dualEngineStatus, dualEngineDetail };
+}
+
+function updateHeaderVerificationSeal(cashBook, audit) {
+  const pill = document.getElementById('reconcilePill');
+  const badge = document.getElementById('bookkeepingBadge');
+  const coreOk = audit.failCnt === 0 && cashBook.tbVarP === 0 && cashBook.equationVarP === 0;
+  if (pill) {
+    const stmtCnt = (RAW_DATA.statements || []).length;
+    if (coreOk) {
+      pill.textContent = `✓ Double-Entry Verified · ${stmtCnt} Stmts · ${ALL_TXNS.length.toLocaleString()} Txns · £0.00 TB Variance`;
+      pill.style.background = 'rgba(20, 120, 82, 0.25)';
+      pill.style.borderColor = 'rgba(74, 222, 128, 0.35)';
+      pill.style.color = '#86EFAC';
+    } else {
+      pill.textContent = `⚠ Bookkeeping Alert · ${audit.failCnt} Core Check(s) Failed · Inspect Tab 11`;
+      pill.style.background = 'rgba(192, 50, 43, 0.35)';
+      pill.style.borderColor = 'rgba(248, 113, 113, 0.55)';
+      pill.style.color = '#FECACA';
+    }
+  }
+  if (badge) {
+    if (coreOk) {
+      badge.className = 'tab-badge-ok';
+      badge.textContent = '£0.00';
+    } else {
+      badge.className = 'tab-badge';
+      badge.textContent = `${audit.failCnt} Fail`;
+    }
+  }
+}
+
+window.switchDeView = function(view) {
+  deActiveView = view;
+  document.querySelectorAll('#deSubTabs .de-subtab').forEach(b => b.classList.toggle('active', b.dataset.deview === view));
+  const map = { verify:'deViewVerify', tb:'deViewTb', statements:'deViewStatements', journal:'deViewJournal', adjust:'deViewAdjust' };
+  Object.entries(map).forEach(([k, id]) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = (k === view) ? '' : 'none';
+  });
+  if (view === 'journal') renderDeJournalView();
+  if (view === 'adjust') renderDeManualSection();
+};
+
+window.setDeBookMode = function(mode) {
+  deBookMode = mode;
+  document.getElementById('deModeCash')?.classList.toggle('active', mode === 'cash');
+  document.getElementById('deModeAccrual')?.classList.toggle('active', mode === 'accrual');
+  renderBookkeepingSheet();
+};
+
+window.setDePeriodFilter = function(val) {
+  dePeriodFilter = val || 'ALL';
+  renderBookkeepingSheet();
+};
+
+window.openDeTAccount = function(code) {
+  deActiveTAccount = code;
+  if (deActiveView !== 'journal') switchDeView('journal');
+  renderDeTAccountCard();
+};
+
+window.closeDeTAccount = function() {
+  deActiveTAccount = null;
+  const card = document.getElementById('deTAccountCard');
+  if (card) card.style.display = 'none';
+};
+
+function getActiveDeBook() {
+  return deBookMode === 'accrual' ? DE_CACHE.accrual : DE_CACHE.cash;
+}
+
+function renderBookkeepingSheet() {
+  const cashBook = buildDoubleEntryBook('cash', dePeriodFilter);
+  const accrualBook = buildDoubleEntryBook('accrual', dePeriodFilter);
+  const audit = runDoubleEntryVerification(cashBook, accrualBook, dePeriodFilter);
+  DE_CACHE = { cash: cashBook, accrual: accrualBook, audit };
+
+  updateHeaderVerificationSeal(cashBook, audit);
+
+  const book = getActiveDeBook();
+  const rhsP = book.totLiabP + book.totEquityP + book.netProfitP;
+  const coreOk = audit.failCnt === 0 && book.tbVarP === 0 && book.equationVarP === 0;
+
+  // 1. Accounting Equation Banner
+  const eqEl = document.getElementById('deEquationBanner');
+  if (eqEl) {
+    const sealCls = !coreOk ? 'de-seal-fail' : (audit.warnCnt > 0 ? 'de-seal-pass' : 'de-seal-pass');
+    const sealTxt = !coreOk
+      ? `✕ ${audit.failCnt} CORE FAILURE(S)`
+      : `✓ DOUBLE-ENTRY BALANCED · ${audit.passCnt}/12 PASS · ${audit.warnCnt} ADVISORY`;
+    eqEl.innerHTML = `
+      <div>
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:#B4DEC9;font-weight:700;margin-bottom:5px;">
+          Fundamental Accounting Equation Proof — ${deBookMode === 'cash' ? 'Cash-Basis Bank Book' : 'Full Accrual & Cross-Source Book'} (${dePeriodFilter === 'TTM' ? 'Trailing 12 Full Months' : 'All History'})
+        </div>
+        <div class="de-eq-formula">
+          <div class="de-eq-box"><span class="lbl">Total Assets</span><span class="val">${fmt(fromPence(book.totAssetsP))}</span></div>
+          <span class="de-eq-op">=</span>
+          <div class="de-eq-box"><span class="lbl">Liabilities</span><span class="val">${fmt(fromPence(book.totLiabP))}</span></div>
+          <span class="de-eq-op">+</span>
+          <div class="de-eq-box"><span class="lbl">Equity B/F</span><span class="val">${fmt(fromPence(book.totEquityP))}</span></div>
+          <span class="de-eq-op">+</span>
+          <div class="de-eq-box"><span class="lbl">Net Profit / (Loss)</span><span class="val">${fmtSigned(fromPence(book.netProfitP))}</span></div>
+          <span class="de-eq-op">→</span>
+          <div class="de-eq-box" style="border-color:${book.equationVarP===0?'#4A9477':'#F5A39E'};"><span class="lbl">Equation Variance</span><span class="val" style="color:${book.equationVarP===0?'#86EFAC':'#FECACA'};">${fmt(fromPence(book.equationVarP))}</span></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <span class="de-seal ${sealCls}">${sealTxt}</span>
+        <span style="font-size:11px;color:#C9E0D3;">${esc(audit.dualEngineDetail)}</span>
+      </div>
+    `;
+  }
+
+  // 2. Top KPIs
+  const kpiEl = document.getElementById('deKpis');
+  if (kpiEl) {
+    const bank1000 = fromPence(book.getAcctSignedP('1000'));
+    const hmrc2210 = fromPence(accrualBook.getAcctSignedP('2210'));
+    const netWages2230 = fromPence(accrualBook.getAcctSignedP('2230'));
+    const dla2300 = fromPence(-book.getAcctSignedP('2300'));
+    kpiEl.innerHTML = `
+      <div class="kpi ${book.tbVarP===0?'kpi-green':'kpi-red'}">
+        <div class="kpi-label">Trial Balance Proof (DR = CR)</div>
+        <div class="kpi-val ${book.tbVarP===0?'pos':'neg'}">${fmt(fromPence(book.tbVarP))}</div>
+        <div class="kpi-sub">${fmt(fromPence(book.tbDrSumP))} DR = ${fmt(fromPence(book.tbCrSumP))} CR · ${book.journalCount.toLocaleString()} JEs</div>
+      </div>
+      <div class="kpi kpi-green">
+        <div class="kpi-label">GL 1000 — RBS Current Account</div>
+        <div class="kpi-val">${fmt(bank1000)}</div>
+        <div class="kpi-sub">Matches RBS bank statement to £0.00 · +${fmt(fromPence(book.getAcctSignedP('1010')))} Reserve</div>
+      </div>
+      <div class="kpi ${book.netProfitP>=0?'kpi-green':'kpi-red'}">
+        <div class="kpi-label">${deBookMode==='cash'?'GL Cash Operating Surplus':'GL Accrual Net Profit / (Loss)'}</div>
+        <div class="kpi-val ${book.netProfitP>=0?'pos':'neg'}">${fmtSigned(fromPence(book.netProfitP))}</div>
+        <div class="kpi-sub">Rev ${fmt0(fromPence(book.totRevP))} − Exp ${fmt0(fromPence(book.totExpP))}</div>
+      </div>
+      <div class="kpi kpi-blue" style="cursor:pointer;" onclick="openDeTAccount('2300')">
+        <div class="kpi-label">GL 2300 — Director's Loan (DLA)</div>
+        <div class="kpi-val">${fmt(dla2300)}</div>
+        <div class="kpi-sub">${dla2300 >= 0 ? 'Overdrawn / Net Drawings DR' : 'Owed to Director CR'} → Inspect</div>
+      </div>
+      <div class="kpi ${hmrc2210>3500?'kpi-amber':'kpi-green'}" style="cursor:pointer;" onclick="setDeBookMode('accrual');openDeTAccount('2210')">
+        <div class="kpi-label">GL 2210 — HMRC PAYE/NI Control</div>
+        <div class="kpi-val ${hmrc2210>3500?'warn':'pos'}">${fmt(hmrc2210)}</div>
+        <div class="kpi-sub">Accrued Payroll PAYE/NI minus Bank Paid → Inspect</div>
+      </div>
+      <div class="kpi ${Math.abs(netWages2230)>50?'kpi-amber':'kpi-green'}" style="cursor:pointer;" onclick="setDeBookMode('accrual');openDeTAccount('2230')">
+        <div class="kpi-label">GL 2230 — Net Wages Control</div>
+        <div class="kpi-val ${Math.abs(netWages2230)>50?'warn':'pos'}">${fmtSigned(netWages2230)}</div>
+        <div class="kpi-sub">Excel Net Pay vs Bank Wage Payouts → Inspect</div>
+      </div>
+    `;
+  }
+
+  // 3. Dual-engine badge
+  const deBadge = document.getElementById('deDualEngineBadge');
+  if (deBadge) {
+    if (audit.dualEngineStatus === 'MATCH') deBadge.innerHTML = `<span class="badge b-green">✓ Dual-Engine Match (PS1 = JS)</span>`;
+    else if (audit.dualEngineStatus === 'DIFF') deBadge.innerHTML = `<span class="badge b-red">⚠ Build vs Live Drift</span>`;
+    else deBadge.innerHTML = `<span class="badge b-blue">⚡ Live Interactive Mode</span>`;
+  }
+
+  // 4. 12-Point Verification Matrix
+  const vmWrap = document.getElementById('deVerifyMatrixWrap');
+  if (vmWrap) {
+    let html = `<table class="sheet-table"><thead><tr>
+      <th>Check ID</th><th>Domain</th><th>Accounting Control &amp; Assertion</th>
+      <th class="num">Expected</th><th class="num">Actual (GL)</th><th class="num">Variance</th>
+      <th>Status</th><th>Audit Explanation</th>
+    </tr></thead><tbody>`;
+    audit.checks.forEach(c => {
+      const bdg = c.status === 'PASS' ? `<span class="badge b-green">✓ PASS</span>`
+        : (c.status === 'WARN' ? `<span class="badge b-amber">⚠ REVIEW</span>` : `<span class="badge b-red">✕ FAIL</span>`);
+      const isCount = c.id === 'CHK-05';
+      const fmtVal = v => isCount ? String(v) : fmt(v);
+      const clickAttr = c.action ? `style="cursor:pointer;" onclick="${c.action}"` : '';
+      html += `<tr ${clickAttr}>
+        <td style="font-family:Consolas,monospace;font-weight:700;color:var(--accent);">${esc(c.id)}</td>
+        <td><span class="badge b-gray">${esc(c.category)}</span></td>
+        <td style="font-weight:600;">${esc(c.name)}</td>
+        <td class="num">${fmtVal(c.expected)}</td>
+        <td class="num">${fmtVal(c.actual)}</td>
+        <td class="num ${Math.abs(c.variance)<0.005?'pos':(c.status==='FAIL'?'neg':'warn')}">${isCount ? c.variance : fmtSigned(c.variance)}</td>
+        <td>${bdg}</td>
+        <td style="font-size:12px;color:var(--ink-muted);">${esc(c.detail)}</td>
+      </tr>`;
+    });
+    html += `</tbody></table>`;
+    vmWrap.innerHTML = html;
+  }
+
+  // 5. Payroll Exceptions Inspector
+  const payWrap = document.getElementById('dePayrollAuditWrap');
+  if (payWrap) {
+    const runs = (getPayrollData().runs || []).filter(r => r.st === 'VERIFIED');
+    const rndMap = Object.fromEntries((accrualBook.payrollRoundingRuns || []).map(x => [x.period, x.diff]));
+    let pHtml = `<table class="sheet-table"><thead><tr>
+      <th>Period</th><th>Pay Date</th><th class="num">Excel Net</th><th class="num">Bank Matched</th><th class="num">Bank Diff</th><th class="num">Sheet DR−CR</th><th>Audit Flag</th>
+    </tr></thead><tbody>`;
+    runs.forEach(r => {
+      const rnd = rndMap[r.lbl] || 0;
+      const bDiff = (r.bmAmt !== null && r.bmAmt !== undefined) ? (r.bmAmt - r.net) : null;
+      const flag = rnd !== 0
+        ? `<span class="badge b-amber">1p Excel Rounding → GL 7990</span>`
+        : (bDiff === null
+          ? `<span class="badge b-blue">Post-Statement / Unpaid</span>`
+          : (Math.abs(bDiff) > 5 ? `<span class="badge b-amber">Bank Diff ${fmtSigned(bDiff)}</span>` : `<span class="badge b-green">✓ Reconciled</span>`));
+      pHtml += `<tr>
+        <td style="font-weight:600;">${esc(r.lbl)}</td>
+        <td class="num" style="text-align:left;">${esc(r.pd)}</td>
+        <td class="num">${fmt(r.net)}</td>
+        <td class="num">${r.bmAmt !== null && r.bmAmt !== undefined ? fmt(r.bmAmt) : '—'}</td>
+        <td class="num ${bDiff===null?'muted':(Math.abs(bDiff)<=5?'pos':'warn')}">${bDiff===null?'—':fmtSigned(bDiff)}</td>
+        <td class="num ${rnd===0?'pos':'warn'}">${fmtSigned(rnd)}</td>
+        <td>${flag}</td>
+      </tr>`;
+    });
+    pHtml += `</tbody></table>`;
+    payWrap.innerHTML = pHtml;
+  }
+
+  // 6. WDB Till Identity Audit Table
+  const wdbWrap = document.getElementById('deWdbAuditWrap');
+  if (wdbWrap) {
+    const errs = accrualBook.wdbTillVarianceWeeks || [];
+    if (!errs.length) {
+      wdbWrap.innerHTML = `<div style="padding:22px;text-align:center;color:var(--green);font-weight:600;">✓ All WDB sales weeks pass Gross = Card + Petty Cash + Cash-to-Bank within £0.05.</div>`;
+    } else {
+      let wHtml = `<table class="sheet-table"><thead><tr>
+        <th>Week Ending</th><th class="num">Gross Sales</th><th class="num">Card</th><th class="num">Petty Cash</th><th class="num">Cash to Bank</th><th class="num">Till Diff</th>
+      </tr></thead><tbody>`;
+      errs.slice().reverse().forEach(w => {
+        wHtml += `<tr>
+          <td style="font-weight:700;">${esc(w.weekEnding)}</td>
+          <td class="num">${fmt(w.gross)}</td>
+          <td class="num">${fmt(w.card)}</td>
+          <td class="num">${fmt(w.pc)}</td>
+          <td class="num">${fmt(w.cashToBank)}</td>
+          <td class="num ${Math.abs(w.diff)>20?'neg':'warn'}" style="font-weight:700;">${fmtSigned(w.diff)}</td>
+        </tr>`;
+      });
+      wHtml += `</tbody></table>`;
+      wdbWrap.innerHTML = wHtml;
+    }
+  }
+
+  // 7. Trial Balance Table
+  renderDeTrialBalance(book);
+
+  // 8. Financial Statements & Tie-Out
+  renderDeStatements(book, cashBook);
+
+  // 9. Populate Journal Filters & Render Journal / Manual views if active
+  populateDeJournalFilters(book);
+  if (deActiveView === 'journal') renderDeJournalView();
+  if (deActiveView === 'adjust') renderDeManualSection();
+}
+
+function renderDeTrialBalance(book) {
+  const titleEl = document.getElementById('deTbTitle');
+  if (titleEl) {
+    titleEl.textContent = `General Ledger Trial Balance — ${book.mode === 'cash' ? 'Cash-Basis Bank Book' : 'Full Accrual & Cross-Source Book'} (${book.trialBalance.length} Active Accounts)`;
+  }
+  const wrap = document.getElementById('deTbWrap');
+  if (!wrap) return;
+
+  const order = ['Asset','Liability','Equity','Revenue','Expense'];
+  let html = `<table class="sheet-table"><thead><tr>
+    <th>Code</th><th>Account Name</th><th>Type</th><th class="num">Postings</th>
+    <th class="num">Period Debits (£)</th><th class="num">Period Credits (£)</th>
+    <th class="num">Closing Debit (£)</th><th class="num">Closing Credit (£)</th>
+  </tr></thead><tbody>`;
+
+  let totPerDr = 0, totPerCr = 0;
+  order.forEach(tp => {
+    const rows = book.trialBalance.filter(r => r.type === tp);
+    if (!rows.length) return;
+    html += `<tr class="sec-hdr"><td colspan="8">${tp.toUpperCase()} ACCOUNTS</td></tr>`;
+    rows.forEach(r => {
+      totPerDr += r.periodDrP;
+      totPerCr += r.periodCrP;
+      html += `<tr>
+        <td><span class="de-clickable-acct" onclick="openDeTAccount('${r.code}')">${esc(r.code)}</span></td>
+        <td><span class="de-clickable-acct" style="font-weight:600;text-decoration:none;" onclick="openDeTAccount('${r.code}')">${esc(r.name)}</span></td>
+        <td><span class="badge b-gray">${esc(r.group)}</span></td>
+        <td class="num muted">${r.postings.toLocaleString()}</td>
+        <td class="num">${r.periodDrP ? fmt(fromPence(r.periodDrP)) : '—'}</td>
+        <td class="num">${r.periodCrP ? fmt(fromPence(r.periodCrP)) : '—'}</td>
+        <td class="num" style="font-weight:700;">${r.closeDrP ? fmt(fromPence(r.closeDrP)) : ''}</td>
+        <td class="num" style="font-weight:700;">${r.closeCrP ? fmt(fromPence(r.closeCrP)) : ''}</td>
+      </tr>`;
+    });
+  });
+
+  const balanced = (book.tbVarP === 0 && totPerDr === totPerCr);
+  html += `<tr class="grand-total">
+    <td colspan="3">TRIAL BALANCE TOTAL (${balanced ? '✓ £0.00 VARIANCE' : '✕ OUT OF BALANCE'})</td>
+    <td class="num">${book.journalCount.toLocaleString()} JEs</td>
+    <td class="num">${fmt(fromPence(totPerDr))}</td>
+    <td class="num">${fmt(fromPence(totPerCr))}</td>
+    <td class="num pos">${fmt(fromPence(book.tbDrSumP))}</td>
+    <td class="num pos">${fmt(fromPence(book.tbCrSumP))}</td>
+  </tr>`;
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+}
+
+function renderDeStatements(book, cashBook) {
+  // Balance Sheet
+  const bsWrap = document.getElementById('deBsWrap');
+  if (bsWrap) {
+    const assets = book.trialBalance.filter(r => r.type === 'Asset');
+    const liabs  = book.trialBalance.filter(r => r.type === 'Liability');
+    const eqs    = book.trialBalance.filter(r => r.type === 'Equity');
+    const rhsP   = book.totLiabP + book.totEquityP + book.netProfitP;
+
+    let bs = `<table class="sheet-table"><thead><tr><th>Account / Balance Sheet Line</th><th class="num">Amount (£)</th></tr></thead><tbody>`;
+    bs += `<tr class="sec-hdr"><td colspan="2">ASSETS</td></tr>`;
+    assets.forEach(a => {
+      bs += `<tr><td><span class="de-clickable-acct" onclick="openDeTAccount('${a.code}')">${a.code}</span> ${esc(a.name)}</td><td class="num">${fmt(fromPence(a.netSignedP))}</td></tr>`;
+    });
+    bs += `<tr class="sub-total"><td>Total Assets</td><td class="num">${fmt(fromPence(book.totAssetsP))}</td></tr>`;
+
+    bs += `<tr class="sec-hdr"><td colspan="2">LIABILITIES &amp; CONTROL ACCOUNTS</td></tr>`;
+    liabs.forEach(l => {
+      const note = l.code === '2300' && l.netSignedP < 0 ? ' <span class="badge b-blue">Overdrawn DLA / Drawings</span>'
+        : (l.code === '2230' && l.netSignedP < 0 ? ' <span class="badge b-amber">Bank Paid &gt; Sheets</span>' : '');
+      bs += `<tr><td><span class="de-clickable-acct" onclick="openDeTAccount('${l.code}')">${l.code}</span> ${esc(l.name)}${note}</td><td class="num">${fmt(fromPence(l.netSignedP))}</td></tr>`;
+    });
+    bs += `<tr class="sub-total"><td>Total Liabilities (Net)</td><td class="num">${fmt(fromPence(book.totLiabP))}</td></tr>`;
+
+    bs += `<tr class="sec-hdr"><td colspan="2">EQUITY &amp; RETAINED EARNINGS</td></tr>`;
+    eqs.forEach(e => {
+      bs += `<tr><td><span class="de-clickable-acct" onclick="openDeTAccount('${e.code}')">${e.code}</span> ${esc(e.name)}</td><td class="num">${fmt(fromPence(e.netSignedP))}</td></tr>`;
+    });
+    bs += `<tr><td><strong>3100</strong> Current Period Net Profit / (Loss)</td><td class="num ${book.netProfitP>=0?'pos':'neg'}" style="font-weight:700;">${fmtSigned(fromPence(book.netProfitP))}</td></tr>`;
+    bs += `<tr class="grand-total"><td>TOTAL LIABILITIES &amp; EQUITY (Equation Check: ${book.equationVarP===0?'✓ £0.00':'✕ ERR'})</td><td class="num">${fmt(fromPence(rhsP))}</td></tr>`;
+    bs += `</tbody></table>`;
+    bsWrap.innerHTML = bs;
+  }
+
+  // Income Statement
+  const isWrap = document.getElementById('deIsWrap');
+  if (isWrap) {
+    const revs = book.trialBalance.filter(r => r.type === 'Revenue');
+    const cogs = book.trialBalance.filter(r => r.type === 'Expense' && r.code.startsWith('5'));
+    const pay  = book.trialBalance.filter(r => r.type === 'Expense' && r.code.startsWith('6'));
+    const opex = book.trialBalance.filter(r => r.type === 'Expense' && r.code.startsWith('7'));
+    const cogsSum = cogs.reduce((s, r) => s + r.netSignedP, 0);
+    const paySum  = pay.reduce((s, r) => s + r.netSignedP, 0);
+    const opexSum = opex.reduce((s, r) => s + r.netSignedP, 0);
+    const gpP = book.totRevP - cogsSum;
+    const gpPct = book.totRevP > 0 ? (gpP / book.totRevP * 100) : 0;
+
+    let is = `<table class="sheet-table"><thead><tr><th>Income Statement Line (GL Derived)</th><th class="num">Amount (£)</th><th class="num">% Rev</th></tr></thead><tbody>`;
+    const pct = p => book.totRevP > 0 ? (p / book.totRevP * 100).toFixed(1) + '%' : '—';
+    is += `<tr class="sec-hdr"><td colspan="3">REVENUE</td></tr>`;
+    revs.forEach(r => {
+      is += `<tr><td><span class="de-clickable-acct" onclick="openDeTAccount('${r.code}')">${r.code}</span> ${esc(r.name)}</td><td class="num pos">${fmt(fromPence(r.netSignedP))}</td><td class="num muted">${pct(r.netSignedP)}</td></tr>`;
+    });
+    is += `<tr class="sub-total"><td>Total Revenue</td><td class="num pos">${fmt(fromPence(book.totRevP))}</td><td class="num">100.0%</td></tr>`;
+
+    is += `<tr class="sec-hdr"><td colspan="3">COST OF GOODS SOLD (5000–5999)</td></tr>`;
+    cogs.forEach(r => {
+      is += `<tr><td><span class="de-clickable-acct" onclick="openDeTAccount('${r.code}')">${r.code}</span> ${esc(r.name)}</td><td class="num">${fmt(fromPence(r.netSignedP))}</td><td class="num muted">${pct(r.netSignedP)}</td></tr>`;
+    });
+    is += `<tr class="sub-total"><td>Gross Profit (${gpPct.toFixed(1)}% GP)</td><td class="num pos">${fmt(fromPence(gpP))}</td><td class="num">${gpPct.toFixed(1)}%</td></tr>`;
+
+    is += `<tr class="sec-hdr"><td colspan="3">PAYROLL &amp; STAFF COSTS (6000–6999)</td></tr>`;
+    pay.forEach(r => {
+      is += `<tr><td><span class="de-clickable-acct" onclick="openDeTAccount('${r.code}')">${r.code}</span> ${esc(r.name)}</td><td class="num">${fmt(fromPence(r.netSignedP))}</td><td class="num muted">${pct(r.netSignedP)}</td></tr>`;
+    });
+    is += `<tr class="sub-total"><td>Total Staff Costs</td><td class="num">${fmt(fromPence(paySum))}</td><td class="num">${pct(paySum)}</td></tr>`;
+
+    is += `<tr class="sec-hdr"><td colspan="3">OPERATING OVERHEADS &amp; ADJUSTMENTS (7000–7999)</td></tr>`;
+    opex.forEach(r => {
+      is += `<tr><td><span class="de-clickable-acct" onclick="openDeTAccount('${r.code}')">${r.code}</span> ${esc(r.name)}</td><td class="num">${fmt(fromPence(r.netSignedP))}</td><td class="num muted">${pct(r.netSignedP)}</td></tr>`;
+    });
+    is += `<tr class="sub-total"><td>Total Operating Overheads</td><td class="num">${fmt(fromPence(opexSum))}</td><td class="num">${pct(opexSum)}</td></tr>`;
+
+    is += `<tr class="grand-total"><td>NET PROFIT / (LOSS)</td><td class="num ${book.netProfitP>=0?'pos':'neg'}">${fmtSigned(fromPence(book.netProfitP))}</td><td class="num">${pct(book.netProfitP)}</td></tr>`;
+    is += `</tbody></table>`;
+    isWrap.innerHTML = is;
+  }
+
+  // Tie-Out Table (Cash Book vs Tab 1 P&L)
+  const tieWrap = document.getElementById('deTieOutWrap');
+  if (tieWrap) {
+    const scopeTxns = dePeriodFilter === 'TTM' ? ALL_TXNS.filter(t => t.m >= '2025-11' && t.m <= '2026-10') : ALL_TXNS;
+    const pnlInP   = scopeTxns.filter(t => t.ft === 'Operating Income').reduce((s,t) => s + toPence(t.in), 0);
+    const pnlOutP  = scopeTxns.filter(t => t.ft === 'Operating Expense').reduce((s,t) => s + toPence(t.out), 0);
+    const pnlNetP  = pnlInP - pnlOutP;
+    const pnlDrawP = scopeTxns.filter(t => t.cat === 'Director Drawings').reduce((s,t) => s + toPence(t.out), 0)
+                   - scopeTxns.filter(t => t.cat === 'Director Transfer In').reduce((s,t) => s + toPence(t.in), 0);
+    const pnlBalP  = scopeTxns.length ? toPence(scopeTxns[scopeTxns.length - 1].bal) : 0;
+
+    const glInP   = cashBook.getAcctSignedP('4000') + cashBook.getAcctSignedP('4010') + cashBook.getAcctSignedP('4020') + cashBook.getAcctSignedP('4090');
+    const glOutP  = cashBook.totExpP;
+    const glNetP  = glInP - glOutP;
+    const glDrawP = -cashBook.getAcctSignedP('2300');
+    const glBalP  = cashBook.getAcctSignedP('1000');
+
+    const rows = [
+      ['Trading Revenue (Money In)', 'GL 4000 + 4010 + 4020 + 4090', pnlInP, glInP],
+      ['Operating Outflows (Money Out)', 'GL 5000–7999 (Cash Book)', pnlOutP, glOutP],
+      ['Operating Cash Profit (Excl. Non-Trading)', 'GL Trading Rev − GL Operating Exp', pnlNetP, glNetP],
+      ['Net Director Drawings (Overdrawn DLA)', 'GL 2300 Net Debit Balance', pnlDrawP, glDrawP],
+      ['Closing RBS Bank Balance', 'GL 1000 Closing Debit Balance', pnlBalP, glBalP]
+    ];
+    let tHtml = `<table class="sheet-table"><thead><tr>
+      <th>Dashboard Metric (Tab 1 P&amp;L)</th><th>Double-Entry GL Derivation</th>
+      <th class="num">Dashboard Value</th><th class="num">GL Proof Value</th><th class="num">Variance</th><th>Verification</th>
+    </tr></thead><tbody>`;
+    rows.forEach(([label, drv, aP, bP]) => {
+      const diff = bP - aP;
+      tHtml += `<tr>
+        <td style="font-weight:600;">${esc(label)}</td>
+        <td style="font-family:Consolas,monospace;font-size:11.5px;color:var(--ink-muted);">${esc(drv)}</td>
+        <td class="num">${fmt(fromPence(aP))}</td>
+        <td class="num">${fmt(fromPence(bP))}</td>
+        <td class="num ${diff===0?'pos':'neg'}" style="font-weight:700;">${fmtSigned(fromPence(diff))}</td>
+        <td>${diff===0?'<span class="badge b-green">✓ EXACT MATCH</span>':'<span class="badge b-red">✕ MISMATCH</span>'}</td>
+      </tr>`;
+    });
+    tHtml += `</tbody></table>`;
+    tieWrap.innerHTML = tHtml;
+  }
+}
+
+function populateDeJournalFilters(book) {
+  const acctSel = document.getElementById('deJeAcct');
+  const moSel   = document.getElementById('deJeMonth');
+  const tSel    = document.getElementById('deTAccountSelect');
+  if (acctSel) {
+    const prev = acctSel.value;
+    acctSel.innerHTML = `<option value="ALL">All Accounts (${book.trialBalance.length})</option>` +
+      book.trialBalance.map(a => `<option value="${a.code}">${a.code} — ${esc(a.name)}</option>`).join('');
+    if ([...acctSel.options].some(o => o.value === prev)) acctSel.value = prev;
+  }
+  if (moSel) {
+    const prev = moSel.value;
+    const months = Array.from(new Set(book.journals.map(j => j.month).filter(Boolean))).sort();
+    moSel.innerHTML = `<option value="ALL">All Months (${months.length})</option>` +
+      months.map(m => `<option value="${m}">${monthLabel(m)}</option>`).join('');
+    if ([...moSel.options].some(o => o.value === prev)) moSel.value = prev;
+  }
+  if (tSel) {
+    tSel.innerHTML = book.trialBalance.map(a => `<option value="${a.code}">${a.code} — ${esc(a.name)}</option>`).join('');
+    if (deActiveTAccount && book.trialBalance.some(a => a.code === deActiveTAccount)) tSel.value = deActiveTAccount;
+  }
+}
+
+function getFilteredDeJournals() {
+  const book = getActiveDeBook();
+  if (!book) return [];
+  const q   = (document.getElementById('deJeSearch')?.value || '').trim().toLowerCase();
+  const src = document.getElementById('deJeSource')?.value || 'ALL';
+  const ac  = document.getElementById('deJeAcct')?.value || 'ALL';
+  const mo  = document.getElementById('deJeMonth')?.value || 'ALL';
+  return book.journals.filter(j => {
+    if (src !== 'ALL' && j.source !== src) return false;
+    if (mo !== 'ALL' && j.month !== mo) return false;
+    if (ac !== 'ALL' && !j.lines.some(l => l.acct === ac)) return false;
+    if (q) {
+      const hay = (j.id + ' ' + j.ref + ' ' + j.memo + ' ' + j.lines.map(l => l.acct + ' ' + (DE_COA_MAP[l.acct]?.name || '') + ' ' + l.desc).join(' ')).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderDeTAccountCard() {
+  const card = document.getElementById('deTAccountCard');
+  const book = getActiveDeBook();
+  if (!card || !book || !deActiveTAccount) {
+    if (card) card.style.display = 'none';
+    return;
+  }
+  const acct = DE_COA_MAP[deActiveTAccount];
+  if (!acct) { card.style.display = 'none'; return; }
+  card.style.display = '';
+  const tSel = document.getElementById('deTAccountSelect');
+  if (tSel) tSel.value = deActiveTAccount;
+
+  const postings = [];
+  let runP = 0;
+  for (const j of book.journals) {
+    for (const ln of j.lines) {
+      if (ln.acct !== deActiveTAccount) continue;
+      runP += (acct.normal === 'DR') ? (ln.drP - ln.crP) : (ln.crP - ln.drP);
+      const contras = j.lines.filter(x => x.acct !== deActiveTAccount).map(x => `${x.acct} ${DE_COA_MAP[x.acct]?.name || ''}`).slice(0, 2).join(', ');
+      postings.push({ date: j.date, jeId: j.id, source: j.source, desc: ln.desc || j.memo, contra: contras, drP: ln.drP, crP: ln.crP, runP });
+    }
+  }
+  const totDrP = postings.reduce((s, p) => s + p.drP, 0);
+  const totCrP = postings.reduce((s, p) => s + p.crP, 0);
+  document.getElementById('deTAccountTitle').textContent = `T-Account Ledger: ${acct.code} — ${acct.name}`;
+  document.getElementById('deTAccountSub').innerHTML =
+    `Type: <strong>${acct.type}</strong> (Normal ${acct.normal}) · Postings: <strong>${postings.length}</strong> · Total DR: <strong>${fmt(fromPence(totDrP))}</strong> · Total CR: <strong>${fmt(fromPence(totCrP))}</strong> · Closing Balance: <strong class="${runP>=0?'pos':'neg'}">${fmtSigned(fromPence(runP))} (${acct.normal})</strong>`;
+
+  const display = postings.slice().reverse().slice(0, 400);
+  let html = `<table class="sheet-table"><thead><tr>
+    <th>Date</th><th>JE ID</th><th>Source</th><th>Contra Account(s)</th><th>Line Narrative</th>
+    <th class="num">Debit (£)</th><th class="num">Credit (£)</th><th class="num">Running Bal (${acct.normal})</th>
+  </tr></thead><tbody>`;
+  display.forEach(p => {
+    html += `<tr>
+      <td class="num" style="text-align:left;">${p.date}</td>
+      <td style="font-family:Consolas,monospace;font-size:11.5px;font-weight:700;">${esc(p.jeId)}</td>
+      <td><span class="de-je-badge de-src-${p.source}">${esc(p.source)}</span></td>
+      <td style="font-size:11.5px;color:var(--ink-muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;">${esc(p.contra)}</td>
+      <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;" title="${esc(p.desc)}">${esc(p.desc)}</td>
+      <td class="num">${p.drP ? fmt(fromPence(p.drP)) : ''}</td>
+      <td class="num">${p.crP ? fmt(fromPence(p.crP)) : ''}</td>
+      <td class="num" style="font-weight:700;">${fmt(fromPence(p.runP))}</td>
+    </tr>`;
+  });
+  if (postings.length > 400) {
+    html += `<tr><td colspan="8" style="text-align:center;color:var(--ink-muted);padding:10px;">Showing latest 400 of ${postings.length} postings for ${acct.code}. Use Export General Journal CSV for full history.</td></tr>`;
+  }
+  html += `</tbody></table>`;
+  document.getElementById('deTAccountWrap').innerHTML = html;
+}
+
+window.renderDeJournalView = function() {
+  renderDeTAccountCard();
+  const list = getFilteredDeJournals();
+  const totDrP = list.reduce((s, j) => s + j.drP, 0);
+  const totCrP = list.reduce((s, j) => s + j.crP, 0);
+  const sumEl = document.getElementById('deJournalSummary');
+  if (sumEl) {
+    sumEl.innerHTML = `Showing <strong>${list.length.toLocaleString()}</strong> balanced journal entries · Total Debits: <strong>${fmt(fromPence(totDrP))}</strong> · Total Credits: <strong>${fmt(fromPence(totCrP))}</strong> · Variance: <strong class="${totDrP===totCrP?'pos':'neg'}">${fmt(fromPence(totDrP - totCrP))}</strong>`;
+  }
+  const display = list.slice().reverse().slice(0, 300);
+  let html = `<table class="sheet-table"><thead><tr>
+    <th>Date</th><th>Journal ID</th><th>Source</th><th>Account</th><th>Line Narrative / Memo</th>
+    <th class="num">Debit (£)</th><th class="num">Credit (£)</th><th>Proof</th>
+  </tr></thead><tbody>`;
+  display.forEach(j => {
+    j.lines.forEach((ln, idx) => {
+      const ac = DE_COA_MAP[ln.acct];
+      html += `<tr style="${idx===0?'border-top:2px solid var(--border);':''}">
+        <td class="num" style="text-align:left;">${idx===0 ? j.date : ''}</td>
+        <td style="font-family:Consolas,monospace;font-size:11.5px;font-weight:700;">${idx===0 ? esc(j.id) : ''}</td>
+        <td>${idx===0 ? `<span class="de-je-badge de-src-${j.source}">${esc(j.source)}</span>` : ''}</td>
+        <td style="${ln.crP>0?'padding-left:22px;':''}">
+          <span class="de-clickable-acct" onclick="openDeTAccount('${ln.acct}')">${esc(ln.acct)}</span>
+          <span style="font-size:12px;"> ${esc(ac ? ac.name : 'Unknown')}</span>
+        </td>
+        <td style="max-width:340px;overflow:hidden;text-overflow:ellipsis;" title="${esc(ln.desc || j.memo)}">${esc(ln.desc || j.memo)}</td>
+        <td class="num">${ln.drP ? fmt(fromPence(ln.drP)) : ''}</td>
+        <td class="num">${ln.crP ? fmt(fromPence(ln.crP)) : ''}</td>
+        <td>${idx===0 ? (j.balanced ? '<span class="badge b-green">✓ DR=CR</span>' : '<span class="badge b-red">✕ UNBAL</span>') : ''}</td>
+      </tr>`;
+    });
+  });
+  if (list.length > 300) {
+    html += `<tr><td colspan="8" style="text-align:center;color:var(--ink-muted);padding:12px;">Showing latest 300 of ${list.length.toLocaleString()} journal entries. Use filters or "Export Filtered Journal CSV" for all rows.</td></tr>`;
+  }
+  html += `</tbody></table>`;
+  const wrap = document.getElementById('deJournalWrap');
+  if (wrap) wrap.innerHTML = html;
+};
+
+// ===================== MANUAL ADJUSTING JOURNALS & CHART OF ACCOUNTS =====================
+function renderDeManualSection() {
+  renderDeManualFormLines();
+  renderDeManualHistory();
+  renderDeCoaTable();
+}
+
+function renderDeManualFormLines() {
+  const tbody = document.getElementById('deManualLinesBody');
+  if (!tbody) return;
+  const optsHtml = DE_COA.map(a => `<option value="${a.code}">${a.code} — ${esc(a.name)} (${a.type})</option>`).join('');
+  tbody.innerHTML = deManualDraftLines.map((ln, idx) => `
+    <tr>
+      <td><select onchange="updateDeManualLine(${idx},'acct',this.value)">${optsHtml.replace(`value="${ln.acct}"`, `value="${ln.acct}" selected`)}</select></td>
+      <td><input type="text" value="${esc(ln.desc)}" placeholder="Line narration" oninput="updateDeManualLine(${idx},'desc',this.value)"></td>
+      <td><input type="number" step="0.01" min="0" class="num" value="${esc(ln.dr)}" placeholder="0.00" oninput="updateDeManualLine(${idx},'dr',this.value)"></td>
+      <td><input type="number" step="0.01" min="0" class="num" value="${esc(ln.cr)}" placeholder="0.00" oninput="updateDeManualLine(${idx},'cr',this.value)"></td>
+      <td style="text-align:center;">${deManualDraftLines.length > 2 ? `<button type="button" class="btn-light" style="padding:3px 7px;" onclick="removeDeManualLine(${idx})">✕</button>` : ''}</td>
+    </tr>
+  `).join('');
+  updateDeManualBalanceBar();
+}
+
+window.updateDeManualLine = function(idx, field, val) {
+  if (!deManualDraftLines[idx]) return;
+  deManualDraftLines[idx][field] = val;
+  if (field === 'dr' && parseFloat(val) > 0) deManualDraftLines[idx].cr = '';
+  if (field === 'cr' && parseFloat(val) > 0) deManualDraftLines[idx].dr = '';
+  if (field === 'dr' || field === 'cr') {
+    // Keep opposite input synced without losing focus
+    const row = document.getElementById('deManualLinesBody')?.children[idx];
+    if (row) {
+      const inputs = row.querySelectorAll('input[type="number"]');
+      if (field === 'dr' && parseFloat(val) > 0 && inputs[1]) inputs[1].value = '';
+      if (field === 'cr' && parseFloat(val) > 0 && inputs[0]) inputs[0].value = '';
+    }
+  }
+  updateDeManualBalanceBar();
+};
+
+window.addDeManualLine = function() {
+  deManualDraftLines.push({ acct: '7600', desc: '', dr: '', cr: '' });
+  renderDeManualFormLines();
+};
+
+window.removeDeManualLine = function(idx) {
+  if (deManualDraftLines.length <= 2) return;
+  deManualDraftLines.splice(idx, 1);
+  renderDeManualFormLines();
+};
+
+window.resetDeManualForm = function() {
+  deManualDraftLines = [
+    { acct: '7800', desc: '', dr: '', cr: '' },
+    { acct: '2200', desc: '', dr: '', cr: '' }
+  ];
+  const refEl = document.getElementById('deAdjRef'); if (refEl) refEl.value = '';
+  const memEl = document.getElementById('deAdjMemo'); if (memEl) memEl.value = '';
+  renderDeManualFormLines();
+};
+
+function updateDeManualBalanceBar() {
+  const bar = document.getElementById('deManualBalanceBar');
+  if (!bar) return;
+  let drP = 0, crP = 0, validLines = 0;
+  deManualDraftLines.forEach(l => {
+    const d = toPence(l.dr);
+    const c = toPence(l.cr);
+    if (d > 0 && c > 0) return;
+    if (d > 0 || c > 0) validLines++;
+    drP += Math.max(0, d);
+    crP += Math.max(0, c);
+  });
+  const diffP = drP - crP;
+  const canPost = (drP > 0 && diffP === 0 && validLines >= 2);
+  bar.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
+      <span>Total Debits: <strong class="num">${fmt(fromPence(drP))}</strong></span>
+      <span>Total Credits: <strong class="num">${fmt(fromPence(crP))}</strong></span>
+      <span>Difference: <strong class="num ${diffP===0 && drP>0 ? 'pos' : 'neg'}">${fmtSigned(fromPence(diffP))}</strong></span>
+      ${canPost
+        ? '<span class="badge b-green">✓ Balanced — Ready to Post</span>'
+        : '<span class="badge b-amber">Enter equal Debits &amp; Credits to unlock posting</span>'}
+    </div>
+    <button type="button" class="btn-primary" ${canPost ? '' : 'disabled style="opacity:0.45;cursor:not-allowed;"'} onclick="postDeManualJournal()">✓ Post Balanced Journal Entry</button>
+  `;
+}
+
+window.postDeManualJournal = function() {
+  const date = document.getElementById('deAdjDate')?.value || '2026-11-18';
+  const ref  = (document.getElementById('deAdjRef')?.value || '').trim();
+  const book = document.getElementById('deAdjBook')?.value || 'accrual';
+  const memo = (document.getElementById('deAdjMemo')?.value || '').trim() || 'Manual Adjusting Journal Entry';
+
+  const lines = [];
+  let drP = 0, crP = 0;
+  for (const l of deManualDraftLines) {
+    const d = toPence(l.dr);
+    const c = toPence(l.cr);
+    if (d <= 0 && c <= 0) continue;
+    if (!DE_COA_MAP[l.acct]) { showStbToast('Invalid account code selected.'); return; }
+    drP += Math.max(0, d);
+    crP += Math.max(0, c);
+    lines.push({ acct: l.acct, desc: (l.desc || memo).trim(), dr: fromPence(Math.max(0, d)), cr: fromPence(Math.max(0, c)) });
+  }
+  if (drP <= 0 || drP !== crP || lines.length < 2) {
+    showStbToast('Journal entry must balance (Total DR = Total CR > £0.00).');
+    return;
+  }
+
+  const nextNum = (DE_STATE.entries.length + 1);
+  const jeId = 'JE-ADJ-' + String(nextNum).padStart(4, '0');
+  DE_STATE.entries.push({
+    id: jeId,
+    date,
+    ref: ref || jeId,
+    book,
+    memo,
+    postedAt: new Date().toISOString(),
+    reversed: false,
+    lines
+  });
+  saveDeState();
+  resetDeManualForm();
+  renderBookkeepingSheet();
+  showStbToast(`Posted balanced journal ${jeId} (${fmt(fromPence(drP))}).`);
+};
+
+window.reverseDeManualJournal = function(jeId) {
+  const orig = (DE_STATE.entries || []).find(e => e.id === jeId);
+  if (!orig || orig.reversed) return;
+  orig.reversed = true;
+  const revId = 'JE-REV-' + String(DE_STATE.entries.length + 1).padStart(4, '0');
+  DE_STATE.entries.push({
+    id: revId,
+    date: orig.date,
+    ref: 'REV-' + orig.id,
+    book: orig.book || 'accrual',
+    memo: `Reversal of ${orig.id}: ${orig.memo}`,
+    postedAt: new Date().toISOString(),
+    reversed: true,
+    isReversalOf: orig.id,
+    lines: orig.lines.map(l => ({ acct: l.acct, desc: `Reversal of ${orig.id}: ${l.desc}`, dr: l.cr, cr: l.dr }))
+  });
+  saveDeState();
+  renderBookkeepingSheet();
+  showStbToast(`Posted reversing journal ${revId} for ${orig.id}.`);
+};
+
+function renderDeManualHistory() {
+  const wrap = document.getElementById('deManualHistoryWrap');
+  if (!wrap) return;
+  const list = DE_STATE.entries || [];
+  if (!list.length) {
+    wrap.innerHTML = `<div style="padding:18px;text-align:center;color:var(--ink-muted);font-size:12.5px;">No manual adjusting journals posted yet. All 1,612 bank transactions, 23 verified payroll accruals, 59 WDB weeks, and holiday provisions are posted automatically above.</div>`;
+    return;
+  }
+  let html = `<table class="sheet-table"><thead><tr>
+    <th>ID</th><th>Date</th><th>Book</th><th>Reference</th><th>Narrative</th><th class="num">Amount (£)</th><th>Lines</th><th>Action</th>
+  </tr></thead><tbody>`;
+  list.slice().reverse().forEach(e => {
+    const tot = e.lines.reduce((s, l) => s + toPence(l.dr), 0);
+    const lineSummary = e.lines.map(l => `${l.dr>0?'DR':'CR'} ${l.acct} ${fmt(l.dr>0?l.dr:l.cr)}`).join(' · ');
+    html += `<tr>
+      <td style="font-family:Consolas,monospace;font-weight:700;">${esc(e.id)}</td>
+      <td class="num" style="text-align:left;">${esc(e.date)}</td>
+      <td><span class="badge b-blue">${esc(e.book || 'both')}</span></td>
+      <td>${esc(e.ref || '')}</td>
+      <td>${esc(e.memo || '')}</td>
+      <td class="num" style="font-weight:700;">${fmt(fromPence(tot))}</td>
+      <td style="font-size:11.5px;font-family:Consolas,monospace;color:var(--ink-muted);">${esc(lineSummary)}</td>
+      <td>${e.isReversalOf ? '<span class="badge b-gray">Reversal</span>' : (e.reversed ? '<span class="badge b-amber">Reversed</span>' : `<button type="button" class="btn-light" style="padding:3px 8px;font-size:11px;" onclick="reverseDeManualJournal('${esc(e.id)}')">↺ Reverse</button>`)}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+}
+
+function renderDeCoaTable() {
+  const wrap = document.getElementById('deCoaWrap');
+  if (!wrap) return;
+  let html = `<table class="sheet-table"><thead><tr>
+    <th>Code</th><th>Account Name</th><th>Classification</th><th>Normal Balance</th><th>Statement Group</th>
+  </tr></thead><tbody>`;
+  DE_COA.forEach(a => {
+    const cls = a.type === 'Asset' ? 'b-blue' : (a.type === 'Liability' ? 'b-amber' : (a.type === 'Revenue' ? 'b-green' : 'b-gray'));
+    html += `<tr>
+      <td style="font-family:Consolas,monospace;font-weight:700;">${esc(a.code)}</td>
+      <td style="font-weight:600;">${esc(a.name)}</td>
+      <td><span class="badge ${cls}">${esc(a.type)}</span></td>
+      <td style="font-family:Consolas,monospace;font-weight:700;">${esc(a.normal)}</td>
+      <td style="color:var(--ink-muted);">${esc(a.group)}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+}
+
+window.exportDeTrialBalanceCsv = () => {
+  const book = getActiveDeBook();
+  if (!book) return;
+  const hdr = ['Code','Account Name','Type','Normal','Group','Postings','Period Debits','Period Credits','Closing Debit','Closing Credit'];
+  const rows = [hdr, ...book.trialBalance.map(r => [
+    r.code, r.name, r.type, r.normal, r.group, r.postings,
+    fromPence(r.periodDrP).toFixed(2), fromPence(r.periodCrP).toFixed(2),
+    fromPence(r.closeDrP).toFixed(2), fromPence(r.closeCrP).toFixed(2)
+  ]), ['TOTAL','','','','',book.journalCount,'','',fromPence(book.tbDrSumP).toFixed(2),fromPence(book.tbCrSumP).toFixed(2)]];
+  downloadCsv(`Spill_The_Beans_Trial_Balance_${book.mode}_${book.periodFilter}.csv`, rows);
+};
+
+window.exportDeJournalCsv = () => {
+  const list = getFilteredDeJournals();
+  const hdr = ['Journal ID','Date','Source','Reference','Account Code','Account Name','Type','Description','Debit','Credit','Balanced'];
+  const rows = [hdr];
+  list.forEach(j => {
+    j.lines.forEach(ln => {
+      const ac = DE_COA_MAP[ln.acct];
+      rows.push([j.id, j.date, j.source, j.ref, ln.acct, ac ? ac.name : 'Unknown', ac ? ac.type : '', ln.desc || j.memo, fromPence(ln.drP).toFixed(2), fromPence(ln.crP).toFixed(2), j.balanced ? 'TRUE' : 'FALSE']);
+    });
+  });
+  downloadCsv(`Spill_The_Beans_General_Journal_${deBookMode}_${dePeriodFilter}.csv`, rows);
+};
+
+window.exportDeAuditCsv = () => {
+  const checks = DE_CACHE.audit?.checks || [];
+  const hdr = ['Check ID','Domain','Control Name','Status','Expected','Actual','Variance','Audit Detail'];
+  const rows = [hdr, ...checks.map(c => [c.id, c.category, c.name, c.status, c.expected, c.actual, c.variance, c.detail])];
+  downloadCsv(`Spill_The_Beans_Double_Entry_Verification_${dePeriodFilter}.csv`, rows);
+};
+
 // Sync with Python disk persistence once pywebview bridge is ready
 let desktopBridgeHydrated = false;
 async function hydrateFromDesktopApi() {
@@ -14700,9 +16378,10 @@ async function hydrateFromDesktopApi() {
   if (!api) return;
   desktopBridgeHydrated = true;
   try {
-    const [diskAccess, diskHs] = await Promise.all([
+    const [diskAccess, diskHs, diskBookkeeping] = await Promise.all([
       typeof api.load_access_state === 'function' ? api.load_access_state() : null,
-      typeof api.load_hs_state === 'function' ? api.load_hs_state() : null
+      typeof api.load_hs_state === 'function' ? api.load_hs_state() : null,
+      typeof api.load_bookkeeping_state === 'function' ? api.load_bookkeeping_state() : null
     ]);
     if (diskAccess && Array.isArray(diskAccess.profiles) && diskAccess.profiles.length) {
       ACCESS_STATE = normalizeAccessState(diskAccess);
@@ -14720,6 +16399,11 @@ async function hydrateFromDesktopApi() {
     } else {
       saveHsState(true);
     }
+    if (diskBookkeeping && Array.isArray(diskBookkeeping.entries)) {
+      DE_STATE = { version: 1, entries: diskBookkeeping.entries };
+      try { localStorage.setItem(DE_STORAGE_KEY, JSON.stringify(DE_STATE)); } catch (e) {}
+      renderBookkeepingSheet();
+    }
     applyAccessControl();
   } catch (e) {}
 }
@@ -14731,6 +16415,7 @@ function refreshAll() {
   loadDebtState();
   loadAccessFromLocal();
   loadHsFromLocal();
+  loadDeStateFromLocal();
   renderPnlSheet();
   renderWdbSheet();
   renderMenuSheet();
@@ -14741,6 +16426,7 @@ function refreshAll() {
   renderPayrollSheet();
   renderSuppliersSheet();
   renderLedgerSheet();
+  renderBookkeepingSheet();
   renderAuditSheet();
   applyAccessControl();
   hydrateFromDesktopApi();

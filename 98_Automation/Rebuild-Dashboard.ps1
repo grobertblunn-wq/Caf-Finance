@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Recursively parses all archived RBS Business Current Account (19241641) PDF statements in
     01_Bank_Statements\Business_19241641, reconciles every transaction to the penny, exports clean
@@ -2275,6 +2275,22 @@ if (Test-Path $debtCsvPath) {
     }
 }
 
+# ===================== DOUBLE-ENTRY BOOKKEEPING ENGINE =====================
+$doubleEntryEnginePath = Join-Path $autoDir "DoubleEntryEngine.ps1"
+$bookkeepingSnapshot = $null
+if (Test-Path $doubleEntryEnginePath) {
+    . $doubleEntryEnginePath
+    $adjJsonPath = Join-Path $exportDir "double_entry_adjustments.json"
+    $bookkeepingSnapshot = Invoke-DoubleEntryBookkeeping `
+        -Statements $stmtSummaryObjs `
+        -Transactions $classified `
+        -PayrollRuns $compactPayrollRuns `
+        -HolidayBalances @($holidayBalances) `
+        -WdbWeeks $compactWdbWeeks `
+        -AdjustmentsPath $adjJsonPath `
+        -ExportDir $exportDir
+}
+
 $payload = [PSCustomObject]@{
     account = [PSCustomObject]@{
         name = "SPILL THE BEANS BATTLEFIELD LTD"
@@ -2320,6 +2336,7 @@ $payload = [PSCustomObject]@{
         itemsCount = $debtItems.Count
         items = @($debtItems)
     }
+    bookkeeping = $bookkeepingSnapshot
 }
 
 $jsonData = $payload | ConvertTo-Json -Depth 10 -Compress
@@ -2332,5 +2349,35 @@ $tmpHtml = "$htmlOutPath.tmp"
 [System.IO.File]::WriteAllText($tmpHtml, $finalHtml, [System.Text.Encoding]::UTF8)
 Move-Item -LiteralPath $tmpHtml -Destination $htmlOutPath -Force
 
+# Also keep web-app/public/business-dashboard.html synced (with PWA embed bridge) if web-app exists
+$webAppPublicHtml = Join-Path $RootDir "web-app\public\business-dashboard.html"
+$webAppSyncPy     = Join-Path $RootDir "web-app\scripts\sync_workspace_data.py"
+if (Test-Path (Split-Path $webAppPublicHtml -Parent)) {
+    try {
+        $pwaHtml = $finalHtml
+        if (Test-Path $webAppSyncPy) {
+            $syncSrc = [System.IO.File]::ReadAllText($webAppSyncPy, [System.Text.Encoding]::UTF8)
+            $mBridge = [regex]::Match($syncSrc, 'EMBED_BRIDGE_SNIPPET\s*=\s*"""(.*?)"""', [System.Text.RegularExpressions.RegexOptions]::Singleline)
+            if ($mBridge.Success -and $pwaHtml.IndexOf("<!-- STB Unified PWA Embed Bridge -->") -lt 0) {
+                $bridgeCode = $mBridge.Groups[1].Value
+                $bodyIdx = $pwaHtml.LastIndexOf("</body>", [System.StringComparison]::OrdinalIgnoreCase)
+                if ($bodyIdx -ge 0) {
+                    $pwaHtml = $pwaHtml.Substring(0, $bodyIdx) + $bridgeCode + "`n" + $pwaHtml.Substring($bodyIdx)
+                } else {
+                    $pwaHtml = $pwaHtml + $bridgeCode
+                }
+            }
+        }
+        $tmpPwa = "$webAppPublicHtml.tmp"
+        [System.IO.File]::WriteAllText($tmpPwa, $pwaHtml, [System.Text.Encoding]::UTF8)
+        Move-Item -LiteralPath $tmpPwa -Destination $webAppPublicHtml -Force
+    } catch {
+        Write-BuildLog ("Warning: Could not sync web-app/public/business-dashboard.html: " + $_.Exception.Message)
+    }
+}
+
 $kb = [Math]::Round((Get-Item $htmlOutPath).Length / 1024, 1)
-Write-BuildLog ("Rebuilt Spill_The_Beans_Finance_Management.html ({0} KB) & CSV exports | Statements={1} | Txns={2} | PayrollFiles={3} (Unique={4}) | WDBWeeks={5} | MenuItems={6} | ReconciliationErrors={7}" -f $kb, $statements.Count, $classified.Count, $compactPayrollRuns.Count, $uniqueRunsCount, $compactWdbWeeks.Count, $menuItems.Count, $totalErrors)
+$bkLog = if ($bookkeepingSnapshot) {
+    " | DoubleEntry=$($bookkeepingSnapshot.summary.checksPass)/$($bookkeepingSnapshot.summary.checksTotal) Pass (Fail=$($bookkeepingSnapshot.summary.checksFail), TBVar=£$($bookkeepingSnapshot.cashSnapshot.tbVariance))"
+} else { "" }
+Write-BuildLog ("Rebuilt Spill_The_Beans_Finance_Management.html ({0} KB) & CSV exports | Statements={1} | Txns={2} | PayrollFiles={3} (Unique={4}) | WDBWeeks={5} | MenuItems={6} | ReconciliationErrors={7}{8}" -f $kb, $statements.Count, $classified.Count, $compactPayrollRuns.Count, $uniqueRunsCount, $compactWdbWeeks.Count, $menuItems.Count, $totalErrors, $bkLog)

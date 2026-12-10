@@ -1,7 +1,18 @@
 {
-  "files": [],
-  "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
-  ]
+	"extends": "$app/tsconfig",
+	"compilerOptions": {
+		"strict": true,
+		"types": ["$app/types", "node"]
+	},
+	"include": [
+		"src",
+		"tests",
+		"scripts",
+		"vite.config.ts",
+		"vitest.config.ts",
+		"playwright.config.ts",
+		"drizzle.config.ts",
+		"prettier.config.js",
+		"eslint.config.js"
+	]
 }

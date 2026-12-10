@@ -1,0 +1,256 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+	--radius: 0.625rem;
+
+	/* Spill The Beans — Deep Espresso-Pine & Botanical Sage (shadcn-svelte tokens) */
+	--background: #f2f6f4;
+	--foreground: #17221d;
+	--card: #ffffff;
+	--card-foreground: #17221d;
+	--popover: #ffffff;
+	--popover-foreground: #17221d;
+	--primary: #2e6f56;
+	--primary-foreground: #ffffff;
+	--secondary: #eaf2ee;
+	--secondary-foreground: #17231e;
+	--muted: #f4f8f6;
+	--muted-foreground: #4c6158;
+	--accent: #eaf2ee;
+	--accent-foreground: #17231e;
+	--destructive: #c0322b;
+	--destructive-foreground: #ffffff;
+	--border: #d5e2dc;
+	--input: #bacdc4;
+	--ring: #2e6f56;
+
+	/* Chart palette (zero brown/terracotta) */
+	--chart-1: #2e6f56;
+	--chart-2: #17231e;
+	--chart-3: #4a9477;
+	--chart-4: #225e8a;
+	--chart-5: #b86e08;
+
+	/* Deep Espresso-Pine Sidebar */
+	--sidebar: #17231e;
+	--sidebar-foreground: #f2f6f4;
+	--sidebar-primary: #4a9477;
+	--sidebar-primary-foreground: #ffffff;
+	--sidebar-accent: #23372f;
+	--sidebar-accent-foreground: #d7efe3;
+	--sidebar-border: #2e4a3e;
+	--sidebar-ring: #4a9477;
+}
+
+.dark {
+	--background: #17231e;
+	--foreground: #f2f6f4;
+	--card: #1c2b25;
+	--card-foreground: #f2f6f4;
+	--popover: #1c2b25;
+	--popover-foreground: #f2f6f4;
+	--primary: #4a9477;
+	--primary-foreground: #17231e;
+	--secondary: #23372f;
+	--secondary-foreground: #d7efe3;
+	--muted: #23372f;
+	--muted-foreground: #c9e0d3;
+	--accent: #2e4a3e;
+	--accent-foreground: #d7efe3;
+	--destructive: #e0524b;
+	--destructive-foreground: #ffffff;
+	--border: #2e4a3e;
+	--input: #2e4a3e;
+	--ring: #4a9477;
+
+	--chart-1: #4a9477;
+	--chart-2: #b4dec9;
+	--chart-3: #2e6f56;
+	--chart-4: #5ca4d6;
+	--chart-5: #e6a23c;
+
+	--sidebar: #111a16;
+	--sidebar-foreground: #f2f6f4;
+	--sidebar-primary: #4a9477;
+	--sidebar-primary-foreground: #17231e;
+	--sidebar-accent: #1c2b25;
+	--sidebar-accent-foreground: #d7efe3;
+	--sidebar-border: #23372f;
+	--sidebar-ring: #4a9477;
+}
+
+@theme inline {
+	/* Brand Palette — Deep Espresso-Pine & Botanical Sage */
+	--color-pine-dark: #17231e;
+	--color-pine-mid: #23372f;
+	--color-pine-light: #2e4a3e;
+	--color-table-head: #1c2b25;
+	--color-table-head-alt: #1d3028;
+
+	--color-sage-accent: #2e6f56;
+	--color-sage-hover: #235844;
+	--color-sage-bright: #4a9477;
+	--color-sage-muted: #3e6b58;
+
+	--color-mint-soft: #c9e0d3;
+	--color-mint-mid: #b4dec9;
+	--color-mint-light: #d7efe3;
+
+	--color-canvas: #f2f6f4;
+	--color-surface-subtle: #f4f8f6;
+	--color-surface-tint: #eaf2ee;
+	--color-surface-banner: #ddece4;
+
+	--color-border-sage: #d5e2dc;
+	--color-border-strong: #7bb59d;
+	--color-border-mid: #bacdc4;
+
+	--color-ink-primary: #17221d;
+	--color-ink-muted: #4c6158;
+	--color-ink-light: #748a80;
+
+	/* Semantic Status Colors */
+	--color-status-pass: #147852;
+	--color-status-pass-soft: #e6f5ee;
+	--color-status-danger: #c0322b;
+	--color-status-danger-soft: #fcebec;
+	--color-status-warn: #b86e08;
+	--color-status-warn-soft: #fef4e2;
+	--color-status-info: #225e8a;
+	--color-status-info-soft: #e8f2fa;
+	--color-cell-editable: #eef5ff;
+
+	/* shadcn-svelte Theme Mappings */
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+
+	--color-chart-1: var(--chart-1);
+	--color-chart-2: var(--chart-2);
+	--color-chart-3: var(--chart-3);
+	--color-chart-4: var(--chart-4);
+	--color-chart-5: var(--chart-5);
+
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-ring: var(--sidebar-ring);
+
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+
+	body {
+		@apply bg-background text-foreground antialiased;
+		font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+	}
+}
+
+/* Print utilities for A4 Landscape EHO sheets & A4 Portrait Handbooks */
+@page {
+	size: A4 landscape;
+	margin: 8mm;
+}
+
+@page portrait-page {
+	size: A4 portrait;
+	margin: 12mm;
+}
+
+@page landscape-page {
+	size: A4 landscape;
+	margin: 8mm;
+}
+
+.print-only {
+	display: none;
+}
+
+@media print {
+	* {
+		-webkit-print-color-adjust: exact !important;
+		print-color-adjust: exact !important;
+	}
+
+	html,
+	body {
+		background: #ffffff !important;
+		color: #17221d !important;
+		font-size: 10pt;
+	}
+
+	.no-print {
+		display: none !important;
+	}
+
+	.print-only {
+		display: block !important;
+	}
+
+	.print-portrait {
+		page: portrait-page;
+	}
+
+	.print-landscape {
+		page: landscape-page;
+	}
+
+	.print-avoid-break {
+		break-inside: avoid;
+		page-break-inside: avoid;
+	}
+
+	.print-page-break {
+		break-before: page;
+		page-break-before: always;
+	}
+
+	table.print-eho-table {
+		width: 100%;
+		border-collapse: collapse;
+	}
+
+	table.print-eho-table thead th {
+		background-color: #1c2b25 !important;
+		color: #ffffff !important;
+		border: 1px solid #17231e !important;
+		padding: 4px 6px;
+		font-size: 8.5pt;
+	}
+
+	table.print-eho-table tbody td {
+		border: 1px solid #bacdc4 !important;
+		padding: 3px 5px;
+		font-size: 8.5pt;
+	}
+}

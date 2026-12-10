@@ -1,0 +1,870 @@
+import {
+	boolean,
+	date,
+	index,
+	integer,
+	jsonb,
+	numeric,
+	pgEnum,
+	pgTable,
+	text,
+	timestamp,
+	unique,
+	uuid
+} from 'drizzle-orm/pg-core';
+import type {
+	DayNumberMap,
+	DayStringMap,
+	ForecastScenarioConfig,
+	ManualCallout,
+	ManualSpec,
+	QuizAnswerRecord,
+	WdbCategorySales,
+	WdbDailyFigures,
+	WdbHourlySales
+} from '../../domain/types';
+
+// ============================================================================
+// 1. PostgreSQL Enums
+// ============================================================================
+
+export const branchIdEnum = pgEnum('branch_id', ['battlefield', 'shawlands']);
+export const branchScopeEnum = pgEnum('branch_scope', ['all', 'battlefield', 'shawlands']);
+export const userRoleEnum = pgEnum('user_role', ['admin', 'manager', 'staff']);
+export const coldUnitTypeEnum = pgEnum('cold_unit_type', ['fridge', 'drinks', 'freezer']);
+export const shiftSlotEnum = pgEnum('shift_slot', ['AM', 'PM']);
+export const tempStatusEnum = pgEnum('temp_status', ['pass', 'caution', 'critical']);
+export const dayKeyEnum = pgEnum('day_key', ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+export const auditSeverityEnum = pgEnum('audit_severity', ['info', 'warning', 'security', 'admin']);
+export const supplierGroupEnum = pgEnum('supplier_group', ['food', 'nonfood']);
+export const accountTypeEnum = pgEnum('account_type', [
+	'Asset',
+	'Liability',
+	'Equity',
+	'Revenue',
+	'Expense'
+]);
+export const normalBalanceEnum = pgEnum('normal_balance', ['DR', 'CR']);
+
+// ============================================================================
+// 2. Better Auth Core Tables + Custom RBAC Fields
+// ============================================================================
+
+export const user = pgTable('user', {
+	id: text('id').primaryKey(),
+	name: text('name').notNull(),
+	displayName: text('display_name').notNull().default(''),
+	email: text('email').notNull().unique(),
+	emailVerified: boolean('email_verified').notNull().default(false),
+	image: text('image'),
+	role: userRoleEnum('role').notNull().default('staff'),
+	branchAccess: branchScopeEnum('branch_access').notNull().default('battlefield'),
+	jobTitle: text('job_title').notNull().default('Server / Barista'),
+	phone: text('phone').notNull().default(''),
+	active: boolean('active').notNull().default(true),
+	banned: boolean('banned').notNull().default(false),
+	banReason: text('ban_reason'),
+	banExpires: timestamp('ban_expires'),
+	customPermissions: jsonb('custom_permissions')
+		.$type<Record<string, boolean>>()
+		.notNull()
+		.default({}),
+	legacyProfileId: text('legacy_profile_id').unique(),
+	createdAt: timestamp('created_at').notNull().defaultNow(),
+	updatedAt: timestamp('updated_at').notNull().defaultNow()
+});
+
+export const session = pgTable(
+	'session',
+	{
+		id: text('id').primaryKey(),
+		expiresAt: timestamp('expires_at').notNull(),
+		token: text('token').notNull().unique(),
+		ipAddress: text('ip_address'),
+		userAgent: text('user_agent'),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		impersonatedBy: text('impersonated_by'),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [index('session_user_id_idx').on(table.userId)]
+);
+
+export const account = pgTable(
+	'account',
+	{
+		id: text('id').primaryKey(),
+		accountId: text('account_id').notNull(),
+		providerId: text('provider_id').notNull(),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		accessToken: text('access_token'),
+		refreshToken: text('refresh_token'),
+		idToken: text('id_token'),
+		accessTokenExpiresAt: timestamp('access_token_expires_at'),
+		refreshTokenExpiresAt: timestamp('refresh_token_expires_at'),
+		scope: text('scope'),
+		password: text('password'),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [
+		index('account_user_id_idx').on(table.userId),
+		unique('account_provider_account_uidx').on(table.providerId, table.accountId)
+	]
+);
+
+export const verification = pgTable(
+	'verification',
+	{
+		id: text('id').primaryKey(),
+		identifier: text('identifier').notNull(),
+		value: text('value').notNull(),
+		expiresAt: timestamp('expires_at').notNull(),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [index('verification_identifier_idx').on(table.identifier)]
+);
+
+// ============================================================================
+// 3. Core Workspace, Branch & Audit Tables
+// ============================================================================
+
+export const branches = pgTable('branches', {
+	id: branchIdEnum('id').primaryKey(),
+	name: text('name').notNull(),
+	companyName: text('company_name').notNull(),
+	location: text('location').notNull(),
+	premises: text('premises').notNull(),
+	firstAider: text('first_aider').notNull(),
+	fireAssembly: text('fire_assembly').notNull(),
+	shutoffs: text('shutoffs').notNull(),
+	localEho: text('local_eho').notNull(),
+	nearestAe: text('nearest_ae').notNull(),
+	gasEmergency: text('gas_emergency').notNull(),
+	updatedAt: timestamp('updated_at').notNull().defaultNow()
+});
+
+export const auditLogs = pgTable(
+	'audit_logs',
+	{
+		id: text('id').primaryKey(),
+		occurredAt: timestamp('occurred_at').notNull().defaultNow(),
+		eventType: text('event_type').notNull(),
+		severity: auditSeverityEnum('severity').notNull().default('info'),
+		actorUserId: text('actor_user_id').references(() => user.id, { onDelete: 'set null' }),
+		actorName: text('actor_name').notNull(),
+		actorRole: text('actor_role').notNull(),
+		branch: branchScopeEnum('branch').notNull().default('all'),
+		targetName: text('target_name'),
+		detail: text('detail').notNull(),
+		metadata: jsonb('metadata').$type<Record<string, unknown>>()
+	},
+	(table) => [
+		index('audit_logs_occurred_at_idx').on(table.occurredAt.desc()),
+		index('audit_logs_actor_occurred_idx').on(table.actorUserId, table.occurredAt.desc()),
+		index('audit_logs_severity_occurred_idx').on(table.severity, table.occurredAt.desc()),
+		index('audit_logs_branch_occurred_idx').on(table.branch, table.occurredAt.desc())
+	]
+);
+
+// ============================================================================
+// 4. Health & Safety (CookSafe HACCP, Manual, Quizzes & Sign-Off)
+// ============================================================================
+
+export const coldUnits = pgTable(
+	'cold_units',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		branchId: branchIdEnum('branch_id')
+			.notNull()
+			.references(() => branches.id),
+		unitSlug: text('unit_slug').notNull(),
+		code: text('code').notNull(),
+		name: text('name').notNull(),
+		type: coldUnitTypeEnum('type').notNull(),
+		targetMin: numeric('target_min', { precision: 5, scale: 1 }).notNull(),
+		targetMax: numeric('target_max', { precision: 5, scale: 1 }).notNull(),
+		criticalLimit: numeric('critical_limit', { precision: 5, scale: 1 }).notNull(),
+		sortOrder: integer('sort_order').notNull().default(0),
+		active: boolean('active').notNull().default(true)
+	},
+	(table) => [unique('cold_units_branch_slug_uidx').on(table.branchId, table.unitSlug)]
+);
+
+export const tempReadings = pgTable(
+	'temp_readings',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		branchId: branchIdEnum('branch_id')
+			.notNull()
+			.references(() => branches.id),
+		unitId: uuid('unit_id')
+			.notNull()
+			.references(() => coldUnits.id, { onDelete: 'cascade' }),
+		weekCommencing: date('week_commencing').notNull(),
+		dayKey: dayKeyEnum('day_key').notNull(),
+		readingDate: date('reading_date').notNull(),
+		shift: shiftSlotEnum('shift').notNull(),
+		tempC: numeric('temp_c', { precision: 5, scale: 1 }).notNull(),
+		status: tempStatusEnum('status').notNull(),
+		recordedTime: text('recorded_time').notNull(),
+		initials: text('initials').notNull(),
+		loggedByUserId: text('logged_by_user_id').references(() => user.id, { onDelete: 'set null' }),
+		loggedAt: timestamp('logged_at').notNull().defaultNow()
+	},
+	(table) => [
+		unique('temp_readings_slot_uidx').on(
+			table.branchId,
+			table.weekCommencing,
+			table.dayKey,
+			table.shift,
+			table.unitId
+		),
+		index('temp_readings_branch_week_idx').on(table.branchId, table.weekCommencing),
+		index('temp_readings_branch_date_status_idx').on(
+			table.branchId,
+			table.readingDate,
+			table.status
+		)
+	]
+);
+
+export const correctiveActions = pgTable(
+	'corrective_actions',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		branchId: branchIdEnum('branch_id')
+			.notNull()
+			.references(() => branches.id),
+		tempReadingId: uuid('temp_reading_id').references(() => tempReadings.id, {
+			onDelete: 'set null'
+		}),
+		unitId: uuid('unit_id')
+			.notNull()
+			.references(() => coldUnits.id, { onDelete: 'cascade' }),
+		unitNameSnapshot: text('unit_name_snapshot').notNull(),
+		weekCommencing: date('week_commencing').notNull(),
+		incidentDate: date('incident_date').notNull(),
+		dayKey: dayKeyEnum('day_key').notNull(),
+		shift: shiftSlotEnum('shift').notNull(),
+		recordedTempC: numeric('recorded_temp_c', { precision: 5, scale: 1 }).notNull(),
+		actionTaken: text('action_taken').notNull(),
+		recheckTempC: text('recheck_temp_c').notNull().default(''),
+		recheckTime: text('recheck_time').notNull().default(''),
+		foodDiscarded: boolean('food_discarded').notNull().default(false),
+		signedByInitials: text('signed_by_initials').notNull(),
+		loggedByUserId: text('logged_by_user_id').references(() => user.id, { onDelete: 'set null' }),
+		createdAt: timestamp('created_at').notNull().defaultNow()
+	},
+	(table) => [index('corrective_actions_branch_week_idx').on(table.branchId, table.weekCommencing)]
+);
+
+export const weeklyTempVerifications = pgTable(
+	'weekly_temp_verifications',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		branchId: branchIdEnum('branch_id')
+			.notNull()
+			.references(() => branches.id),
+		weekCommencing: date('week_commencing').notNull(),
+		managerUserId: text('manager_user_id').references(() => user.id, { onDelete: 'set null' }),
+		managerName: text('manager_name').notNull(),
+		probeCalibrated: boolean('probe_calibrated').notNull().default(true),
+		notes: text('notes').notNull().default(''),
+		signedAt: timestamp('signed_at').notNull().defaultNow()
+	},
+	(table) => [unique('weekly_verif_branch_week_uidx').on(table.branchId, table.weekCommencing)]
+);
+
+export const manualSections = pgTable('manual_sections', {
+	id: text('id').primaryKey(),
+	code: text('code').notNull().unique(),
+	title: text('title').notNull(),
+	subtitle: text('subtitle').notNull(),
+	category: text('category').notNull(),
+	standard: text('standard').notNull(),
+	version: text('version').notNull().default('v3.0'),
+	effectiveDate: text('effective_date').notNull(),
+	nextReviewDate: text('next_review_date').notNull(),
+	readMinutes: integer('read_minutes').notNull().default(10),
+	passMark: integer('pass_mark').notNull().default(80),
+	mandatoryRoles: jsonb('mandatory_roles').$type<string[]>().notNull().default([]),
+	sortOrder: integer('sort_order').notNull().default(0)
+});
+
+export const manualChapters = pgTable(
+	'manual_chapters',
+	{
+		id: text('id').primaryKey(),
+		sectionId: text('section_id')
+			.notNull()
+			.references(() => manualSections.id, { onDelete: 'cascade' }),
+		sortOrder: integer('sort_order').notNull().default(0),
+		title: text('title').notNull(),
+		summary: text('summary').notNull(),
+		specs: jsonb('specs').$type<ManualSpec[]>().notNull().default([]),
+		steps: jsonb('steps').$type<string[]>().notNull().default([]),
+		callout: jsonb('callout').$type<ManualCallout | null>()
+	},
+	(table) => [index('manual_chapters_section_idx').on(table.sectionId, table.sortOrder)]
+);
+
+export const manualQuizQuestions = pgTable(
+	'manual_quiz_questions',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		sectionId: text('section_id')
+			.notNull()
+			.references(() => manualSections.id, { onDelete: 'cascade' }),
+		questionIndex: integer('question_index').notNull(),
+		questionText: text('question_text').notNull(),
+		options: jsonb('options').$type<string[]>().notNull(),
+		correctOptionIndex: integer('correct_option_index').notNull(),
+		explanation: text('explanation').notNull()
+	},
+	(table) => [unique('manual_quiz_sec_idx_uidx').on(table.sectionId, table.questionIndex)]
+);
+
+export const quizAttempts = pgTable(
+	'quiz_attempts',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		sectionId: text('section_id')
+			.notNull()
+			.references(() => manualSections.id, { onDelete: 'cascade' }),
+		score: integer('score').notNull(),
+		total: integer('total').notNull(),
+		pct: integer('pct').notNull(),
+		passed: boolean('passed').notNull(),
+		answersJson: jsonb('answers_json').$type<QuizAnswerRecord[]>().notNull().default([]),
+		completedAt: timestamp('completed_at').notNull().defaultNow()
+	},
+	(table) => [
+		index('quiz_attempts_user_section_idx').on(
+			table.userId,
+			table.sectionId,
+			table.completedAt.desc()
+		)
+	]
+);
+
+export const staffSignoffs = pgTable(
+	'staff_signoffs',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		branchId: branchIdEnum('branch_id')
+			.notNull()
+			.references(() => branches.id),
+		userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
+		staffName: text('staff_name').notNull(),
+		roleLabel: text('role_label').notNull(),
+		handbookVersion: text('handbook_version').notNull().default('v3.0 (2026)'),
+		sectionsPassed: jsonb('sections_passed').$type<string[]>().notNull().default([]),
+		declaredAt: timestamp('declared_at').notNull().defaultNow(),
+		verifiedByUserId: text('verified_by_user_id').references(() => user.id, {
+			onDelete: 'set null'
+		}),
+		verifiedByName: text('verified_by_name'),
+		verifiedAt: timestamp('verified_at')
+	},
+	(table) => [
+		index('staff_signoffs_branch_declared_idx').on(table.branchId, table.declaredAt.desc()),
+		unique('staff_signoffs_branch_name_declared_uidx').on(
+			table.branchId,
+			table.staffName,
+			table.declaredAt
+		)
+	]
+);
+
+// ============================================================================
+// 5. Weekly Day Book (WDB) & Staff Rota Tables
+// ============================================================================
+
+export const wdbWeeks = pgTable(
+	'wdb_weeks',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		branchId: branchIdEnum('branch_id')
+			.notNull()
+			.references(() => branches.id),
+		weekStart: date('week_start').notNull(),
+		weekEnding: date('week_ending').notNull(),
+		month: text('month').notNull(),
+		source: text('source').notNull().default('app'),
+		sourceFile: text('source_file').notNull().default(''),
+		completedBy: text('completed_by').notNull().default(''),
+		hasSales: boolean('has_sales').notNull().default(false),
+		hourlyStatus: text('hourly_status').notNull().default('EMPTY'),
+		forecastSales: numeric('forecast_sales', { precision: 12, scale: 2 }).notNull().default('0'),
+		grossSales: numeric('gross_sales', { precision: 12, scale: 2 }).notNull().default('0'),
+		netSales: numeric('net_sales', { precision: 12, scale: 2 }).notNull().default('0'),
+		vatAmount: numeric('vat_amount', { precision: 12, scale: 2 }).notNull().default('0'),
+		cardTakings: numeric('card_takings', { precision: 12, scale: 2 }).notNull().default('0'),
+		pettyCash: numeric('petty_cash', { precision: 12, scale: 2 }).notNull().default('0'),
+		cashToBank: numeric('cash_to_bank', { precision: 12, scale: 2 }).notNull().default('0'),
+		actualCashBanked: numeric('actual_cash_banked', { precision: 12, scale: 2 })
+			.notNull()
+			.default('0'),
+		cashVariance: numeric('cash_variance', { precision: 12, scale: 2 }).notNull().default('0'),
+		foodPurchases: numeric('food_purchases', { precision: 12, scale: 2 }).notNull().default('0'),
+		foodUsage: numeric('food_usage', { precision: 12, scale: 2 }).notNull().default('0'),
+		nonFoodPurchases: numeric('non_food_purchases', { precision: 12, scale: 2 })
+			.notNull()
+			.default('0'),
+		foodGpPct: numeric('food_gp_pct', { precision: 8, scale: 2 }).notNull().default('0'),
+		wastageSalesVal: numeric('wastage_sales_val', { precision: 12, scale: 2 })
+			.notNull()
+			.default('0'),
+		wastageOpsCost: numeric('wastage_ops_cost', { precision: 12, scale: 2 }).notNull().default('0'),
+		refundCount: integer('refund_count').notNull().default(0),
+		refundValue: numeric('refund_value', { precision: 12, scale: 2 }).notNull().default('0'),
+		rotaForecastHrs: numeric('rota_forecast_hrs', { precision: 10, scale: 2 })
+			.notNull()
+			.default('0'),
+		rotaActualHrs: numeric('rota_actual_hrs', { precision: 10, scale: 2 }).notNull().default('0'),
+		rotaOperationalHrs: numeric('rota_operational_hrs', { precision: 10, scale: 2 })
+			.notNull()
+			.default('0'),
+		dailyFigures: jsonb('daily_figures').$type<WdbDailyFigures | null>(),
+		categorySales: jsonb('category_sales').$type<WdbCategorySales | null>(),
+		hourlySales: jsonb('hourly_sales').$type<WdbHourlySales | null>(),
+		updatedByUserId: text('updated_by_user_id').references(() => user.id, { onDelete: 'set null' }),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [
+		unique('wdb_weeks_branch_we_uidx').on(table.branchId, table.weekEnding),
+		index('wdb_weeks_branch_month_idx').on(table.branchId, table.month),
+		index('wdb_weeks_we_desc_idx').on(table.weekEnding.desc())
+	]
+);
+
+export const wdbPettyCash = pgTable(
+	'wdb_petty_cash',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		wdbWeekId: uuid('wdb_week_id')
+			.notNull()
+			.references(() => wdbWeeks.id, { onDelete: 'cascade' }),
+		branchId: branchIdEnum('branch_id')
+			.notNull()
+			.references(() => branches.id),
+		weekEnding: date('week_ending').notNull(),
+		entryDate: date('entry_date'),
+		dayKey: dayKeyEnum('day_key').notNull(),
+		receiptNo: text('receipt_no').notNull().default(''),
+		description: text('description').notNull(),
+		category: text('category').notNull().default(''),
+		foodStock: text('food_stock').notNull().default(''),
+		cost: numeric('cost', { precision: 10, scale: 2 }).notNull(),
+		sourceRowHash: text('source_row_hash').unique()
+	},
+	(table) => [index('wdb_petty_cash_week_idx').on(table.wdbWeekId)]
+);
+
+export const wdbWastage = pgTable(
+	'wdb_wastage',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		wdbWeekId: uuid('wdb_week_id')
+			.notNull()
+			.references(() => wdbWeeks.id, { onDelete: 'cascade' }),
+		dayKey: dayKeyEnum('day_key').notNull(),
+		product: text('product').notNull(),
+		category: text('category').notNull(),
+		reason: text('reason').notNull(),
+		qty: integer('qty').notNull().default(1),
+		salesValue: numeric('sales_value', { precision: 10, scale: 2 }).notNull().default('0'),
+		opsCost: numeric('ops_cost', { precision: 10, scale: 2 }).notNull().default('0')
+	},
+	(table) => [index('wdb_wastage_week_idx').on(table.wdbWeekId)]
+);
+
+export const wdbRefunds = pgTable(
+	'wdb_refunds',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		wdbWeekId: uuid('wdb_week_id')
+			.notNull()
+			.references(() => wdbWeeks.id, { onDelete: 'cascade' }),
+		dayKey: dayKeyEnum('day_key').notNull(),
+		receiptRef: text('receipt_ref').notNull(),
+		product: text('product').notNull(),
+		reason: text('reason').notNull(),
+		authorisedBy: text('authorised_by').notNull(),
+		value: numeric('value', { precision: 10, scale: 2 }).notNull()
+	},
+	(table) => [index('wdb_refunds_week_idx').on(table.wdbWeekId)]
+);
+
+export const wdbGoodsReceived = pgTable(
+	'wdb_goods_received',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		wdbWeekId: uuid('wdb_week_id')
+			.notNull()
+			.references(() => wdbWeeks.id, { onDelete: 'cascade' }),
+		branchId: branchIdEnum('branch_id')
+			.notNull()
+			.references(() => branches.id),
+		weekEnding: date('week_ending').notNull(),
+		supplier: text('supplier').notNull(),
+		supplierGroup: supplierGroupEnum('supplier_group').notNull().default('food'),
+		openingStock: numeric('opening_stock', { precision: 10, scale: 2 }).notNull().default('0'),
+		deliveries: jsonb('deliveries').$type<DayNumberMap>().notNull(),
+		totalAmount: numeric('total_amount', { precision: 10, scale: 2 }).notNull().default('0'),
+		stockTransfer: numeric('stock_transfer', { precision: 10, scale: 2 }).notNull().default('0'),
+		closingStock: numeric('closing_stock', { precision: 10, scale: 2 }).notNull().default('0')
+	},
+	(table) => [
+		unique('wdb_goods_week_sup_grp_uidx').on(table.wdbWeekId, table.supplier, table.supplierGroup),
+		index('wdb_goods_branch_week_idx').on(table.branchId, table.weekEnding)
+	]
+);
+
+export const rotaEntries = pgTable(
+	'rota_entries',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		wdbWeekId: uuid('wdb_week_id')
+			.notNull()
+			.references(() => wdbWeeks.id, { onDelete: 'cascade' }),
+		branchId: branchIdEnum('branch_id')
+			.notNull()
+			.references(() => branches.id),
+		weekEnding: date('week_ending').notNull(),
+		staffUserId: text('staff_user_id').references(() => user.id, { onDelete: 'set null' }),
+		staffName: text('staff_name').notNull(),
+		roleLabel: text('role_label').notNull().default('Server'),
+		contractHrs: numeric('contract_hrs', { precision: 6, scale: 2 }).notNull().default('0'),
+		shifts: jsonb('shifts').$type<DayStringMap>().notNull(),
+		forecastHrs: jsonb('forecast_hrs').$type<DayNumberMap>().notNull(),
+		actualHrs: jsonb('actual_hrs').$type<DayNumberMap>().notNull(),
+		sortOrder: integer('sort_order').notNull().default(0)
+	},
+	(table) => [
+		unique('rota_entries_week_staff_uidx').on(table.wdbWeekId, table.staffName),
+		index('rota_entries_branch_week_idx').on(table.branchId, table.weekEnding)
+	]
+);
+
+// ============================================================================
+// 6. Finance, Payroll, Menu, Debt, Forecast & Double-Entry Tables
+// ============================================================================
+
+export const bankStatements = pgTable('bank_statements', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	fileName: text('file_name').notNull().unique(),
+	accountNumber: text('account_number').notNull().default('19241641'),
+	statementDate: text('statement_date').notNull(),
+	periodStart: date('period_start').notNull(),
+	periodEnd: date('period_end').notNull(),
+	prevBalance: numeric('prev_balance', { precision: 12, scale: 2 }).notNull(),
+	paidIn: numeric('paid_in', { precision: 12, scale: 2 }).notNull(),
+	withdrawn: numeric('withdrawn', { precision: 12, scale: 2 }).notNull(),
+	newBalance: numeric('new_balance', { precision: 12, scale: 2 }).notNull(),
+	txnCount: integer('txn_count').notNull()
+});
+
+export const excludedFiles = pgTable('excluded_files', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	fileName: text('file_name').notNull().unique(),
+	accountLabel: text('account_label').notNull(),
+	reason: text('reason').notNull()
+});
+
+export const bankTransactions = pgTable(
+	'bank_transactions',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		externalTxnId: integer('external_txn_id').notNull().unique(),
+		statementId: uuid('statement_id').references(() => bankStatements.id, { onDelete: 'set null' }),
+		txnDate: date('txn_date').notNull(),
+		month: text('month').notNull(),
+		stmtLabel: text('stmt_label').notNull(),
+		description: text('description').notNull(),
+		paidIn: numeric('paid_in', { precision: 12, scale: 2 }).notNull().default('0'),
+		withdrawn: numeric('withdrawn', { precision: 12, scale: 2 }).notNull().default('0'),
+		balance: numeric('balance', { precision: 12, scale: 2 }).notNull(),
+		flowType: text('flow_type').notNull(),
+		category: text('category').notNull(),
+		subcat: text('subcat').notNull(),
+		supplier: text('supplier').notNull(),
+		costBehavior: text('cost_behavior').notNull()
+	},
+	(table) => [
+		index('bank_txns_month_idx').on(table.month),
+		index('bank_txns_date_idx').on(table.txnDate),
+		index('bank_txns_category_idx').on(table.category),
+		index('bank_txns_supplier_idx').on(table.supplier),
+		index('bank_txns_flow_type_idx').on(table.flowType)
+	]
+);
+
+export const chartOfAccounts = pgTable('chart_of_accounts', {
+	code: text('code').primaryKey(),
+	accountName: text('account_name').notNull(),
+	type: accountTypeEnum('type').notNull(),
+	normalBalance: normalBalanceEnum('normal_balance').notNull(),
+	accountGroup: text('account_group').notNull()
+});
+
+export const journalEntries = pgTable(
+	'journal_entries',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		journalCode: text('journal_code').notNull().unique(),
+		entryDate: date('entry_date').notNull(),
+		source: text('source').notNull(),
+		book: text('book').notNull().default('both'),
+		reference: text('reference').notNull(),
+		memo: text('memo').notNull().default(''),
+		isManual: boolean('is_manual').notNull().default(false),
+		createdByUserId: text('created_by_user_id').references(() => user.id, { onDelete: 'set null' }),
+		createdAt: timestamp('created_at').notNull().defaultNow()
+	},
+	(table) => [
+		index('journal_entries_date_idx').on(table.entryDate),
+		index('journal_entries_source_idx').on(table.source)
+	]
+);
+
+export const journalLines = pgTable(
+	'journal_lines',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		journalEntryId: uuid('journal_entry_id')
+			.notNull()
+			.references(() => journalEntries.id, { onDelete: 'cascade' }),
+		lineNo: integer('line_no').notNull(),
+		accountCode: text('account_code')
+			.notNull()
+			.references(() => chartOfAccounts.code),
+		description: text('description').notNull(),
+		debitPence: integer('debit_pence').notNull().default(0),
+		creditPence: integer('credit_pence').notNull().default(0)
+	},
+	(table) => [
+		unique('journal_lines_entry_lineno_uidx').on(table.journalEntryId, table.lineNo),
+		index('journal_lines_account_idx').on(table.accountCode),
+		index('journal_lines_entry_idx').on(table.journalEntryId)
+	]
+);
+
+export const verificationChecks = pgTable('verification_checks', {
+	id: text('id').primaryKey(),
+	category: text('category').notNull(),
+	name: text('name').notNull(),
+	status: text('status').notNull(),
+	detail: text('detail').notNull(),
+	expected: numeric('expected', { precision: 12, scale: 2 }).notNull(),
+	actual: numeric('actual', { precision: 12, scale: 2 }).notNull(),
+	variance: numeric('variance', { precision: 12, scale: 2 }).notNull(),
+	checkedAt: timestamp('checked_at').notNull().defaultNow()
+});
+
+export const payrollRuns = pgTable(
+	'payroll_runs',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		taxYear: text('tax_year').notNull(),
+		period: text('period').notNull(),
+		sourceFile: text('source_file').notNull(),
+		status: text('status').notNull(),
+		statusNote: text('status_note').notNull().default(''),
+		payDate: date('pay_date').notNull(),
+		rawExcelPayDate: date('raw_excel_pay_date'),
+		staffCount: integer('staff_count').notNull().default(0),
+		workedHours: numeric('worked_hours', { precision: 10, scale: 2 }).notNull().default('0'),
+		supervisorHours: numeric('supervisor_hours', { precision: 10, scale: 2 })
+			.notNull()
+			.default('0'),
+		serverHours: numeric('server_hours', { precision: 10, scale: 2 }).notNull().default('0'),
+		cleanerHours: numeric('cleaner_hours', { precision: 10, scale: 2 }).notNull().default('0'),
+		holidayHours: numeric('holiday_hours', { precision: 10, scale: 2 }).notNull().default('0'),
+		holidayPay: numeric('holiday_pay', { precision: 12, scale: 2 }).notNull().default('0'),
+		grossPay: numeric('gross_pay', { precision: 12, scale: 2 }).notNull().default('0'),
+		employeeNi: numeric('employee_ni', { precision: 12, scale: 2 }).notNull().default('0'),
+		incomeTax: numeric('income_tax', { precision: 12, scale: 2 }).notNull().default('0'),
+		employeePension: numeric('employee_pension', { precision: 12, scale: 2 })
+			.notNull()
+			.default('0'),
+		netPay: numeric('net_pay', { precision: 12, scale: 2 }).notNull().default('0'),
+		employerNi: numeric('employer_ni', { precision: 12, scale: 2 }).notNull().default('0'),
+		employerPension: numeric('employer_pension', { precision: 12, scale: 2 })
+			.notNull()
+			.default('0'),
+		hmrcLiability: numeric('hmrc_liability', { precision: 12, scale: 2 }).notNull().default('0'),
+		totalEmployerCost: numeric('total_employer_cost', { precision: 12, scale: 2 })
+			.notNull()
+			.default('0'),
+		matchedBankPayDate: date('matched_bank_pay_date'),
+		matchedBankAmount: numeric('matched_bank_amount', { precision: 12, scale: 2 })
+	},
+	(table) => [
+		unique('payroll_runs_ty_period_file_uidx').on(table.taxYear, table.period, table.sourceFile),
+		index('payroll_runs_pay_date_idx').on(table.payDate.desc())
+	]
+);
+
+export const payrollStaffLines = pgTable(
+	'payroll_staff_lines',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		payrollRunId: uuid('payroll_run_id')
+			.notNull()
+			.references(() => payrollRuns.id, { onDelete: 'cascade' }),
+		employeeName: text('employee_name').notNull(),
+		role: text('role').notNull(),
+		workedHours: numeric('worked_hours', { precision: 10, scale: 2 }).notNull().default('0'),
+		supervisorHours: numeric('supervisor_hours', { precision: 10, scale: 2 })
+			.notNull()
+			.default('0'),
+		serverHours: numeric('server_hours', { precision: 10, scale: 2 }).notNull().default('0'),
+		cleanerHours: numeric('cleaner_hours', { precision: 10, scale: 2 }).notNull().default('0'),
+		holidayHours: numeric('holiday_hours', { precision: 10, scale: 2 }).notNull().default('0'),
+		holidayPay: numeric('holiday_pay', { precision: 12, scale: 2 }).notNull().default('0'),
+		rate: numeric('rate', { precision: 8, scale: 2 }).notNull().default('0'),
+		grossPay: numeric('gross_pay', { precision: 12, scale: 2 }).notNull().default('0'),
+		employeeNi: numeric('employee_ni', { precision: 12, scale: 2 }).notNull().default('0'),
+		incomeTax: numeric('income_tax', { precision: 12, scale: 2 }).notNull().default('0'),
+		employeePension: numeric('employee_pension', { precision: 12, scale: 2 })
+			.notNull()
+			.default('0'),
+		netPay: numeric('net_pay', { precision: 12, scale: 2 }).notNull().default('0'),
+		employerNi: numeric('employer_ni', { precision: 12, scale: 2 }).notNull().default('0'),
+		employerPension: numeric('employer_pension', { precision: 12, scale: 2 })
+			.notNull()
+			.default('0'),
+		totalEmployerCost: numeric('total_employer_cost', { precision: 12, scale: 2 })
+			.notNull()
+			.default('0')
+	},
+	(table) => [
+		unique('payroll_staff_run_emp_uidx').on(table.payrollRunId, table.employeeName),
+		index('payroll_staff_emp_idx').on(table.employeeName)
+	]
+);
+
+export const payrollHolidayBalances = pgTable(
+	'payroll_holiday_balances',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		employeeName: text('employee_name').notNull(),
+		taxYear: text('tax_year').notNull(),
+		carryOverHrs: numeric('carry_over_hrs', { precision: 10, scale: 2 }).notNull().default('0'),
+		ytdHrs: numeric('ytd_hrs', { precision: 10, scale: 2 }).notNull().default('0'),
+		holAccruedHrs: numeric('hol_accrued_hrs', { precision: 10, scale: 2 }).notNull().default('0'),
+		holTakenHrs: numeric('hol_taken_hrs', { precision: 10, scale: 2 }).notNull().default('0'),
+		holBalanceHrs: numeric('hol_balance_hrs', { precision: 10, scale: 2 }).notNull().default('0'),
+		latestRate: numeric('latest_rate', { precision: 8, scale: 2 }).notNull().default('0'),
+		estLiability: numeric('est_liability', { precision: 12, scale: 2 }).notNull().default('0')
+	},
+	(table) => [unique('payroll_hol_emp_ty_uidx').on(table.employeeName, table.taxYear)]
+);
+
+export const menuItems = pgTable(
+	'menu_items',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		category: text('category').notNull(),
+		item: text('item').notNull(),
+		variant: text('variant').notNull().default(''),
+		primarySupplier: text('primary_supplier').notNull().default(''),
+		dietaryNotes: text('dietary_notes').notNull().default(''),
+		priceAuditNote: text('price_audit_note').notNull().default(''),
+		menuPriceIncVat: numeric('menu_price_inc_vat', { precision: 8, scale: 2 }).notNull(),
+		estIngredientCost: numeric('est_ingredient_cost', { precision: 8, scale: 2 }).notNull(),
+		active: boolean('active').notNull().default(true),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [unique('menu_items_cat_item_var_uidx').on(table.category, table.item, table.variant)]
+);
+
+export const companyDebts = pgTable('company_debts', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	creditor: text('creditor').notNull().unique(),
+	category: text('category').notNull(),
+	priority: text('priority').notNull(),
+	status: text('status').notNull(),
+	notes: text('notes').notNull().default(''),
+	balance: numeric('balance', { precision: 12, scale: 2 }).notNull().default('0'),
+	monthlyPayment: numeric('monthly_payment', { precision: 12, scale: 2 }).notNull().default('0'),
+	apr: numeric('apr', { precision: 5, scale: 2 }).notNull().default('0'),
+	includeInForecast: boolean('include_in_forecast').notNull().default(true),
+	updatedAt: timestamp('updated_at').notNull().defaultNow()
+});
+
+export const forecastMonths = pgTable('forecast_months', {
+	month: text('month').primaryKey(),
+	seasonalityIdx: numeric('seasonality_idx', { precision: 6, scale: 4 }).notNull(),
+	openingBalance: numeric('opening_balance', { precision: 12, scale: 2 }).notNull(),
+	projectedRevenue: numeric('projected_revenue', { precision: 12, scale: 2 }).notNull(),
+	cogsAndPackaging: numeric('cogs_and_packaging', { precision: 12, scale: 2 }).notNull(),
+	payroll: numeric('payroll', { precision: 12, scale: 2 }).notNull(),
+	rent: numeric('rent', { precision: 12, scale: 2 }).notNull(),
+	utilitiesAndWaste: numeric('utilities_and_waste', { precision: 12, scale: 2 }).notNull(),
+	hmrcAndVat: numeric('hmrc_and_vat', { precision: 12, scale: 2 }).notNull(),
+	feesAndOpEx: numeric('fees_and_op_ex', { precision: 12, scale: 2 }).notNull(),
+	totalOutflows: numeric('total_outflows', { precision: 12, scale: 2 }).notNull(),
+	operatingCashProfit: numeric('operating_cash_profit', { precision: 12, scale: 2 }).notNull(),
+	directorTakeHome: numeric('director_take_home', { precision: 12, scale: 2 }).notNull(),
+	netCashMovement: numeric('net_cash_movement', { precision: 12, scale: 2 }).notNull(),
+	closingBalance: numeric('closing_balance', { precision: 12, scale: 2 }).notNull()
+});
+
+export const forecastScenarios = pgTable('forecast_scenarios', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	name: text('name').notNull().unique(),
+	modelType: text('model_type').notNull().default('forecast'),
+	configJson: jsonb('config_json').$type<ForecastScenarioConfig>().notNull().default({}),
+	overridesJson: jsonb('overrides_json').$type<Record<string, number>>().notNull().default({}),
+	updatedByUserId: text('updated_by_user_id').references(() => user.id, { onDelete: 'set null' }),
+	updatedAt: timestamp('updated_at').notNull().defaultNow()
+});
+
+// ============================================================================
+// 7. Inferred Row Types
+// ============================================================================
+
+export type UserRow = typeof user.$inferSelect;
+export type SessionRow = typeof session.$inferSelect;
+export type BranchRow = typeof branches.$inferSelect;
+export type AuditLogRow = typeof auditLogs.$inferSelect;
+export type ColdUnitRow = typeof coldUnits.$inferSelect;
+export type TempReadingRow = typeof tempReadings.$inferSelect;
+export type CorrectiveActionRow = typeof correctiveActions.$inferSelect;
+export type WeeklyTempVerificationRow = typeof weeklyTempVerifications.$inferSelect;
+export type ManualSectionRow = typeof manualSections.$inferSelect;
+export type ManualChapterRow = typeof manualChapters.$inferSelect;
+export type ManualQuizQuestionRow = typeof manualQuizQuestions.$inferSelect;
+export type QuizAttemptRow = typeof quizAttempts.$inferSelect;
+export type StaffSignoffRow = typeof staffSignoffs.$inferSelect;
+export type WdbWeekRow = typeof wdbWeeks.$inferSelect;
+export type WdbPettyCashRow = typeof wdbPettyCash.$inferSelect;
+export type WdbWastageRow = typeof wdbWastage.$inferSelect;
+export type WdbRefundRow = typeof wdbRefunds.$inferSelect;
+export type WdbGoodsReceivedRow = typeof wdbGoodsReceived.$inferSelect;
+export type RotaEntryRow = typeof rotaEntries.$inferSelect;
+export type BankStatementRow = typeof bankStatements.$inferSelect;
+export type ExcludedFileRow = typeof excludedFiles.$inferSelect;
+export type BankTransactionRow = typeof bankTransactions.$inferSelect;
+export type ChartOfAccountRow = typeof chartOfAccounts.$inferSelect;
+export type JournalEntryRow = typeof journalEntries.$inferSelect;
+export type JournalLineRow = typeof journalLines.$inferSelect;
+export type VerificationCheckRow = typeof verificationChecks.$inferSelect;
+export type PayrollRunRow = typeof payrollRuns.$inferSelect;
+export type PayrollStaffLineRow = typeof payrollStaffLines.$inferSelect;
+export type PayrollHolidayBalanceRow = typeof payrollHolidayBalances.$inferSelect;
+export type MenuItemRow = typeof menuItems.$inferSelect;
+export type CompanyDebtRow = typeof companyDebts.$inferSelect;
+export type ForecastMonthRow = typeof forecastMonths.$inferSelect;
+export type ForecastScenarioRow = typeof forecastScenarios.$inferSelect;

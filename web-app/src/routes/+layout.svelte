@@ -1,0 +1,36 @@
+<script lang="ts">
+	import '../app.css';
+	import { page } from '$app/state';
+	import favicon from '$lib/assets/favicon.svg';
+	import AppShell from '$lib/components/AppShell.svelte';
+	import type { LayoutProps } from './$types';
+
+	let { data, children }: LayoutProps = $props();
+
+	const isAuthRoute = $derived(
+		page.url.pathname.startsWith('/auth/') || page.url.pathname === '/login'
+	);
+	const isPrintRoute = $derived(
+		page.url.pathname.endsWith('/print') || page.url.pathname.includes('/print/')
+	);
+	const showShell = $derived(Boolean(data.user) && !isAuthRoute && !isPrintRoute);
+</script>
+
+<svelte:head>
+	<link rel="icon" href={favicon} />
+	<title>Spill The Beans — Operations &amp; Finance Hub</title>
+</svelte:head>
+
+{#if showShell && data.user}
+	<AppShell
+		user={data.user}
+		activeBranch={data.activeBranch}
+		branches={data.branches}
+		fridgeAlertCount={data.fridgeAlertCount}
+		navPermissions={data.navPermissions}
+	>
+		{@render children()}
+	</AppShell>
+{:else}
+	{@render children()}
+{/if}

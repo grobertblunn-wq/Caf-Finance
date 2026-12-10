@@ -15,8 +15,10 @@ import webview
 ROOT = Path(__file__).resolve().parent
 DASHBOARD_HTML = ROOT / "Spill_The_Beans_Finance_Management.html"
 REBUILD_SCRIPT = ROOT / "98_Automation" / "Rebuild-Dashboard.ps1"
+DOUBLE_ENTRY_ENGINE = ROOT / "98_Automation" / "DoubleEntryEngine.ps1"
 TEMPLATE_HTML = ROOT / "98_Automation" / "dashboard_template.html"
 COOKSAFE_PDF = ROOT / "CookSafe_Manual_Complete_September_2021.pdf"
+BOOKKEEPING_ADJ_FILE = ROOT / "04_Exports_and_Data" / "double_entry_adjustments.json"
 
 GOOGLE_WDB_CONFIG_FILE = ROOT / "98_Automation" / "google_wdb_config.json"
 GOOGLE_WDB_SYNC_FILE = ROOT / "WDB" / "google_wdb_sync.json"
@@ -247,6 +249,38 @@ class AppAPI:
         except Exception as exc:
             return {"ok": False, "error": str(exc)}
 
+    def load_bookkeeping_state(self) -> dict[str, Any] | None:
+        if not BOOKKEEPING_ADJ_FILE.exists():
+            return None
+        try:
+            return json.loads(BOOKKEEPING_ADJ_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            return None
+
+    def save_bookkeeping_state(self, payload: Any) -> dict[str, Any]:
+        try:
+            parsed = json.loads(payload) if isinstance(payload, str) else payload
+            if not isinstance(parsed, dict):
+                return {"ok": False, "error": "Invalid bookkeeping state payload."}
+            entries = parsed.get("entries") or []
+            if not isinstance(entries, list):
+                return {"ok": False, "error": "Entries must be a list."}
+            # Server-side double-entry enforcement: every manual journal MUST balance to the exact penny
+            for idx, je in enumerate(entries):
+                lines = (je or {}).get("lines") or []
+                dr_p = sum(int(round(float(ln.get("dr") or 0) * 100)) for ln in lines)
+                cr_p = sum(int(round(float(ln.get("cr") or 0) * 100)) for ln in lines)
+                if dr_p != cr_p or dr_p <= 0:
+                    return {
+                        "ok": False,
+                        "error": f"Unbalanced manual journal entry #{idx + 1} ({je.get('id', 'NEW')}): DR={dr_p/100:.2f} vs CR={cr_p/100:.2f}",
+                    }
+            text = json.dumps(parsed, indent=2, ensure_ascii=False)
+            _atomic_write_text(BOOKKEEPING_ADJ_FILE, text)
+            return {"ok": True, "path": str(BOOKKEEPING_ADJ_FILE), "count": len(entries)}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
     def open_cooksafe_pdf(self) -> dict[str, Any]:
         if not COOKSAFE_PDF.exists():
             return {"ok": False, "error": f"File not found: {COOKSAFE_PDF.name}"}
@@ -442,7 +476,7 @@ def needs_rebuild() -> bool:
                 continue
             if path.stat().st_mtime > html_mtime:
                 return True
-    for extra in (TEMPLATE_HTML, REBUILD_SCRIPT, GOOGLE_WDB_SYNC_FILE):
+    for extra in (TEMPLATE_HTML, REBUILD_SCRIPT, DOUBLE_ENTRY_ENGINE, GOOGLE_WDB_SYNC_FILE, BOOKKEEPING_ADJ_FILE):
         if extra.exists() and extra.stat().st_mtime > html_mtime:
             return True
     return False
