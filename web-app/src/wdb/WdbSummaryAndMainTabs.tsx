@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -24,9 +25,16 @@ interface SummaryTabProps {
   calc: WdbComputed;
   onUpdateMeta: (patch: Partial<Pick<WdbWorkbook, 'completedBy' | 'weekEnding'>>) => void;
   onJumpTab: (tab: WdbSheetTab) => void;
+  onOpenRota?: () => void;
 }
 
-export function WdbSummaryTab({ wb, calc, onUpdateMeta, onJumpTab }: SummaryTabProps) {
+export function WdbSummaryTab({
+  wb,
+  calc,
+  onUpdateMeta,
+  onJumpTab,
+  onOpenRota,
+}: SummaryTabProps) {
   const dayDates = getDayDatesForWeekEnding(wb.weekEnding);
   const weekStart = getWeekStartingISO(wb.weekEnding);
   const cashBalanced = Math.abs(calc.weeklyCashVariance) < 0.01;
@@ -40,7 +48,7 @@ export function WdbSummaryTab({ wb, calc, onUpdateMeta, onJumpTab }: SummaryTabP
       {/* Master Setup Strip */}
       <div className="card-stb p-4 sm:p-5">
         <div className="text-[10px] font-bold uppercase tracking-widest text-[#2E6F56] mb-3">
-          Weekly Setup (Auto-Syncs Across All 8 Tabs)
+          Weekly Setup (Auto-Syncs Across All 7 WDB Tabs &amp; Staff Rota)
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           <div className="rounded-xl bg-[#F4F8F6] border border-[#D5E2DC] px-3.5 py-2.5">
@@ -196,8 +204,19 @@ export function WdbSummaryTab({ wb, calc, onUpdateMeta, onJumpTab }: SummaryTabP
 
         {/* Column 2: Forecast & Labour Hours */}
         <div className="card-stb overflow-hidden">
-          <div className="px-4 py-2.5 bg-[#23372F] text-white text-xs font-bold uppercase tracking-wider">
-            Forecast &amp; Labour Hours
+          <div className="px-4 py-2.5 bg-[#23372F] text-white flex items-center justify-between gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider">
+              Forecast &amp; Labour Hours
+            </span>
+            {onOpenRota && (
+              <button
+                type="button"
+                onClick={onOpenRota}
+                className="no-print inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/10 hover:bg-[#2E6F56] text-[10px] font-semibold text-[#D7EFE3] hover:text-white transition cursor-pointer"
+              >
+                Staff Rota <ArrowRight className="w-3 h-3" />
+              </button>
+            )}
           </div>
           <div className="divide-y divide-[#EAF2EE] text-xs">
             {[

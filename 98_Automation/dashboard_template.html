@@ -2328,8 +2328,8 @@
   <!-- ==================== SHEET 4: 12-MONTH FORECAST ==================== -->
   <section class="sheet" id="sheet-forecast">
     <div class="banner">
-      <div>
-        <strong>Updated 12-Month Forecast (Dec 2026 – Nov 2027 — New Menu Pricing, Full HMRC £3,840/mo &amp; Fixed £1,650 Elec):</strong> Anchored to your actual closing bank balance of <strong>£8,507.62</strong> (18 Nov 2026), actual monthly seasonality, <strong>£7,000 quarterly rent (Dec/Mar/Jun/Sep)</strong>, <strong>£1,650/mo fixed Ruby Energy</strong>, <strong>£3,840/mo full HMRC</strong> (£2,640 staff PAYE/NI + £1,200 director £3,500 gross vs £2,300 take-home differential), and your <strong>new pricing mix (+5.5% pure price/deal lift</strong> — keeping COGS flat and deducting incremental 20% VAT).
+      <div id="fcBannerText">
+        <strong>Updated 12-Month Forecast (Dec 2026 – Nov 2027 — WDB Full-Year Till Baseline, New Menu Pricing, Full HMRC £3,840/mo &amp; Fixed £1,650 Elec):</strong> Anchored to your actual closing bank balance of <strong>£8,507.62</strong> (18 Nov 2026), full-year <strong>WDB Till Actuals &amp; Seasonality</strong> (Dec 2025 – Nov 2026, incl. till petty cash in COGS), <strong>£7,000 quarterly rent (Dec/Mar/Jun/Sep)</strong>, <strong>£1,650/mo fixed Ruby Energy</strong>, <strong>£3,840/mo full HMRC</strong>, and your <strong>new pricing mix (+5.5% pure price/deal lift)</strong>.
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="btn-preset active" data-preset="newmenu" onclick="applyForecastPreset('newmenu', this)">New Menu Base (£3,840 HMRC)</button>
@@ -2396,6 +2396,13 @@
         </div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:14px 18px;padding:10px 18px;background:#FFFDFB;border-top:1px solid var(--border);font-size:12px;align-items:center;">
+        <label style="display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--accent);">
+          <span>Revenue Baseline:</span>
+          <select id="fcRevBasis" style="border:1px solid var(--border-strong);border-radius:6px;padding:4px 8px;font-size:12px;background:#FFF;color:var(--ink);font-weight:600;">
+            <option value="wdb" selected>WDB Full-Year Till Actuals (Dec 25 – Nov 26)</option>
+            <option value="bank">RBS Bank Statements TTM (Nov 25 – Oct 26)</option>
+          </select>
+        </label>
         <label style="display:inline-flex;align-items:center;gap:7px;font-weight:600;">
           <span>Payroll Baseline:</span>
           <select id="fcPayrollBasis" style="border:1px solid var(--border-strong);border-radius:6px;padding:4px 8px;font-size:12px;background:#FFF;color:var(--ink);">
@@ -2439,9 +2446,9 @@
   <!-- ==================== SHEET 5: HYPOTHETICAL FORECAST ==================== -->
   <section class="sheet" id="sheet-hypothetical">
     <div class="banner">
-      <div>
-        <strong>Hypothetical 12-Month Forecast (Dec 2026 – Nov 2027 — Full Tax, £3,500 Gross Director Salary &amp; Fixed £1,650 Electricity):</strong>
-        Anchored to your reconciled <strong>£8,507.62</strong> closing balance (18 Nov 2026), TTM seasonality (£347,971/yr baseline), <strong>+5.5% menu price increases</strong> (+20p rises, £7 blended drinks &amp; dropping the £10 lunch deal), <strong>£1,650/mo fixed Ruby Energy</strong> (no supplier switch), <strong>£2,640/mo full staff PAYE/NI accrual</strong>, and <strong>£3,500/mo gross director salary</strong> (£2,300 take-home + £1,200 tax/NI differential → <strong>£3,840/mo base HMRC</strong>).
+      <div id="hypBannerText">
+        <strong>Hypothetical 12-Month Forecast (Dec 2026 – Nov 2027 — WDB Full-Year Till Baseline, Full Tax, £3,500 Gross Director Salary &amp; Fixed £1,650 Electricity):</strong>
+        Anchored to your reconciled <strong>£8,507.62</strong> closing balance (18 Nov 2026), full-year <strong>WDB Till Actuals &amp; Seasonality</strong> (Dec 2025 – Nov 2026), <strong>+5.5% menu price increases</strong>, <strong>£1,650/mo fixed Ruby Energy</strong>, <strong>£2,640/mo full staff PAYE/NI accrual</strong>, and <strong>£3,500/mo gross director salary</strong>.
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="btn-preset active" data-hyp="base" onclick="applyHypPreset('base', this)">Base (£3,840 HMRC)</button>
@@ -2509,6 +2516,13 @@
         </div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:12px 18px;padding:10px 18px;background:#FFFDFB;border-top:1px solid var(--border);font-size:12px;align-items:center;">
+        <label style="display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--accent);">
+          <span>Revenue Baseline:</span>
+          <select id="hypRevBasis" style="border:1px solid var(--border-strong);border-radius:6px;padding:4px 8px;font-size:12px;background:#FFF;color:var(--ink);font-weight:600;">
+            <option value="wdb" selected>WDB Full-Year Till Actuals (Dec 25 – Nov 26)</option>
+            <option value="bank">RBS Bank Statements TTM (Nov 25 – Oct 26)</option>
+          </select>
+        </label>
         <label style="display:inline-flex;align-items:center;gap:7px;font-weight:600;">
           <span>Payroll Baseline:</span>
           <select id="hypPayrollBasis" style="border:1px solid var(--border-strong);border-radius:6px;padding:4px 8px;font-size:12px;background:#FFF;color:var(--ink);">
@@ -2590,7 +2604,7 @@
         <div class="ctrl-box">
           <label>Est. 7am–8am Sales — Mon–Fri (£/hr) <span class="val" id="lblHypEarlyRev">£25/hr</span></label>
           <input type="range" id="hypEarlyRev" min="0" max="80" step="5" value="25">
-          <div style="font-size:10.5px;color:var(--ink-muted);margin-top:3px;">Actual WDB Mon–Fri 8–9am avg: £25.9/hr (Sat–Sun opens 9am)</div>
+          <div id="lblActualEarlyAvg" style="font-size:10.5px;color:var(--ink-muted);margin-top:3px;">Actual WDB Mon–Fri 8–9am avg: — (Sat–Sun opens 9am)</div>
         </div>
         <div class="ctrl-box">
           <label>7am–8am Opening Staff</label>
@@ -3058,7 +3072,7 @@
       <div class="card-head">
         <div>
           <div class="card-title" id="auditWdbTitle">Daily Operations (WDB) Workbooks Audit</div>
-          <div class="card-sub">All weekly .xls files scanned from c:\Cafe Finance\WDB — shows AutoRecovered exclusions, hourly sheet hygiene, and sales completeness.</div>
+          <div class="card-sub">All weekly .xls &amp; .xlsx files scanned from c:\Cafe Finance\WDB — shows AutoRecovered, Master templates &amp; superseded copies excluded, hourly sheet hygiene, and sales completeness.</div>
         </div>
         <button class="btn-light" onclick="switchTab('wdb')">Open Daily Ops Sheet →</button>
       </div>
@@ -3707,6 +3721,88 @@ function getPayrollForecastBasis() {
   };
 }
 
+function getForecastRevenueBaseline(requestedBasis = 'wdb') {
+  const allM = getMonthlyAgg(ALL_TXNS);
+  const full12 = allM.filter(m => m.m >= '2025-11' && m.m <= '2026-10');
+  const bankTotal12 = full12.reduce((s, m) => s + m.opIn, 0);
+  const bankAvgRev = bankTotal12 / Math.max(1, full12.length);
+  const bankAvgPayroll = full12.reduce((s, m) => s + (m.cats['Payroll & Wages'] || 0), 0) / Math.max(1, full12.length);
+  const bankCogs12 = full12.reduce((s, m) => s + (m.cats['Food & Drink COGS'] || 0) + (m.cats['Packaging & Disposables'] || 0), 0);
+  const bankFees12 = full12.reduce((s, m) => s + (m.cats['Card & Bank Fees'] || 0), 0);
+  const otherCats = ['Equipment & Maintenance','Contractors & Misc Transfers','Business Credit Card','Professional & Legal','Admin & Supplies','Hospitality & Misc Card'];
+  const avgOtherOpex = full12.reduce((s, m) => s + otherCats.reduce((x, c) => x + (m.cats[c] || 0), 0), 0) / Math.max(1, full12.length);
+  const bankSeason = {};
+  full12.forEach(m => { bankSeason[parseInt(m.m.split('-')[1], 10)] = m.opIn / Math.max(1, bankAvgRev); });
+  const openBal0 = ALL_TXNS.length ? ALL_TXNS[ALL_TXNS.length - 1].bal : 0;
+
+  // Build full-year WDB Till Actuals baseline (exact calendar-month daily attribution from Battlefield WDBs)
+  const wdbWeeks = (getWdbData().weeks || []).filter(w => (w.store || 'Battlefield') === 'Battlefield' && w.hs && Array.isArray(w.dS));
+  const dailyByMo = {};
+  wdbWeeks.forEach(w => {
+    const ws = new Date(w.ws + 'T00:00:00Z');
+    for (let i = 0; i < 7; i++) {
+      const dt = new Date(ws.getTime() + i * 86400000);
+      const ym = dt.toISOString().slice(0, 7);
+      if (!dailyByMo[ym]) dailyByMo[ym] = { coveredDays: 0, grs: 0, pc: 0 };
+      dailyByMo[ym].coveredDays += 1;
+      dailyByMo[ym].grs += (Number(w.dS[i]) || 0);
+      dailyByMo[ym].pc  += (Number((w.dE || [])[i]) || 0);
+    }
+  });
+  const sortedWdbMos = Object.keys(dailyByMo).filter(ym => dailyByMo[ym].coveredDays >= 14).sort();
+  const hasFullWdb12 = sortedWdbMos.length >= 12;
+  let wdbTotal12 = 0, wdbPc12 = 0, wdbAvgRev = bankAvgRev, wdbRangeLabel = '';
+  const wdbSeason = {};
+  if (hasFullWdb12) {
+    const last12Mos = sortedWdbMos.slice(-12);
+    wdbRangeLabel = `${monthLabel(last12Mos[0])} – ${monthLabel(last12Mos[11])}`;
+    const moRevs = {};
+    last12Mos.forEach(ym => {
+      const [yy, mm] = ym.split('-').map(Number);
+      const calDays = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+      const d = dailyByMo[ym];
+      const scale = d.coveredDays < calDays ? (calDays / d.coveredDays) : 1.0;
+      const rev = d.grs * scale;
+      const pc  = d.pc * scale;
+      moRevs[ym] = rev;
+      wdbTotal12 += rev;
+      wdbPc12 += pc;
+    });
+    wdbAvgRev = wdbTotal12 / 12;
+    last12Mos.forEach(ym => {
+      const cm = parseInt(ym.split('-')[1], 10);
+      wdbSeason[cm] = moRevs[ym] / Math.max(1, wdbAvgRev);
+    });
+  }
+
+  const useWdb = (requestedBasis === 'wdb' && hasFullWdb12);
+  const avgRev = useWdb ? wdbAvgRev : bankAvgRev;
+  const totalRev12 = useWdb ? wdbTotal12 : bankTotal12;
+  // When using WDB Till Gross Sales, include WDB till petty cash (~£571/mo) alongside Bank COGS so cash outflow is fully matched
+  const avgCogsRatio = useWdb ? ((bankCogs12 + wdbPc12) / Math.max(1, wdbTotal12)) : (bankCogs12 / Math.max(1, bankTotal12));
+  const avgFeeRatio = bankFees12 / Math.max(1, totalRev12);
+  const seasonByCalMonth = useWdb ? wdbSeason : bankSeason;
+
+  return {
+    basis: useWdb ? 'wdb' : 'bank',
+    hasFullWdb12,
+    wdbRangeLabel,
+    wdbTotal12,
+    wdbAvgRev,
+    wdbPc12,
+    bankTotal12,
+    bankAvgRev,
+    avgRev,
+    totalRev12,
+    avgPayroll: bankAvgPayroll,
+    avgCogsRatio,
+    avgFeeRatio,
+    avgOtherOpex,
+    seasonByCalMonth,
+    openBal0
+  };
+}
+
 function computeForecast() {
   const priceLift = parseFloat(document.getElementById('fcPriceLift').value) / 100;
   const revGrowth = parseFloat(document.getElementById('fcRevGrowth').value) / 100;
@@ -3717,6 +3813,7 @@ function computeForecast() {
   const taxMo     = parseFloat(document.getElementById('fcTax').value) || 0;
   const drawMo    = parseFloat(document.getElementById('fcDrawings').value) || 0;
   const useSeason = document.getElementById('fcSeasonality').checked;
+  const revBasis  = document.getElementById('fcRevBasis')?.value || 'wdb';
   const payBasis  = document.getElementById('fcPayrollBasis')?.value || 'ttm';
   const incNest   = document.getElementById('fcIncNest')?.checked ?? true;
   const incDebt   = document.getElementById('fcIncDebt')?.checked ?? true;
@@ -3731,15 +3828,27 @@ function computeForecast() {
   document.getElementById('lblCogsInf').textContent = fmtPct(cogsInf * 100);
   document.getElementById('lblWageInf').textContent = fmtPct(wageInf * 100);
 
-  // Build seasonality indices from TTM full months (2025-11 .. 2026-10)
-  const allM = getMonthlyAgg(ALL_TXNS);
-  const full12 = allM.filter(m => m.m >= '2025-11' && m.m <= '2026-10');
-  const avgRev = full12.reduce((s,m) => s + m.opIn, 0) / 12;
+  const st = getForecastRevenueBaseline(revBasis);
+  const avgRev = st.avgRev;
   const pb = getPayrollForecastBasis();
   const basePayroll = payBasis === 'roster' ? pb.rosterNetMo : pb.ttmNetMo;
   const nestMo = incNest ? pb.rosterNestMo : 0;
 
-  // Update dynamic payroll basis labels
+  // Update dynamic revenue & payroll basis labels
+  const fcRevSel = document.getElementById('fcRevBasis');
+  if (fcRevSel) {
+    const oWdb = fcRevSel.querySelector('option[value="wdb"]');
+    const oBnk = fcRevSel.querySelector('option[value="bank"]');
+    if (oWdb && st.hasFullWdb12) oWdb.textContent = `WDB Till Actuals (${st.wdbRangeLabel} · ${fmt0(st.wdbAvgRev)}/mo)`;
+    if (oBnk) oBnk.textContent = `RBS Bank TTM (Nov 25 – Oct 26 · ${fmt0(st.bankAvgRev)}/mo)`;
+  }
+  const fcBanner = document.getElementById('fcBannerText');
+  if (fcBanner) {
+    const revDeltaYr = st.wdbTotal12 - st.bankTotal12;
+    fcBanner.innerHTML = st.basis === 'wdb'
+      ? `<strong>Updated 12-Month Forecast (Dec 2026 – Nov 2027 — WDB Full-Year Till Baseline):</strong> Anchored to your confirmed <strong>${fmt(st.openBal0)}</strong> bank balance (18 Nov 2026) and your full <strong>${st.wdbRangeLabel} WDB Till Actuals (${fmt0(st.wdbTotal12)}/yr · ${fmt0(st.wdbAvgRev)}/mo, ${fmtSigned(revDeltaYr)}/yr vs RBS Bank TTM)</strong> with true till seasonality and <strong>${fmt0(st.wdbPc12/12)}/mo WDB till petty cash included in COGS (${(st.avgCogsRatio*100).toFixed(1)}%)</strong>.`
+      : `<strong>Updated 12-Month Forecast (Dec 2026 – Nov 2027 — RBS Bank Statements Baseline):</strong> Anchored to your confirmed <strong>${fmt(st.openBal0)}</strong> bank balance (18 Nov 2026) and <strong>RBS Bank TTM (${fmt0(st.bankTotal12)}/yr · ${fmt0(st.bankAvgRev)}/mo, Nov 25 – Oct 26)</strong>. Switch Revenue Baseline to <em>WDB Till Actuals</em> to include full Nov 2026 trading &amp; till cash/petty cash.`;
+  }
   const fcBasisSel = document.getElementById('fcPayrollBasis');
   if (fcBasisSel) {
     const oTtm = fcBasisSel.querySelector('option[value="ttm"]');
@@ -3750,29 +3859,19 @@ function computeForecast() {
   const fcNestLbl = document.getElementById('fcNestLabel');
   if (fcNestLbl) fcNestLbl.textContent = `Include Ongoing NEST Pensions (+${fmt0(pb.rosterNestMo)}/mo · ${fmt0(pb.rosterNestMo*12)}/yr)`;
   const fcPill = document.getElementById('fcPayrollBasisPill');
-  if (fcPill) fcPill.textContent = `Base Staff Cash: ${fmt0(basePayroll)}/mo${incNest ? ' + NEST ' + fmt0(nestMo) + '/mo' : ''} · Staff HMRC ~${fmt0(pb.rosterHmrcMo)}/mo`;
+  if (fcPill) fcPill.textContent = `Rev: ${st.basis==='wdb'?'WDB Till':'RBS Bank'} ${fmt0(avgRev)}/mo · COGS ${(st.avgCogsRatio*100).toFixed(1)}% · Staff ${fmt0(basePayroll)}/mo${incNest ? ' + NEST ' + fmt0(nestMo) : ''}`;
 
-  const avgCogsRatio = full12.reduce((s,m) => s + (m.cats['Food & Drink COGS']||0) + (m.cats['Packaging & Disposables']||0), 0) / (avgRev * 12);
-  const avgFeeRatio = full12.reduce((s,m) => s + (m.cats['Card & Bank Fees']||0), 0) / (avgRev * 12);
-  // Other operating fixed/semi-fixed excl Rent, Utilities, Taxes, COGS, Payroll, Fees:
-  const otherCats = ['Equipment & Maintenance','Contractors & Misc Transfers','Business Credit Card','Professional & Legal','Admin & Supplies','Hospitality & Misc Card'];
-  const avgOtherOpex = full12.reduce((s,m) => s + otherCats.reduce((x,c)=>x+(m.cats[c]||0),0), 0) / 12;
-  // Non-electric utilities (BT £73.63 + Waste ~£160 + SW Cleaning £20 = ~£255/mo)
+  const avgCogsRatio = st.avgCogsRatio;
+  const avgFeeRatio = st.avgFeeRatio;
+  const avgOtherOpex = st.avgOtherOpex;
   const nonElecUtil = 260;
-
-  const seasonByCalMonth = {};
-  full12.forEach(m => {
-    const cm = parseInt(m.m.split('-')[1], 10);
-    seasonByCalMonth[cm] = m.opIn / avgRev;
-  });
+  const seasonByCalMonth = st.seasonByCalMonth;
 
   // Project 12 months: Dec 2026 -> Nov 2027
   const fcMonths = ['2026-12','2027-01','2027-02','2027-03','2027-04','2027-05','2027-06','2027-07','2027-08','2027-09','2027-10','2027-11'];
   // Rent quarters: Dec, Mar, Jun, Sep
   const rentMonths = new Set([12, 3, 6, 9]);
-  // Opening cash = actual closing balance on 18 Nov 2026 (£8,507.62)
-  // Note: 19–30 Nov 2026 is ~12 days between latest statement and Dec 1; we start Dec 2026 directly from latest confirmed bank balance £8,507.62 for audit traceability.
-  let openBal = ALL_TXNS[ALL_TXNS.length - 1].bal;
+  let openBal = st.openBal0;
 
   const rows = fcMonths.map(ym => {
     const cm = parseInt(ym.split('-')[1], 10);
@@ -3978,7 +4077,7 @@ window.applyForecastPreset = function(preset, btn) {
   }
   renderForecastSheet();
 };
-['fcPriceLift','fcRevGrowth','fcCogsInf','fcWageInf','fcElec','fcRent','fcTax','fcDrawings','fcSeasonality','fcPayrollBasis','fcIncNest','fcIncDebt'].forEach(id => {
+['fcPriceLift','fcRevGrowth','fcCogsInf','fcWageInf','fcElec','fcRent','fcTax','fcDrawings','fcSeasonality','fcRevBasis','fcPayrollBasis','fcIncNest','fcIncDebt'].forEach(id => {
   const el = document.getElementById(id);
   if (!el) return;
   el.addEventListener('input', renderForecastSheet);
@@ -3986,23 +4085,13 @@ window.applyForecastPreset = function(preset, btn) {
 });
 
 // ===================== SHEET 5: HYPOTHETICAL FORECAST =====================
-function getHypBaselineStats() {
-  const allM = getMonthlyAgg(ALL_TXNS);
-  const full12 = allM.filter(m => m.m >= '2025-11' && m.m <= '2026-10');
-  const avgRev = full12.reduce((s,m) => s + m.opIn, 0) / 12;
-  const avgPayroll = full12.reduce((s,m) => s + (m.cats['Payroll & Wages']||0), 0) / 12;
-  const avgCogsRatio = full12.reduce((s,m) => s + (m.cats['Food & Drink COGS']||0) + (m.cats['Packaging & Disposables']||0), 0) / (avgRev * 12);
-  const avgFeeRatio = full12.reduce((s,m) => s + (m.cats['Card & Bank Fees']||0), 0) / (avgRev * 12);
-  const otherCats = ['Equipment & Maintenance','Contractors & Misc Transfers','Business Credit Card','Professional & Legal','Admin & Supplies','Hospitality & Misc Card'];
-  const avgOtherOpex = full12.reduce((s,m) => s + otherCats.reduce((x,c)=>x+(m.cats[c]||0),0), 0) / 12;
-  const seasonByCalMonth = {};
-  full12.forEach(m => { seasonByCalMonth[parseInt(m.m.split('-')[1], 10)] = m.opIn / avgRev; });
-  const openBal0 = ALL_TXNS[ALL_TXNS.length - 1].bal;
-  return { avgRev, avgPayroll, avgCogsRatio, avgFeeRatio, avgOtherOpex, seasonByCalMonth, openBal0 };
+function getHypBaselineStats(revBasisOverride = null) {
+  const basis = revBasisOverride || document.getElementById('hypRevBasis')?.value || 'wdb';
+  return getForecastRevenueBaseline(basis);
 }
 
 function runHypModel(cfg, useOverrides = false) {
-  const st = getHypBaselineStats();
+  const st = getHypBaselineStats(cfg.revBasis || null);
   const pb = getPayrollForecastBasis();
   const payBasis = cfg.payrollBasis || 'ttm';
   const basePayroll = payBasis === 'roster' ? pb.rosterNetMo : st.avgPayroll;
@@ -4061,6 +4150,7 @@ function getActiveHypConfig() {
     staffHmrc: parseFloat(document.getElementById('hypStaffHmrc').value) || 0,
     elecMo:    parseFloat(document.getElementById('hypElec').value) || 0,
     rentQtr:   parseFloat(document.getElementById('hypRent').value) || 0,
+    revBasis:  document.getElementById('hypRevBasis')?.value || 'wdb',
     payrollBasis: document.getElementById('hypPayrollBasis')?.value || 'ttm',
     useSeason: document.getElementById('hypSeasonality').checked,
     incDirErNi: document.getElementById('hypIncDirErNi').checked,
@@ -4081,6 +4171,22 @@ const HYP_SCENARIO_DEFS = [
 
 function renderHypotheticalSheet() {
   const pb = getPayrollForecastBasis();
+  const cfg = getActiveHypConfig();
+  const revSt = getHypBaselineStats(cfg.revBasis);
+  const hypRevSel = document.getElementById('hypRevBasis');
+  if (hypRevSel) {
+    const oWdb = hypRevSel.querySelector('option[value="wdb"]');
+    const oBnk = hypRevSel.querySelector('option[value="bank"]');
+    if (oWdb && revSt.hasFullWdb12) oWdb.textContent = `WDB Till Actuals (${revSt.wdbRangeLabel} · ${fmt0(revSt.wdbAvgRev)}/mo)`;
+    if (oBnk) oBnk.textContent = `RBS Bank TTM (Nov 25 – Oct 26 · ${fmt0(revSt.bankAvgRev)}/mo)`;
+  }
+  const hypBanner = document.getElementById('hypBannerText');
+  if (hypBanner) {
+    const revDeltaYr = revSt.wdbTotal12 - revSt.bankTotal12;
+    hypBanner.innerHTML = revSt.basis === 'wdb'
+      ? `<strong>Hypothetical 12-Month Forecast (Dec 2026 – Nov 2027 — WDB Full-Year Till Baseline):</strong> Anchored to your reconciled <strong>${fmt(revSt.openBal0)}</strong> closing balance (18 Nov 2026), full-year <strong>WDB Till Actuals (${revSt.wdbRangeLabel} · ${fmt0(revSt.wdbTotal12)}/yr, ${fmtSigned(revDeltaYr)}/yr vs Bank TTM)</strong> with true till seasonality &amp; <strong>${fmt0(revSt.wdbPc12/12)}/mo till petty cash included in COGS (${(revSt.avgCogsRatio*100).toFixed(1)}%)</strong>.`
+      : `<strong>Hypothetical 12-Month Forecast (Dec 2026 – Nov 2027 — RBS Bank Statements Baseline):</strong> Anchored to your reconciled <strong>${fmt(revSt.openBal0)}</strong> closing balance (18 Nov 2026) and <strong>RBS Bank TTM (${fmt0(revSt.bankTotal12)}/yr · ${fmt0(revSt.bankAvgRev)}/mo, Nov 25 – Oct 26)</strong>.`;
+  }
   const hypBasisSel = document.getElementById('hypPayrollBasis');
   if (hypBasisSel) {
     const oTtm = hypBasisSel.querySelector('option[value="ttm"]');
@@ -4094,7 +4200,6 @@ function renderHypotheticalSheet() {
   const hypDebtLbl = document.getElementById('hypDebtLabel');
   if (hypDebtLbl) hypDebtLbl.textContent = `Include Debt Repayments (+${fmt0(debtInfo.monthly)}/mo · ${fmt0(debtInfo.monthly*12)}/yr)`;
 
-  const cfg = getActiveHypConfig();
   const { rows, meta } = runHypModel(cfg, true);
 
   document.getElementById('lblHypPrice').textContent = fmtPct(cfg.priceLift * 100);
@@ -4218,6 +4323,10 @@ function renderHypOpeningHoursSection(cfg, activeRows) {
   const s17 = slot('17:00-18:00');
   const s18 = slot('18:00-19:00');
   const s19 = slot('19:00-20:00');
+  const lblEarlyAvg = document.getElementById('lblActualEarlyAvg');
+  if (lblEarlyAvg && s08.avgMf > 0) {
+    lblEarlyAvg.textContent = `Actual WDB Mon–Fri 8–9am avg: £${s08.avgMf.toFixed(1)}/hr (Sat–Sun opens 9am)`;
+  }
 
   // Net margin kept per £1 gross sales after 20% VAT, COGS (with active inflation), and card fees
   const effCogsRatio = st.avgCogsRatio * (1 + cfg.cogsInf);
@@ -4403,11 +4512,12 @@ function renderHypOpeningHoursSection(cfg, activeRows) {
 
 function renderHypChart(activeRows) {
   const activeBasis = document.getElementById('hypPayrollBasis')?.value || 'ttm';
+  const activeRevBasis = document.getElementById('hypRevBasis')?.value || 'wdb';
   const incDebt = document.getElementById('hypIncDebt')?.checked ?? true;
-  const baseRows = runHypModel({ ...HYP_SCENARIO_DEFS[0].cfg, payrollBasis: activeBasis, incDebt }, false).rows;
-  const rotaRows = runHypModel({ ...HYP_SCENARIO_DEFS[2].cfg, payrollBasis: activeBasis, incDebt }, false).rows;
+  const baseRows = runHypModel({ ...HYP_SCENARIO_DEFS[0].cfg, revBasis: activeRevBasis, payrollBasis: activeBasis, incDebt }, false).rows;
+  const rotaRows = runHypModel({ ...HYP_SCENARIO_DEFS[2].cfg, revBasis: activeRevBasis, payrollBasis: activeBasis, incDebt }, false).rows;
   const beDef = HYP_SCENARIO_DEFS.find(d => d.key === 'full_fix') || HYP_SCENARIO_DEFS[3];
-  const beRows   = runHypModel({ ...beDef.cfg, payrollBasis: activeBasis, incDebt }, false).rows;
+  const beRows   = runHypModel({ ...beDef.cfg, revBasis: activeRevBasis, payrollBasis: activeBasis, incDebt }, false).rows;
 
   const W = 1220, H = 290, padL = 70, padR = 30, padT = 22, padB = 36;
   const plotW = W - padL - padR, plotH = H - padT - padB;
@@ -4486,10 +4596,11 @@ function renderHypBreakdown(cfg, rows, meta, totRev, totCogs, totPayroll, totTax
 
 function renderHypScenarioMatrix() {
   const activeBasis = document.getElementById('hypPayrollBasis')?.value || 'ttm';
+  const activeRevBasis = document.getElementById('hypRevBasis')?.value || 'wdb';
   const incDebt = document.getElementById('hypIncDebt')?.checked ?? true;
   let html = `<table class="sheet-table"><thead><tr><th>Scenario (Click to Load)</th><th class="num">12M Rev</th><th class="num">Op Profit</th><th class="num">Net Cash</th><th class="num">End Bal</th><th class="num">Lowest Pt</th></tr></thead><tbody>`;
   HYP_SCENARIO_DEFS.forEach(def => {
-    const { rows } = runHypModel({ ...def.cfg, payrollBasis: activeBasis, incDebt }, false);
+    const { rows } = runHypModel({ ...def.cfg, revBasis: activeRevBasis, payrollBasis: activeBasis, incDebt }, false);
     const rev = rows.reduce((s,r)=>s+r.rev, 0);
     const op  = rows.reduce((s,r)=>s+r.opNet, 0);
     const net = rows.reduce((s,r)=>s+r.netCash, 0);
@@ -4586,7 +4697,7 @@ window.applyHypPreset = function(presetKey, btn) {
   document.getElementById('hypIncNest').checked     = c.incNest;
   renderHypotheticalSheet();
 };
-['hypPriceLift','hypVolGrowth','hypCogsInf','hypWageInf','hypDirGross','hypDirNet','hypStaffHmrc','hypElec','hypRent','hypPayrollBasis','hypSeasonality','hypIncDirErNi','hypIncNest','hypIncDebt'].forEach(id => {
+['hypPriceLift','hypVolGrowth','hypCogsInf','hypWageInf','hypDirGross','hypDirNet','hypStaffHmrc','hypElec','hypRent','hypRevBasis','hypPayrollBasis','hypSeasonality','hypIncDirErNi','hypIncNest','hypIncDebt'].forEach(id => {
   const el = document.getElementById(id);
   if (el) { el.addEventListener('input', renderHypotheticalSheet); el.addEventListener('change', renderHypotheticalSheet); }
 });
@@ -6318,7 +6429,9 @@ function renderAuditSheet() {
   const wTitle = document.getElementById('auditWdbTitle');
   const gCnt = wd.googleWeeksCount || (wd.weeks || []).filter(w => w.src === 'gsheet').length;
   const xCnt = wd.xlsWeeksCount !== undefined ? wd.xlsWeeksCount : ((wd.weeks || []).length - gCnt);
-  if (wTitle) wTitle.textContent = `Daily Operations (WDB) Workbooks Audit (${wd.weeksCount} Total Weeks · ${gCnt} Google Sheets · ${xCnt} Legacy .xls · ${wd.excludedCount} AutoRecovered Excluded)`;
+  const xlsxCnt = wd.xlsxWeeksCount || (wd.weeks || []).filter(w => w.src === 'xlsx').length;
+  const legacyXlsCnt = Math.max(0, xCnt - xlsxCnt);
+  if (wTitle) wTitle.textContent = `Daily Operations (WDB) Workbooks Audit (${wd.weeksCount} Total Weeks · ${legacyXlsCnt} .xls + ${xlsxCnt} .xlsx${gCnt ? ` + ${gCnt} Google Sheets` : ''} · ${wd.excludedCount} Excluded)`;
   const wWrap = document.getElementById('auditWdbTableWrap');
   if (wWrap) {
     let wa = `<table class="sheet-table"><thead><tr>
@@ -6333,7 +6446,7 @@ function renderAuditSheet() {
       const storeBdg = storeName === 'Shawlands' ? `<span class="badge b-blue">Shawlands</span>` : `<span class="badge b-green">${esc(storeName)}</span>`;
       const srcBdg = w.src === 'gsheet'
         ? (w.url ? `<a href="#" onclick="openExternalSheetUrl('${esc(w.url)}');return false;" class="badge b-green" style="text-decoration:none;">☁ Google Sheet ↗</a>` : `<span class="badge b-green">☁ Google Sheet</span>`)
-        : `<span class="badge b-gray">Legacy .xls</span>`;
+        : (w.src === 'xlsx' ? `<span class="badge b-blue">Excel .xlsx</span>` : `<span class="badge b-gray">Excel .xls</span>`);
       wa += `<tr>
         <td style="font-weight:700;">${w.we}</td>
         <td>${storeBdg}</td>
@@ -6349,14 +6462,17 @@ function renderAuditSheet() {
       </tr>`;
     });
     (wd.excluded || []).forEach(e => {
+      const isXlsx = /\.xlsx$/i.test(e.file || '');
+      const exLbl = /AutoRecovered/i.test(e.reason || '') ? '✕ AutoRecovered'
+        : (/Master|template/i.test(e.reason || '') ? '✕ Template' : '✕ Duplicate');
       wa += `<tr class="row-excluded">
         <td class="muted">Excluded</td>
         <td>—</td>
-        <td><span class="badge b-gray">Legacy .xls</span></td>
+        <td><span class="badge b-gray">${isXlsx ? 'Excel .xlsx' : 'Excel .xls'}</span></td>
         <td style="font-family:Consolas,monospace;font-size:11.5px;">${esc(e.file)}</td>
         <td colspan="5" class="muted">${esc(e.reason)}</td>
         <td>—</td>
-        <td><span class="badge b-red">✕ AutoRecovered</span></td>
+        <td><span class="badge b-red">${exLbl}</span></td>
       </tr>`;
     });
     wa += `</tbody></table>`;
@@ -6538,10 +6654,12 @@ function renderWdbSheet() {
     gSyncHtml = `<span class="badge b-amber" style="margin-right:6px;cursor:pointer;" onclick="openGoogleWdbModal()">☁ Google WDB Not Connected Yet — Click Setup</span>`;
   }
   if (banner) {
+    const xlsxOnly = allWeeks.filter(w => w.src === 'xlsx').length;
+    const xlsOnly = allWeeks.filter(w => w.src === 'xls').length;
     banner.style.display = 'flex';
     banner.innerHTML = `<div style="line-height:1.55;">
       ${gSyncHtml}
-      <strong>WDB Data Scope:</strong> <strong>${allWeeks.length} total weeks</strong> (${gCount} Google Sheets + ${xCount} legacy .xls · ${allWeeks[0]?.ws || '—'} → ${allWeeks[allWeeks.length-1]?.we || '—'}).
+      <strong>WDB Data Scope:</strong> <strong>${allWeeks.length} total weeks</strong> (${xlsOnly} .xls + ${xlsxOnly} .xlsx${gCount ? ` + ${gCount} Google Sheets` : ''} · ${allWeeks[0]?.ws || '—'} → ${allWeeks[allWeeks.length-1]?.we || '—'}).
       Hourly Heatmap uses <strong>${hm.validHrWeeks} genuine hourly week${hm.validHrWeeks===1?'':'s'}</strong>${hm.staleHrWeeks ? ` (${hm.staleHrWeeks} stale excluded)` : ''}.
       ${missingSalesWks.length ? `Note: <strong>${missingSalesWks.join(' & ')}</strong> had Goods/Petty Cash/Rota without Daily Takings.` : ''}
     </div>
@@ -6697,7 +6815,8 @@ function renderWdbTrendChart(weeks) {
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const maxSales = Math.max(...weeks.map(w => w.grs), 1000) * 1.15;
   const step = plotW / weeks.length;
-  const bw = Math.min(34, Math.max(12, step * 0.62));
+  const bw = Math.min(34, Math.max(7, step * 0.65));
+  const lblStep = weeks.length <= 16 ? 1 : Math.ceil(weeks.length / 16);
   const yGp = pct => padT + plotH * (1 - Math.max(40, Math.min(95, pct) - 40) / 55); // GP axis: 40%..95%
 
   let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">`;
@@ -6722,7 +6841,7 @@ function renderWdbTrendChart(weeks) {
     const wkKey = wdbWeekKey(w);
     const storeLbl = w.store || 'Battlefield';
     const tipRows = [
-      ['Store / Source', `${storeLbl} (${w.src === 'gsheet' ? '☁ Google Sheet' : '.xls'})`, ''],
+      ['Store / Source', `${storeLbl} (${w.src === 'gsheet' ? '☁ Google Sheet' : (w.src === 'xlsx' ? '.xlsx' : '.xls')})`, ''],
       ['Week Ending', w.we, ''],
       ['Gross Till Sales', w.hs ? fmt(w.grs) : 'Not Entered', w.hs ? 'pos' : 'warn'],
       ['Card Takings', w.hs ? fmt(w.card) : '—', ''],
@@ -6761,8 +6880,10 @@ function renderWdbTrendChart(weeks) {
       const py = padT + plotH * (1 - (Math.max(40, Math.min(95, w.gp)) - 40) / 55);
       gpPts.push([cx, py, w]);
     }
-    if (weeks.length <= 14 || idx % 2 === 0 || idx === weeks.length - 1) {
-      svg += `<text x="${cx.toFixed(1)}" y="${padT+plotH+16}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#23372F">${w.we.slice(5)}</text>`;
+    if (idx % lblStep === 0 || (idx === weeks.length - 1 && (idx % lblStep) >= Math.ceil(lblStep / 2))) {
+      const showYr = weeks.length > 26 && (idx === 0 || w.we.slice(0,4) !== (weeks[Math.max(0, idx - lblStep)]?.we || '').slice(0,4));
+      const xLbl = showYr ? w.we.slice(2, 7) : w.we.slice(5);
+      svg += `<text x="${cx.toFixed(1)}" y="${padT+plotH+16}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#23372F">${xLbl}</text>`;
     }
   });
 
@@ -7147,7 +7268,7 @@ function renderWdbBankRecon(allWeeks) {
     </tr>`;
   });
   html += `<tr class="subtotal">
-    <td class="sticky-col" style="min-width:110px;">6-MONTH TOTAL</td><td class="num">${rows.reduce((s,r)=>s+r.wks,0)}</td>
+    <td class="sticky-col" style="min-width:110px;">${rows.length}-MONTH TOTAL</td><td class="num">${rows.reduce((s,r)=>s+r.wks,0)}</td>
     <td class="num">${fmt(tWCard)}</td><td class="num">${fmt(tRCard)}</td><td class="num muted">${fmtSigned(tRCard-tWCard)}</td>
     <td class="num">${fmt(tWCash)}</td><td class="num pos">${fmt(tRCash)}</td><td class="num" style="font-weight:800;">${fmtSigned(tRCash-tWCash)}</td>
     <td class="num neg">${fmt(tPc)}</td>
@@ -7227,7 +7348,7 @@ function renderWdbWeeksTable(weeks) {
     const stBdg = stName === 'Shawlands' ? `<span class="badge b-blue">Shawlands</span>` : `<span class="badge b-green">${esc(stName)}</span>`;
     const srcBdg = w.src === 'gsheet'
       ? (w.url ? `<a href="#" onclick="event.stopPropagation();openExternalSheetUrl('${esc(w.url)}');return false;" class="badge b-green" style="text-decoration:none;">☁ Sheet ↗</a>` : `<span class="badge b-green">☁ Sheet</span>`)
-      : `<span class="badge b-gray">.xls</span>`;
+      : (w.src === 'xlsx' ? `<span class="badge b-blue">.xlsx</span>` : `<span class="badge b-gray">.xls</span>`);
     const fcDelta = (w.fcS > 0 && w.hs) ? (w.grs - w.fcS) : null;
     const wkKey = wdbWeekKey(w);
     html += `<tr class="drill-cell ${!w.hs?'row-excluded':''}" onclick="selectWdbRotaWeek('${esc(wkKey)}', true)">

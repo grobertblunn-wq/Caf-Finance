@@ -19,6 +19,7 @@ import {
   workspaceData,
   type ReadingsMap,
 } from '../data/dataLoader';
+import { getEffectivePermissions } from '../data/permissions';
 import type {
   BranchId,
   ColdUnit,
@@ -90,7 +91,7 @@ export function FridgeCheckModule({
 
   const units = unitsByBranch[activeBranch] || [];
   const qr = workspaceData.hs.quickRefByBranch[activeBranch];
-  const canManage = activeProfile.tier === 'owner' || activeProfile.tier === 'manager';
+  const canManage = getEffectivePermissions(activeProfile).fridge_verify;
 
   const branchActions = useMemo(
     () =>

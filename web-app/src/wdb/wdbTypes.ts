@@ -4,7 +4,6 @@ export type WdbSheetTab =
   | 'summary'
   | 'wbd'
   | 'hourly'
-  | 'rota'
   | 'expenses'
   | 'wastage'
   | 'refunds'

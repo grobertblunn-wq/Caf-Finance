@@ -298,30 +298,58 @@ def load_profiles() -> list[dict[str, Any]]:
         raw = json.loads(prof_path.read_text(encoding="utf-8"))
         for p in raw.get("profiles") or []:
             role_raw = clean_str(p.get("role"))
-            if p.get("isOwner") or role_raw.lower() == "owner":
+            tier_raw = clean_str(p.get("tier")).lower()
+            is_owner = bool(p.get("isOwner")) or role_raw.lower() == "owner" or tier_raw == "owner"
+            if is_owner:
                 tier = "owner"
-            elif "manager" in role_raw.lower() or "supervisor" in role_raw.lower():
+            elif tier_raw in ("manager", "supervisor", "keyholder", "server"):
+                tier = tier_raw
+            elif "manager" in role_raw.lower():
                 tier = "manager"
+            elif "supervisor" in role_raw.lower():
+                tier = "supervisor"
+            elif "keyholder" in role_raw.lower() or "key holder" in role_raw.lower():
+                tier = "keyholder"
             else:
-                tier = "staff"
+                tier = "server"
+            pin_raw = clean_str(p.get("pin"))
+            pin_digits = "".join(ch for ch in pin_raw if ch.isdigit())[:4]
+            if len(pin_digits) != 4:
+                pin_digits = "0000"
+            branch_raw = clean_str(p.get("branch"))
+            if branch_raw not in ("Battlefield", "Shawlands", "All"):
+                branch_raw = "All" if tier == "owner" else "Battlefield"
             profiles.append({
                 "id": clean_str(p.get("id")),
                 "name": clean_str(p.get("name")),
-                "role": role_raw or "Staff",
+                "role": role_raw or "Server",
                 "tier": tier,
-                "jobTitle": clean_str(p.get("jobTitle")) or role_raw,
-                "branch": "All" if tier == "owner" else "Battlefield",
+                "jobTitle": clean_str(p.get("jobTitle")) or role_raw or "Server",
+                "branch": branch_raw,
+                "pin": pin_digits,
+                "email": clean_str(p.get("email")),
+                "phone": clean_str(p.get("phone")),
+                "active": bool(p.get("active", True)),
+                "isOwner": is_owner,
+                "createdAt": clean_str(p.get("createdAt")),
+                "perms": p.get("perms") if isinstance(p.get("perms"), dict) else {},
             })
 
-    # Ensure at least one Staff demo profile exists alongside Owner & Manager
-    if not any(p["tier"] == "staff" for p in profiles):
+    # Ensure at least one Server demo profile exists alongside Owner & Manager
+    if not any(p["tier"] in ("supervisor", "keyholder", "server") for p in profiles):
         profiles.append({
             "id": "staff_barista_demo",
-            "name": "Front of House / Barista",
-            "role": "Barista / Team Member",
-            "tier": "staff",
-            "jobTitle": "Barista",
+            "name": "Front of House / Server",
+            "role": "Server / Barista",
+            "tier": "server",
+            "jobTitle": "Server",
             "branch": "Battlefield",
+            "pin": "1234",
+            "email": "",
+            "phone": "",
+            "active": True,
+            "isOwner": False,
+            "createdAt": "",
         })
     return profiles
 
@@ -386,6 +414,7 @@ EMBED_BRIDGE_SNIPPET = """
     const tier = ctx.tier || 'owner';
     const profileId = ctx.profileId || '';
     const requestedTab = ctx.tab || '';
+    const customPerms = ctx.perms && typeof ctx.perms === 'object' ? ctx.perms : null;
 
     try {
       if (typeof ACCESS_STATE !== 'undefined' && Array.isArray(ACCESS_STATE.profiles)) {
@@ -399,6 +428,9 @@ EMBED_BRIDGE_SNIPPET = """
             ACCESS_STATE.profiles.find(function (p) { return !p.isOwner; });
         }
         if (matched) {
+          if (customPerms && tier !== 'owner') {
+            matched.perms = Object.assign({}, matched.perms || {}, customPerms);
+          }
           ACCESS_STATE.activeProfileId = matched.id;
           ACCESS_STATE.isPreviewMode = false;
         }
@@ -408,10 +440,37 @@ EMBED_BRIDGE_SNIPPET = """
       }
     } catch (e) {}
 
-    // Ensure non-business tabs stay hidden inside Business Dashboard mode
+    // Enforce granular per-tab permissions from PWA + keep non-business tabs hidden
+    const TAB_PERM_MAP = {
+      pnl: 'pnl',
+      wdb: 'wdb',
+      menu: 'menu',
+      forecast: 'forecast',
+      hypothetical: 'forecast',
+      debt: 'debt',
+      drivers: 'drivers',
+      payroll: 'payroll',
+      suppliers: 'suppliers',
+      ledger: 'ledger',
+      audit: 'audit',
+    };
+
     document.querySelectorAll('.tab-btn').forEach(function (btn) {
-      if (HIDDEN_IN_BUSINESS_VIEW.has(btn.dataset.tab)) {
+      const tab = btn.dataset.tab;
+      if (HIDDEN_IN_BUSINESS_VIEW.has(tab)) {
         btn.classList.add('perm-hidden');
+        return;
+      }
+      if (tier === 'owner') {
+        btn.classList.remove('perm-hidden');
+        return;
+      }
+      if (customPerms && TAB_PERM_MAP[tab]) {
+        if (customPerms[TAB_PERM_MAP[tab]]) {
+          btn.classList.remove('perm-hidden');
+        } else {
+          btn.classList.add('perm-hidden');
+        }
       }
     });
     if (typeof buildTabMenu === 'function') {

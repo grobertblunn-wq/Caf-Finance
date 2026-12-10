@@ -1,12 +1,20 @@
 import rawData from './workspaceData.json';
+import { normalizePermissions, normalizeTier, ROLE_META } from './permissions';
 import type {
+  AccessAuditEntry,
+  AuditEventType,
+  AuditSeverity,
+  AuthSession,
+  BranchFilter,
   BranchId,
   ColdUnit,
   CorrectiveAction,
   DayKey,
+  RoleTier,
   ShiftSlot,
   StaffSignOff,
   TempReading,
+  UserProfile,
   WeeklyVerification,
   WorkspaceData,
 } from '../types';
@@ -110,6 +118,10 @@ const STORAGE_KEYS = {
   verifications: 'stb_weekly_verifications_v1',
   signoffs: 'stb_staff_signoffs_v1',
   quizScores: 'stb_quiz_scores_v1',
+  profiles: 'stb_profiles_v1',
+  hierarchyMigrated: 'stb_hierarchy_v2_migrated',
+  session: 'stb_auth_session_v1',
+  auditLog: 'stb_access_audit_v1',
 };
 
 export type ReadingsMap = Record<string, TempReading>; // key: `${branch}|${week}|${day}|${shift}|${unitId}`
@@ -234,4 +246,209 @@ export function loadQuizScores(): Record<string, Record<string, QuizScoreRecord>
 
 export function saveQuizScores(scores: Record<string, Record<string, QuizScoreRecord>>): void {
   safeWrite(STORAGE_KEYS.quizScores, scores);
+}
+
+// --- Profiles & Authentication Helpers ---
+
+function normalizeProfile(
+  p: Partial<UserProfile> & { perms?: Record<string, unknown> },
+  idx: number
+): UserProfile {
+  const tier = normalizeTier(p.tier, p.role || p.jobTitle, p.isOwner);
+  const rawPin = String(p.pin ?? '').replace(/\D/g, '').slice(0, 4);
+  const pin = rawPin.length === 4 ? rawPin : '0000';
+  const branch =
+    p.branch === 'Battlefield' || p.branch === 'Shawlands' || p.branch === 'All'
+      ? p.branch
+      : tier === 'owner'
+        ? 'All'
+        : 'Battlefield';
+
+  const rawPerms = (p.permissions || p.perms) as Record<string, unknown> | undefined;
+
+  return {
+    id: (p.id || `user_${Date.now()}_${idx}`).trim(),
+    name: (p.name || 'Team Member').trim(),
+    role: (p.role || ROLE_META[tier].defaultRole).trim(),
+    tier,
+    jobTitle: (p.jobTitle || p.role || ROLE_META[tier].defaultRole).trim(),
+    branch,
+    pin,
+    email: p.email?.trim() || '',
+    phone: p.phone?.trim() || '',
+    active: p.active !== false,
+    isOwner: tier === 'owner',
+    createdAt: p.createdAt || new Date().toISOString(),
+    permissions: normalizePermissions(rawPerms, tier),
+  };
+}
+
+export function getSyncedProfiles(): UserProfile[] {
+  const synced = (workspaceData.profiles || []).map((p, i) => normalizeProfile(p, i));
+  if (synced.length > 0) return synced;
+  return [
+    normalizeProfile(
+      {
+        id: 'owner',
+        name: 'Graeme Blunn',
+        role: 'Owner',
+        tier: 'owner',
+        jobTitle: 'Director',
+        branch: 'All',
+        pin: '2288',
+        active: true,
+        isOwner: true,
+      },
+      0
+    ),
+  ];
+}
+
+export function loadProfiles(): UserProfile[] {
+  const saved = safeRead<UserProfile[] | null>(STORAGE_KEYS.profiles, null);
+  if (!saved || !Array.isArray(saved) || saved.length === 0) {
+    const seeded = getSyncedProfiles();
+    safeWrite(STORAGE_KEYS.profiles, seeded);
+    safeWrite(STORAGE_KEYS.hierarchyMigrated, true);
+    return seeded;
+  }
+
+  let normalized = saved.map((p, i) => normalizeProfile(p, i));
+
+  // One-time upgrade to 5-tier hierarchy: enable subordinate privilege delegation for Managers
+  const migrated = safeRead<boolean>(STORAGE_KEYS.hierarchyMigrated, false);
+  if (!migrated) {
+    normalized = normalized.map((p) =>
+      p.tier === 'manager'
+        ? { ...p, permissions: { ...p.permissions, access_admin: true } }
+        : p
+    );
+    safeWrite(STORAGE_KEYS.profiles, normalized);
+    safeWrite(STORAGE_KEYS.hierarchyMigrated, true);
+  }
+
+  // Safety guard: ensure at least one active owner exists so nobody is locked out
+  if (!normalized.some((p) => p.tier === 'owner' && p.active)) {
+    const syncedOwner = getSyncedProfiles().find((p) => p.tier === 'owner');
+    if (syncedOwner) {
+      normalized.unshift(syncedOwner);
+    }
+  }
+  return normalized;
+}
+
+export function saveProfiles(profiles: UserProfile[]): void {
+  safeWrite(STORAGE_KEYS.profiles, profiles);
+  // Best-effort local sync back to 05_Health_and_Safety/access_profiles.json when running Vite dev server
+  if (typeof fetch !== 'undefined') {
+    fetch('/api/access-profiles', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ profiles }),
+    }).catch(() => {
+      // Offline or static production build: localStorage remains the source of truth
+    });
+  }
+}
+
+export function resetProfilesToSynced(): UserProfile[] {
+  const seeded = getSyncedProfiles();
+  safeWrite(STORAGE_KEYS.profiles, seeded);
+  return seeded;
+}
+
+export function loadAuthSession(): AuthSession | null {
+  try {
+    const sessionRaw = sessionStorage.getItem(STORAGE_KEYS.session);
+    if (sessionRaw) return JSON.parse(sessionRaw) as AuthSession;
+  } catch {
+    // ignore
+  }
+  try {
+    const localRaw = localStorage.getItem(STORAGE_KEYS.session);
+    if (localRaw) return JSON.parse(localRaw) as AuthSession;
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+export function saveAuthSession(session: AuthSession): void {
+  try {
+    sessionStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+  } catch {
+    // ignore
+  }
+  try {
+    if (session.remember) {
+      localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+    } else {
+      localStorage.removeItem(STORAGE_KEYS.session);
+    }
+  } catch {
+    // ignore
+  }
+}
+
+export function clearAuthSession(): void {
+  try {
+    sessionStorage.removeItem(STORAGE_KEYS.session);
+  } catch {
+    // ignore
+  }
+  try {
+    localStorage.removeItem(STORAGE_KEYS.session);
+  } catch {
+    // ignore
+  }
+}
+
+export function getInitials(name: string): string {
+  const parts = (name || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return 'SB';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+// --- Access & Activity Audit Log ---
+
+const MAX_AUDIT_ENTRIES = 1000;
+
+export function loadAccessAuditLog(): AccessAuditEntry[] {
+  return safeRead<AccessAuditEntry[]>(STORAGE_KEYS.auditLog, []);
+}
+
+export function saveAccessAuditLog(entries: AccessAuditEntry[]): void {
+  const trimmed = entries.slice(0, MAX_AUDIT_ENTRIES);
+  safeWrite(STORAGE_KEYS.auditLog, trimmed);
+  if (typeof fetch !== 'undefined') {
+    fetch('/api/access-audit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ entries: trimmed }),
+    }).catch(() => {
+      // Offline or static production build
+    });
+  }
+}
+
+export function createAuditEntry(input: {
+  eventType: AuditEventType;
+  severity: AuditSeverity;
+  actorId: string;
+  actorName: string;
+  actorRole: string;
+  actorTier: RoleTier;
+  branch: BranchFilter;
+  detail: string;
+  targetName?: string;
+}): AccessAuditEntry {
+  return {
+    id: `aud_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    timestamp: new Date().toISOString(),
+    ...input,
+  };
 }

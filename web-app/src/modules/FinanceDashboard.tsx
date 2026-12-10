@@ -1,5 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Lock } from 'lucide-react';
+import {
+  canAccessBusinessTab,
+  getEffectivePermissions,
+  getFirstAllowedBusinessTab,
+} from '../data/permissions';
 import type { BranchId, UserProfile } from '../types';
 
 interface FinanceDashboardProps {
@@ -17,7 +22,11 @@ export function FinanceDashboard({
   const [loaded, setLoaded] = useState(false);
 
   const isOwner = activeProfile.tier === 'owner';
-  const effectiveInitialTab = isOwner ? initialTab || 'pnl' : 'wdb';
+  const effectivePerms = useMemo(() => getEffectivePermissions(activeProfile), [activeProfile]);
+  const effectiveInitialTab =
+    initialTab && canAccessBusinessTab(activeProfile, initialTab)
+      ? initialTab
+      : getFirstAllowedBusinessTab(activeProfile);
 
   // Keep initial iframe src stable so switching tabs/personas syncs smoothly via postMessage
   const [iframeSrc] = useState(
@@ -32,13 +41,20 @@ export function FinanceDashboard({
   function pushContextToFrame(tabOverride?: string) {
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
+    const requested = tabOverride || initialTab || '';
+    const safeTab =
+      requested && canAccessBusinessTab(activeProfile, requested)
+        ? requested
+        : getFirstAllowedBusinessTab(activeProfile);
+
     win.postMessage(
       {
         type: 'stb-pwa-sync',
         tier: activeProfile.tier,
         profileId: activeProfile.id,
         branch: activeBranch,
-        tab: tabOverride || (isOwner ? initialTab || '' : 'wdb'),
+        tab: safeTab,
+        perms: effectivePerms,
       },
       window.location.origin
     );
@@ -49,7 +65,7 @@ export function FinanceDashboard({
       pushContextToFrame();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeProfile.id, activeProfile.tier, activeBranch, initialTab, loaded]);
+  }, [activeProfile.id, activeProfile.tier, effectivePerms, activeBranch, initialTab, loaded]);
 
   return (
     <div className="relative flex flex-col w-full h-[calc(100dvh-118px)] md:h-screen bg-[#F2F6F4]">
@@ -57,7 +73,7 @@ export function FinanceDashboard({
         <div className="no-print shrink-0 bg-[#EAF2EE] border-b border-[#D5E2DC] px-4 py-1.5 text-xs text-[#2E6F56] font-medium flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5">
             <Lock className="w-3.5 h-3.5" />
-            Manager Access ({activeProfile.name}) — showing permitted WDB Daily Ops &amp; Rota view
+            Custom Access ({activeProfile.name}) — showing only owner-permitted Business Dashboard tabs
           </span>
           <span className="text-[11px] text-[#4C6158]">{activeBranch} Branch</span>
         </div>

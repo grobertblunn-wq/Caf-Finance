@@ -19,8 +19,10 @@ npm.cmd run dev
 npm.cmd run build
 ```
 
-## Testing Personas
-Use the **Active Persona** switcher in the sidebar (desktop) or top bar (mobile) to preview:
-- **Owner** (`Graeme Blunn`) — Full Finance suite + multi-branch H&S & Fridge Checks
-- **Manager** (`Callum Mackey`) — Branch WDB Trading + Fridge Checks + Weekly Verification + Sign-Off Verification
-- **Staff** (`Front of House / Barista`) — Phone-first Fridge Checks, H&S Manual + Quizzes, and Staff Sign-Off (Finance hidden)
+## Staff Login & PIN Access
+The app opens to a branded **Profile Picker + 4-Digit PIN** login screen synced with `05_Health_and_Safety/access_profiles.json`:
+- **Owner** (`Graeme Blunn`) — Full Finance suite, multi-branch WDB & H&S, plus **Team & Access** management (add/edit staff, assign branches & roles, reset PINs).
+- **Manager** (`Callum Mackey`) — Branch WDB Trading, Fridge Checks & Weekly Verification, H&S Manual, and Sign-Off Verification.
+- **Staff** (`Front of House / Barista`, default PIN `1234`) — Phone-first Fridge Checks, H&S Manual + Quizzes, and Staff Sign-Off (Finance & WDB hidden).
+
+Use **Lock / Switch User** in the sidebar (desktop) or top bar (mobile) to lock the terminal or switch staff profiles.

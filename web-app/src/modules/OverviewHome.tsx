@@ -3,6 +3,7 @@ import {
   ArrowRight,
   BarChart3,
   BookOpen,
+  CalendarDays,
   CheckCircle2,
   ClipboardCheck,
   FileSpreadsheet,
@@ -20,6 +21,12 @@ import {
   workspaceData,
   type ReadingsMap,
 } from '../data/dataLoader';
+import {
+  canAccessBusinessTab,
+  canAccessSection,
+  getEffectivePermissions,
+  hasAnyBusinessTab,
+} from '../data/permissions';
 import type {
   BranchId,
   ColdUnit,
@@ -87,6 +94,14 @@ export function OverviewHome({
   const qr = workspaceData.hs.quickRefByBranch[activeBranch];
 
   const greetingName = activeProfile.name.split(' ')[0];
+  const perms = getEffectivePermissions(activeProfile);
+  const allowedBusinessTabs = BUSINESS_TABS.filter((t) => canAccessBusinessTab(activeProfile, t.id));
+  const showBusinessCard = hasAnyBusinessTab(activeProfile);
+  const showWdbCard = canAccessSection(activeProfile, 'wdb');
+  const showRotaCard = canAccessSection(activeProfile, 'rota');
+  const showFridgeCard = canAccessSection(activeProfile, 'fridge');
+  const showManualCard = canAccessSection(activeProfile, 'manual');
+  const showSignOffCard = canAccessSection(activeProfile, 'signoff');
 
   return (
     <div className="space-y-6">
@@ -104,29 +119,47 @@ export function OverviewHome({
             </h1>
             <p className="text-sm text-[#C9E0D3] mt-1 max-w-2xl">
               {activeProfile.tier === 'owner'
-                ? 'Full executive access across Finance, WDB, Payroll, CookSafe Fridge Checks, and Staff Food Hygiene.'
+                ? 'Full executive access across Finance, WDB, Payroll, CookSafe Fridge Checks, Staff Food Hygiene, and the Access Monitor.'
                 : activeProfile.tier === 'manager'
-                  ? `Branch operations hub for ${activeBranch}: monitor WDB trading, verify AM/PM fridge checks, and manage staff compliance.`
-                  : `Quick shift hub for ${activeBranch}: log fridge & freezer temperatures, check allergens & procedures, and complete your induction sign-off.`}
+                  ? `Branch operations hub for ${activeBranch}: monitor WDB trading, verify AM/PM fridge checks, and manage privileges for Supervisors, Keyholders & Servers.`
+                  : activeProfile.tier === 'supervisor'
+                    ? `Shift supervision hub for ${activeBranch}: verify fridge checks, oversee H&S compliance, and complete shift logs.`
+                    : activeProfile.tier === 'keyholder'
+                      ? `Opening & closing hub for ${activeBranch}: complete AM/PM fridge logs, check allergens & safety procedures, and keep shift records up to date.`
+                      : `Quick shift hub for ${activeBranch}: log fridge & freezer temperatures, check allergens & procedures, and complete your induction sign-off.`}
             </p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => onNavigate('fridge')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2E6F56] hover:bg-[#235844] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
-            >
-              <ThermometerSnowflake className="w-4 h-4" />
-              Log Temps ({today})
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('manual')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-[#4A9477]/50 text-[#D7EFE3] text-sm font-semibold transition cursor-pointer"
-            >
-              <BookOpen className="w-4 h-4" />
-              H&amp;S Manual
-            </button>
+            {showFridgeCard && (
+              <button
+                type="button"
+                onClick={() => onNavigate('fridge')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2E6F56] hover:bg-[#235844] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+              >
+                <ThermometerSnowflake className="w-4 h-4" />
+                Log Temps ({today})
+              </button>
+            )}
+            {showRotaCard && (
+              <button
+                type="button"
+                onClick={() => onNavigate('rota')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-[#4A9477]/50 text-[#D7EFE3] text-sm font-semibold transition cursor-pointer"
+              >
+                <CalendarDays className="w-4 h-4" />
+                Staff Rota
+              </button>
+            )}
+            {showManualCard && (
+              <button
+                type="button"
+                onClick={() => onNavigate('manual')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-[#4A9477]/50 text-[#D7EFE3] text-sm font-semibold transition cursor-pointer"
+              >
+                <BookOpen className="w-4 h-4" />
+                H&amp;S Manual
+              </button>
+            )}
           </div>
         </div>
       </section>
@@ -169,8 +202,8 @@ export function OverviewHome({
           </div>
         </div>
 
-        {/* Owner / Manager KPI: Latest WDB Sales */}
-        {activeProfile.tier !== 'staff' ? (
+        {/* WDB Sales KPI (only if permitted WDB) */}
+        {perms.wdb || perms.wdb_workbook ? (
           <div className="card-stb p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#4C6158]">
@@ -207,8 +240,8 @@ export function OverviewHome({
           </div>
         )}
 
-        {/* Owner KPI: Bank Balance / Manager & Staff KPI: Corrective Actions */}
-        {activeProfile.tier === 'owner' ? (
+        {/* Closing Bank Balance KPI (only if permitted P&L or Bank Audit) */}
+        {perms.pnl || perms.audit ? (
           <div className="card-stb p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#4C6158]">
@@ -263,7 +296,7 @@ export function OverviewHome({
 
       {/* Main Module Cards */}
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {activeProfile.tier !== 'staff' && (
+        {showBusinessCard && (
           <div className="card-stb p-5 flex flex-col justify-between">
             <div>
               <button
@@ -281,28 +314,26 @@ export function OverviewHome({
                 <p className="text-xs text-[#4C6158] mt-1.5 leading-relaxed">
                   {activeProfile.tier === 'owner'
                     ? 'Your full 11-tab Business Management Suite preserved exactly as categorised.'
-                    : 'Daily Ops & Rota (WDB) trading sheet for branch management.'}
+                    : `Permitted Business Dashboard views (${allowedBusinessTabs.length} ${allowedBusinessTabs.length === 1 ? 'tab' : 'tabs'} enabled).`}
                 </p>
               </button>
             </div>
             <div className="mt-3 pt-3 border-t border-[#EAF2EE] flex flex-wrap gap-1.5">
-              {BUSINESS_TABS.filter((t) => activeProfile.tier === 'owner' || !t.ownerOnly)
-                .slice(0, activeProfile.tier === 'owner' ? 4 : 1)
-                .map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => onOpenBusinessTab(t.id)}
-                    className="px-2 py-1 rounded-lg bg-[#F4F8F6] hover:bg-[#2E6F56] hover:text-white border border-[#D5E2DC] text-[10px] font-semibold text-[#17221D] transition cursor-pointer"
-                  >
-                    {t.label}
-                  </button>
-                ))}
+              {allowedBusinessTabs.slice(0, 4).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => onOpenBusinessTab(t.id)}
+                  className="px-2 py-1 rounded-lg bg-[#F4F8F6] hover:bg-[#2E6F56] hover:text-white border border-[#D5E2DC] text-[10px] font-semibold text-[#17221D] transition cursor-pointer"
+                >
+                  {t.label}
+                </button>
+              ))}
             </div>
           </div>
         )}
 
-        {activeProfile.tier !== 'staff' && (
+        {showWdbCard && (
           <button
             type="button"
             onClick={() => onNavigate('wdb')}
@@ -317,47 +348,74 @@ export function OverviewHome({
                 <ArrowRight className="w-4 h-4 text-[#748A80] group-hover:translate-x-0.5 transition" />
               </h2>
               <p className="text-xs text-[#4C6158] mt-1.5 leading-relaxed">
-                Complete 8-tab WDB workbook ({activeBranch}): Daily Sales &amp; Cash, Hourly Z-reads, Rota, Petty Cash, Wastage, Refunds &amp; Goods Received GP%.
+                Complete 7-tab WDB workbook ({activeBranch}): Daily Sales &amp; Cash, Hourly Z-reads, Petty Cash, Wastage, Refunds &amp; Goods Received GP%.
               </p>
             </div>
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={() => onNavigate('fridge')}
-          className="card-stb p-5 text-left hover:border-[#2E6F56] transition group cursor-pointer"
-        >
-          <div className="w-10 h-10 rounded-xl bg-[#E8F2FA] text-[#225E8A] flex items-center justify-center mb-3.5">
-            <ThermometerSnowflake className="w-5 h-5" />
-          </div>
-          <h2 className="text-base font-bold text-[#17221D] group-hover:text-[#2E6F56] flex items-center justify-between">
-            Fridge &amp; Freezer Checks
-            <ArrowRight className="w-4 h-4 text-[#748A80] group-hover:translate-x-0.5 transition" />
-          </h2>
-          <p className="text-xs text-[#4C6158] mt-1.5 leading-relaxed">
-            AM &amp; PM cold storage checks for 5 food fridges, 2 drinks chillers, and 3 freezers with instant HACCP alerts and A4 EHO PDF export.
-          </p>
-        </button>
+        {showRotaCard && (
+          <button
+            type="button"
+            onClick={() => onNavigate('rota')}
+            className="card-stb p-5 text-left hover:border-[#2E6F56] transition group cursor-pointer flex flex-col justify-between"
+          >
+            <div>
+              <div className="w-10 h-10 rounded-xl bg-[#EAF2EE] text-[#2E6F56] flex items-center justify-center mb-3.5">
+                <CalendarDays className="w-5 h-5" />
+              </div>
+              <h2 className="text-base font-bold text-[#17221D] group-hover:text-[#2E6F56] flex items-center justify-between">
+                Staff Rota
+                <ArrowRight className="w-4 h-4 text-[#748A80] group-hover:translate-x-0.5 transition" />
+              </h2>
+              <p className="text-xs text-[#4C6158] mt-1.5 leading-relaxed">
+                {perms.rota_manage
+                  ? `Weekly shift schedule for ${activeBranch}: plan shifts, forecast vs actual hours, copy weeks, and auto-sync labour hours to WDB.`
+                  : `View the published weekly shift schedule and your upcoming shifts for ${activeBranch}.`}
+              </p>
+            </div>
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={() => onNavigate('manual')}
-          className="card-stb p-5 text-left hover:border-[#2E6F56] transition group cursor-pointer"
-        >
-          <div className="w-10 h-10 rounded-xl bg-[#EAF2EE] text-[#2E6F56] flex items-center justify-center mb-3.5">
-            <BookOpen className="w-5 h-5" />
-          </div>
-          <h2 className="text-base font-bold text-[#17221D] group-hover:text-[#2E6F56] flex items-center justify-between">
-            H&amp;S Manual &amp; Quizzes
-            <ArrowRight className="w-4 h-4 text-[#748A80] group-hover:translate-x-0.5 transition" />
-          </h2>
-          <p className="text-xs text-[#4C6158] mt-1.5 leading-relaxed">
-            Searchable 10-section FSS CookSafe &amp; Café Safety handbook with 180-question knowledge checks and mobile allergen/temp cards.
-          </p>
-        </button>
+        {showFridgeCard && (
+          <button
+            type="button"
+            onClick={() => onNavigate('fridge')}
+            className="card-stb p-5 text-left hover:border-[#2E6F56] transition group cursor-pointer"
+          >
+            <div className="w-10 h-10 rounded-xl bg-[#E8F2FA] text-[#225E8A] flex items-center justify-center mb-3.5">
+              <ThermometerSnowflake className="w-5 h-5" />
+            </div>
+            <h2 className="text-base font-bold text-[#17221D] group-hover:text-[#2E6F56] flex items-center justify-between">
+              Fridge &amp; Freezer Checks
+              <ArrowRight className="w-4 h-4 text-[#748A80] group-hover:translate-x-0.5 transition" />
+            </h2>
+            <p className="text-xs text-[#4C6158] mt-1.5 leading-relaxed">
+              AM &amp; PM cold storage checks for 5 food fridges, 2 drinks chillers, and 3 freezers with instant HACCP alerts and A4 EHO PDF export.
+            </p>
+          </button>
+        )}
 
-        {activeProfile.tier === 'staff' && (
+        {showManualCard && (
+          <button
+            type="button"
+            onClick={() => onNavigate('manual')}
+            className="card-stb p-5 text-left hover:border-[#2E6F56] transition group cursor-pointer"
+          >
+            <div className="w-10 h-10 rounded-xl bg-[#EAF2EE] text-[#2E6F56] flex items-center justify-center mb-3.5">
+              <BookOpen className="w-5 h-5" />
+            </div>
+            <h2 className="text-base font-bold text-[#17221D] group-hover:text-[#2E6F56] flex items-center justify-between">
+              H&amp;S Manual &amp; Quizzes
+              <ArrowRight className="w-4 h-4 text-[#748A80] group-hover:translate-x-0.5 transition" />
+            </h2>
+            <p className="text-xs text-[#4C6158] mt-1.5 leading-relaxed">
+              Searchable 10-section FSS CookSafe &amp; Café Safety handbook with 180-question knowledge checks and mobile allergen/temp cards.
+            </p>
+          </button>
+        )}
+
+        {showSignOffCard && !showBusinessCard && (
           <button
             type="button"
             onClick={() => onNavigate('signoff')}

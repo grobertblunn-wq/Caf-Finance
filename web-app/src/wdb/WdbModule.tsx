@@ -7,7 +7,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import type { BranchId, DayKey, UserProfile } from '../types';
-import { WdbHourlyTab, WdbRotaTab } from './WdbHourlyAndRotaTabs';
+import { WdbHourlyTab } from './WdbHourlyAndRotaTabs';
 import {
   WdbExpensesTab,
   WdbGoodsTab,
@@ -18,13 +18,9 @@ import { WdbMainSheetTab, WdbSummaryTab } from './WdbSummaryAndMainTabs';
 import { computeWdbTotals, formatMoney, formatPct } from './wdbCalc';
 import {
   createBlankWdbWorkbook,
-  getUpcomingSundayISO,
-  loadAllWdbWorkbooks,
-  saveAllWdbWorkbooks,
   type ExpenseEntry,
   type GoodsSupplierRow,
   type RefundEntry,
-  type RotaStaffRow,
   type WastageEntry,
   type WdbSheetTab,
   type WdbWorkbook,
@@ -33,24 +29,32 @@ import {
 interface WdbModuleProps {
   activeBranch: BranchId;
   activeProfile: UserProfile;
+  workbooks: Record<string, WdbWorkbook>;
+  weekEnding: string;
+  onWeekEndingChange: (nextWeekEnding: string) => void;
+  onCommitWorkbook: (nextWb: WdbWorkbook) => void;
+  onOpenRota?: () => void;
 }
 
 const SHEET_TABS: { id: WdbSheetTab; label: string }[] = [
   { id: 'summary', label: 'Weekly Summary' },
   { id: 'wbd', label: 'WBD' },
   { id: 'hourly', label: 'Hourly Figures' },
-  { id: 'rota', label: 'Rota' },
   { id: 'expenses', label: 'Expenses' },
   { id: 'wastage', label: 'Wastage' },
   { id: 'refunds', label: 'Refund Breakdown' },
   { id: 'goods', label: 'Goods Received' },
 ];
 
-export function WdbModule({ activeBranch, activeProfile }: WdbModuleProps) {
-  const [workbooks, setWorkbooks] = useState<Record<string, WdbWorkbook>>(() =>
-    loadAllWdbWorkbooks()
-  );
-  const [weekEnding, setWeekEnding] = useState<string>(() => getUpcomingSundayISO());
+export function WdbModule({
+  activeBranch,
+  activeProfile,
+  workbooks,
+  weekEnding,
+  onWeekEndingChange,
+  onCommitWorkbook,
+  onOpenRota,
+}: WdbModuleProps) {
   const [activeTab, setActiveTab] = useState<WdbSheetTab>('summary');
 
   const wbKey = `${activeBranch}|${weekEnding}`;
@@ -71,30 +75,17 @@ export function WdbModule({ activeBranch, activeProfile }: WdbModuleProps) {
       .reverse();
   }, [workbooks, activeBranch]);
 
-  function commitWorkbook(nextWb: WdbWorkbook) {
-    const stamped: WdbWorkbook = {
-      ...nextWb,
-      id: `${nextWb.branch}|${nextWb.weekEnding}`,
-      updatedAt: new Date().toISOString(),
-    };
-    setWorkbooks((prev) => {
-      const updated = { ...prev, [stamped.id]: stamped };
-      saveAllWdbWorkbooks(updated);
-      return updated;
-    });
-  }
-
   function handleUpdateMeta(patch: Partial<Pick<WdbWorkbook, 'completedBy' | 'weekEnding'>>) {
     if (patch.weekEnding && patch.weekEnding !== weekEnding) {
-      setWeekEnding(patch.weekEnding);
+      onWeekEndingChange(patch.weekEnding);
       return;
     }
-    commitWorkbook({ ...currentWb, ...patch });
+    onCommitWorkbook({ ...currentWb, ...patch });
   }
 
   function handleUpdateDayField(field: keyof WdbWorkbook, day: DayKey, val: number) {
     const prevMap = currentWb[field] as Record<DayKey, number>;
-    commitWorkbook({
+    onCommitWorkbook({
       ...currentWb,
       [field]: { ...prevMap, [day]: val },
     });
@@ -102,7 +93,7 @@ export function WdbModule({ activeBranch, activeProfile }: WdbModuleProps) {
 
   function handleUpdateCategorySale(catId: string, day: DayKey, val: number) {
     const prevCat = currentWb.categorySales[catId];
-    commitWorkbook({
+    onCommitWorkbook({
       ...currentWb,
       categorySales: {
         ...currentWb.categorySales,
@@ -113,7 +104,7 @@ export function WdbModule({ activeBranch, activeProfile }: WdbModuleProps) {
 
   function handleUpdateHourly(slot: string, day: DayKey, val: number) {
     const prevSlot = currentWb.hourlySales[slot];
-    commitWorkbook({
+    onCommitWorkbook({
       ...currentWb,
       hourlySales: {
         ...currentWb.hourlySales,
@@ -123,30 +114,26 @@ export function WdbModule({ activeBranch, activeProfile }: WdbModuleProps) {
   }
 
   function handleUpdateForecast(day: DayKey, val: number) {
-    commitWorkbook({
+    onCommitWorkbook({
       ...currentWb,
       forecastSales: { ...currentWb.forecastSales, [day]: val },
     });
   }
 
-  function handleUpdateRota(next: RotaStaffRow[]) {
-    commitWorkbook({ ...currentWb, rota: next });
-  }
-
   function handleUpdateExpenses(next: ExpenseEntry[]) {
-    commitWorkbook({ ...currentWb, expenses: next });
+    onCommitWorkbook({ ...currentWb, expenses: next });
   }
 
   function handleUpdateWastage(next: WastageEntry[]) {
-    commitWorkbook({ ...currentWb, wastage: next });
+    onCommitWorkbook({ ...currentWb, wastage: next });
   }
 
   function handleUpdateRefunds(next: RefundEntry[]) {
-    commitWorkbook({ ...currentWb, refunds: next });
+    onCommitWorkbook({ ...currentWb, refunds: next });
   }
 
   function handleUpdateGoods(next: GoodsSupplierRow[]) {
-    commitWorkbook({ ...currentWb, goods: next });
+    onCommitWorkbook({ ...currentWb, goods: next });
   }
 
   function handleExportJson() {
@@ -163,8 +150,15 @@ export function WdbModule({ activeBranch, activeProfile }: WdbModuleProps) {
   }
 
   function handleResetWeek() {
-    if (!window.confirm(`Reset all entries for ${activeBranch} W/E ${weekEnding}?`)) return;
-    commitWorkbook(createBlankWdbWorkbook(activeBranch, weekEnding, activeProfile.name));
+    if (
+      !window.confirm(
+        `Reset all WDB trading entries for ${activeBranch} W/E ${weekEnding}? (Your standalone Staff Rota will be kept.)`
+      )
+    ) {
+      return;
+    }
+    const blank = createBlankWdbWorkbook(activeBranch, weekEnding, activeProfile.name);
+    onCommitWorkbook({ ...blank, rota: currentWb.rota });
   }
 
   const cashBalanced = Math.abs(calc.weeklyCashVariance) < 0.01;
@@ -183,7 +177,7 @@ export function WdbModule({ activeBranch, activeProfile }: WdbModuleProps) {
               Spill The Beans — Weekly Day Book
             </h1>
             <p className="text-xs text-[#C9E0D3] mt-0.5">
-              8-tab live workbook mirroring your Google Sheets WDB template · Blue cells = editable inputs.
+              7-tab live workbook mirroring your Google Sheets WDB template · Blue cells = editable inputs.
             </p>
           </div>
 
@@ -194,7 +188,7 @@ export function WdbModule({ activeBranch, activeProfile }: WdbModuleProps) {
               <input
                 type="date"
                 value={weekEnding}
-                onChange={(e) => setWeekEnding(e.target.value)}
+                onChange={(e) => e.target.value && onWeekEndingChange(e.target.value)}
                 className="bg-transparent text-white font-bold focus:outline-none cursor-pointer"
               />
             </div>
@@ -203,7 +197,7 @@ export function WdbModule({ activeBranch, activeProfile }: WdbModuleProps) {
               <select
                 aria-label="Load saved week"
                 value={savedWeeksForBranch.includes(weekEnding) ? weekEnding : ''}
-                onChange={(e) => e.target.value && setWeekEnding(e.target.value)}
+                onChange={(e) => e.target.value && onWeekEndingChange(e.target.value)}
                 className="rounded-xl bg-[#23372F] border border-[#4A9477]/50 px-2.5 py-2 text-xs text-[#D7EFE3] font-semibold cursor-pointer"
               >
                 <option value="">Saved Weeks ({savedWeeksForBranch.length})</option>
@@ -232,7 +226,7 @@ export function WdbModule({ activeBranch, activeProfile }: WdbModuleProps) {
             <button
               type="button"
               onClick={handleResetWeek}
-              title="Clear this week's entries"
+              title="Clear this week's WDB entries"
               className="p-2 rounded-xl bg-white/10 hover:bg-[#C0322B] text-[#C9E0D3] hover:text-white transition cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -261,7 +255,7 @@ export function WdbModule({ activeBranch, activeProfile }: WdbModuleProps) {
             <div className="text-base font-bold tabular-nums">{formatPct(calc.trueFoodGpPct)}</div>
           </div>
           <div className="rounded-xl bg-[#17231E]/60 px-3 py-2 border border-white/10">
-            <div className="text-[10px] uppercase text-[#B4DEC9]">Actual / Ops Hrs</div>
+            <div className="text-[10px] uppercase text-[#B4DEC9]">Actual / Ops Hrs (Rota)</div>
             <div className="text-base font-bold tabular-nums">
               {calc.weeklyActualHrs.toFixed(1)}h / {calc.weeklyOpsHrs.toFixed(1)}h
             </div>
@@ -269,7 +263,7 @@ export function WdbModule({ activeBranch, activeProfile }: WdbModuleProps) {
         </div>
       </div>
 
-      {/* 8-Tab Google Sheet Navigation Bar */}
+      {/* 7-Tab Google Sheet Navigation Bar */}
       <div className="no-print flex gap-1.5 overflow-x-auto pb-1">
         {SHEET_TABS.map((t) => {
           const active = activeTab === t.id;
@@ -313,6 +307,7 @@ export function WdbModule({ activeBranch, activeProfile }: WdbModuleProps) {
           calc={calc}
           onUpdateMeta={handleUpdateMeta}
           onJumpTab={setActiveTab}
+          onOpenRota={onOpenRota}
         />
       )}
 
@@ -331,11 +326,8 @@ export function WdbModule({ activeBranch, activeProfile }: WdbModuleProps) {
           calc={calc}
           onUpdateHourly={handleUpdateHourly}
           onUpdateForecast={handleUpdateForecast}
+          onOpenRota={onOpenRota}
         />
-      )}
-
-      {activeTab === 'rota' && (
-        <WdbRotaTab wb={currentWb} calc={calc} onUpdateRota={handleUpdateRota} />
       )}
 
       {activeTab === 'expenses' && (

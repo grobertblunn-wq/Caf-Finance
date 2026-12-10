@@ -1,13 +1,52 @@
-export type RoleTier = 'owner' | 'manager' | 'staff';
+export type RoleTier = 'owner' | 'manager' | 'supervisor' | 'keyholder' | 'server';
 export type BranchId = 'Battlefield' | 'Shawlands';
 export type BranchFilter = BranchId | 'All';
-export type NavSection = 'home' | 'finance' | 'wdb' | 'fridge' | 'manual' | 'signoff';
+export type NavSection =
+  | 'home'
+  | 'finance'
+  | 'wdb'
+  | 'rota'
+  | 'fridge'
+  | 'manual'
+  | 'signoff'
+  | 'team';
 
 export interface BranchInfo {
   id: BranchId;
   name: string;
   company: string;
   location: string;
+}
+
+export interface UserPermissions {
+  // Operations & Health & Safety
+  fridge_log: boolean;
+  fridge_verify: boolean;
+  hs_read: boolean;
+  hs_signoff: boolean;
+  hs_verify_signoff: boolean;
+
+  // Staff Rota (standalone scheduling)
+  rota_view: boolean;
+  rota_manage: boolean;
+
+  // Weekly Day Book (interactive workbook)
+  wdb_workbook: boolean;
+
+  // Business & Finance Dashboard (per-tab access)
+  pnl: boolean;
+  wdb: boolean;
+  menu: boolean;
+  forecast: boolean;
+  debt: boolean;
+  drivers: boolean;
+  payroll: boolean;
+  suppliers: boolean;
+  ledger: boolean;
+  audit: boolean;
+
+  // Owner Administration & Monitoring
+  access_admin: boolean;
 }
 
 export interface UserProfile {
@@ -17,6 +56,57 @@ export interface UserProfile {
   tier: RoleTier;
   jobTitle: string;
   branch: BranchFilter;
+  pin: string;
+  email?: string;
+  phone?: string;
+  active: boolean;
+  isOwner?: boolean;
+  createdAt?: string;
+  permissions: UserPermissions;
+}
+
+export interface AuthSession {
+  profileId: string;
+  branch: BranchId;
+  signedInAt: string;
+  remember: boolean;
+}
+
+export type AuditEventType =
+  | 'login_success'
+  | 'login_failed'
+  | 'login_lockout'
+  | 'logout'
+  | 'section_view'
+  | 'branch_switch'
+  | 'preview_start'
+  | 'preview_end'
+  | 'temp_logged'
+  | 'corrective_action'
+  | 'weekly_verify'
+  | 'signoff_submitted'
+  | 'signoff_verified'
+  | 'profile_created'
+  | 'profile_updated'
+  | 'permissions_updated'
+  | 'pin_reset'
+  | 'profile_status_changed'
+  | 'profile_deleted';
+
+export type AuditSeverity = 'info' | 'warning' | 'security' | 'admin';
+
+export interface AccessAuditEntry {
+  id: string;
+  timestamp: string;
+  eventType: AuditEventType;
+  severity: AuditSeverity;
+  actorId: string;
+  actorName: string;
+  actorRole: string;
+  actorTier: RoleTier;
+  branch: BranchFilter;
+  detail: string;
+  targetName?: string;
 }
 
 export interface WdbWeek {

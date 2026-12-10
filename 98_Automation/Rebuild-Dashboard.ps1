@@ -1339,21 +1339,104 @@ public class Biff8Reader
     Add-Type -TypeDefinition $biff8Cs -Language CSharp
 }
 
+function Read-WdbXlsxSheets {
+    param([string]$Path)
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($Path)
+    try {
+        $ss = New-Object System.Collections.Generic.List[string]
+        $ssEntry = $zip.GetEntry("xl/sharedStrings.xml")
+        if ($ssEntry) {
+            $sr = New-Object System.IO.StreamReader($ssEntry.Open())
+            [xml]$ssXml = $sr.ReadToEnd()
+            $sr.Close()
+            foreach ($si in $ssXml.sst.si) {
+                if ($null -ne $si.t) {
+                    if ($si.t -is [string]) { $ss.Add($si.t) } else { $ss.Add([string]$si.t.'#text') }
+                } elseif ($null -ne $si.r) {
+                    $sb = ""
+                    foreach ($rPart in $si.r) {
+                        if ($rPart.t -is [string]) { $sb += $rPart.t } else { $sb += [string]$rPart.t.'#text' }
+                    }
+                    $ss.Add($sb)
+                } else {
+                    $ss.Add("")
+                }
+            }
+        }
+        $wbEntry = $zip.GetEntry("xl/workbook.xml")
+        $sr = New-Object System.IO.StreamReader($wbEntry.Open()); [xml]$wbXml = $sr.ReadToEnd(); $sr.Close()
+        $relsEntry = $zip.GetEntry("xl/_rels/workbook.xml.rels")
+        $sr = New-Object System.IO.StreamReader($relsEntry.Open()); [xml]$relsXml = $sr.ReadToEnd(); $sr.Close()
+        $relMap = @{}
+        foreach ($rel in $relsXml.Relationships.Relationship) { $relMap[$rel.Id] = $rel.Target }
+
+        $result = @{}
+        foreach ($sh in $wbXml.workbook.sheets.sheet) {
+            $sName = $sh.name.Trim().ToUpper()
+            $rid = $sh.GetAttribute("id", "http://schemas.openxmlformats.org/officeDocument/2006/relationships")
+            $target = "xl/" + ($relMap[$rid] -replace "^/?xl/", "" -replace "^/", "")
+            $shEntry = $zip.GetEntry($target)
+            if (-not $shEntry) { continue }
+            $sr = New-Object System.IO.StreamReader($shEntry.Open()); [xml]$shXml = $sr.ReadToEnd(); $sr.Close()
+            $cells = @{}
+            $maxRow = 0
+            foreach ($row in $shXml.worksheet.sheetData.row) {
+                $rNum = 0
+                try { $rNum = [int]$row.r } catch {}
+                if ($rNum -gt $maxRow) { $maxRow = $rNum }
+                foreach ($c in $row.c) {
+                    $val = $c.v
+                    if ($c.t -eq "s" -and $null -ne $val) { $val = $ss[[int]$val] }
+                    elseif ($c.t -eq "inlineStr") { $val = $c.is.t }
+                    if ($null -ne $val -and "$val" -ne "") { $cells[$c.r] = $val }
+                }
+            }
+            $result[$sName] = [PSCustomObject]@{
+                Name   = $sName
+                Cells  = $cells
+                MaxRow = $maxRow
+            }
+        }
+        return $result
+    } finally {
+        $zip.Dispose()
+    }
+}
+
 function Resolve-WdbWeekEnding {
     param([string]$FileName, [string]$FolderName, $RawSerial)
     $months = @{
         january=1; february=2; march=3; april=4; may=5; june=6;
         july=7; august=8; september=9; october=10; november=11; december=12
     }
-    if ($FileName -match "(\d{1,2})(?:st|nd|rd|th)?\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})") {
+    $mPat = "(January|February|March|April|May|June|July|August|September|October|November|December)"
+    $folderYear = if ($FolderName -match "(20\d{2})") { [int]$Matches[1] } elseif ($RawSerial) { try { ([DateTime]"1899-12-30").AddDays([double]$RawSerial).Year } catch { 2026 } } else { 2026 }
+
+    # 1. Day [of] Month Year (e.g. "12th of April 2026", "22nd March 2026")
+    if ($FileName -match "(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?$mPat\s+(20\d{2})") {
         $d = [int]$Matches[1]; $m = $months[$Matches[2].ToLower()]; $y = [int]$Matches[3]
         return (Get-Date -Year $y -Month $m -Day $d).ToString("yyyy-MM-dd")
     }
-    if ($FileName -match "\b(\d{2})(\d{2})\.xls") {
+    # 2. Month Day Year (e.g. "November 29th 2026")
+    if ($FileName -match "$mPat\s+(\d{1,2})(?:st|nd|rd|th)?\s+(20\d{2})") {
+        $m = $months[$Matches[1].ToLower()]; $d = [int]$Matches[2]; $y = [int]$Matches[3]
+        return (Get-Date -Year $y -Month $m -Day $d).ToString("yyyy-MM-dd")
+    }
+    # 3. Day [of] Month without year (e.g. "31st of May Final.xlsx", "4TH OCTOBER final.xlsx", "22 NOVEMBER final.xlsx")
+    if ($FileName -match "(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?$mPat\b") {
+        $d = [int]$Matches[1]; $m = $months[$Matches[2].ToLower()]
+        return (Get-Date -Year $folderYear -Month $m -Day $d).ToString("yyyy-MM-dd")
+    }
+    # 4. Month Day without year (e.g. "NOVEMBER 1ST final.xlsx", "october 25th final.xlsx", "November 29th final.xlsx")
+    if ($FileName -match "$mPat\s+(\d{1,2})(?:st|nd|rd|th)?\b") {
+        $m = $months[$Matches[1].ToLower()]; $d = [int]$Matches[2]
+        return (Get-Date -Year $folderYear -Month $m -Day $d).ToString("yyyy-MM-dd")
+    }
+    # 5. DDMM numeric shorthand (e.g. "WBD Week Ending  2903.xls", "WBD Week Ending  0504 - Copy.xls")
+    if ($FileName -match "Ending\s+(\d{2})(\d{2})(?:\b|\s|-|\.xls)") {
         $d = [int]$Matches[1]; $m = [int]$Matches[2]
-        $y = if ($FolderName -match "(\d{4})") { [int]$Matches[1] } elseif ($RawSerial) { try { ([DateTime]"1899-12-30").AddDays([double]$RawSerial).Year } catch { 2026 } } else { 2026 }
         if ($m -ge 1 -and $m -le 12 -and $d -ge 1 -and $d -le 31) {
-            return (Get-Date -Year $y -Month $m -Day $d).ToString("yyyy-MM-dd")
+            return (Get-Date -Year $folderYear -Month $m -Day $d).ToString("yyyy-MM-dd")
         }
     }
     $fromSer = ConvertFrom-ExcelSerial $RawSerial
@@ -1374,9 +1457,14 @@ function Classify-PettyCash {
 
 function Parse-WdbWorkbook {
     param([System.IO.FileInfo]$FileObj)
-    $sheets = [Biff8Reader]::ReadXls($FileObj.FullName)
+    $isXlsx = ($FileObj.Extension -ieq ".xlsx")
     $sMap = @{}
-    foreach ($s in $sheets) { $sMap[$s.Name.Trim().ToUpper()] = $s }
+    if ($isXlsx) {
+        $sMap = Read-WdbXlsxSheets -Path $FileObj.FullName
+    } else {
+        $sheets = [Biff8Reader]::ReadXls($FileObj.FullName)
+        foreach ($s in $sheets) { $sMap[$s.Name.Trim().ToUpper()] = $s }
+    }
 
     $wbd = $sMap["WBD"]
     if (-not $wbd) { return $null }
@@ -1385,7 +1473,14 @@ function Parse-WdbWorkbook {
     $gr  = $sMap["GOODS RECEIVED"]
     $rot = $sMap["ROTA"]
 
-    $getN = { param($sh, $k) if ($sh -and $sh.Cells.ContainsKey($k)) { try { [double]$sh.Cells[$k] } catch { 0.0 } } else { 0.0 } }
+    $getN = {
+        param($sh, $k)
+        if ($sh -and $sh.Cells.ContainsKey($k)) {
+            $raw = [string]$sh.Cells[$k]
+            if ($raw -match "^\s*-?\d+,\d{1,2}\s*$") { $raw = $raw.Trim().Replace(",", ".") }
+            try { [double]$raw } catch { 0.0 }
+        } else { 0.0 }
+    }
     $getS = { param($sh, $k) if ($sh -and $sh.Cells.ContainsKey($k)) { ([string]$sh.Cells[$k]).Trim() } else { "" } }
 
     $we = Resolve-WdbWeekEnding -FileName $FileObj.Name -FolderName $FileObj.Directory.Name -RawSerial $wbd.Cells["A5"]
@@ -1504,10 +1599,12 @@ function Parse-WdbWorkbook {
     $rotFcDay  = @(0,0,0,0,0,0,0); $rotActDay = @(0,0,0,0,0,0,0); $rotOpDay = @(0,0,0,0,0,0,0)
     $rotFcTot  = 0.0; $rotActTot = 0.0; $rotOpTot = 0.0
     if ($rot) {
-        # Find total rows dynamically (usually R72/R73/R74)
-        for ($r = 65; $r -le [Math]::Min($rot.MaxRow, 82); $r++) {
+        # Find total rows dynamically (usually R72/R73/R74, or R75/R76/R77 when extra staff rows were added)
+        $rotTotRow = 72
+        for ($r = 60; $r -le [Math]::Min($rot.MaxRow, 92); $r++) {
             $bLbl = & $getS $rot "B$r"
             if ($bLbl -match "Total Forecasted") {
+                $rotTotRow = $r
                 for ($i=0; $i -lt 7; $i++) { $rotFcDay[$i] = [Math]::Round((& $getN $rot "$($dCols[$i])$r"), 2) }
                 $rotFcTot = [Math]::Round((& $getN $rot "J$r"), 2)
             } elseif ($bLbl -match "Total Actual") {
@@ -1519,9 +1616,9 @@ function Parse-WdbWorkbook {
             }
         }
 
-        # Parse individual employee blocks (rows 6..71)
+        # Parse individual employee blocks (rows 6 up to total row)
         $r = 6
-        while ($r -le 70) {
+        while ($r -lt $rotTotRow) {
             $bVal = & $getS $rot "B$r"
             $nextB = & $getS $rot "B$($r+1)"
             if ($bVal -and $bVal -notmatch "^(forecast|actual|server|Name|Total|OPERATIONAL|STAFFING|Number \d+|0)$" -and $nextB -match "^forecast$") {
@@ -1563,10 +1660,11 @@ function Parse-WdbWorkbook {
         if ($rotActTot -eq 0 -and $rotaStaff.Count -gt 0) { $rotActTot = [Math]::Round(($rotaStaff | Measure-Object -Property ac -Sum).Sum, 2) }
     }
 
+    $daysWithSales = @($dSales | Where-Object { $_ -gt 1 }).Count
     return [PSCustomObject]@{
         id           = "Battlefield|$we"
         store        = "Battlefield"
-        src          = "xls"
+        src          = if ($isXlsx) { "xlsx" } else { "xls" }
         sheetUrl     = ""
         completedBy  = ""
         we           = $we
@@ -1574,6 +1672,9 @@ function Parse-WdbWorkbook {
         m            = $we.Substring(0, 7)
         file         = $FileObj.Name
         folder       = $FileObj.Directory.Name
+        fullPath     = $FileObj.FullName
+        lastWrite    = $FileObj.LastWriteTime
+        daysWithSales= $daysWithSales
         hasSales     = $hasSales
         gross        = $grossSales
         net          = $netSales
@@ -1626,8 +1727,22 @@ $allGrExport = New-Object System.Collections.ArrayList
 $allWasteItems = New-Object System.Collections.ArrayList
 $allRefundItems = New-Object System.Collections.ArrayList
 
+function Get-WdbCandidateScore {
+    param($W)
+    $score = 0
+    if ($W.hasSales) { $score += 1000 }
+    $score += ([int]$W.daysWithSales * 100)
+    if ($W.foodPurch -gt 0) { $score += 40 }
+    if ($W.rotAct -gt 0) { $score += 20 }
+    if ($W.file -match "\bfinal\b") { $score += 15 }
+    if ($W.hrStatus -eq "VALID") { $score += 10 }
+    if ($W.src -eq "xlsx") { $score += 8 }
+    if ($W.fullPath -notmatch "\\2025\\") { $score += 5 }
+    return $score
+}
+
 if ($wdbDir) {
-    $wdbFiles = @(Get-ChildItem -Path $wdbDir -Filter "*.xls" -Recurse | Where-Object { $_.Name -notmatch "^~\$" } | Sort-Object FullName)
+    $wdbFiles = @(Get-ChildItem -Path $wdbDir -Recurse -File | Where-Object { $_.Extension -in @(".xls", ".xlsx") -and $_.Name -notmatch "^~\$" } | Sort-Object FullName)
     foreach ($wf in $wdbFiles) {
         if ($wf.Name -match "AutoRecovered") {
             [void]$wdbExcluded.Add([PSCustomObject]@{
@@ -1637,9 +1752,48 @@ if ($wdbDir) {
             })
             continue
         }
-        $parsedWdb = Parse-WdbWorkbook -FileObj $wf
+        if ($wf.FullName -match "\\Master\\" -or $wf.Name -match "\bmaster\b") {
+            [void]$wdbExcluded.Add([PSCustomObject]@{
+                file = $wf.Name
+                folder = $wf.Directory.Name
+                reason = "Master template / archive draft folder excluded"
+            })
+            continue
+        }
+        $parsedWdb = $null
+        try {
+            $parsedWdb = Parse-WdbWorkbook -FileObj $wf
+        } catch {
+            [void]$wdbExcluded.Add([PSCustomObject]@{
+                file = $wf.Name
+                folder = $wf.Directory.Name
+                reason = "Parse error: $($_.Exception.Message)"
+            })
+            continue
+        }
         if ($parsedWdb) {
-            $wdbByKey[$parsedWdb.id] = $parsedWdb
+            if ($wdbByKey.ContainsKey($parsedWdb.id)) {
+                $existing = $wdbByKey[$parsedWdb.id]
+                $newScore = Get-WdbCandidateScore $parsedWdb
+                $oldScore = Get-WdbCandidateScore $existing
+                $newWins = ($newScore -gt $oldScore) -or ($newScore -eq $oldScore -and $parsedWdb.lastWrite -gt $existing.lastWrite)
+                if ($newWins) {
+                    [void]$wdbExcluded.Add([PSCustomObject]@{
+                        file = $existing.file
+                        folder = $existing.folder
+                        reason = "Duplicate / superseded copy for W/E $($existing.we) excluded (used $($parsedWdb.file))"
+                    })
+                    $wdbByKey[$parsedWdb.id] = $parsedWdb
+                } else {
+                    [void]$wdbExcluded.Add([PSCustomObject]@{
+                        file = $parsedWdb.file
+                        folder = $parsedWdb.folder
+                        reason = "Duplicate / superseded copy for W/E $($parsedWdb.we) excluded (used $($existing.file))"
+                    })
+                }
+            } else {
+                $wdbByKey[$parsedWdb.id] = $parsedWdb
+            }
         }
     }
 }
@@ -1850,7 +2004,23 @@ if (Test-Path $googleWdbSyncPath) {
 }
 
 $wdbWeeksSorted = @($wdbByKey.Values | Sort-Object we, store)
-$xlsWeeksCount = @($wdbWeeksSorted | Where-Object { $_.src -eq "xls" }).Count
+
+# Dynamic cross-week stale Hourly Figures detection (catches repeated template totals carried forward across weeks)
+$seenHrTotals = @{}
+foreach ($pw in $wdbWeeksSorted) {
+    if ($pw.hrStatus -eq "VALID" -and $pw.hrTotal -gt 0) {
+        $hrKey = [string]([Math]::Round([double]$pw.hrTotal, 1))
+        if ($seenHrTotals.ContainsKey($hrKey) -and [Math]::Abs([double]$pw.hrTotal - [double]$pw.gross) -gt 50.0) {
+            $pw.hrStatus = "STALE_TEMPLATE"
+            $pw.hrGrid   = $null
+        } else {
+            $seenHrTotals[$hrKey] = $pw.we
+        }
+    }
+}
+
+$xlsWeeksCount = @($wdbWeeksSorted | Where-Object { $_.src -in @("xls", "xlsx") }).Count
+$xlsxWeeksCount = @($wdbWeeksSorted | Where-Object { $_.src -eq "xlsx" }).Count
 $googleWeeksCount = @($wdbWeeksSorted | Where-Object { $_.src -eq "gsheet" }).Count
 
 foreach ($pw in $wdbWeeksSorted) {
@@ -1926,6 +2096,105 @@ if ($allWasteItems.Count -gt 0) {
 }
 if ($allRefundItems.Count -gt 0) {
     @($allRefundItems | Sort-Object dt) | Export-Csv -Path $wdbRfCsv -NoTypeInformation -Encoding UTF8
+}
+
+# Export updated 12-Month Forecast CSV (Dec 2026 - Nov 2027) anchored to WDB Full-Year Till Actuals
+$fcCsvPath = Join-Path $exportDir "Spill_The_Beans_12M_Forecast_New_Menu.csv"
+try {
+    $ttmBankTxns = @($classified | Where-Object { $_.month -ge "2025-11" -and $_.month -le "2026-10" })
+    $bankTtmRev  = ($ttmBankTxns | Where-Object { $_.paidIn -gt 0 -and $_.flowType -eq "Operating Income" } | Measure-Object -Property paidIn -Sum).Sum
+    $bankTtmCogs = ($ttmBankTxns | Where-Object { $_.withdrawn -gt 0 -and $_.category -in @("Food & Drink COGS","Packaging & Disposables") } | Measure-Object -Property withdrawn -Sum).Sum
+    $bankTtmPay  = ($ttmBankTxns | Where-Object { $_.withdrawn -gt 0 -and $_.category -eq "Payroll & Wages" } | Measure-Object -Property withdrawn -Sum).Sum
+    $bankTtmFees = ($ttmBankTxns | Where-Object { $_.withdrawn -gt 0 -and $_.category -eq "Card & Bank Fees" } | Measure-Object -Property withdrawn -Sum).Sum
+    $otherFcCats = @("Equipment & Maintenance","Contractors & Misc Transfers","Business Credit Card","Professional & Legal","Admin & Supplies","Hospitality & Misc Card")
+    $bankTtmOth  = ($ttmBankTxns | Where-Object { $_.withdrawn -gt 0 -and $_.category -in $otherFcCats } | Measure-Object -Property withdrawn -Sum).Sum
+
+    # Build WDB daily calendar-month aggregation (Battlefield sales weeks)
+    $wdbMoDaily = @{}
+    foreach ($pw in $wdbWeeksSorted) {
+        if ($pw.store -ne "Battlefield" -or -not $pw.hasSales) { continue }
+        $wsDt2 = [DateTime]::Parse($pw.ws)
+        for ($di = 0; $di -lt 7; $di++) {
+            $ym2 = $wsDt2.AddDays($di).ToString("yyyy-MM")
+            if (-not $wdbMoDaily.ContainsKey($ym2)) {
+                $wdbMoDaily[$ym2] = [PSCustomObject]@{ covered = 0; grs = 0.0; pc = 0.0 }
+            }
+            $wdbMoDaily[$ym2].covered += 1
+            $wdbMoDaily[$ym2].grs     += [double]$pw.dSales[$di]
+            $wdbMoDaily[$ym2].pc      += [double]$pw.dExp[$di]
+        }
+    }
+    $validWdbMos = @($wdbMoDaily.Keys | Where-Object { $wdbMoDaily[$_].covered -ge 14 } | Sort-Object)
+    $fcSeason = @{}
+    $fcAvgRev = $bankTtmRev / 12.0
+    $fcCogsRatio = if ($bankTtmRev -gt 0) { $bankTtmCogs / $bankTtmRev } else { 0.258 }
+    $fcFeeRatio  = if ($bankTtmRev -gt 0) { $bankTtmFees / $bankTtmRev } else { 0.015 }
+    if ($validWdbMos.Count -ge 12) {
+        $last12 = $validWdbMos[($validWdbMos.Count - 12)..($validWdbMos.Count - 1)]
+        $wTot12 = 0.0; $wPc12 = 0.0; $moRevMap = @{}
+        foreach ($ym2 in $last12) {
+            $yy = [int]$ym2.Substring(0,4); $mm = [int]$ym2.Substring(5,2)
+            $calDays = [DateTime]::DaysInMonth($yy, $mm)
+            $dObj = $wdbMoDaily[$ym2]
+            $sc = if ($dObj.covered -lt $calDays) { $calDays / [double]$dObj.covered } else { 1.0 }
+            $rVal = $dObj.grs * $sc
+            $moRevMap[$ym2] = $rVal
+            $wTot12 += $rVal
+            $wPc12  += ($dObj.pc * $sc)
+        }
+        $fcAvgRev = $wTot12 / 12.0
+        $fcCogsRatio = ($bankTtmCogs + $wPc12) / $wTot12
+        $fcFeeRatio  = $bankTtmFees / $wTot12
+        foreach ($ym2 in $last12) {
+            $cm2 = [int]$ym2.Substring(5,2)
+            $fcSeason[$cm2] = $moRevMap[$ym2] / $fcAvgRev
+        }
+    }
+
+    $fcBasePay = $bankTtmPay / 12.0
+    $fcAvgOth  = $bankTtmOth / 12.0
+    $fcOpenBal = if ($classified.Count -gt 0) { [double]$classified[$classified.Count - 1].balance } else { 8507.62 }
+    $fcMonthsOut = @("2026-12","2027-01","2027-02","2027-03","2027-04","2027-05","2027-06","2027-07","2027-08","2027-09","2027-10","2027-11")
+    $fcRowsOut = New-Object System.Collections.ArrayList
+    foreach ($ymF in $fcMonthsOut) {
+        $cmF = [int]$ymF.Substring(5,2)
+        $sIdx = if ($fcSeason.ContainsKey($cmF)) { [double]$fcSeason[$cmF] } else { 1.0 }
+        $volRev = $fcAvgRev * $sIdx
+        $projRev = [Math]::Round($volRev * 1.055, 2)
+        $cogsOut = [Math]::Round($volRev * $fcCogsRatio * 1.04, 2)
+        $payOut  = [Math]::Round(($fcBasePay * (0.65 + 0.35 * $sIdx) * 1.03) + 548.0, 2)
+        $rentOut = if ($cmF -in @(12,3,6,9)) { 7000.0 } else { 0.0 }
+        $utilOut = 1910.0
+        $incVat  = [Math]::Max(0.0, $projRev - $volRev) / 6.0
+        $taxOut  = [Math]::Round(3840.0 + $incVat, 2)
+        $othOut  = [Math]::Round(($projRev * $fcFeeRatio) + $fcAvgOth, 2)
+        $totOut  = [Math]::Round($cogsOut + $payOut + $rentOut + $utilOut + $taxOut + $othOut, 2)
+        $opProf  = [Math]::Round($projRev - $totOut, 2)
+        $dirDraw = 2300.0
+        $netMove = [Math]::Round($opProf - $dirDraw, 2)
+        $closeB  = [Math]::Round($fcOpenBal + $netMove, 2)
+        [void]$fcRowsOut.Add([PSCustomObject]@{
+            Month                   = $ymF
+            SeasonalityIdx          = [Math]::Round($sIdx, 4)
+            OpeningBalance          = [Math]::Round($fcOpenBal, 2)
+            ProjectedRevenue        = $projRev
+            COGS_And_Packaging      = $cogsOut
+            Payroll                 = $payOut
+            Rent                    = $rentOut
+            Utilities_And_Waste     = $utilOut
+            HMRC_And_IncrementalVAT = $taxOut
+            Fees_And_OtherOpEx      = $othOut
+            TotalOperatingOutflows  = $totOut
+            OperatingCashProfit     = $opProf
+            DirectorTakeHome        = $dirDraw
+            NetCashMovement         = $netMove
+            ClosingBalance          = $closeB
+        })
+        $fcOpenBal = $closeB
+    }
+    $fcRowsOut | Export-Csv -Path $fcCsvPath -NoTypeInformation -Encoding UTF8
+} catch {
+    Write-BuildLog ("Warning: Could not export 12M Forecast CSV: " + $_.Exception.Message)
 }
 
 # Build compact per-week JSON (keep hrGrid for dynamic store/month heatmaps; keep itemized pettyCash/wastage/refunds globally)
@@ -2026,6 +2295,7 @@ $payload = [PSCustomObject]@{
     wdb = [PSCustomObject]@{
         weeksCount = $compactWdbWeeks.Count
         xlsWeeksCount = $xlsWeeksCount
+        xlsxWeeksCount = $xlsxWeeksCount
         googleWeeksCount = $googleWeeksCount
         excludedCount = $wdbExcluded.Count
         validHrWeeks = $validHrWeeks

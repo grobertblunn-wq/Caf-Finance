@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, ClipboardCheck, ShieldCheck, UserCheck } from 'lucide-react';
 import { workspaceData, type QuizScoreRecord } from '../data/dataLoader';
+import { getEffectivePermissions } from '../data/permissions';
 import type { BranchId, StaffSignOff, UserProfile } from '../types';
 
 interface StaffSignOffModuleProps {
@@ -25,7 +26,12 @@ export function StaffSignOffModule({
   const [agreed, setAgreed] = useState(false);
   const [submittedBanner, setSubmittedBanner] = useState(false);
 
-  const canManage = activeProfile.tier === 'owner' || activeProfile.tier === 'manager';
+  useEffect(() => {
+    setStaffName(activeProfile.name);
+    setRole(activeProfile.jobTitle || activeProfile.role);
+  }, [activeProfile.id, activeProfile.name, activeProfile.jobTitle, activeProfile.role]);
+
+  const canManage = getEffectivePermissions(activeProfile).hs_verify_signoff;
   const passedSections = Object.values(quizScores)
     .filter((q) => q.passed)
     .map((q) => q.sectionId);
