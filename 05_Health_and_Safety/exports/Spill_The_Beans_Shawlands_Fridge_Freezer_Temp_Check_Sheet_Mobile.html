@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spill The Beans (Shawlands) — Weekly Fridge &amp; Freezer Temperature Check Sheet (Mobile Edition)</title>
+<style>
+  @page {
+    size: 115mm 204mm;
+    margin: 7mm 6mm 11mm 6mm;
+    @bottom-left {
+      content: "SPILL THE BEANS · SHAWLANDS · GLASGOW";
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      font-size: 6.6pt;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #4C6158;
+      border-top: 0.8pt solid #D5E2DC;
+      padding-top: 2mm;
+      margin-bottom: 3mm;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+    @bottom-center {
+      content: "";
+      border-top: 0.8pt solid #D5E2DC;
+      padding-top: 2mm;
+      margin-bottom: 3mm;
+      vertical-align: top;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      font-size: 7.2pt;
+      font-weight: 700;
+      color: #17231E;
+      border-top: 0.8pt solid #D5E2DC;
+      padding-top: 2mm;
+      margin-bottom: 3mm;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #17231E;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #17221D;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .screen-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: #17231E;
+    color: #FDFBF7;
+    padding: 10px 14px;
+    border-bottom: 2px solid #4A9477;
+    font-size: 12.5px;
+  }
+  .tb-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tb-title strong { color: #C9E0D3; }
+  .tb-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tb-btn {
+    background: #2E6F56;
+    color: #FFF;
+    border: none;
+    border-radius: 7px;
+    padding: 7px 11px;
+    font-weight: 700;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .tb-btn:hover { background: #235844; }
+  .tb-btn-sec {
+    background: #23372F;
+    border: 1px solid #4A9477;
+  }
+  .tb-prefill {
+    display: none;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.16);
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tb-prefill.open { display: flex; }
+  .tb-prefill label { width: 100%; font-size: 11px; color: #C9E0D3; font-weight: 700; }
+  .tb-unit-in {
+    background: #23372F;
+    border: 1px solid #4A9477;
+    color: #FFF;
+    border-radius: 5px;
+    padding: 4px 7px;
+    font-size: 11px;
+    width: 115px;
+  }
+
+  .m-root {
+    width: 115mm;
+    max-width: 100%;
+    margin: 14px auto 32px;
+    background: #FFFFFF;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
+    padding: 5mm 5.5mm;
+  }
+
+  .m-page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  /* Header Banner */
+  .m-header {
+    background: linear-gradient(135deg, #17231E 0%, #23372F 62%, #2E4A3E 100%);
+    color: #FDFBF7;
+    border-bottom: 3px solid #4A9477;
+    border-radius: 8px;
+    padding: 4mm 4.5mm 3.8mm 4.5mm;
+    margin-bottom: 3.5mm;
+    break-inside: avoid;
+  }
+  .m-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3mm;
+    margin-bottom: 2.5mm;
+  }
+  .stb-brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 2.2mm;
+  }
+  .stb-brand-name {
+    font-family: Georgia, "Palatino Linotype", serif;
+    font-size: 9.6pt;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    line-height: 1.05;
+  }
+  .stb-brand-loc {
+    font-size: 5.8pt;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    margin-top: 0.4mm;
+  }
+  .m-kicker {
+    font-size: 6.4pt;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: #B4DEC9;
+    text-transform: uppercase;
+    margin-bottom: 1mm;
+  }
+  .m-title {
+    font-family: Georgia, "Palatino Linotype", serif;
+    font-size: 13.5pt;
+    font-weight: 700;
+    color: #FDFBF7;
+    margin: 0 0 3mm 0;
+    line-height: 1.18;
+  }
+  .m-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.4mm;
+  }
+  .m-meta-box {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid #7BB59D;
+    border-radius: 5px;
+    padding: 1.6mm 2.4mm;
+  }
+  .m-meta-lbl {
+    display: block;
+    font-size: 6.2pt;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    color: #C9E0D3;
+    text-transform: uppercase;
+    margin-bottom: 0.8mm;
+  }
+  .m-meta-val {
+    display: block;
+    font-size: 8.2pt;
+    color: #D7EFE3;
+    min-height: 4.5mm;
+    border-bottom: 0.9px solid rgba(215, 239, 227, 0.45);
+  }
+
+  /* Limits Strip */
+  .m-limits {
+    display: flex;
+    flex-direction: column;
+    gap: 2mm;
+    margin-bottom: 3.5mm;
+  }
+  .m-limit-pill {
+    display: flex;
+    align-items: center;
+    gap: 2.8mm;
+    background: #F4F8F6;
+    border: 1px solid #D5E2DC;
+    border-radius: 6px;
+    padding: 2mm 2.8mm;
+    font-size: 8.3pt;
+    line-height: 1.32;
+    break-inside: avoid;
+  }
+  .m-lbadge {
+    flex: 0 0 23mm;
+    text-align: center;
+    font-size: 6.3pt;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #FFF;
+    padding: 1.1mm 1.5mm;
+    border-radius: 4px;
+  }
+  .lb-fridge { background: #147852; }
+  .lb-freezer { background: #225E8A; }
+  .lb-action { background: #C0322B; }
+  .lb-honest { background: #2E4A3E; }
+
+  /* Unit Key Grid */
+  .m-unit-box {
+    background: #FFFFFF;
+    border: 1.3px solid #2E6F56;
+    border-radius: 7px;
+    overflow: hidden;
+    margin-bottom: 3.5mm;
+    break-inside: avoid;
+  }
+  .m-unit-head {
+    background: #1C2B25;
+    color: #D7EFE3;
+    font-size: 7.4pt;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    padding: 1.8mm 3mm;
+  }
+  .m-unit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.6mm;
+    padding: 2.4mm;
+  }
+  .m-unit-slot {
+    display: flex;
+    align-items: center;
+    gap: 1.8mm;
+    background: #F4F8F6;
+    border: 1px solid #D5E2DC;
+    border-radius: 4px;
+    padding: 1.4mm 2mm;
+    font-size: 7.6pt;
+  }
+  .m-u-tag {
+    font-size: 6.6pt;
+    font-weight: 800;
+    color: #FFF;
+    padding: 0.5mm 1.4mm;
+    border-radius: 3px;
+    min-width: 7mm;
+    text-align: center;
+  }
+  .m-unit-fridge .m-u-tag { background: #147852; }
+  .m-unit-drinks .m-u-tag { background: #B86E08; }
+  .m-unit-freezer .m-u-tag { background: #225E8A; }
+  .m-u-lbl { font-weight: 700; color: #17221D; white-space: nowrap; }
+  .m-u-val {
+    flex: 1;
+    border-bottom: 0.8px dashed #748A80;
+    min-height: 3.6mm;
+    font-size: 7.4pt;
+    color: #2E6F56;
+    font-weight: 700;
+  }
+
+  /* Daily Temperature Cards */
+  .m-day-card {
+    background: #FFFFFF;
+    border: 1.3px solid #23372F;
+    border-radius: 7px;
+    overflow: hidden;
+    margin-bottom: 4.5mm;
+    break-inside: avoid;
+  }
+  .m-day-head {
+    background: #17231E;
+    color: #FDFBF7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2mm 3.2mm;
+  }
+  .m-day-name {
+    font-size: 9.8pt;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+  .m-day-date {
+    font-size: 8pt;
+    color: #C9E0D3;
+    font-weight: 600;
+  }
+  .m-sub-lbl {
+    font-size: 6.9pt;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    padding: 1.2mm 3mm;
+    color: #FFF;
+  }
+  .m-sub-fridge { background: #2E6F56; }
+  .m-sub-df { background: #225E8A; }
+
+  .m-grid-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .m-grid-table th {
+    font-size: 7.2pt;
+    font-weight: 800;
+    padding: 1.2mm 1mm;
+    border: 0.7px solid #C4D9CE;
+    text-align: center;
+  }
+  .m-th-shift { width: 12mm; background: #EAF2EE; color: #17231E; }
+  .m-th-fridge { background: #E6F5EE; color: #147852; }
+  .m-th-drinks { background: #FEF4E2; color: #B86E08; }
+  .m-th-freezer { background: #E8F2FA; color: #225E8A; }
+
+  .m-grid-table td {
+    border: 0.7px solid #C4D9CE;
+    height: 8.5mm;
+    padding: 0.8mm 1.2mm;
+    vertical-align: bottom;
+  }
+  .m-shift {
+    text-align: center;
+    vertical-align: middle !important;
+    font-size: 7.5pt;
+    font-weight: 800;
+  }
+  .m-shift-am { background: #EAF2EE; color: #2E6F56; }
+  .m-shift-pm { background: #F4F8F6; color: #23372F; }
+  .m-tcell {
+    text-align: right;
+    background: #FFFFFF;
+  }
+  .m-tcell span {
+    font-size: 6.8pt;
+    color: #748A80;
+    font-weight: 600;
+  }
+
+  .m-check-rows {
+    background: #F4F8F6;
+    border-top: 1px solid #C4D9CE;
+    padding: 1.6mm 2.5mm;
+    display: flex;
+    flex-direction: column;
+    gap: 1.4mm;
+  }
+  .m-check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2mm;
+    font-size: 7.4pt;
+    color: #17221D;
+  }
+  .m-cr-badge {
+    font-size: 6.8pt;
+    font-weight: 800;
+    padding: 0.5mm 1.8mm;
+    border-radius: 3px;
+    border: 0.7px solid #BACDC4;
+  }
+  .m-cr-item strong { color: #748A80; font-weight: 600; }
+  .m-cr-act { white-space: nowrap; font-weight: 700; }
+  .m-ca-box {
+    display: inline-block;
+    border: 0.9px solid #4C6158;
+    border-radius: 3px;
+    padding: 0.2mm 1.3mm;
+    font-size: 6.8pt;
+    font-weight: 800;
+    margin-left: 0.8mm;
+    background: #FFF;
+  }
+
+  /* Protocol & Manager Verification Cards */
+  .m-card {
+    background: #F4F8F6;
+    border: 1.3px solid #BACDC4;
+    border-radius: 7px;
+    padding: 3.4mm 4mm;
+    margin-bottom: 3.5mm;
+    break-inside: avoid;
+  }
+  .m-card-alert {
+    background: #FCEBEC;
+    border-color: #C0322B;
+    border-left: 4px solid #C0322B;
+  }
+  .m-card-title {
+    font-size: 9pt;
+    font-weight: 800;
+    color: #17231E;
+    margin-bottom: 2mm;
+  }
+  .m-card-alert .m-card-title { color: #C0322B; }
+  .m-list {
+    margin: 0;
+    padding-left: 4.5mm;
+    font-size: 8.4pt;
+    line-height: 1.4;
+    color: #17221D;
+  }
+  .m-list li { margin-bottom: 1.5mm; }
+  .m-list li:last-child { margin-bottom: 0; }
+  .m-note {
+    font-size: 8.3pt;
+    line-height: 1.38;
+    color: #17221D;
+    margin: 0 0 3mm 0;
+  }
+  .m-mgr-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3mm 4mm;
+  }
+  .m-mgr-grid .m-sig-field:last-child { grid-column: 1 / -1; }
+  .m-sig-line {
+    border-bottom: 1.1px solid #23372F;
+    height: 6.2mm;
+  }
+  .m-sig-lbl {
+    font-size: 7pt;
+    font-weight: 700;
+    color: #4C6158;
+    margin-top: 0.7mm;
+  }
+
+  /* Section 1: Corrective Action Entry Cards */
+  .m-sec-title {
+    font-size: 9.8pt;
+    font-weight: 800;
+    color: #17231E;
+    margin: 0 0 1mm 0;
+  }
+  .m-sec-sub {
+    font-size: 7.9pt;
+    color: #4C6158;
+    line-height: 1.35;
+    margin: 0 0 3mm 0;
+  }
+  .m-ca-card {
+    border: 1.1px solid #BACDC4;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 2.8mm;
+    background: #FFFFFF;
+    break-inside: avoid;
+  }
+  .m-ca-head {
+    background: #1C2B25;
+    color: #D7EFE3;
+    font-size: 7.1pt;
+    font-weight: 800;
+    padding: 1.1mm 2.8mm;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .m-ca-grid-top {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr 0.6fr;
+    border-bottom: 0.7px solid #D5E2DC;
+  }
+  .m-ca-grid-bot {
+    display: grid;
+    grid-template-columns: 1fr 0.72fr 1fr;
+    border-top: 0.7px solid #D5E2DC;
+  }
+  .m-ca-field {
+    padding: 1.3mm 2.2mm;
+    border-right: 0.7px solid #D5E2DC;
+  }
+  .m-ca-field:last-child { border-right: none; }
+  .m-ca-field > span {
+    display: block;
+    font-size: 6.2pt;
+    font-weight: 800;
+    color: #4C6158;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 0.8mm;
+  }
+  .m-ca-val {
+    min-height: 5.2mm;
+    font-size: 7.6pt;
+    color: #748A80;
+  }
+  .m-ca-tall { min-height: 9mm; }
+  .m-ca-temp .m-ca-val { text-align: right; }
+  .m-ca-disc .m-ca-val { text-align: center; }
+
+  /* Panels for Sections 2 & 3 */
+  .m-panel {
+    background: #FFFFFF;
+    border: 1.3px solid #1C2B25;
+    border-radius: 7px;
+    overflow: hidden;
+    margin-bottom: 2.4mm;
+    break-inside: avoid;
+  }
+  .m-panel-head {
+    background: #1C2B25;
+    color: #D7EFE3;
+    font-size: 7.6pt;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    padding: 1.6mm 3mm;
+  }
+  .m-panel-body {
+    padding: 2.2mm 2.8mm;
+    display: flex;
+    flex-direction: column;
+    gap: 1.8mm;
+  }
+  .m-probe-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.4pt;
+  }
+  .m-probe-table th {
+    background: #EAF2EE;
+    color: #17231E;
+    font-weight: 800;
+    font-size: 6.6pt;
+    padding: 1.2mm 1.1mm;
+    border: 0.8px solid #BACDC4;
+    text-align: center;
+  }
+  .m-probe-table td {
+    border: 0.8px solid #BACDC4;
+    padding: 1.3mm 1.3mm;
+    text-align: center;
+    background: #FFF;
+  }
+  .m-probe-table td:first-child {
+    text-align: left;
+    font-weight: 700;
+    background: #F4F8F6;
+  }
+  .m-tip {
+    font-size: 7.6pt;
+    line-height: 1.34;
+    color: #17221D;
+    background: #EAF2EE;
+    border-left: 3.5px solid #2E6F56;
+    padding: 1.7mm 2.5mm;
+    border-radius: 0 5px 5px 0;
+  }
+  .m-notes-box {
+    border: 0.9px solid #BACDC4;
+    border-radius: 5px;
+    padding: 1.6mm 2.5mm;
+    min-height: 10mm;
+    font-size: 7.4pt;
+    color: #4C6158;
+    background: #FFFFFF;
+  }
+
+  /* Fridge Shelf Order List */
+  .m-shelf-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.3mm;
+  }
+  .m-shelf-item {
+    display: grid;
+    grid-template-columns: 22mm 1fr;
+    grid-template-rows: auto auto;
+    gap: 0.4mm 2.2mm;
+    align-items: center;
+    padding: 1.3mm 2.2mm;
+    background: #F4F8F6;
+    border: 0.8px solid #D5E2DC;
+    border-radius: 5px;
+  }
+  .m-shelf-tag {
+    grid-row: 1 / span 2;
+    font-size: 6.4pt;
+    font-weight: 800;
+    color: #FFF;
+    text-align: center;
+    padding: 1mm 1.2mm;
+    border-radius: 3.5px;
+    letter-spacing: 0.3px;
+  }
+  .st-rte { background: #147852; }
+  .st-dairy { background: #225E8A; }
+  .st-cooked { background: #2E6F56; }
+  .st-raw { background: #C0322B; }
+  .st-veg { background: #4C6158; }
+  .m-shelf-item strong {
+    grid-column: 2;
+    font-size: 8.3pt;
+    color: #17221D;
+  }
+  .m-shelf-ex {
+    grid-column: 2;
+    font-size: 7.5pt;
+    color: #4C6158;
+    line-height: 1.28;
+  }
+
+  .m-retain-strip {
+    background: #EAF2EE;
+    border: 1px solid #C4D9CE;
+    border-radius: 6px;
+    padding: 2.2mm 3mm;
+    font-size: 7.5pt;
+    line-height: 1.38;
+    color: #17221D;
+    break-inside: avoid;
+  }
+
+  @media print {
+    html, body { background: #FFFFFF !important; }
+    .screen-toolbar { display: none !important; }
+    .m-root {
+      width: auto !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      overflow: visible !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="screen-toolbar">
+    <div class="tb-top">
+      <div class="tb-title">
+        <strong>Spill The Beans (Shawlands)</strong> · Weekly Fridge &amp; Freezer Temp Check Sheet (Mobile Portrait Edition)
+      </div>
+      <div class="tb-actions">
+        <button type="button" class="tb-btn tb-btn-sec" onclick="togglePrefill()">✏️ Pre-Fill Units</button>
+        <button type="button" class="tb-btn tb-btn-sec" onclick="clearPrefill()">↺ Reset</button>
+        <button type="button" class="tb-btn" onclick="window.print()">📱 Print / Save Mobile PDF</button>
+      </div>
+    </div>
+    <div class="tb-prefill" id="tbPrefill">
+      <label>Optional unit labels (leave blank to write by hand):</label>
+      <input type="text" class="tb-unit-in" data-target="fridge-1" placeholder="Fridge 1 name"><input type="text" class="tb-unit-in" data-target="fridge-2" placeholder="Fridge 2 name"><input type="text" class="tb-unit-in" data-target="fridge-3" placeholder="Fridge 3 name"><input type="text" class="tb-unit-in" data-target="fridge-4" placeholder="Fridge 4 name"><input type="text" class="tb-unit-in" data-target="fridge-5" placeholder="Fridge 5 name"><input type="text" class="tb-unit-in" data-target="drinks-1" placeholder="Drinks 1 name"><input type="text" class="tb-unit-in" data-target="drinks-2" placeholder="Drinks 2 name"><input type="text" class="tb-unit-in" data-target="freezer-1" placeholder="Freezer 1 name"><input type="text" class="tb-unit-in" data-target="freezer-2" placeholder="Freezer 2 name"><input type="text" class="tb-unit-in" data-target="freezer-3" placeholder="Freezer 3 name">
+    </div>
+  </div>
+
+  <main class="m-root">
+    <!-- PAGE 1: HEADER, LIMITS & UNIT DIRECTORY -->
+    <header class="m-header">
+      <div class="m-header-top">
+        
+    <div class="stb-brand-lockup">
+      <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="2" y="2" width="60" height="60" rx="14" fill="#4A9477"/>
+        <rect x="5" y="5" width="54" height="54" rx="11" stroke="#FDFBF7" stroke-opacity="0.35" stroke-width="1.5"/>
+        <rect x="14" y="18" width="16" height="22" rx="4" fill="#FDFBF7"/>
+        <path d="M16 18 C16 12, 28 12, 28 18" stroke="#FDFBF7" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="19.5" cy="24.5" r="1.7" fill="#2A1C16"/>
+        <circle cx="25" cy="24.5" r="1.7" fill="#2A1C16"/>
+        <path d="M19 30 Q22 33 25.5 30" stroke="#2A1C16" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="16" y="34" width="12" height="12" rx="2" fill="#1E2E27"/>
+        <line x1="18" y1="38" x2="26" y2="38" stroke="#FDFBF7" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M31 27 L48 19 L48 37 L31 31 Z" fill="#FDFBF7"/>
+        <rect x="29" y="27" width="3.5" height="5" rx="1" fill="#C9E0D3"/>
+        <ellipse cx="53.5" cy="22" rx="2.6" ry="1.8" transform="rotate(-25 53.5 22)" fill="#C9E0D3"/>
+        <ellipse cx="54.5" cy="28" rx="2.8" ry="1.9" fill="#C9E0D3"/>
+        <ellipse cx="53.5" cy="34" rx="2.6" ry="1.8" transform="rotate(25 53.5 34)" fill="#C9E0D3"/>
+      </svg>
+      <div class="stb-brand-text">
+        <div class="stb-brand-name" style="color:#FDFBF7;">SPILL THE BEANS</div>
+        <div class="stb-brand-loc" style="color:#C9E0D3;">SHAWLANDS · GLASGOW</div>
+      </div>
+    </div>
+    
+      </div>
+      <div class="m-kicker">FSS CookSafe · Shawlands · HACCP Critical Control Point Log (CCP-04)</div>
+      <h1 class="m-title">Weekly Fridge &amp; Freezer Temperature Check Sheet</h1>
+      <div class="m-meta-grid">
+        <div class="m-meta-box">
+          <span class="m-meta-lbl">Week Commencing</span>
+          <span class="m-meta-val" style="border-bottom:none;">____ / ____ / 20____</span>
+        </div>
+        <div class="m-meta-box">
+          <span class="m-meta-lbl">Thermometer / Probe ID</span>
+          <span class="m-meta-val"></span>
+        </div>
+      </div>
+    </header>
+
+    <div class="m-limits">
+      <div class="m-limit-pill">
+        <span class="m-lbadge lb-fridge">FOOD &amp; DRINKS</span>
+        <div><strong>Target: 1 °C – 5 °C</strong><br>Legal Max: <strong>8 °C</strong></div>
+      </div>
+      <div class="m-limit-pill">
+        <span class="m-lbadge lb-freezer">FREEZERS</span>
+        <div><strong>Target: -18 °C to -22 °C</strong><br>Action if warmer than <strong>-15 °C</strong></div>
+      </div>
+      <div class="m-limit-pill">
+        <span class="m-lbadge lb-action">IF OUT OF RANGE</span>
+        <div>Circle reading, circle <strong>Action = Y</strong>, alert Manager &amp; log in Corrective Action Log.</div>
+      </div>
+      <div class="m-limit-pill">
+        <span class="m-lbadge lb-honest">DUE DILIGENCE</span>
+        <div>Check <strong>AM &amp; PM</strong> daily. Record actual reading — <strong>NEVER falsify</strong>.</div>
+      </div>
+    </div>
+
+    <div class="m-unit-box">
+      <div class="m-unit-head">Unit Name / ID Key (Food Fridges, Drinks &amp; Freezers)</div>
+      <div class="m-unit-grid">
+        <div class="m-unit-slot m-unit-fridge"><span class="m-u-tag">F1</span><span class="m-u-lbl">Fridge 1</span><span class="m-u-val" data-unit-slot="fridge-1"></span></div><div class="m-unit-slot m-unit-fridge"><span class="m-u-tag">F2</span><span class="m-u-lbl">Fridge 2</span><span class="m-u-val" data-unit-slot="fridge-2"></span></div><div class="m-unit-slot m-unit-fridge"><span class="m-u-tag">F3</span><span class="m-u-lbl">Fridge 3</span><span class="m-u-val" data-unit-slot="fridge-3"></span></div><div class="m-unit-slot m-unit-fridge"><span class="m-u-tag">F4</span><span class="m-u-lbl">Fridge 4</span><span class="m-u-val" data-unit-slot="fridge-4"></span></div><div class="m-unit-slot m-unit-fridge"><span class="m-u-tag">F5</span><span class="m-u-lbl">Fridge 5</span><span class="m-u-val" data-unit-slot="fridge-5"></span></div><div class="m-unit-slot m-unit-drinks"><span class="m-u-tag">D1</span><span class="m-u-lbl">Drinks 1</span><span class="m-u-val" data-unit-slot="drinks-1"></span></div><div class="m-unit-slot m-unit-drinks"><span class="m-u-tag">D2</span><span class="m-u-lbl">Drinks 2</span><span class="m-u-val" data-unit-slot="drinks-2"></span></div><div class="m-unit-slot m-unit-freezer"><span class="m-u-tag">FZ1</span><span class="m-u-lbl">Freezer 1</span><span class="m-u-val" data-unit-slot="freezer-1"></span></div><div class="m-unit-slot m-unit-freezer"><span class="m-u-tag">FZ2</span><span class="m-u-lbl">Freezer 2</span><span class="m-u-val" data-unit-slot="freezer-2"></span></div><div class="m-unit-slot m-unit-freezer"><span class="m-u-tag">FZ3</span><span class="m-u-lbl">Freezer 3</span><span class="m-u-val" data-unit-slot="freezer-3"></span></div>
+      </div>
+    </div>
+
+    <!-- DAILY TEMPERATURE LOG CARDS (MONDAY TO SUNDAY) -->
+    
+            <article class="m-day-card m-page-break">
+              <div class="m-day-head">
+                <span class="m-day-name">Monday</span>
+                <span class="m-day-date">Date: ____ / ____</span>
+              </div>
+              <div class="m-sub-lbl m-sub-fridge">Food Fridges — 1 °C to 5 °C (Max 8 °C)</div>
+              <table class="m-grid-table">
+                <thead>
+                  <tr>
+                    <th class="m-th-shift">AM/PM</th>
+                    <th class="m-th-fridge">F1</th><th class="m-th-fridge">F2</th><th class="m-th-fridge">F3</th><th class="m-th-fridge">F4</th><th class="m-th-fridge">F5</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="m-shift m-shift-am">AM</td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td></tr>
+                  <tr><td class="m-shift m-shift-pm">PM</td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td></tr>
+                </tbody>
+              </table>
+              <div class="m-sub-lbl m-sub-df">Drinks Fridge (1–5 °C) &amp; Freezers (-18 to -22 °C)</div>
+              <table class="m-grid-table">
+                <thead>
+                  <tr>
+                    <th class="m-th-shift">AM/PM</th>
+                    <th class="m-th-drinks">D1</th><th class="m-th-drinks">D2</th><th class="m-th-freezer">FZ1</th><th class="m-th-freezer">FZ2</th><th class="m-th-freezer">FZ3</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="m-shift m-shift-am">AM</td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td></tr>
+                  <tr><td class="m-shift m-shift-pm">PM</td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td></tr>
+                </tbody>
+              </table>
+              <div class="m-check-rows">
+                <div class="m-check-row">
+                  <span class="m-cr-badge m-shift-am">AM</span>
+                  <span class="m-cr-item">Time (24hr): <strong>___:___</strong></span>
+                  <span class="m-cr-item">Initials: <strong>______</strong></span>
+                  <span class="m-cr-act">Action? <span class="m-ca-box">Y</span><span class="m-ca-box">N</span></span>
+                </div>
+                <div class="m-check-row">
+                  <span class="m-cr-badge m-shift-pm">PM</span>
+                  <span class="m-cr-item">Time (24hr): <strong>___:___</strong></span>
+                  <span class="m-cr-item">Initials: <strong>______</strong></span>
+                  <span class="m-cr-act">Action? <span class="m-ca-box">Y</span><span class="m-ca-box">N</span></span>
+                </div>
+              </div>
+            </article>
+            
+            <article class="m-day-card">
+              <div class="m-day-head">
+                <span class="m-day-name">Tuesday</span>
+                <span class="m-day-date">Date: ____ / ____</span>
+              </div>
+              <div class="m-sub-lbl m-sub-fridge">Food Fridges — 1 °C to 5 °C (Max 8 °C)</div>
+              <table class="m-grid-table">
+                <thead>
+                  <tr>
+                    <th class="m-th-shift">AM/PM</th>
+                    <th class="m-th-fridge">F1</th><th class="m-th-fridge">F2</th><th class="m-th-fridge">F3</th><th class="m-th-fridge">F4</th><th class="m-th-fridge">F5</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="m-shift m-shift-am">AM</td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td></tr>
+                  <tr><td class="m-shift m-shift-pm">PM</td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td></tr>
+                </tbody>
+              </table>
+              <div class="m-sub-lbl m-sub-df">Drinks Fridge (1–5 °C) &amp; Freezers (-18 to -22 °C)</div>
+              <table class="m-grid-table">
+                <thead>
+                  <tr>
+                    <th class="m-th-shift">AM/PM</th>
+                    <th class="m-th-drinks">D1</th><th class="m-th-drinks">D2</th><th class="m-th-freezer">FZ1</th><th class="m-th-freezer">FZ2</th><th class="m-th-freezer">FZ3</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="m-shift m-shift-am">AM</td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td></tr>
+                  <tr><td class="m-shift m-shift-pm">PM</td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td></tr>
+                </tbody>
+              </table>
+              <div class="m-check-rows">
+                <div class="m-check-row">
+                  <span class="m-cr-badge m-shift-am">AM</span>
+                  <span class="m-cr-item">Time (24hr): <strong>___:___</strong></span>
+                  <span class="m-cr-item">Initials: <strong>______</strong></span>
+                  <span class="m-cr-act">Action? <span class="m-ca-box">Y</span><span class="m-ca-box">N</span></span>
+                </div>
+                <div class="m-check-row">
+                  <span class="m-cr-badge m-shift-pm">PM</span>
+                  <span class="m-cr-item">Time (24hr): <strong>___:___</strong></span>
+                  <span class="m-cr-item">Initials: <strong>______</strong></span>
+                  <span class="m-cr-act">Action? <span class="m-ca-box">Y</span><span class="m-ca-box">N</span></span>
+                </div>
+              </div>
+            </article>
+            
+            <article class="m-day-card m-page-break">
+              <div class="m-day-head">
+                <span class="m-day-name">Wednesday</span>
+                <span class="m-day-date">Date: ____ / ____</span>
+              </div>
+              <div class="m-sub-lbl m-sub-fridge">Food Fridges — 1 °C to 5 °C (Max 8 °C)</div>
+              <table class="m-grid-table">
+                <thead>
+                  <tr>
+                    <th class="m-th-shift">AM/PM</th>
+                    <th class="m-th-fridge">F1</th><th class="m-th-fridge">F2</th><th class="m-th-fridge">F3</th><th class="m-th-fridge">F4</th><th class="m-th-fridge">F5</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="m-shift m-shift-am">AM</td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td></tr>
+                  <tr><td class="m-shift m-shift-pm">PM</td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td></tr>
+                </tbody>
+              </table>
+              <div class="m-sub-lbl m-sub-df">Drinks Fridge (1–5 °C) &amp; Freezers (-18 to -22 °C)</div>
+              <table class="m-grid-table">
+                <thead>
+                  <tr>
+                    <th class="m-th-shift">AM/PM</th>
+                    <th class="m-th-drinks">D1</th><th class="m-th-drinks">D2</th><th class="m-th-freezer">FZ1</th><th class="m-th-freezer">FZ2</th><th class="m-th-freezer">FZ3</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="m-shift m-shift-am">AM</td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td></tr>
+                  <tr><td class="m-shift m-shift-pm">PM</td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td></tr>
+                </tbody>
+              </table>
+              <div class="m-check-rows">
+                <div class="m-check-row">
+                  <span class="m-cr-badge m-shift-am">AM</span>
+                  <span class="m-cr-item">Time (24hr): <strong>___:___</strong></span>
+                  <span class="m-cr-item">Initials: <strong>______</strong></span>
+                  <span class="m-cr-act">Action? <span class="m-ca-box">Y</span><span class="m-ca-box">N</span></span>
+                </div>
+                <div class="m-check-row">
+                  <span class="m-cr-badge m-shift-pm">PM</span>
+                  <span class="m-cr-item">Time (24hr): <strong>___:___</strong></span>
+                  <span class="m-cr-item">Initials: <strong>______</strong></span>
+                  <span class="m-cr-act">Action? <span class="m-ca-box">Y</span><span class="m-ca-box">N</span></span>
+                </div>
+              </div>
+            </article>
+            
+            <article class="m-day-card">
+              <div class="m-day-head">
+                <span class="m-day-name">Thursday</span>
+                <span class="m-day-date">Date: ____ / ____</span>
+              </div>
+              <div class="m-sub-lbl m-sub-fridge">Food Fridges — 1 °C to 5 °C (Max 8 °C)</div>
+              <table class="m-grid-table">
+                <thead>
+                  <tr>
+                    <th class="m-th-shift">AM/PM</th>
+                    <th class="m-th-fridge">F1</th><th class="m-th-fridge">F2</th><th class="m-th-fridge">F3</th><th class="m-th-fridge">F4</th><th class="m-th-fridge">F5</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="m-shift m-shift-am">AM</td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td></tr>
+                  <tr><td class="m-shift m-shift-pm">PM</td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td></tr>
+                </tbody>
+              </table>
+              <div class="m-sub-lbl m-sub-df">Drinks Fridge (1–5 °C) &amp; Freezers (-18 to -22 °C)</div>
+              <table class="m-grid-table">
+                <thead>
+                  <tr>
+                    <th class="m-th-shift">AM/PM</th>
+                    <th class="m-th-drinks">D1</th><th class="m-th-drinks">D2</th><th class="m-th-freezer">FZ1</th><th class="m-th-freezer">FZ2</th><th class="m-th-freezer">FZ3</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="m-shift m-shift-am">AM</td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td></tr>
+                  <tr><td class="m-shift m-shift-pm">PM</td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td></tr>
+                </tbody>
+              </table>
+              <div class="m-check-rows">
+                <div class="m-check-row">
+                  <span class="m-cr-badge m-shift-am">AM</span>
+                  <span class="m-cr-item">Time (24hr): <strong>___:___</strong></span>
+                  <span class="m-cr-item">Initials: <strong>______</strong></span>
+                  <span class="m-cr-act">Action? <span class="m-ca-box">Y</span><span class="m-ca-box">N</span></span>
+                </div>
+                <div class="m-check-row">
+                  <span class="m-cr-badge m-shift-pm">PM</span>
+                  <span class="m-cr-item">Time (24hr): <strong>___:___</strong></span>
+                  <span class="m-cr-item">Initials: <strong>______</strong></span>
+                  <span class="m-cr-act">Action? <span class="m-ca-box">Y</span><span class="m-ca-box">N</span></span>
+                </div>
+              </div>
+            </article>
+            
+            <article class="m-day-card m-page-break">
+              <div class="m-day-head">
+                <span class="m-day-name">Friday</span>
+                <span class="m-day-date">Date: ____ / ____</span>
+              </div>
+              <div class="m-sub-lbl m-sub-fridge">Food Fridges — 1 °C to 5 °C (Max 8 °C)</div>
+              <table class="m-grid-table">
+                <thead>
+                  <tr>
+                    <th class="m-th-shift">AM/PM</th>
+                    <th class="m-th-fridge">F1</th><th class="m-th-fridge">F2</th><th class="m-th-fridge">F3</th><th class="m-th-fridge">F4</th><th class="m-th-fridge">F5</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="m-shift m-shift-am">AM</td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td></tr>
+                  <tr><td class="m-shift m-shift-pm">PM</td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td></tr>
+                </tbody>
+              </table>
+              <div class="m-sub-lbl m-sub-df">Drinks Fridge (1–5 °C) &amp; Freezers (-18 to -22 °C)</div>
+              <table class="m-grid-table">
+                <thead>
+                  <tr>
+                    <th class="m-th-shift">AM/PM</th>
+                    <th class="m-th-drinks">D1</th><th class="m-th-drinks">D2</th><th class="m-th-freezer">FZ1</th><th class="m-th-freezer">FZ2</th><th class="m-th-freezer">FZ3</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="m-shift m-shift-am">AM</td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td></tr>
+                  <tr><td class="m-shift m-shift-pm">PM</td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td></tr>
+                </tbody>
+              </table>
+              <div class="m-check-rows">
+                <div class="m-check-row">
+                  <span class="m-cr-badge m-shift-am">AM</span>
+                  <span class="m-cr-item">Time (24hr): <strong>___:___</strong></span>
+                  <span class="m-cr-item">Initials: <strong>______</strong></span>
+                  <span class="m-cr-act">Action? <span class="m-ca-box">Y</span><span class="m-ca-box">N</span></span>
+                </div>
+                <div class="m-check-row">
+                  <span class="m-cr-badge m-shift-pm">PM</span>
+                  <span class="m-cr-item">Time (24hr): <strong>___:___</strong></span>
+                  <span class="m-cr-item">Initials: <strong>______</strong></span>
+                  <span class="m-cr-act">Action? <span class="m-ca-box">Y</span><span class="m-ca-box">N</span></span>
+                </div>
+              </div>
+            </article>
+            
+            <article class="m-day-card">
+              <div class="m-day-head">
+                <span class="m-day-name">Saturday</span>
+                <span class="m-day-date">Date: ____ / ____</span>
+              </div>
+              <div class="m-sub-lbl m-sub-fridge">Food Fridges — 1 °C to 5 °C (Max 8 °C)</div>
+              <table class="m-grid-table">
+                <thead>
+                  <tr>
+                    <th class="m-th-shift">AM/PM</th>
+                    <th class="m-th-fridge">F1</th><th class="m-th-fridge">F2</th><th class="m-th-fridge">F3</th><th class="m-th-fridge">F4</th><th class="m-th-fridge">F5</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="m-shift m-shift-am">AM</td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td></tr>
+                  <tr><td class="m-shift m-shift-pm">PM</td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td></tr>
+                </tbody>
+              </table>
+              <div class="m-sub-lbl m-sub-df">Drinks Fridge (1–5 °C) &amp; Freezers (-18 to -22 °C)</div>
+              <table class="m-grid-table">
+                <thead>
+                  <tr>
+                    <th class="m-th-shift">AM/PM</th>
+                    <th class="m-th-drinks">D1</th><th class="m-th-drinks">D2</th><th class="m-th-freezer">FZ1</th><th class="m-th-freezer">FZ2</th><th class="m-th-freezer">FZ3</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="m-shift m-shift-am">AM</td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td></tr>
+                  <tr><td class="m-shift m-shift-pm">PM</td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td></tr>
+                </tbody>
+              </table>
+              <div class="m-check-rows">
+                <div class="m-check-row">
+                  <span class="m-cr-badge m-shift-am">AM</span>
+                  <span class="m-cr-item">Time (24hr): <strong>___:___</strong></span>
+                  <span class="m-cr-item">Initials: <strong>______</strong></span>
+                  <span class="m-cr-act">Action? <span class="m-ca-box">Y</span><span class="m-ca-box">N</span></span>
+                </div>
+                <div class="m-check-row">
+                  <span class="m-cr-badge m-shift-pm">PM</span>
+                  <span class="m-cr-item">Time (24hr): <strong>___:___</strong></span>
+                  <span class="m-cr-item">Initials: <strong>______</strong></span>
+                  <span class="m-cr-act">Action? <span class="m-ca-box">Y</span><span class="m-ca-box">N</span></span>
+                </div>
+              </div>
+            </article>
+            
+            <article class="m-day-card m-page-break">
+              <div class="m-day-head">
+                <span class="m-day-name">Sunday</span>
+                <span class="m-day-date">Date: ____ / ____</span>
+              </div>
+              <div class="m-sub-lbl m-sub-fridge">Food Fridges — 1 °C to 5 °C (Max 8 °C)</div>
+              <table class="m-grid-table">
+                <thead>
+                  <tr>
+                    <th class="m-th-shift">AM/PM</th>
+                    <th class="m-th-fridge">F1</th><th class="m-th-fridge">F2</th><th class="m-th-fridge">F3</th><th class="m-th-fridge">F4</th><th class="m-th-fridge">F5</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="m-shift m-shift-am">AM</td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td></tr>
+                  <tr><td class="m-shift m-shift-pm">PM</td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td><td class="m-tcell m-tcell-fridge"><span>°C</span></td></tr>
+                </tbody>
+              </table>
+              <div class="m-sub-lbl m-sub-df">Drinks Fridge (1–5 °C) &amp; Freezers (-18 to -22 °C)</div>
+              <table class="m-grid-table">
+                <thead>
+                  <tr>
+                    <th class="m-th-shift">AM/PM</th>
+                    <th class="m-th-drinks">D1</th><th class="m-th-drinks">D2</th><th class="m-th-freezer">FZ1</th><th class="m-th-freezer">FZ2</th><th class="m-th-freezer">FZ3</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="m-shift m-shift-am">AM</td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td></tr>
+                  <tr><td class="m-shift m-shift-pm">PM</td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-drinks"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td><td class="m-tcell m-tcell-freezer"><span>°C</span></td></tr>
+                </tbody>
+              </table>
+              <div class="m-check-rows">
+                <div class="m-check-row">
+                  <span class="m-cr-badge m-shift-am">AM</span>
+                  <span class="m-cr-item">Time (24hr): <strong>___:___</strong></span>
+                  <span class="m-cr-item">Initials: <strong>______</strong></span>
+                  <span class="m-cr-act">Action? <span class="m-ca-box">Y</span><span class="m-ca-box">N</span></span>
+                </div>
+                <div class="m-check-row">
+                  <span class="m-cr-badge m-shift-pm">PM</span>
+                  <span class="m-cr-item">Time (24hr): <strong>___:___</strong></span>
+                  <span class="m-cr-item">Initials: <strong>______</strong></span>
+                  <span class="m-cr-act">Action? <span class="m-ca-box">Y</span><span class="m-ca-box">N</span></span>
+                </div>
+              </div>
+            </article>
+            
+
+    <!-- PROTOCOL & WEEKLY MANAGER VERIFICATION -->
+    <div class="m-card m-card-alert">
+      <div class="m-card-title">Corrective Action Protocol (HACCP Principle 5)</div>
+      <ul class="m-list">
+        <li><strong>Fridge 5.1 °C – 8 °C:</strong> Check door seal, defrost cycle, &amp; fan airflow (do not overload). Re-check in <strong>20–30 mins</strong>.</li>
+        <li><strong>Fridge above 8 °C:</strong> Alert Café Manager immediately, probe food core temp, move safe stock (&le;8 °C) to a working chiller, and <strong>discard high-risk food held &gt;8 °C for over 4 hours</strong>.</li>
+        <li><strong>Freezer above -15 °C:</strong> Check power &amp; seals; move hard-frozen stock if failing. Thawed food must be treated as fresh (use within 24 hrs) — <strong>never refreeze</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="m-card">
+      <div class="m-card-title">Weekly Manager / Supervisor Verification (HACCP Principle 6)</div>
+      <p class="m-note">I have reviewed all AM/PM readings for this week, confirmed any out-of-range temperatures have documented corrective actions in the Corrective Action Log, and verified records are complete.</p>
+      <div class="m-mgr-grid">
+        <div class="m-sig-field">
+          <div class="m-sig-line"></div>
+          <div class="m-sig-lbl">Manager Name</div>
+        </div>
+        <div class="m-sig-field">
+          <div class="m-sig-line"></div>
+          <div class="m-sig-lbl">Signature</div>
+        </div>
+        <div class="m-sig-field">
+          <div class="m-sig-line"></div>
+          <div class="m-sig-lbl">Date</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="m-retain-strip">
+      <strong>Spill The Beans Shawlands Ltd, Shawlands, Glasgow</strong> · Documented Food Safety Management System (FSS CookSafe)<br>
+      Retain completed sheets in CookSafe Binder for minimum <strong>12 months</strong>.
+    </div>
+
+    <!-- PART 2: CORRECTIVE ACTION LOG -->
+    <header class="m-header m-page-break">
+      <div class="m-header-top">
+        
+    <div class="stb-brand-lockup">
+      <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="2" y="2" width="60" height="60" rx="14" fill="#4A9477"/>
+        <rect x="5" y="5" width="54" height="54" rx="11" stroke="#FDFBF7" stroke-opacity="0.35" stroke-width="1.5"/>
+        <rect x="14" y="18" width="16" height="22" rx="4" fill="#FDFBF7"/>
+        <path d="M16 18 C16 12, 28 12, 28 18" stroke="#FDFBF7" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="19.5" cy="24.5" r="1.7" fill="#2A1C16"/>
+        <circle cx="25" cy="24.5" r="1.7" fill="#2A1C16"/>
+        <path d="M19 30 Q22 33 25.5 30" stroke="#2A1C16" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="16" y="34" width="12" height="12" rx="2" fill="#1E2E27"/>
+        <line x1="18" y1="38" x2="26" y2="38" stroke="#FDFBF7" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M31 27 L48 19 L48 37 L31 31 Z" fill="#FDFBF7"/>
+        <rect x="29" y="27" width="3.5" height="5" rx="1" fill="#C9E0D3"/>
+        <ellipse cx="53.5" cy="22" rx="2.6" ry="1.8" transform="rotate(-25 53.5 22)" fill="#C9E0D3"/>
+        <ellipse cx="54.5" cy="28" rx="2.8" ry="1.9" fill="#C9E0D3"/>
+        <ellipse cx="53.5" cy="34" rx="2.6" ry="1.8" transform="rotate(25 53.5 34)" fill="#C9E0D3"/>
+      </svg>
+      <div class="stb-brand-text">
+        <div class="stb-brand-name" style="color:#FDFBF7;">SPILL THE BEANS</div>
+        <div class="stb-brand-loc" style="color:#C9E0D3;">SHAWLANDS · GLASGOW</div>
+      </div>
+    </div>
+    
+      </div>
+      <div class="m-kicker">FSS CookSafe · Shawlands · HACCP Principles 5, 6 &amp; 7 Record</div>
+      <h1 class="m-title">Corrective Action Log, Probe Check &amp; Storage Guide</h1>
+      <div class="m-meta-grid">
+        <div class="m-meta-box">
+          <span class="m-meta-lbl">Week Commencing</span>
+          <span class="m-meta-val" style="border-bottom:none;">____ / ____ / 20____</span>
+        </div>
+        <div class="m-meta-box">
+          <span class="m-meta-lbl">Engineer / Maintenance Call Ref</span>
+          <span class="m-meta-val"></span>
+        </div>
+      </div>
+    </header>
+
+    <h2 class="m-sec-title">1. Out-of-Range Temperature &amp; Equipment Fault Corrective Action Log</h2>
+    <p class="m-sec-sub">Complete a row whenever any fridge reads &gt;5 °C (persistent) / &gt;8 °C, any freezer reads &gt;-15 °C, or a unit/seal fault occurs.</p>
+
+    
+            <div class="m-ca-card">
+              <div class="m-ca-head">Entry #1</div>
+              <div class="m-ca-grid-top">
+                <div class="m-ca-field"><span>Date &amp; Time</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field"><span>Unit Name / ID</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field m-ca-temp"><span>Reading</span><div class="m-ca-val">°C</div></div>
+              </div>
+              <div class="m-ca-field m-ca-cause">
+                <span>Cause &amp; Immediate Corrective Action Taken</span>
+                <div class="m-ca-val m-ca-tall"></div>
+              </div>
+              <div class="m-ca-grid-bot">
+                <div class="m-ca-field"><span>Re-Check Temp &amp; Time</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field m-ca-disc"><span>Food Discarded?</span><div class="m-ca-val"><span class="m-ca-box">Y</span><span class="m-ca-box">N</span></div></div>
+                <div class="m-ca-field"><span>Staff &amp; Manager Sign-Off</span><div class="m-ca-val"></div></div>
+              </div>
+            </div>
+            
+            <div class="m-ca-card">
+              <div class="m-ca-head">Entry #2</div>
+              <div class="m-ca-grid-top">
+                <div class="m-ca-field"><span>Date &amp; Time</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field"><span>Unit Name / ID</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field m-ca-temp"><span>Reading</span><div class="m-ca-val">°C</div></div>
+              </div>
+              <div class="m-ca-field m-ca-cause">
+                <span>Cause &amp; Immediate Corrective Action Taken</span>
+                <div class="m-ca-val m-ca-tall"></div>
+              </div>
+              <div class="m-ca-grid-bot">
+                <div class="m-ca-field"><span>Re-Check Temp &amp; Time</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field m-ca-disc"><span>Food Discarded?</span><div class="m-ca-val"><span class="m-ca-box">Y</span><span class="m-ca-box">N</span></div></div>
+                <div class="m-ca-field"><span>Staff &amp; Manager Sign-Off</span><div class="m-ca-val"></div></div>
+              </div>
+            </div>
+            
+            <div class="m-ca-card">
+              <div class="m-ca-head">Entry #3</div>
+              <div class="m-ca-grid-top">
+                <div class="m-ca-field"><span>Date &amp; Time</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field"><span>Unit Name / ID</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field m-ca-temp"><span>Reading</span><div class="m-ca-val">°C</div></div>
+              </div>
+              <div class="m-ca-field m-ca-cause">
+                <span>Cause &amp; Immediate Corrective Action Taken</span>
+                <div class="m-ca-val m-ca-tall"></div>
+              </div>
+              <div class="m-ca-grid-bot">
+                <div class="m-ca-field"><span>Re-Check Temp &amp; Time</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field m-ca-disc"><span>Food Discarded?</span><div class="m-ca-val"><span class="m-ca-box">Y</span><span class="m-ca-box">N</span></div></div>
+                <div class="m-ca-field"><span>Staff &amp; Manager Sign-Off</span><div class="m-ca-val"></div></div>
+              </div>
+            </div>
+            
+            <div class="m-ca-card">
+              <div class="m-ca-head">Entry #4</div>
+              <div class="m-ca-grid-top">
+                <div class="m-ca-field"><span>Date &amp; Time</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field"><span>Unit Name / ID</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field m-ca-temp"><span>Reading</span><div class="m-ca-val">°C</div></div>
+              </div>
+              <div class="m-ca-field m-ca-cause">
+                <span>Cause &amp; Immediate Corrective Action Taken</span>
+                <div class="m-ca-val m-ca-tall"></div>
+              </div>
+              <div class="m-ca-grid-bot">
+                <div class="m-ca-field"><span>Re-Check Temp &amp; Time</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field m-ca-disc"><span>Food Discarded?</span><div class="m-ca-val"><span class="m-ca-box">Y</span><span class="m-ca-box">N</span></div></div>
+                <div class="m-ca-field"><span>Staff &amp; Manager Sign-Off</span><div class="m-ca-val"></div></div>
+              </div>
+            </div>
+            
+            <div class="m-ca-card">
+              <div class="m-ca-head">Entry #5</div>
+              <div class="m-ca-grid-top">
+                <div class="m-ca-field"><span>Date &amp; Time</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field"><span>Unit Name / ID</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field m-ca-temp"><span>Reading</span><div class="m-ca-val">°C</div></div>
+              </div>
+              <div class="m-ca-field m-ca-cause">
+                <span>Cause &amp; Immediate Corrective Action Taken</span>
+                <div class="m-ca-val m-ca-tall"></div>
+              </div>
+              <div class="m-ca-grid-bot">
+                <div class="m-ca-field"><span>Re-Check Temp &amp; Time</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field m-ca-disc"><span>Food Discarded?</span><div class="m-ca-val"><span class="m-ca-box">Y</span><span class="m-ca-box">N</span></div></div>
+                <div class="m-ca-field"><span>Staff &amp; Manager Sign-Off</span><div class="m-ca-val"></div></div>
+              </div>
+            </div>
+            
+            <div class="m-ca-card">
+              <div class="m-ca-head">Entry #6</div>
+              <div class="m-ca-grid-top">
+                <div class="m-ca-field"><span>Date &amp; Time</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field"><span>Unit Name / ID</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field m-ca-temp"><span>Reading</span><div class="m-ca-val">°C</div></div>
+              </div>
+              <div class="m-ca-field m-ca-cause">
+                <span>Cause &amp; Immediate Corrective Action Taken</span>
+                <div class="m-ca-val m-ca-tall"></div>
+              </div>
+              <div class="m-ca-grid-bot">
+                <div class="m-ca-field"><span>Re-Check Temp &amp; Time</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field m-ca-disc"><span>Food Discarded?</span><div class="m-ca-val"><span class="m-ca-box">Y</span><span class="m-ca-box">N</span></div></div>
+                <div class="m-ca-field"><span>Staff &amp; Manager Sign-Off</span><div class="m-ca-val"></div></div>
+              </div>
+            </div>
+            
+            <div class="m-ca-card">
+              <div class="m-ca-head">Entry #7</div>
+              <div class="m-ca-grid-top">
+                <div class="m-ca-field"><span>Date &amp; Time</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field"><span>Unit Name / ID</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field m-ca-temp"><span>Reading</span><div class="m-ca-val">°C</div></div>
+              </div>
+              <div class="m-ca-field m-ca-cause">
+                <span>Cause &amp; Immediate Corrective Action Taken</span>
+                <div class="m-ca-val m-ca-tall"></div>
+              </div>
+              <div class="m-ca-grid-bot">
+                <div class="m-ca-field"><span>Re-Check Temp &amp; Time</span><div class="m-ca-val"></div></div>
+                <div class="m-ca-field m-ca-disc"><span>Food Discarded?</span><div class="m-ca-val"><span class="m-ca-box">Y</span><span class="m-ca-box">N</span></div></div>
+                <div class="m-ca-field"><span>Staff &amp; Manager Sign-Off</span><div class="m-ca-val"></div></div>
+              </div>
+            </div>
+            
+
+    <!-- SECTION 2 & 3: PROBE CALIBRATION & FRIDGE SHELF ORDER -->
+    <div class="m-panel m-page-break">
+      <div class="m-panel-head">2. Weekly Probe / Thermometer Accuracy Check</div>
+      <div class="m-panel-body">
+        <table class="m-probe-table">
+          <thead>
+            <tr>
+              <th>Calibration Test</th>
+              <th>Safe Tolerance</th>
+              <th>Date</th>
+              <th>Reading</th>
+              <th>P / F</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ice-Water Slurry (0 °C)</td>
+              <td>-1 °C to +1 °C</td>
+              <td></td>
+              <td>&nbsp;&nbsp;&nbsp;°C</td>
+              <td>P / F</td>
+            </tr>
+            <tr>
+              <td>Boiling Water (100 °C)</td>
+              <td>99 °C to 101 °C</td>
+              <td></td>
+              <td>&nbsp;&nbsp;&nbsp;°C</td>
+              <td>P / F</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="m-tip">
+          <strong>Sanitise before &amp; after every food probe</strong> using food-safe probe wipes. If a thermometer is outside &plusmn;1 °C tolerance, tag it <em>"DO NOT USE"</em>, replace battery or recalibrate, and use backup probe.
+        </div>
+        <div class="m-notes-box">
+          <strong>Maintenance / Seal / Defrost Notes:</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="m-panel">
+      <div class="m-panel-head">3. Fridge Loading &amp; Shelf Order Reminder</div>
+      <div class="m-panel-body">
+        <div class="m-shelf-list">
+          <div class="m-shelf-item">
+            <span class="m-shelf-tag st-rte">TOP SHELF</span>
+            <strong>Ready-to-Eat</strong>
+            <span class="m-shelf-ex">Pastries, sandwiches, salads, covered desserts</span>
+          </div>
+          <div class="m-shelf-item">
+            <span class="m-shelf-tag st-dairy">UPPER MID</span>
+            <strong>Dairy &amp; Eggs</strong>
+            <span class="m-shelf-ex">Milk, cream, cheeses, butter, plant milks</span>
+          </div>
+          <div class="m-shelf-item">
+            <span class="m-shelf-tag st-cooked">LOWER MID</span>
+            <strong>Cooked / Prep</strong>
+            <span class="m-shelf-ex">Cooked meats, cooled sauces, date-labelled prep</span>
+          </div>
+          <div class="m-shelf-item">
+            <span class="m-shelf-tag st-raw">BOTTOM</span>
+            <strong>Raw Meat / Poultry</strong>
+            <span class="m-shelf-ex">Sealed leakproof containers only (never above RTE)</span>
+          </div>
+          <div class="m-shelf-item">
+            <span class="m-shelf-tag st-veg">CRISPER / SEP</span>
+            <strong>Dirty Veg &amp; Salad</strong>
+            <span class="m-shelf-ex">Unwashed veg below clean produce; never block fan</span>
+          </div>
+        </div>
+        <div class="m-tip">
+          <strong>Golden Rules:</strong> Never place hot food into a fridge. Keep doors shut between orders. Check <strong>Use-By dates</strong> daily (Listeria can still grow slowly at fridge temperatures).
+        </div>
+      </div>
+    </div>
+
+    <div class="m-retain-strip">
+      <strong>Spill The Beans Shawlands Ltd, Shawlands, Glasgow</strong> · Local Authority: Glasgow City Council Environmental Health (0141 287 1059) / Food Standards Scotland
+    </div>
+  </main>
+
+  <script>
+    function togglePrefill() {
+      document.getElementById('tbPrefill').classList.toggle('open');
+    }
+    function clearPrefill() {
+      document.querySelectorAll('.tb-unit-in').forEach(function (inp) {
+        inp.value = '';
+        var slot = document.querySelector('[data-unit-slot="' + inp.dataset.target + '"]');
+        if (slot) slot.textContent = '';
+      });
+    }
+    document.querySelectorAll('.tb-unit-in').forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        var slot = document.querySelector('[data-unit-slot="' + inp.dataset.target + '"]');
+        if (slot) slot.textContent = inp.value.trim();
+      });
+    });
+  </script>
+</body>
+</html>

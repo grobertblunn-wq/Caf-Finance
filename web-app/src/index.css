@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+:root {
+  /* Spill The Beans — Deep Espresso-Pine & Botanical Sage */
+  --pine-dark: #17231E;
+  --pine-mid: #23372F;
+  --pine-light: #2E4A3E;
+  --table-head: #1C2B25;
+  --sage-accent: #2E6F56;
+  --sage-hover: #235844;
+  --sage-bright: #4A9477;
+  --sage-muted: #3E6B58;
+  --mint-soft: #C9E0D3;
+  --mint-light: #D7EFE3;
+  --canvas: #F2F6F4;
+  --surface-subtle: #F4F8F6;
+  --surface-tint: #EAF2EE;
+  --border-sage: #D5E2DC;
+  --border-strong: #7BB59D;
+  --ink-primary: #17221D;
+  --ink-muted: #4C6158;
+  --ink-light: #748A80;
+
+  /* Semantic Status Colours */
+  --status-pass: #147852;
+  --status-pass-bg: #E6F5EE;
+  --status-danger: #C0322B;
+  --status-danger-bg: #FCEBEC;
+  --status-warn: #B86E08;
+  --status-warn-bg: #FEF4E2;
+  --status-info: #225E8A;
+  --status-info-bg: #E8F2FA;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--canvas);
+    color: var(--ink-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.pine-gradient {
+  background: linear-gradient(135deg, #17231E 0%, #23372F 62%, #2E4A3E 100%);
+}
+
+.card-stb {
+  background-color: #ffffff;
+  border: 1px solid var(--border-sage);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(23, 35, 30, 0.04);
+}
+
+.safe-pb {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: var(--surface-subtle);
+}
+::-webkit-scrollbar-thumb {
+  background: #BACDC4;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--sage-bright);
+}
+
+/* EHO Inspection Print Styles */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #17221D !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-break-before {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .card-stb {
+    box-shadow: none !important;
+    border-color: #BACDC4 !important;
+  }
+}

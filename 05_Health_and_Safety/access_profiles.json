@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "allowSelfRegister": true,
+  "activeProfileId": "owner",
+  "isPreviewMode": false,
+  "ownerPinIsDefault": false,
+  "profiles": [
+    {
+      "id": "owner",
+      "name": "Graeme Blunn",
+      "role": "Owner",
+      "jobTitle": "Director",
+      "email": "g.robert.blunn@gmail.com",
+      "phone": "07379213761",
+      "pin": "2288",
+      "isOwner": true,
+      "active": true,
+      "pendingReview": false,
+      "createdAt": "2026-12-09T16:30:14.913Z",
+      "perms": {
+        "hs_read": true,
+        "hs_manage": true,
+        "hs_questions": true,
+        "wdb": true,
+        "menu": true,
+        "pnl": true,
+        "forecast": true,
+        "debt": true,
+        "drivers": true,
+        "payroll": true,
+        "suppliers": true,
+        "ledger": true,
+        "audit": true,
+        "access_admin": true
+      }
+    },
+    {
+      "id": "staff_1796845834753_o29p",
+      "name": "Callum Mackey",
+      "role": "Café Manager",
+      "jobTitle": "Café Manager",
+      "email": "",
+      "phone": "",
+      "pin": "1111",
+      "isOwner": false,
+      "active": true,
+      "pendingReview": false,
+      "createdAt": "2026-12-09T19:50:34.753Z",
+      "perms": {
+        "hs_read": true,
+        "hs_manage": false,
+        "hs_questions": false,
+        "wdb": true,
+        "menu": false,
+        "pnl": false,
+        "forecast": false,
+        "debt": false,
+        "drivers": false,
+        "payroll": false,
+        "suppliers": false,
+        "ledger": false,
+        "audit": false,
+        "access_admin": false
+      }
+    }
+  ]
+}
