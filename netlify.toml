@@ -1,0 +1,10 @@
+# The site is a Vite + React + TypeScript PWA that lives in the web-app/ folder.
+[build]
+  base = "web-app"
+  # Install from the lockfile first so the build tools (tsc, vite) are always present.
+  command = "npm ci --no-audit --no-fund && npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Vite 6 and workbox-build (vite-plugin-pwa) require Node 20+.
+  NODE_VERSION = "22"
