@@ -1,9 +1,0 @@
-config_option_deprecated_alias
-The `config.alias` option is deprecated, and will be removed in a future version of SvelteKit. Use subpath imports instead: https://svelte.dev/docs/kit/$lib
-https://svelte.dev/e/kit/config_option_deprecated_alias
-tsconfig_invalid
-Found issues while validating `tsconfig.json`:
-  - "paths" was overwritten. Imports from "$lib" may not typecheck
-https://svelte.dev/e/kit/tsconfig_invalid
-2026-12-10T15:39:07.111Z WARN [Better Auth]: Invalid password
-401 POST /auth/sign-in?next=%2F
