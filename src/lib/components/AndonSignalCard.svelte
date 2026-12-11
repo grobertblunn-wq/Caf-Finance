@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import { page } from '$app/state';
 	import {
 		AlertTriangle,
 		ArrowRight,
@@ -27,6 +28,24 @@
 	let snoozeDays = $state(7);
 	let submitting = $state(false);
 	let errorMsg = $state('');
+
+	const isCurrentTarget = $derived.by(() => {
+		const [rawPath, rawQuery] = signal.actionHref.split('?');
+		const targetPath = (rawPath || '/').replace(/\/+$/, '') || '/';
+		const currentPath = (page.url.pathname || '/').replace(/\/+$/, '') || '/';
+		if (targetPath !== currentPath) return false;
+		if (!rawQuery) return true;
+		const params = new URLSearchParams(rawQuery);
+		for (const [key, val] of params.entries()) {
+			if (page.url.searchParams.get(key) !== val) return false;
+		}
+		return true;
+	});
+
+	const showActionLink = $derived(!isCurrentTarget);
+	const showAckButton = $derived(
+		canResolve && signal.canAcknowledge && signal.effectiveSeverity !== 'ok'
+	);
 
 	const isCritical = $derived(signal.effectiveSeverity === 'critical');
 	const isCaution = $derived(signal.effectiveSeverity === 'caution');
@@ -236,35 +255,39 @@
 		</div>
 
 		<!-- Action Buttons -->
-		<div class="flex shrink-0 flex-wrap items-center gap-2 lg:flex-col lg:items-end">
-			<a
-				href={signal.actionHref}
-				class={cn(
-					'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors',
-					isCritical
-						? 'bg-status-danger text-white hover:bg-status-danger/90'
-						: isCaution
-							? 'bg-pine-dark text-white hover:bg-pine-mid'
-							: 'border border-border-sage bg-surface-subtle text-sage-accent hover:bg-surface-tint'
-				)}
-			>
-				<span>{signal.actionLabel}</span>
-				<ArrowRight class="size-3.5" />
-			</a>
+		{#if showActionLink || showAckButton}
+			<div class="flex shrink-0 flex-wrap items-center gap-2 lg:flex-col lg:items-end">
+				{#if showActionLink}
+					<a
+						href={signal.actionHref}
+						class={cn(
+							'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors',
+							isCritical
+								? 'bg-status-danger text-white hover:bg-status-danger/90'
+								: isCaution
+									? 'bg-pine-dark text-white hover:bg-pine-mid'
+									: 'border border-border-sage bg-surface-subtle text-sage-accent hover:bg-surface-tint'
+						)}
+					>
+						<span>{signal.actionLabel}</span>
+						<ArrowRight class="size-3.5" />
+					</a>
+				{/if}
 
-			{#if canResolve && signal.canAcknowledge && signal.effectiveSeverity !== 'ok'}
-				<button
-					type="button"
-					onclick={() => {
-						showAckForm = !showAckForm;
-						errorMsg = '';
-					}}
-					class="inline-flex items-center gap-1 rounded-xl border border-border-strong bg-white px-3 py-1.5 text-xs font-semibold text-pine-dark transition-colors hover:bg-surface-tint"
-				>
-					<span>{showAckForm ? 'Cancel' : 'Log Action / Snooze'}</span>
-				</button>
-			{/if}
-		</div>
+				{#if showAckButton}
+					<button
+						type="button"
+						onclick={() => {
+							showAckForm = !showAckForm;
+							errorMsg = '';
+						}}
+						class="inline-flex items-center gap-1 rounded-xl border border-border-strong bg-white px-3 py-1.5 text-xs font-semibold text-pine-dark transition-colors hover:bg-surface-tint"
+					>
+						<span>{showAckForm ? 'Cancel' : 'Log Action / Snooze'}</span>
+					</button>
+				{/if}
+			</div>
+		{/if}
 	</div>
 
 	<!-- Inline Closed-Loop Resolution Form -->

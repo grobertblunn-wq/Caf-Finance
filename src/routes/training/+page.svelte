@@ -29,11 +29,11 @@
 	let { data, form }: PageProps = $props();
 
 	let activeTab = $state<'modules' | 'certifications' | 'reference'>('modules');
-	let tabSynced = $state(false);
+	let lastInitialTab = $state<string | null>(null);
 	$effect(() => {
-		if (!tabSynced) {
+		if (data.initialTab !== lastInitialTab) {
 			activeTab = data.initialTab;
-			tabSynced = true;
+			lastInitialTab = data.initialTab;
 		}
 	});
 
@@ -316,7 +316,7 @@
 								submitting = false;
 							};
 						}}
-						class="rounded-2xl border border-border-sage bg-white p-6 shadow-xs space-y-4"
+						class="space-y-4 rounded-2xl border border-border-sage bg-white p-6 shadow-xs"
 					>
 						<div class="flex flex-wrap items-center justify-between gap-2">
 							<div>
