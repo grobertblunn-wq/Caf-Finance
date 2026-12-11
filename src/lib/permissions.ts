@@ -8,6 +8,7 @@ export type BranchSlug = BranchId;
 export const statement = {
 	...defaultStatements,
 	fridge: ['read', 'log', 'verify', 'manageUnits', 'export'],
+	checks: ['read', 'log', 'verify', 'manageTemplates'],
 	manual: ['read', 'takeQuiz', 'manageContent'],
 	signoff: ['read', 'submit', 'verify'],
 	rota: ['view', 'manage', 'export'],
@@ -38,7 +39,10 @@ export const statement = {
 		'resetPassword',
 		'impersonate'
 	],
-	auditLog: ['read', 'export']
+	branches: ['read', 'manage'],
+	settings: ['read', 'manage'],
+	auditLog: ['read', 'export'],
+	andon: ['read', 'resolve']
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -46,6 +50,7 @@ export const ac = createAccessControl(statement);
 export const adminRole = ac.newRole({
 	...adminAc.statements,
 	fridge: ['read', 'log', 'verify', 'manageUnits', 'export'],
+	checks: ['read', 'log', 'verify', 'manageTemplates'],
 	manual: ['read', 'takeQuiz', 'manageContent'],
 	signoff: ['read', 'submit', 'verify'],
 	rota: ['view', 'manage', 'export'],
@@ -76,29 +81,40 @@ export const adminRole = ac.newRole({
 		'resetPassword',
 		'impersonate'
 	],
-	auditLog: ['read', 'export']
+	branches: ['read', 'manage'],
+	settings: ['read', 'manage'],
+	auditLog: ['read', 'export'],
+	andon: ['read', 'resolve']
 });
 
 export const managerRole = ac.newRole({
 	fridge: ['read', 'log', 'verify', 'manageUnits', 'export'],
+	checks: ['read', 'log', 'verify', 'manageTemplates'],
 	manual: ['read', 'takeQuiz'],
 	signoff: ['read', 'submit', 'verify'],
 	rota: ['view', 'manage', 'export'],
 	wdb: ['read', 'edit', 'reset', 'export'],
 	finance: ['wdbAnalytics', 'export'],
-	team: ['read', 'createStaff', 'editStaff', 'resetPassword'],
-	auditLog: []
+	team: [],
+	branches: ['read'],
+	settings: ['read'],
+	auditLog: [],
+	andon: ['read', 'resolve']
 });
 
 export const staffRole = ac.newRole({
 	fridge: ['read', 'log', 'export'],
+	checks: ['read', 'log'],
 	manual: ['read', 'takeQuiz'],
 	signoff: ['read', 'submit'],
 	rota: ['view'],
 	wdb: [],
 	finance: [],
 	team: [],
-	auditLog: []
+	branches: ['read'],
+	settings: ['read'],
+	auditLog: [],
+	andon: ['read']
 });
 
 export const roles = {
@@ -181,15 +197,35 @@ export function normalizeAppRole(value: string | null | undefined): AppRole {
 	return 'staff';
 }
 
-export function normalizeBranchScope(value: string | null | undefined): BranchScope {
-	const v = (value ?? '').trim().toLowerCase();
-	if (v === 'all') return 'all';
-	if (v === 'shawlands') return 'shawlands';
-	return 'battlefield';
+export function isValidBranchSlug(slug: string): boolean {
+	return (
+		slug.length > 0 &&
+		slug.length <= 64 &&
+		slug !== 'all' &&
+		/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)
+	);
 }
 
-export function normalizeBranchId(value: string | null | undefined): BranchId {
-	return (value ?? '').trim().toLowerCase() === 'shawlands' ? 'shawlands' : 'battlefield';
+export function slugifyBranchName(name: string): string {
+	return name
+		.trim()
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-+|-+$/g, '')
+		.slice(0, 64);
+}
+
+export function normalizeBranchScope(value: string | null | undefined): BranchScope {
+	const v = (value ?? '').trim().toLowerCase();
+	return v || '';
+}
+
+export function normalizeBranchId(
+	value: string | null | undefined,
+	fallback: BranchId = ''
+): BranchId {
+	const v = (value ?? '').trim().toLowerCase();
+	return !v || v === 'all' ? fallback : v;
 }
 
 export function hasPermission<R extends PermissionResource>(
@@ -224,28 +260,39 @@ export function canAccessBranch(
 	subject: Pick<PermissionSubject, 'branchAccess' | 'active'> | null | undefined,
 	targetBranch: BranchId
 ): boolean {
-	if (!subject || subject.active === false) return false;
+	if (!subject || subject.active === false || !targetBranch) return false;
 	if (subject.branchAccess === 'all') return true;
 	return subject.branchAccess === targetBranch;
 }
 
 export function getAllowedBranches(
-	subject: Pick<PermissionSubject, 'branchAccess'> | null | undefined
+	subject: Pick<PermissionSubject, 'branchAccess'> | null | undefined,
+	availableBranchIds?: readonly BranchId[]
 ): BranchId[] {
 	if (!subject) return [];
-	if (subject.branchAccess === 'all') return ['battlefield', 'shawlands'];
+	if (subject.branchAccess === 'all') {
+		return availableBranchIds ? [...availableBranchIds] : [];
+	}
+	if (!subject.branchAccess) return [];
+	if (availableBranchIds) {
+		return availableBranchIds.includes(subject.branchAccess) ? [subject.branchAccess] : [];
+	}
 	return [subject.branchAccess];
 }
 
 export function resolveActiveBranch(
 	subject: Pick<PermissionSubject, 'branchAccess'>,
-	requested?: string | null
+	requested?: string | null,
+	availableBranchIds?: readonly BranchId[]
 ): BranchId {
 	if (subject.branchAccess !== 'all') {
 		return subject.branchAccess;
 	}
-	if (requested === 'shawlands') return 'shawlands';
-	return 'battlefield';
+	const clean = (requested ?? '').trim().toLowerCase();
+	if (availableBranchIds && availableBranchIds.length > 0) {
+		return clean && availableBranchIds.includes(clean) ? clean : availableBranchIds[0];
+	}
+	return clean && clean !== 'all' ? clean : '';
 }
 
 export function getAllowedFinanceTabs(
@@ -268,11 +315,17 @@ export function canAccessRoute(
 	if (pathname === '/' || pathname === '') return true;
 	if (pathname.startsWith('/auth/') || pathname === '/login') return true;
 	if (pathname.startsWith('/fridge')) return hasPermission(subject, 'fridge', 'read');
+	if (pathname.startsWith('/checks')) return hasPermission(subject, 'checks', 'read');
+	if (pathname.startsWith('/training')) {
+		return hasPermission(subject, 'manual', 'read') || hasPermission(subject, 'signoff', 'read');
+	}
 	if (pathname.startsWith('/manual')) return hasPermission(subject, 'manual', 'read');
 	if (pathname.startsWith('/signoff')) return hasPermission(subject, 'signoff', 'read');
 	if (pathname.startsWith('/rota')) return hasPermission(subject, 'rota', 'view');
 	if (pathname.startsWith('/wdb')) return hasPermission(subject, 'wdb', 'read');
 	if (pathname.startsWith('/team')) return hasPermission(subject, 'team', 'read');
+	if (pathname.startsWith('/branches')) return hasPermission(subject, 'branches', 'manage');
+	if (pathname.startsWith('/settings')) return hasPermission(subject, 'settings', 'manage');
 
 	if (pathname === '/finance' || pathname === '/finance/') {
 		return getAllowedFinanceTabs(subject).length > 0;
@@ -294,13 +347,5 @@ export function canManageTargetUser(
 	if (actor.active === false) return false;
 	if (actor.id && target.id && actor.id === target.id) return false;
 
-	if (actor.role === 'admin') {
-		return true;
-	}
-	if (actor.role === 'manager') {
-		if (target.role !== 'staff') return false;
-		if (actor.branchAccess === 'all') return true;
-		return target.branchAccess === actor.branchAccess;
-	}
-	return false;
+	return actor.role === 'admin';
 }

@@ -1,20 +1,18 @@
 <script lang="ts">
-	import {
-		ArrowDownRight,
-		ArrowUpRight,
-		Download,
-		ExternalLink,
-		Landmark,
-		TrendingUp
-	} from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import SimpleSvgChart from '$lib/components/SimpleSvgChart.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { downloadFile, formatGBP, formatPct, formatUKDate, toCsv } from '$lib/format';
+	import { Download, ExternalLink } from '@lucide/svelte';
+	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import SimpleSvgChart from '#lib/components/SimpleSvgChart.svelte';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { downloadFile, formatGBP, formatPct, formatUKDate, toCsv } from '#lib/format';
 	import { formatMonthShort } from '../finance-meta';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	const pnlSignals = $derived(
+		data.andon.signals.filter((s) => s.id === 'cash_runway' || s.id === 'prime_cost')
+	);
 
 	let periodMode = $state<'ttm' | 'all'>('ttm');
 
@@ -153,40 +151,37 @@
 		</button>
 	</div>
 
-	<!-- 4 Executive KPI Cards -->
-	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-		<KpiCard
-			label={periodMode === 'ttm' ? 'TTM Trading Money In' : 'All-Period Trading In'}
-			value={formatGBP(totals.operatingIn)}
-			subtext={`Avg ${formatGBP(visibleMonths.length > 0 ? totals.operatingIn / visibleMonths.length : 0)}/mo across ${visibleMonths.length} months`}
-			tone="pass"
-			icon={ArrowUpRight}
-		/>
-		<KpiCard
-			label={periodMode === 'ttm' ? 'TTM Operating Outflows' : 'All-Period Op Outflows'}
-			value={formatGBP(totals.operatingOut)}
-			subtext={`Non-op outflows: ${formatGBP(totals.nonOperatingOut)} (drawings & transfers)`}
-			tone="critical"
-			icon={ArrowDownRight}
-		/>
-		<KpiCard
-			label="Operating Cash Profit"
-			value={formatGBP(totals.operatingProfit, { signed: true })}
-			subtext={`Operating margin: ${formatPct(totals.operatingMargin)} · Net flow ${formatGBP(totals.netCashFlow, { signed: true })}`}
-			tone={totals.operatingProfit >= 0 ? 'pass' : 'critical'}
-			icon={TrendingUp}
-		/>
-		<KpiCard
-			label="Reconciled Bank Balance"
-			value={formatGBP(data.closingBalance)}
-			subtext={data.latestPeriodEnd
-				? `As of ${formatUKDate(data.latestPeriodEnd)} (${data.statementCount} RBS statements)`
-				: `${data.statementCount} RBS statements`}
-			tone="dark"
-			href="/finance/audit"
-			icon={Landmark}
-		/>
-	</div>
+	<!-- ANDON Controls -->
+	<AndonPageStrip signals={pnlSignals} canResolve={data.andon.canResolve} title="Cash & Margin Controls" />
+
+	<!-- Quiet Context Strip -->
+	<ContextStatBar
+		items={[
+			{
+				label: periodMode === 'ttm' ? 'TTM Trading Money In' : 'All-Period Trading In',
+				value: formatGBP(totals.operatingIn),
+				subtext: `Avg ${formatGBP(visibleMonths.length > 0 ? totals.operatingIn / visibleMonths.length : 0)}/mo across ${visibleMonths.length} months`
+			},
+			{
+				label: periodMode === 'ttm' ? 'TTM Operating Outflows' : 'All-Period Op Outflows',
+				value: formatGBP(totals.operatingOut),
+				subtext: `Non-op outflows: ${formatGBP(totals.nonOperatingOut)} (drawings & transfers)`
+			},
+			{
+				label: 'Operating Cash Profit',
+				value: formatGBP(totals.operatingProfit, { signed: true }),
+				subtext: `Operating margin: ${formatPct(totals.operatingMargin)} · Net flow ${formatGBP(totals.netCashFlow, { signed: true })}`
+			},
+			{
+				label: 'Reconciled Bank Balance',
+				value: formatGBP(data.closingBalance),
+				subtext: data.latestPeriodEnd
+					? `As of ${formatUKDate(data.latestPeriodEnd)} (${data.statementCount} RBS statements)`
+					: `${data.statementCount} RBS statements`,
+				href: '/finance/audit'
+			}
+		]}
+	/>
 
 	<!-- Monthly Money In vs Outflows + Bank Balance Combo Chart -->
 	<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
@@ -398,7 +393,7 @@
 								</td>
 								<td class="px-4 py-2.5">
 									<StatusPill
-										tone={cat.flowType === 'Operating Expense' ? 'critical' : 'caution'}
+										tone="neutral"
 										label={cat.flowType === 'Operating Expense' ? 'Operating' : 'Non-Op'}
 									/>
 								</td>

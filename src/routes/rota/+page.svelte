@@ -8,25 +8,24 @@
 		CheckCircle2,
 		ChevronLeft,
 		ChevronRight,
-		Clock,
 		Edit3,
 		Eye,
-		Lock,
-		TrendingUp,
-		Users
+		Lock
 	} from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import * as Dialog from '$lib/components/ui/dialog';
+	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import { Button } from '#lib/components/ui/button';
+	import * as Dialog from '#lib/components/ui/dialog';
+	import { evaluateRotaLabourSignal } from '#lib/domain/andon';
 	import {
 		emptyDayNumbers,
 		emptyDayStrings,
 		parseShiftHours,
 		round2,
 		snapToSundayISO
-	} from '$lib/domain/calculations';
-	import type { DayKey } from '$lib/domain/types';
-	import { formatGBP, formatNumber, formatUKDate } from '$lib/format';
+	} from '#lib/domain/calculations';
+	import type { DayKey } from '#lib/domain/types';
+	import { formatGBP, formatNumber, formatUKDate } from '#lib/format';
 	import type { PageProps } from './$types';
 	import RotaEditGrid from './_components/RotaEditGrid.svelte';
 	import RotaScheduleBoard from './_components/RotaScheduleBoard.svelte';
@@ -89,6 +88,18 @@
 	);
 
 	const hrsVariance = $derived(round2(summary.totalActualHrs - summary.totalForecastHrs));
+
+	const rotaSignal = $derived([
+		evaluateRotaLabourSignal({
+			branchId: data.activeBranch,
+			periodKey: data.weekEnding,
+			forecastHrs: summary.totalForecastHrs,
+			actualHrs: summary.totalActualHrs,
+			operationalHrs: summary.totalOperationalHrs,
+			grossSales: summary.totalGrossSales,
+			thresholds: data.andon.thresholds
+		})
+	]);
 
 	function navigateToWeek(targetDate: string) {
 		const snapped = snapToSundayISO(targetDate);
@@ -403,42 +414,40 @@
 		</div>
 	{/if}
 
-	<!-- 4-KPI Mini Strip -->
-	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-		<KpiCard
-			label="Total Forecast Hrs"
-			value={`${formatNumber(summary.totalForecastHrs, 1)} hrs`}
-			subtext={`${rows.length} staff member${rows.length === 1 ? '' : 's'} on rota`}
-			tone="default"
-			icon={CalendarDays}
-		/>
-		<KpiCard
-			label="Total Actual Hrs"
-			value={`${formatNumber(summary.totalActualHrs, 1)} hrs`}
-			subtext={`Variance vs Forecast: ${hrsVariance > 0 ? '+' : ''}${formatNumber(hrsVariance, 1)} hrs`}
-			tone={Math.abs(hrsVariance) <= 2 ? 'pass' : hrsVariance > 2 ? 'caution' : 'info'}
-			icon={Clock}
-		/>
-		<KpiCard
-			label="Operational Hrs"
-			value={`${formatNumber(summary.totalOperationalHrs, 1)} hrs`}
-			subtext={`Excludes ${formatNumber(summary.totalCleaningHrs, 1)}h cleaning · ${formatNumber(summary.totalTrainingHrs, 1)}h training`}
-			tone="dark"
-			icon={Users}
-		/>
-		<KpiCard
-			label="Linked WDB Sales / Man-Hr"
-			value={summary.weeklySalesPerManHr > 0 ? formatGBP(summary.weeklySalesPerManHr) : '—'}
-			subtext={summary.totalGrossSales > 0
-				? `Linked Gross Sales ${formatGBP(summary.totalGrossSales)}`
-				: 'No linked WDB sales entered for this week'}
-			tone={summary.weeklySalesPerManHr >= 45 ? 'pass' : 'default'}
-			icon={TrendingUp}
-			href={data.permissions.canWdb
-				? `/wdb?week=${encodeURIComponent(data.weekEnding)}`
-				: undefined}
-		/>
-	</div>
+	<!-- Live Rota & Labour Productivity ANDON -->
+	<AndonPageStrip signals={rotaSignal} canResolve={data.andon.canResolve} title="Rota & Labour Controls" />
+
+	<!-- Quiet Context Strip -->
+	<ContextStatBar
+		items={[
+			{
+				label: 'Total Forecast Hrs',
+				value: `${formatNumber(summary.totalForecastHrs, 1)} hrs`,
+				subtext: `${rows.length} staff member${rows.length === 1 ? '' : 's'} on rota`
+			},
+			{
+				label: 'Total Actual Hrs',
+				value: `${formatNumber(summary.totalActualHrs, 1)} hrs`,
+				subtext: `Variance vs Forecast: ${hrsVariance > 0 ? '+' : ''}${formatNumber(hrsVariance, 1)} hrs`
+			},
+			{
+				label: 'Operational Hrs',
+				value: `${formatNumber(summary.totalOperationalHrs, 1)} hrs`,
+				subtext: `Excludes ${formatNumber(summary.totalCleaningHrs, 1)}h cleaning · ${formatNumber(summary.totalTrainingHrs, 1)}h training`
+			},
+			{
+				label: 'Linked WDB Sales / Man-Hr',
+				value: summary.weeklySalesPerManHr > 0 ? formatGBP(summary.weeklySalesPerManHr) : '—',
+				subtext:
+					summary.totalGrossSales > 0
+						? `Linked Gross Sales ${formatGBP(summary.totalGrossSales)}`
+						: 'No linked WDB sales entered for this week',
+				href: data.permissions.canWdb
+					? `/wdb?week=${encodeURIComponent(data.weekEnding)}`
+					: undefined
+			}
+		]}
+	/>
 
 	<!-- Active Mode Content -->
 	{#if effectiveMode === 'edit' && data.permissions.canManage}

@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { AlertTriangle, Download, Package, Receipt, Search, TrendingUp, X } from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { downloadFile, formatGBP, formatPct, formatUKDate, toCsv } from '$lib/format';
+	import { Download, Search, X } from '@lucide/svelte';
+	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { downloadFile, formatGBP, formatPct, formatUKDate, toCsv } from '#lib/format';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -12,10 +13,19 @@
 	let onlyCreepAlerts = $state(false);
 	let selectedSupplier = $state<string | null>(null);
 
+	const thresholds = $derived(data.andon.thresholds);
+	const supplierSignals = $derived(data.andon.signals.filter((s) => s.id === 'supplier_creep'));
+
 	const filteredSuppliers = $derived(
 		data.scorecards.filter((s) => {
 			if (sourceFilter !== 'all' && s.primarySource !== sourceFilter) return false;
-			if (onlyCreepAlerts && s.creepPct < 10) return false;
+			if (
+				onlyCreepAlerts &&
+				(s.creepPct < thresholds.supplierCreepCautionPct ||
+					s.invoiceCount < thresholds.supplierCreepMinInvoices)
+			) {
+				return false;
+			}
 			if (search.trim()) {
 				const q = search.trim().toLowerCase();
 				if (!s.supplier.toLowerCase().includes(q) && !s.category.toLowerCase().includes(q)) {
@@ -29,7 +39,9 @@
 	const summary = $derived.by(() => {
 		const totalSpend = filteredSuppliers.reduce((s, r) => s + r.totalSpend, 0);
 		const creepAlerts = data.scorecards.filter(
-			(s) => s.creepPct >= 15 && s.invoiceCount >= 4
+			(s) =>
+				s.creepPct >= thresholds.supplierCreepCautionPct &&
+				s.invoiceCount >= thresholds.supplierCreepMinInvoices
 		).length;
 		const topSupplier = data.scorecards[0];
 		return { totalSpend, creepAlerts, topSupplier };
@@ -67,37 +79,34 @@
 </svelte:head>
 
 <div class="space-y-5">
-	<!-- 4 KPI Cards -->
-	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-		<KpiCard
-			label="Active Suppliers Tracked"
-			value={String(data.scorecards.length)}
-			subtext={`Bank (${data.counts.bankEvents}) · WDB Goods (${data.counts.goodsEvents}) · Petty Cash (${data.counts.pettyEvents})`}
-			tone="default"
-			icon={Package}
-		/>
-		<KpiCard
-			label="Filtered Cumulative Spend"
-			value={formatGBP(summary.totalSpend)}
-			subtext={`Across ${filteredSuppliers.length} matching suppliers`}
-			tone="dark"
-			icon={Receipt}
-		/>
-		<KpiCard
-			label="Largest Supplier"
-			value={summary.topSupplier ? formatGBP(summary.topSupplier.totalSpend) : '—'}
-			subtext={summary.topSupplier ? summary.topSupplier.supplier : 'No supplier data'}
-			tone="info"
-			icon={TrendingUp}
-		/>
-		<KpiCard
-			label="Price Creep Alerts (≥ +15%)"
-			value={String(summary.creepAlerts)}
-			subtext="Recent 3-order avg vs prior historical avg"
-			tone={summary.creepAlerts > 0 ? 'caution' : 'pass'}
-			icon={AlertTriangle}
-		/>
-	</div>
+	<!-- ANDON Supplier Price Creep Control -->
+	<AndonPageStrip signals={supplierSignals} canResolve={data.andon.canResolve} title="Supplier Controls" />
+
+	<!-- Quiet Context Strip -->
+	<ContextStatBar
+		items={[
+			{
+				label: 'Active Suppliers Tracked',
+				value: String(data.scorecards.length),
+				subtext: `Bank (${data.counts.bankEvents}) · Goods (${data.counts.goodsEvents}) · Petty Cash (${data.counts.pettyEvents})`
+			},
+			{
+				label: 'Filtered Cumulative Spend',
+				value: formatGBP(summary.totalSpend),
+				subtext: `Across ${filteredSuppliers.length} matching suppliers`
+			},
+			{
+				label: 'Largest Supplier',
+				value: summary.topSupplier ? formatGBP(summary.topSupplier.totalSpend) : '—',
+				subtext: summary.topSupplier ? summary.topSupplier.supplier : 'No supplier data'
+			},
+			{
+				label: `Creep Triggers (≥ +${thresholds.supplierCreepCautionPct}%)`,
+				value: String(summary.creepAlerts),
+				subtext: `Min ${thresholds.supplierCreepMinInvoices} orders · Recent 3 vs prior avg`
+			}
+		]}
+	/>
 
 	<!-- Filter Bar -->
 	<div
@@ -126,7 +135,7 @@
 			</select>
 			<label class="inline-flex items-center gap-2 text-xs font-semibold text-ink-primary">
 				<input type="checkbox" bind:checked={onlyCreepAlerts} class="size-4 accent-[#B86E08]" />
-				<span>Show Creep ≥ +10% Only</span>
+				<span>Show Creep ≥ +{thresholds.supplierCreepCautionPct}% Only</span>
 			</label>
 		</div>
 
@@ -254,13 +263,13 @@
 								{formatGBP(s.latestAmount)}
 							</td>
 							<td class="px-4 py-2.5 text-right">
-								{#if s.invoiceCount < 3}
+								{#if s.invoiceCount < thresholds.supplierCreepMinInvoices}
 									<StatusPill tone="neutral" label="New" />
-								{:else if s.creepPct >= 15}
+								{:else if s.creepPct >= thresholds.supplierCreepCriticalPct}
 									<StatusPill tone="critical" label={formatPct(s.creepPct, 1, true)} />
-								{:else if s.creepPct >= 7}
+								{:else if s.creepPct >= thresholds.supplierCreepCautionPct}
 									<StatusPill tone="caution" label={formatPct(s.creepPct, 1, true)} />
-								{:else if s.creepPct <= -7}
+								{:else if s.creepPct <= -thresholds.supplierCreepCautionPct}
 									<StatusPill tone="pass" label={formatPct(s.creepPct, 1, true)} />
 								{:else}
 									<StatusPill tone="neutral" label={formatPct(s.creepPct, 1, true)} />

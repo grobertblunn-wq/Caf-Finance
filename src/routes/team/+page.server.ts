@@ -1,9 +1,9 @@
 import { fail, isHttpError } from '@sveltejs/kit';
 import { z } from 'zod';
-import type { AppRole, AuditSeverity, BranchScope } from '$lib/domain/types';
-import { FINANCE_TAB_PERMISSION, hasPermission, type FinanceTabKey } from '$lib/permissions';
-import { requirePermission, requireRole, toStoreActor } from '$lib/server/auth/guards';
-import { teamStore } from '$lib/server/stores';
+import type { AppRole, AuditSeverity, BranchScope } from '#lib/domain/types';
+import { FINANCE_TAB_PERMISSION, hasPermission, type FinanceTabKey } from '#lib/permissions';
+import { requirePermission, requireRole, toStoreActor } from '#lib/server/auth/guards';
+import { branchesStore, teamStore } from '#lib/server/stores';
 import type { Actions, PageServerLoad } from './$types';
 
 const ASSIGNABLE_FINANCE_TABS: readonly FinanceTabKey[] = [
@@ -27,7 +27,7 @@ const createUserSchema = z.object({
 	email: z.string().trim().email('Valid email address is required'),
 	password: z.string().min(8, 'Password must be at least 8 characters'),
 	role: z.enum(['admin', 'manager', 'staff']),
-	branchAccess: z.enum(['all', 'battlefield', 'shawlands']),
+	branchAccess: z.string().trim().min(1, 'Branch access is required'),
 	jobTitle: z.string().trim().optional(),
 	phone: z.string().trim().optional()
 });
@@ -37,7 +37,7 @@ const updateUserSchema = z.object({
 	name: z.string().trim().min(2, 'Full name is required'),
 	displayName: z.string().trim().optional(),
 	role: z.enum(['admin', 'manager', 'staff']),
-	branchAccess: z.enum(['all', 'battlefield', 'shawlands']),
+	branchAccess: z.string().trim().min(1, 'Branch access is required'),
 	jobTitle: z.string().trim().optional(),
 	phone: z.string().trim().optional()
 });
@@ -81,8 +81,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const searchParam = url.searchParams.get('q') ?? '';
 	const tabParam = url.searchParams.get('tab') ?? 'members';
 
+	const branches = await branchesStore.listBranches(actor);
 	const validSeverities = new Set<AuditSeverity>(['info', 'warning', 'security', 'admin']);
-	const validBranches = new Set<BranchScope>(['all', 'battlefield', 'shawlands']);
+	const validBranches = new Set<BranchScope>(['all', ...branches.map((b) => b.id)]);
 
 	const [users, auditLogs] = await Promise.all([
 		teamStore.listUsers(actor),
@@ -107,6 +108,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	return {
 		users,
+		branches: branches.map((b) => ({ id: b.id, name: b.name, location: b.location })),
 		activeAdminCount,
 		canViewAudit,
 		auditLogs,
@@ -176,7 +178,7 @@ export const actions: Actions = {
 			name: String(formData.get('name') ?? ''),
 			displayName: String(formData.get('displayName') ?? ''),
 			role: String(formData.get('role') ?? 'staff') as AppRole,
-			branchAccess: String(formData.get('branchAccess') ?? 'battlefield') as BranchScope,
+			branchAccess: String(formData.get('branchAccess') ?? ctx.activeBranch) as BranchScope,
 			jobTitle: String(formData.get('jobTitle') ?? ''),
 			phone: String(formData.get('phone') ?? '')
 		});

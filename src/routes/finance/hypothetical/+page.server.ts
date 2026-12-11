@@ -1,9 +1,9 @@
 import { fail } from '@sveltejs/kit';
-import { DEFAULT_WDB_HOUR_SLOTS, parseNumeric, round2 } from '$lib/domain/calculations';
-import { DAY_KEYS, type ForecastScenarioConfig } from '$lib/domain/types';
-import { hasPermission } from '$lib/permissions';
-import { requirePermission, toStoreActor } from '$lib/server/auth/guards';
-import { financeStore } from '$lib/server/stores';
+import { DEFAULT_WDB_HOUR_SLOTS, parseNumeric, round2 } from '#lib/domain/calculations';
+import { DAY_KEYS, type ForecastScenarioConfig } from '#lib/domain/types';
+import { hasPermission } from '#lib/permissions';
+import { requirePermission, toStoreActor } from '#lib/server/auth/guards';
+import { financeStore } from '#lib/server/stores';
 import type { ForecastBaseMonth } from '../finance-meta';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -110,7 +110,7 @@ export const actions: Actions = {
 		try {
 			configJson = JSON.parse(configRaw) as ForecastScenarioConfig;
 		} catch {
-			return fail(400, { error: 'Invalid scenario JSON payload.' });
+			return fail(400, { error: 'Invalid scenario settings.' });
 		}
 
 		await financeStore.saveForecastScenario(actor, {

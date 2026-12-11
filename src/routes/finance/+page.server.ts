@@ -1,6 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
-import { getAllowedFinanceTabs } from '$lib/permissions';
-import { requireAuth } from '$lib/server/auth/guards';
+import { getAllowedFinanceTabs } from '#lib/permissions';
+import { requireAuth } from '#lib/server/auth/guards';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {

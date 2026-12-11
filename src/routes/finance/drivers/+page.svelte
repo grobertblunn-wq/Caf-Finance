@@ -1,13 +1,17 @@
 <script lang="ts">
-	import { Download, ExternalLink, Gauge, PieChart, Users, Zap } from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import SimpleSvgChart from '$lib/components/SimpleSvgChart.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { downloadFile, formatGBP, formatNumber, formatPct, toCsv } from '$lib/format';
+	import { Download, ExternalLink, PieChart, Users, Zap } from '@lucide/svelte';
+	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import SimpleSvgChart from '#lib/components/SimpleSvgChart.svelte';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { round2 } from '#lib/domain/calculations';
+	import { downloadFile, formatGBP, formatNumber, formatPct, toCsv } from '#lib/format';
 	import { formatMonthShort } from '../finance-meta';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	const driverSignals = $derived(data.andon.signals.filter((s) => s.id === 'prime_cost'));
 
 	function categorySharePct(matchers: readonly string[]): number {
 		const sum = data.drivers
@@ -16,38 +20,45 @@
 		return data.totalRevenue > 0 ? (sum / data.totalRevenue) * 100 : 0;
 	}
 
+	const cogsShare = $derived(categorySharePct(['cogs', 'packaging']));
+	const labourShare = $derived(categorySharePct(['payroll', 'wage']));
+	const primeCostPct = $derived(round2(cogsShare + labourShare));
+
 	const benchmarks = $derived([
 		{
+			name: 'Prime Cost (COGS + Labour)',
+			actualPct: primeCostPct,
+			bandLabel: `≤ ${data.andon.thresholds.primeCostCautionPct}%`,
+			high: data.andon.thresholds.primeCostCautionPct,
+			action: 'Reprice low-GP menu items & trim shoulder-hour rota shifts'
+		},
+		{
 			name: 'Food, Drink & Packaging COGS',
-			actualPct: categorySharePct(['cogs', 'packaging']),
-			bandLabel: '28% – 32%',
-			low: 28,
-			high: 32,
-			detail: 'Includes wholesale food, coffee, milk & takeaway disposables'
+			actualPct: cogsShare,
+			bandLabel: `≤ ${data.andon.thresholds.cogsMaxPct}%`,
+			high: data.andon.thresholds.cogsMaxPct,
+			action: 'Check supplier price creep & food wastage'
 		},
 		{
 			name: 'Staff Labour & Payroll',
-			actualPct: categorySharePct(['payroll', 'wage']),
-			bandLabel: '30% – 35%',
-			low: 30,
-			high: 35,
-			detail: 'Direct bank wage disbursements + NEST pension (excl. unpaid HMRC PAYE)'
+			actualPct: labourShare,
+			bandLabel: `≤ ${data.andon.thresholds.labourMaxPct}%`,
+			high: data.andon.thresholds.labourMaxPct,
+			action: 'Review rota hours vs hourly sales heatmap'
 		},
 		{
 			name: 'Rent & Property',
 			actualPct: categorySharePct(['rent']),
-			bandLabel: '8% – 12%',
-			low: 8,
-			high: 12,
-			detail: 'Quarterly commercial lease + property costs'
+			bandLabel: `≤ ${data.andon.thresholds.rentMaxPct}%`,
+			high: data.andon.thresholds.rentMaxPct,
+			action: 'Fixed lease cost — grow off-peak ticket average'
 		},
 		{
 			name: 'Utilities & Waste',
 			actualPct: categorySharePct(['utilit']),
-			bandLabel: '4% – 6%',
-			low: 4,
-			high: 6,
-			detail: 'Commercial electricity, water & trade waste collection'
+			bandLabel: `≤ ${data.andon.thresholds.utilitiesMaxPct}%`,
+			high: data.andon.thresholds.utilitiesMaxPct,
+			action: 'Audit oven/fridge schedules & tariff renewal'
 		}
 	]);
 
@@ -108,28 +119,60 @@
 </svelte:head>
 
 <div class="space-y-5">
-	<!-- 4 Benchmark KPI Cards -->
-	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-		{#each benchmarks as b (b.name)}
-			{@const tone = benchTone(b.actualPct, b.high)}
-			<KpiCard
-				label={b.name}
-				value={formatPct(b.actualPct)}
-				subtext={`UK Café Benchmark: ${b.bandLabel}`}
-				tone={tone === 'critical' ? 'critical' : tone === 'caution' ? 'caution' : 'pass'}
-				icon={Gauge}
-			>
-				{#snippet badge()}
-					<StatusPill
-						{tone}
-						label={b.actualPct <= b.high
-							? 'Within Band'
-							: `+${(b.actualPct - b.high).toFixed(1)}pp Above`}
-					/>
-				{/snippet}
-			</KpiCard>
-		{/each}
-	</div>
+	<!-- ANDON Prime Cost Control -->
+	<AndonPageStrip signals={driverSignals} canResolve={data.andon.canResolve} title="Cost Driver Controls" />
+
+	<!-- Quiet Context Strip -->
+	<ContextStatBar
+		items={[
+			{ label: 'Prime Cost (COGS + Labour)', value: formatPct(primeCostPct), subtext: `Target ≤ ${data.andon.thresholds.primeCostCautionPct}%` },
+			{ label: 'COGS & Packaging', value: formatPct(cogsShare), subtext: `Band ≤ ${data.andon.thresholds.cogsMaxPct}%` },
+			{ label: 'Staff Labour', value: formatPct(labourShare), subtext: `Band ≤ ${data.andon.thresholds.labourMaxPct}%` },
+			{ label: 'TTM Revenue', value: formatGBP(data.totalRevenue), subtext: `Outflows ${formatGBP(data.totalOpOutflows)}` }
+		]}
+	/>
+
+	<!-- Cost Health Benchmark Matrix -->
+	<section class="overflow-hidden rounded-2xl border border-border-sage bg-white shadow-xs">
+		<div class="border-b border-border-sage px-5 py-3.5">
+			<h2 class="text-sm font-bold text-ink-primary">Hospitality Cost Health Thresholds</h2>
+			<p class="text-xs text-ink-muted">Trailing 12-month share vs target limits and recommended next steps</p>
+		</div>
+		<div class="overflow-x-auto">
+			<table class="w-full border-collapse text-left text-xs">
+				<thead class="bg-surface-subtle text-ink-muted">
+					<tr>
+						<th class="px-4 py-2.5 font-semibold">Cost Driver</th>
+						<th class="px-4 py-2.5 text-right font-semibold">Actual %</th>
+						<th class="px-4 py-2.5 text-right font-semibold">Target</th>
+						<th class="px-4 py-2.5 font-semibold">Status</th>
+						<th class="px-4 py-2.5 font-semibold">Action Plan When Over Band</th>
+					</tr>
+				</thead>
+				<tbody class="divide-y divide-border-sage/70">
+					{#each benchmarks as b (b.name)}
+						{@const tone = benchTone(b.actualPct, b.high)}
+						<tr>
+							<td class="px-4 py-2.5 font-semibold text-ink-primary">{b.name}</td>
+							<td class="px-4 py-2.5 text-right font-bold tabular-nums">{formatPct(b.actualPct)}</td>
+							<td class="px-4 py-2.5 text-right text-ink-muted tabular-nums">{b.bandLabel}</td>
+							<td class="px-4 py-2.5">
+								<StatusPill
+									{tone}
+									label={b.actualPct <= b.high
+										? 'Within Band'
+										: `+${(b.actualPct - b.high).toFixed(1)}pp Above`}
+								/>
+							</td>
+							<td class="px-4 py-2.5 text-ink-muted">
+								{b.actualPct <= b.high ? 'No action required' : b.action}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	</section>
 
 	<!-- Monthly Cost Driver Share Trend + Staff Payroll Cost Breakdown -->
 	<div class="grid gap-5 lg:grid-cols-12">
@@ -324,7 +367,7 @@
 		<Zap class="mt-0.5 size-4 shrink-0 text-sage-accent" />
 		<p>
 			<strong>UK Independent Café Prime Cost Rule:</strong> Combined COGS + Labour should remain
-			below <strong>65% of net revenue</strong> to comfortably fund commercial rent, utilities, HMRC liabilities,
+			below <strong>{data.andon.thresholds.primeCostCautionPct}% of net revenue</strong> to comfortably fund commercial rent, utilities, HMRC liabilities,
 			debt service, and director drawings.
 		</p>
 	</div>

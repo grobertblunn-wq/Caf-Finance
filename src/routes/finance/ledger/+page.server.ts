@@ -1,6 +1,6 @@
-import { parseNumeric } from '$lib/domain/calculations';
-import { requirePermission, toStoreActor } from '$lib/server/auth/guards';
-import { financeStore } from '$lib/server/stores';
+import { parseNumeric } from '#lib/domain/calculations';
+import { requirePermission, toStoreActor } from '#lib/server/auth/guards';
+import { financeStore } from '#lib/server/stores';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {

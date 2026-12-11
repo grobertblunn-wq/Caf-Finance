@@ -7,9 +7,9 @@ import {
 	parseNumeric,
 	snapToMondayISO,
 	toNumericString
-} from '$lib/domain/calculations';
-import type { BranchId } from '$lib/domain/types';
-import { assertStoreAccess } from '$lib/server/auth/guards';
+} from '#lib/domain/calculations';
+import type { BranchId } from '#lib/domain/types';
+import { assertStoreAccess } from '#lib/server/auth/guards';
 import {
 	db,
 	schema,
@@ -17,7 +17,7 @@ import {
 	type CorrectiveActionRow,
 	type TempReadingRow,
 	type WeeklyTempVerificationRow
-} from '$lib/server/db';
+} from '#lib/server/db';
 import { writeAuditLog } from './audit';
 import type {
 	LogTempReadingInput,

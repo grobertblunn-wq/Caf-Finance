@@ -14,7 +14,7 @@ import {
 	transformLegacyAuditEntry,
 	transformLegacyProfile,
 	transformRotaStaffRows
-} from '$lib/domain/migration-transforms';
+} from '#lib/domain/migration-transforms';
 
 describe('extractRawDataFromDashboardHtml', () => {
 	it('extracts nested JSON object even when string literals contain braces and escaped quotes', () => {

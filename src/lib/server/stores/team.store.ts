@@ -2,10 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { error } from '@sveltejs/kit';
 import { hashPassword } from 'better-auth/crypto';
 import { and, asc, desc, eq, ilike, or, sql } from 'drizzle-orm';
-import type { AuditSeverity, BranchScope } from '$lib/domain/types';
-import { assertCanManageTargetUser, assertStoreAccess } from '$lib/server/auth/guards';
-import { db, schema, type AuditLogRow, type UserRow } from '$lib/server/db';
+import type { AuditSeverity, BranchScope } from '#lib/domain/types';
+import { assertCanManageTargetUser, assertStoreAccess } from '#lib/server/auth/guards';
+import { db, schema, type AuditLogRow, type UserRow } from '#lib/server/db';
 import { writeAuditLog } from './audit';
+import { branchExists } from './branches.store';
 import type { CreateTeamUserInput, StoreActor, UpdateTeamUserInput } from './types';
 
 export interface SafeUserDto {
@@ -118,6 +119,12 @@ export async function createUser(
 		error(400, 'Password must be at least 8 characters');
 	}
 
+	const resolvedBranchAccess =
+		input.role === 'admin' ? 'all' : input.branchAccess.trim().toLowerCase();
+	if (resolvedBranchAccess !== 'all' && !(await branchExists(resolvedBranchAccess))) {
+		error(400, `Unknown branch "${input.branchAccess}"`);
+	}
+
 	const [existing] = await db
 		.select({ id: schema.user.id })
 		.from(schema.user)
@@ -141,7 +148,7 @@ export async function createUser(
 				email,
 				emailVerified: true,
 				role: input.role,
-				branchAccess: input.role === 'admin' ? 'all' : input.branchAccess,
+				branchAccess: resolvedBranchAccess,
 				jobTitle: (input.jobTitle?.trim() || 'Server / Barista').trim(),
 				phone: (input.phone?.trim() || '').trim(),
 				active: true,
@@ -214,8 +221,13 @@ export async function updateUser(
 
 	const nextEmail = input.email ? input.email.trim().toLowerCase() : target.email;
 	const nextRole = input.role ?? target.role;
-	const nextBranchAccess =
+	const rawBranchAccess =
 		nextRole === 'admin' ? 'all' : (input.branchAccess ?? target.branchAccess);
+	const nextBranchAccess = rawBranchAccess.trim().toLowerCase();
+
+	if (nextBranchAccess !== 'all' && !(await branchExists(nextBranchAccess))) {
+		error(400, `Unknown branch "${rawBranchAccess}"`);
+	}
 
 	const [updated] = await db
 		.update(schema.user)

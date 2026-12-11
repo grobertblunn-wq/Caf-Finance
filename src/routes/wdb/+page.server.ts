@@ -5,7 +5,7 @@ import {
 	parseNumeric,
 	round2,
 	snapToSundayISO
-} from '$lib/domain/calculations';
+} from '#lib/domain/calculations';
 import {
 	DAY_KEYS,
 	type DayKey,
@@ -13,10 +13,10 @@ import {
 	type WdbCategorySales,
 	type WdbDailyFigures,
 	type WdbHourlySales
-} from '$lib/domain/types';
-import { hasPermission } from '$lib/permissions';
-import { requirePermission, toStoreActor } from '$lib/server/auth/guards';
-import { branchesStore, wdbStore, type WdbGoodsRowInput } from '$lib/server/stores';
+} from '#lib/domain/types';
+import { hasPermission } from '#lib/permissions';
+import { requireActiveBranch, requirePermission, toStoreActor } from '#lib/server/auth/guards';
+import { branchesStore, settingsStore, wdbStore, type WdbGoodsRowInput } from '#lib/server/stores';
 import {
 	isValidWdbTab,
 	normalizeCategorySales,
@@ -131,12 +131,13 @@ function normalizeDayMap(raw: Record<DayKey, number>): DayNumberMap {
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const ctx = requirePermission(locals, 'wdb', 'read', url.pathname);
 	const actor = toStoreActor(ctx.user);
-	const branchId = ctx.activeBranch;
+	const branchId = requireActiveBranch(ctx);
 	const currentSunday = snapToSundayISO();
 
-	const [branch, savedWeekRows] = await Promise.all([
+	const [branch, savedWeekRows, orgSuppliers] = await Promise.all([
 		branchesStore.getBranchById(actor, branchId),
-		wdbStore.listWdbWeeks(actor, branchId, 120)
+		wdbStore.listWdbWeeks(actor, branchId, 120),
+		settingsStore.listOrgSuppliers(true)
 	]);
 
 	const weekParam = url.searchParams.get('week');
@@ -192,12 +193,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				}
 			: {
 					id: branchId,
-					name: branchId === 'shawlands' ? 'Shawlands' : 'Battlefield',
-					companyName:
-						branchId === 'shawlands'
-							? 'Spill The Beans Shawlands Ltd'
-							: 'Spill The Beans Battlefield Ltd',
-					location: branchId === 'shawlands' ? 'Shawlands, Glasgow' : 'Battlefield, Glasgow'
+					name: branchId,
+					companyName: '',
+					location: ''
 				},
 		activeBranch: branchId,
 		weekEnding: detail.week.weekEnding,
@@ -258,6 +256,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			deliveries: normalizeDayNumberMap(g.deliveries),
 			stockTransfer: parseNumeric(g.stockTransfer),
 			closingStock: parseNumeric(g.closingStock)
+		})),
+		orgSuppliers: orgSuppliers.map((s) => ({
+			name: s.name,
+			supplierGroup: s.supplierGroup
 		})),
 		rotaEntries: detail.rotaEntries.map((r) => ({
 			id: r.id,

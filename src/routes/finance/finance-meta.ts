@@ -1,9 +1,12 @@
-import type { FinanceTabKey } from '$lib/permissions';
-import { round2 } from '$lib/domain/calculations';
+import type { FinanceTabKey } from '#lib/permissions';
+import { round2 } from '#lib/domain/calculations';
+
+export type FinanceTabGroup = 'accounting' | 'planning' | 'operations';
 
 export interface FinanceTabMeta {
 	key: FinanceTabKey;
 	num: number;
+	group: FinanceTabGroup;
 	label: string;
 	shortLabel: string;
 	href: string;
@@ -14,6 +17,7 @@ export const FINANCE_TABS: readonly FinanceTabMeta[] = [
 	{
 		key: 'pnl',
 		num: 1,
+		group: 'accounting',
 		label: 'Money In & Out (P&L)',
 		shortLabel: '1. P&L',
 		href: '/finance/pnl',
@@ -22,62 +26,70 @@ export const FINANCE_TABS: readonly FinanceTabMeta[] = [
 	{
 		key: 'wdb',
 		num: 2,
+		group: 'operations',
 		label: 'Daily Ops & Rota',
-		shortLabel: '2. WDB Ops',
+		shortLabel: '2. Ops & Rota',
 		href: '/finance/wdb',
-		subtitle: 'Historical WDB weeks, hourly sales heatmap, goods, petty cash & bank recon'
+		subtitle: 'Historical trading weeks, hourly sales heatmap, goods, petty cash & bank recon'
 	},
 	{
 		key: 'menu',
 		num: 3,
+		group: 'operations',
 		label: 'Menu & Margins',
 		shortLabel: '3. Menu',
 		href: '/finance/menu',
-		subtitle: '64-item menu costing, VAT-net GP%, repricing & cost inflation simulator'
+		subtitle: 'Menu item costing, net-of-VAT GP%, repricing & cost inflation simulator'
 	},
 	{
 		key: 'forecast',
 		num: 4,
+		group: 'planning',
 		label: '12M Forecast',
 		shortLabel: '4. Forecast',
 		href: '/finance/forecast',
-		subtitle: 'Dec 2026–Nov 2027 cashflow levers, presets & inline cell overrides'
+		subtitle: '12-month cashflow levers, presets & inline cell overrides'
 	},
 	{
 		key: 'hypothetical',
 		num: 5,
+		group: 'planning',
 		label: 'Scenario Lab',
 		shortLabel: '5. Scenarios',
 		href: '/finance/hypothetical',
-		subtitle: '7 stress/turnaround presets & 7am–8pm opening-hours profitability analyzer'
+		subtitle: 'Stress/turnaround presets & opening-hours profitability analyzer'
 	},
 	{
 		key: 'debt',
 		num: 6,
+		group: 'planning',
 		label: 'Debt & Liabilities',
 		shortLabel: '6. Debt',
 		href: '/finance/debt',
-		subtitle: 'Creditor schedule, CRUD editor & 60-month Avalanche/Snowball/Priority simulator'
+		subtitle: 'Creditor schedule, debt editor & 60-month repayment simulator'
 	},
 	{
 		key: 'drivers',
 		num: 7,
+		group: 'operations',
 		label: 'Cost Drivers',
 		shortLabel: '7. Drivers',
 		href: '/finance/drivers',
-		subtitle: 'Ranked outflow categories vs UK independent café health benchmarks'
+		subtitle: 'Ranked outflow categories vs hospitality cost health benchmarks'
 	},
 	{
 		key: 'payroll',
 		num: 8,
+		group: 'operations',
 		label: 'Payroll & Workforce',
 		shortLabel: '8. Payroll',
 		href: '/finance/payroll',
-		subtitle: 'Fortnightly payroll runs, accrued holiday liability & employee timeline'
+		subtitle: 'Payroll runs, accrued holiday liability & employee timeline'
 	},
 	{
 		key: 'suppliers',
 		num: 9,
+		group: 'operations',
 		label: 'Suppliers & Creep',
 		shortLabel: '9. Suppliers',
 		href: '/finance/suppliers',
@@ -86,27 +98,29 @@ export const FINANCE_TABS: readonly FinanceTabMeta[] = [
 	{
 		key: 'ledger',
 		num: 10,
+		group: 'accounting',
 		label: 'Bank Ledger',
 		shortLabel: '10. Ledger',
 		href: '/finance/ledger',
-		subtitle: 'Server-paginated reconciled RBS bank transactions with multi-facet filtering'
+		subtitle: 'Reconciled bank transactions with search & category filters'
 	},
 	{
 		key: 'bookkeeping',
 		num: 11,
+		group: 'accounting',
 		label: 'Double-Entry Books',
 		shortLabel: '11. Books',
 		href: '/finance/bookkeeping',
-		subtitle:
-			'UK FRS 105 General Ledger, 12-point verification, TB, BS/P&L, T-accounts & manual JEs'
+		subtitle: 'General Ledger, verification checks, Trial Balance, BS/P&L, T-accounts & manual JEs'
 	},
 	{
 		key: 'audit',
 		num: 12,
+		group: 'accounting',
 		label: 'Audit & Import',
 		shortLabel: '12. Audit',
 		href: '/finance/audit',
-		subtitle: '14 RBS statement penny reconciliation, excluded files log & CSV quick-import'
+		subtitle: 'Bank statement penny reconciliation, excluded files log & CSV quick-import'
 	}
 ];
 
@@ -320,7 +334,7 @@ export const HYPOTHETICAL_PRESETS: readonly HypotheticalPreset[] = [
 	{
 		id: 'base',
 		name: 'Base (New Menu)',
-		tagline: 'Current migrated 12M forecast run-rate',
+		tagline: 'Current 12-month forecast run-rate',
 		color: '#23372F',
 		levers: {
 			revenueDeltaPct: 0,
@@ -416,7 +430,7 @@ export const HYPOTHETICAL_PRESETS: readonly HypotheticalPreset[] = [
 	{
 		id: 'old_pricing',
 		name: 'Old Menu Pricing',
-		tagline: 'Counterfactual if 2025 pricing had not been increased (−6%)',
+		tagline: 'What-if comparison if 2025 pricing had not been increased (−6%)',
 		color: '#B86E08',
 		levers: {
 			revenueDeltaPct: 0,
@@ -520,28 +534,51 @@ function normalizeRbsDate(raw: string): string {
 	return '';
 }
 
-function autoClassifyRbsRow(
+export interface BankClassifierRule {
+	matchPattern: string;
+	direction: string;
+	flowType: string;
+	category: string;
+	subcat: string;
+	supplier: string;
+	costBehavior: string;
+}
+
+function autoClassifyBankRow(
 	desc: string,
 	paidIn: number,
-	withdrawn: number
+	withdrawn: number,
+	rules?: readonly BankClassifierRule[]
 ): { flowType: string; category: string; subcat: string; supplier: string; costBehavior: string } {
 	const upper = desc.toUpperCase();
-	if (paidIn > 0) {
-		if (upper.includes('NATWEST TYL') || upper.includes('TYL')) {
-			return {
-				flowType: 'Operating Income',
-				category: 'Card Takings (NatWest Tyl)',
-				subcat: 'POS Card Sales',
-				supplier: 'NatWest Tyl',
-				costBehavior: 'Revenue'
-			};
+	const dir = paidIn > 0 ? 'inflow' : 'outflow';
+
+	if (rules && rules.length > 0) {
+		for (const rule of rules) {
+			if (rule.direction !== dir) continue;
+			const tokens = rule.matchPattern
+				.split('|')
+				.map((t) => t.trim().toUpperCase())
+				.filter(Boolean);
+			if (tokens.some((tok) => upper.includes(tok))) {
+				return {
+					flowType: rule.flowType,
+					category: rule.category,
+					subcat: rule.subcat,
+					supplier: rule.supplier || desc.slice(0, 32) || 'Imported',
+					costBehavior: rule.costBehavior
+				};
+			}
 		}
-		if (upper.includes('DOJO')) {
+	}
+
+	if (paidIn > 0) {
+		if (upper.includes('CARD') || upper.includes('TYL') || upper.includes('DOJO') || upper.includes('STRIPE') || upper.includes('SQUARE')) {
 			return {
 				flowType: 'Operating Income',
-				category: 'Card Takings (Dojo)',
+				category: 'Card Takings',
 				subcat: 'POS Card Sales',
-				supplier: 'Dojo',
+				supplier: 'Card Settlement',
 				costBehavior: 'Revenue'
 			};
 		}
@@ -556,19 +593,19 @@ function autoClassifyRbsRow(
 		}
 		return {
 			flowType: 'Non-Operating Inflow',
-			category: 'Director Transfer In',
+			category: 'Other Credits',
 			subcat: 'Other Credit',
 			supplier: desc.slice(0, 32) || 'Bank Credit',
 			costBehavior: 'Non-Operating'
 		};
 	}
 
-	if (upper.includes('HMRC') || upper.includes('VAT') || upper.includes('PAYE')) {
+	if (upper.includes('HMRC') || upper.includes('VAT') || upper.includes('PAYE') || upper.includes('TAX')) {
 		return {
 			flowType: 'Operating Expense',
-			category: 'Taxes & HMRC',
-			subcat: 'HMRC Payment',
-			supplier: 'HMRC',
+			category: 'Taxes & Statutory',
+			subcat: 'Tax Payment',
+			supplier: 'Tax Authority',
 			costBehavior: 'Statutory'
 		};
 	}
@@ -581,27 +618,27 @@ function autoClassifyRbsRow(
 			costBehavior: 'Fixed'
 		};
 	}
-	if (upper.includes('OCTOPUS') || upper.includes('ENERGY') || upper.includes('ELECTRIC')) {
+	if (upper.includes('ENERGY') || upper.includes('ELECTRIC') || upper.includes('GAS') || upper.includes('WATER')) {
 		return {
 			flowType: 'Operating Expense',
 			category: 'Utilities & Waste',
-			subcat: 'Electricity / Gas',
-			supplier: 'Energy Utility',
+			subcat: 'Energy Utility',
+			supplier: 'Utility Provider',
 			costBehavior: 'Semi-Fixed'
 		};
 	}
-	if (upper.includes('NEST') || upper.includes('WAGE') || upper.includes('PAYROLL')) {
+	if (upper.includes('WAGE') || upper.includes('PAYROLL') || upper.includes('PENSION')) {
 		return {
 			flowType: 'Operating Expense',
 			category: 'Payroll & Wages',
 			subcat: 'Staff Payroll',
-			supplier: 'Payroll / NEST',
+			supplier: 'Payroll',
 			costBehavior: 'Semi-Variable'
 		};
 	}
 	return {
 		flowType: withdrawn > 0 ? 'Operating Expense' : 'Non-Operating Outflow',
-		category: 'Food & Drink COGS',
+		category: 'Cost of Goods Sold',
 		subcat: 'CSV Imported Expense',
 		supplier: desc.slice(0, 36) || 'Imported Supplier',
 		costBehavior: 'Variable'
@@ -618,7 +655,11 @@ function stableHashInt(input: string): number {
 	return 100_000 + (Math.abs(hash) % 1_900_000_000);
 }
 
-export function parseRbsStatementCsv(csvText: string, stmtLabelOverride = ''): ParsedRbsCsvRow[] {
+export function parseRbsStatementCsv(
+	csvText: string,
+	stmtLabelOverride = '',
+	rules?: readonly BankClassifierRule[]
+): ParsedRbsCsvRow[] {
 	const rawLines = csvText
 		.replace(/^\uFEFF/, '')
 		.split(/\r?\n/)
@@ -671,7 +712,7 @@ export function parseRbsStatementCsv(csvText: string, stmtLabelOverride = ''): P
 						`${txnDate}|${description}|${paidIn.toFixed(2)}|${withdrawn.toFixed(2)}|${balance.toFixed(2)}|${i}`
 					);
 
-		const cls = autoClassifyRbsRow(description, paidIn, withdrawn);
+		const cls = autoClassifyBankRow(description, paidIn, withdrawn, rules);
 		rows.push({
 			externalTxnId,
 			txnDate,
@@ -691,3 +732,5 @@ export function parseRbsStatementCsv(csvText: string, stmtLabelOverride = ''): P
 
 	return rows;
 }
+
+export const parseBankStatementCsv = parseRbsStatementCsv;

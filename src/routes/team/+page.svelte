@@ -20,16 +20,16 @@
 		Users,
 		UserX
 	} from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Tabs from '$lib/components/ui/tabs';
-	import type { AppRole, AuditSeverity, BranchScope } from '$lib/domain/types';
-	import { formatUKDate } from '$lib/format';
-	import { canManageTargetUser } from '$lib/permissions';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { Button } from '#lib/components/ui/button';
+	import * as Dialog from '#lib/components/ui/dialog';
+	import { Input } from '#lib/components/ui/input';
+	import { Label } from '#lib/components/ui/label';
+	import * as Tabs from '#lib/components/ui/tabs';
+	import type { AppRole, AuditSeverity, BranchScope } from '#lib/domain/types';
+	import { formatUKDate } from '#lib/format';
+	import { canManageTargetUser } from '#lib/permissions';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -50,7 +50,7 @@
 
 	let editTarget = $state<TeamUser | null>(null);
 	let editRole = $state<AppRole>('staff');
-	let editBranch = $state<BranchScope>('battlefield');
+	let editBranch = $state<BranchScope>('');
 
 	let resetTarget = $state<TeamUser | null>(null);
 	let deleteTarget = $state<TeamUser | null>(null);
@@ -203,11 +203,11 @@
 		},
 		{
 			module: 'Team & Roles',
-			capability: 'Manage Subordinate Staff Accounts & Password Resets',
+			capability: 'Create, Edit & Deactivate Staff Accounts & Password Resets',
 			admin: 'full',
-			manager: 'scoped',
+			manager: 'none',
 			staff: 'none',
-			note: 'Managers can only manage Staff in their own branch'
+			note: 'Reserved for Owner / Admin'
 		},
 		{
 			module: 'Team & Roles',
@@ -247,7 +247,7 @@
 
 	function branchDisplay(scope: BranchScope): string {
 		if (scope === 'all') return 'All Branches';
-		return scope === 'shawlands' ? 'Shawlands' : 'Battlefield';
+		return data.branches.find((b) => b.id === scope)?.name ?? scope;
 	}
 
 	function severityTone(sev: AuditSeverity): 'info' | 'caution' | 'critical' | 'pass' {
@@ -270,13 +270,13 @@
 		<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 			<div>
 				<p class="text-xs font-semibold tracking-wider text-mint-soft uppercase">
-					Access Governance &amp; RBAC
+					Team &amp; Access Controls
 				</p>
 				<h1 class="mt-1 text-2xl font-bold tracking-tight text-white">Team &amp; Roles</h1>
 				<p class="mt-1 text-sm text-mint-soft/90">
 					{#if isAdmin}
-						Full Owner / Admin control over Battlefield &amp; Shawlands accounts, finance tab
-						grants, and the security audit trail.
+						Full Owner / Admin control over all branch accounts, finance tab grants, and the
+						security audit trail.
 					{:else}
 						Branch Manager access — create and manage Staff accounts within your assigned branch
 						scope.
@@ -330,33 +330,22 @@
 	{/if}
 
 	<!-- 3-Tab Interface -->
-	<Tabs.Root bind:value={activeTab} class="space-y-5">
-		<Tabs.List
-			class="inline-flex h-auto flex-wrap gap-1 rounded-xl border border-border-sage bg-white p-1"
-		>
-			<Tabs.Trigger
-				value="members"
-				class="rounded-lg px-4 py-2 text-xs font-semibold data-[state=active]:bg-pine-dark data-[state=active]:text-white"
-			>
-				<Users class="mr-1.5 size-3.5" />
+	<Tabs.Root bind:value={activeTab} class="w-full">
+		<Tabs.List>
+			<Tabs.Trigger value="members">
+				<Users class="size-3.5" />
 				Team &amp; Roles ({totalCount})
 			</Tabs.Trigger>
 
 			{#if data.canViewAudit}
-				<Tabs.Trigger
-					value="audit"
-					class="rounded-lg px-4 py-2 text-xs font-semibold data-[state=active]:bg-pine-dark data-[state=active]:text-white"
-				>
-					<ShieldCheck class="mr-1.5 size-3.5" />
+				<Tabs.Trigger value="audit">
+					<ShieldCheck class="size-3.5" />
 					Access &amp; Activity Audit Log
 				</Tabs.Trigger>
 			{/if}
 
-			<Tabs.Trigger
-				value="matrix"
-				class="rounded-lg px-4 py-2 text-xs font-semibold data-[state=active]:bg-pine-dark data-[state=active]:text-white"
-			>
-				<Shield class="mr-1.5 size-3.5" />
+			<Tabs.Trigger value="matrix">
+				<Shield class="size-3.5" />
 				Live Permissions Matrix
 			</Tabs.Trigger>
 		</Tabs.List>
@@ -366,7 +355,7 @@
 			<!-- Position Hierarchy Summary Bar -->
 			<div class="rounded-2xl border border-border-sage bg-white p-4 shadow-xs">
 				<p class="mb-3 text-xs font-semibold tracking-wider text-sage-muted uppercase">
-					Position Hierarchy &amp; Escalation Guard
+					Role Hierarchy &amp; Access Rules
 				</p>
 				<div class="grid gap-3 md:grid-cols-3">
 					<div
@@ -422,35 +411,31 @@
 				</div>
 			</div>
 
-			<!-- KPI Strip -->
-			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-				<KpiCard
-					label="Total Accounts"
-					value={String(totalCount)}
-					subtext="Visible in your scope"
-					icon={Users}
-				/>
-				<KpiCard
-					label="Active Users"
-					value={String(activeCount)}
-					subtext={`${totalCount - activeCount} deactivated`}
-					tone="pass"
-					icon={UserCheck}
-				/>
-				<KpiCard
-					label="Owners & Managers"
-					value={String(leadershipCount)}
-					subtext={`${data.activeAdminCount} active admin${data.activeAdminCount === 1 ? '' : 's'}`}
-					tone="info"
-					icon={Crown}
-				/>
-				<KpiCard
-					label="Team Staff"
-					value={String(staffCount)}
-					subtext="Front-of-house & kitchen"
-					icon={Shield}
-				/>
-			</div>
+			<!-- Quiet Context Strip -->
+			<ContextStatBar
+				items={[
+					{
+						label: 'Total Accounts',
+						value: String(totalCount),
+						subtext: 'Accounts you can manage'
+					},
+					{
+						label: 'Active Users',
+						value: String(activeCount),
+						subtext: `${totalCount - activeCount} deactivated`
+					},
+					{
+						label: 'Owners & Managers',
+						value: String(leadershipCount),
+						subtext: `${data.activeAdminCount} active admin${data.activeAdminCount === 1 ? '' : 's'}`
+					},
+					{
+						label: 'Team Staff',
+						value: String(staffCount),
+						subtext: 'Front-of-house & kitchen'
+					}
+				]}
+			/>
 
 			<!-- Search & Filter Bar -->
 			<div
@@ -485,8 +470,9 @@
 						class="h-9 rounded-lg border border-border-mid bg-surface-subtle px-3 text-xs font-medium text-ink-primary"
 					>
 						<option value="all">All Branches</option>
-						<option value="battlefield">Battlefield</option>
-						<option value="shawlands">Shawlands</option>
+						{#each data.branches as b (b.id)}
+							<option value={b.id}>{b.name}</option>
+						{/each}
 					</select>
 				</div>
 			</div>
@@ -501,7 +487,7 @@
 							>
 								<th class="px-4 py-3.5">Team Member</th>
 								<th class="px-4 py-3.5">Role</th>
-								<th class="px-4 py-3.5">Branch Scope</th>
+								<th class="px-4 py-3.5">Assigned Branch</th>
 								<th class="px-4 py-3.5">Status</th>
 								<th class="px-4 py-3.5 text-right">Actions</th>
 							</tr>
@@ -707,8 +693,9 @@
 								class="h-9 w-full rounded-lg border border-border-mid bg-surface-subtle px-3 text-xs font-medium text-ink-primary"
 							>
 								<option value="">All</option>
-								<option value="battlefield">Battlefield</option>
-								<option value="shawlands">Shawlands</option>
+								{#each data.branches as b (b.id)}
+									<option value={b.id}>{b.name}</option>
+								{/each}
 								<option value="all">Company-wide</option>
 							</select>
 						</div>
@@ -784,11 +771,10 @@
 			<div class="overflow-hidden rounded-2xl border border-border-sage bg-white shadow-xs">
 				<div class="border-b border-border-sage bg-surface-subtle px-5 py-4">
 					<h2 class="text-sm font-bold text-ink-primary">
-						Spill The Beans — Canonical RBAC Matrix
+						Role Permissions Summary
 					</h2>
 					<p class="mt-0.5 text-xs text-ink-muted">
-						Enforced on every server route, API endpoint, and Drizzle store method via Better Auth
-						access control (<code class="font-mono text-sage-accent">src/lib/permissions.ts</code>).
+						Applied automatically across every screen, report, and branch action.
 					</p>
 				</div>
 
@@ -859,7 +845,7 @@
 		<Dialog.Header>
 			<Dialog.Title class="text-pine-dark">Add Team Member</Dialog.Title>
 			<Dialog.Description>
-				Create a new Better Auth email &amp; password account with role and branch restrictions.
+				Create a new staff login with assigned role and branch access.
 			</Dialog.Description>
 		</Dialog.Header>
 
@@ -924,12 +910,11 @@
 						bind:value={createBranch}
 						class="h-9 w-full rounded-lg border border-border-mid bg-surface-subtle px-3 text-sm"
 					>
-						{#if isAdmin || currentUser?.branchAccess === 'all' || currentUser?.branchAccess === 'battlefield'}
-							<option value="battlefield">Battlefield</option>
-						{/if}
-						{#if isAdmin || currentUser?.branchAccess === 'all' || currentUser?.branchAccess === 'shawlands'}
-							<option value="shawlands">Shawlands</option>
-						{/if}
+						{#each data.branches as b (b.id)}
+							{#if isAdmin || currentUser?.branchAccess === 'all' || currentUser?.branchAccess === b.id}
+								<option value={b.id}>{b.name}</option>
+							{/if}
+						{/each}
 						{#if isAdmin || currentUser?.branchAccess === 'all'}
 							<option value="all">All Branches</option>
 						{/if}
@@ -1034,12 +1019,11 @@
 							bind:value={editBranch}
 							class="h-9 w-full rounded-lg border border-border-mid bg-surface-subtle px-3 text-sm"
 						>
-							{#if isAdmin || currentUser?.branchAccess === 'all' || currentUser?.branchAccess === 'battlefield'}
-								<option value="battlefield">Battlefield</option>
-							{/if}
-							{#if isAdmin || currentUser?.branchAccess === 'all' || currentUser?.branchAccess === 'shawlands'}
-								<option value="shawlands">Shawlands</option>
-							{/if}
+							{#each data.branches as b (b.id)}
+								{#if isAdmin || currentUser?.branchAccess === 'all' || currentUser?.branchAccess === b.id}
+									<option value={b.id}>{b.name}</option>
+								{/if}
+							{/each}
 							{#if isAdmin || currentUser?.branchAccess === 'all'}
 								<option value="all">All Branches</option>
 							{/if}

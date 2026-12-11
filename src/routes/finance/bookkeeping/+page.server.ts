@@ -4,10 +4,10 @@ import {
 	parseNumeric,
 	toPence,
 	validateBalancedJournalLines
-} from '$lib/domain/calculations';
-import { hasPermission } from '$lib/permissions';
-import { requirePermission, toStoreActor } from '$lib/server/auth/guards';
-import { financeStore } from '$lib/server/stores';
+} from '#lib/domain/calculations';
+import { hasPermission } from '#lib/permissions';
+import { requirePermission, toStoreActor } from '#lib/server/auth/guards';
+import { financeStore } from '#lib/server/stores';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
@@ -116,7 +116,7 @@ export const actions: Actions = {
 		try {
 			rawLines = JSON.parse(linesJson) as RawManualLine[];
 		} catch {
-			return fail(400, { error: 'Invalid journal lines payload.' });
+			return fail(400, { error: 'Invalid journal entry lines.' });
 		}
 
 		const lines = rawLines

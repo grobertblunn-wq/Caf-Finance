@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
-import { normalizeAppRole, normalizeBranchScope } from '$lib/permissions';
-import { db, schema } from '$lib/server/db';
+import { normalizeAppRole, normalizeBranchScope } from '#lib/permissions';
+import { db, schema } from '#lib/server/db';
 import type { AppSession, AppUser } from './guards';
 import { auth } from './index';
 

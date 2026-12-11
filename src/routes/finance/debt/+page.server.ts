@@ -1,7 +1,7 @@
 import { fail } from '@sveltejs/kit';
-import { parseNumeric } from '$lib/domain/calculations';
-import { requirePermission, toStoreActor } from '$lib/server/auth/guards';
-import { financeStore } from '$lib/server/stores';
+import { parseNumeric } from '#lib/domain/calculations';
+import { requirePermission, toStoreActor } from '#lib/server/auth/guards';
+import { financeStore } from '#lib/server/stores';
 import type { Actions, PageServerLoad } from './$types';
 
 export interface CompanyDebtView {

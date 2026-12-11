@@ -1,31 +1,16 @@
-import { parseNumeric, round2 } from '$lib/domain/calculations';
-import { hasPermission } from '$lib/permissions';
-import { requirePermission, toStoreActor } from '$lib/server/auth/guards';
-import { financeStore } from '$lib/server/stores';
+import {
+	computeSupplierScorecards,
+	type SupplierInvoiceEventInput,
+	type SupplierScorecardRow
+} from '#lib/domain/andon';
+import { parseNumeric } from '#lib/domain/calculations';
+import { hasPermission } from '#lib/permissions';
+import { requirePermission, toStoreActor } from '#lib/server/auth/guards';
+import { financeStore } from '#lib/server/stores';
 import type { PageServerLoad } from './$types';
 
-export interface SupplierInvoiceEvent {
-	id: string;
-	date: string;
-	source: 'Bank' | 'WDB Goods' | 'Petty Cash';
-	supplier: string;
-	category: string;
-	description: string;
-	amount: number;
-}
-
-export interface SupplierScorecardRow {
-	supplier: string;
-	primarySource: string;
-	category: string;
-	totalSpend: number;
-	invoiceCount: number;
-	avgOrder: number;
-	latestAmount: number;
-	priorAvg: number;
-	creepPct: number;
-	latestDate: string;
-}
+export type SupplierInvoiceEvent = SupplierInvoiceEventInput;
+export type { SupplierScorecardRow };
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const ctx = requirePermission(locals, 'finance', 'suppliers', url.pathname + url.search);
@@ -57,7 +42,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		});
 	}
 
-	// 2. WDB Goods Received (409 rows)
+	// 2. WDB Goods Received
 	for (const g of suppData.goodsReceived) {
 		const amt = parseNumeric(g.totalAmount);
 		if (amt <= 0) continue;
@@ -72,7 +57,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		});
 	}
 
-	// 3. WDB Petty Cash (1,162 rows)
+	// 3. WDB Petty Cash
 	if (wdbData) {
 		for (const p of wdbData.pettyCash) {
 			const amt = parseNumeric(p.cost);
@@ -90,47 +75,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	}
 
 	events.sort((a, b) => a.date.localeCompare(b.date));
-
-	// Aggregate supplier scorecards & price creep (latest 3 orders vs prior avg)
-	const bySupplier = new Map<string, SupplierInvoiceEvent[]>();
-	for (const ev of events) {
-		const list = bySupplier.get(ev.supplier) ?? [];
-		list.push(ev);
-		bySupplier.set(ev.supplier, list);
-	}
-
-	const scorecards: SupplierScorecardRow[] = [];
-	for (const [supplier, list] of bySupplier.entries()) {
-		const totalSpend = round2(list.reduce((s, e) => s + e.amount, 0));
-		const invoiceCount = list.length;
-		const avgOrder = invoiceCount > 0 ? round2(totalSpend / invoiceCount) : 0;
-		const latest = list[list.length - 1];
-		const recentSlice = list.slice(-Math.min(3, list.length));
-		const priorSlice = list.slice(0, Math.max(0, list.length - recentSlice.length));
-		const recentAvg =
-			recentSlice.reduce((s, e) => s + e.amount, 0) / Math.max(1, recentSlice.length);
-		const priorAvg =
-			priorSlice.length > 0
-				? round2(priorSlice.reduce((s, e) => s + e.amount, 0) / priorSlice.length)
-				: avgOrder;
-		const creepPct =
-			priorAvg > 0 && priorSlice.length > 0 ? round2(((recentAvg - priorAvg) / priorAvg) * 100) : 0;
-
-		scorecards.push({
-			supplier,
-			primarySource: latest.source,
-			category: latest.category,
-			totalSpend,
-			invoiceCount,
-			avgOrder,
-			latestAmount: latest.amount,
-			priorAvg,
-			creepPct,
-			latestDate: latest.date
-		});
-	}
-
-	scorecards.sort((a, b) => b.totalSpend - a.totalSpend);
+	const scorecards = computeSupplierScorecards(events);
 
 	return {
 		scorecards,

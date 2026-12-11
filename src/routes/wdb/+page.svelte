@@ -13,24 +13,24 @@
 		RotateCcw,
 		Save
 	} from '@lucide/svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import * as Dialog from '$lib/components/ui/dialog';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { Button } from '#lib/components/ui/button';
+	import * as Dialog from '#lib/components/ui/dialog';
 	import {
 		computeWdbTotals,
 		emptyDayNumbers,
 		round2,
 		snapToSundayISO,
 		sumDayNumbers
-	} from '$lib/domain/calculations';
+	} from '#lib/domain/calculations';
 	import type {
 		DayKey,
 		SupplierGroup,
 		WdbCategorySales,
 		WdbDailyFigures,
 		WdbHourlySales
-	} from '$lib/domain/types';
-	import { downloadFile, formatGBP, formatUKDate } from '$lib/format';
+	} from '#lib/domain/types';
+	import { downloadFile, formatGBP, formatUKDate } from '#lib/format';
 	import type { PageProps } from './$types';
 	import WdbExpensesTab from './_components/WdbExpensesTab.svelte';
 	import WdbGoodsTab from './_components/WdbGoodsTab.svelte';
@@ -84,7 +84,7 @@
 			clonedHourly[slot] = { ...(data.hourlySales[slot] ?? emptyDayNumbers()) };
 		}
 		hourlySales = clonedHourly;
-		goodsRows = buildEditableGoodsRows(data.goodsReceived);
+		goodsRows = buildEditableGoodsRows(data.goodsReceived, data.orgSuppliers);
 		hasUnsavedMatrixChanges = false;
 	});
 
@@ -281,7 +281,7 @@
 </script>
 
 <svelte:head>
-	<title>Weekly Day Book (W/E {data.weekEnding}) · Spill The Beans</title>
+	<title>Trading &amp; Cash-Up (W/E {data.weekEnding}) · {data.org.orgName}</title>
 </svelte:head>
 
 <div class="print-landscape space-y-5">
@@ -418,7 +418,7 @@
 						class="h-8 border-sage-bright/50 bg-white/10 text-white hover:bg-white/20 hover:text-white"
 					>
 						<Download class="size-3.5" />
-						Export JSON
+						Export Backup
 					</Button>
 				{/if}
 
@@ -590,12 +590,15 @@
 	<!-- Active Tab Content -->
 	{#if activeTab === 'summary'}
 		<WdbSummaryTab
+			branchId={data.activeBranch}
 			weekEnding={data.weekEnding}
 			{dayDates}
 			{dailyFigures}
 			{computed}
 			rotaEntries={data.rotaEntries}
 			canRota={data.permissions.canRota}
+			thresholds={data.andon.thresholds}
+			canResolve={data.andon.canResolve}
 			onSelectTab={handleSelectTab}
 		/>
 	{:else if activeTab === 'wbd'}
@@ -628,32 +631,44 @@
 		/>
 	{:else if activeTab === 'expenses'}
 		<WdbExpensesTab
+			branchId={data.activeBranch}
 			weekEnding={data.weekEnding}
 			items={data.pettyCash}
 			{computed}
 			canEdit={data.permissions.canEdit}
+			canResolve={data.andon.canResolve}
 		/>
 	{:else if activeTab === 'wastage'}
 		<WdbWastageTab
+			branchId={data.activeBranch}
 			weekEnding={data.weekEnding}
 			items={data.wastage}
 			{computed}
+			thresholds={data.andon.thresholds}
 			canEdit={data.permissions.canEdit}
+			canResolve={data.andon.canResolve}
 		/>
 	{:else if activeTab === 'refunds'}
 		<WdbRefundsTab
+			branchId={data.activeBranch}
 			weekEnding={data.weekEnding}
 			defaultAuthoriser={data.user?.displayName || data.user?.name || ''}
 			items={data.refunds}
 			{computed}
+			thresholds={data.andon.thresholds}
 			canEdit={data.permissions.canEdit}
+			canResolve={data.andon.canResolve}
 		/>
 	{:else if activeTab === 'goods'}
 		<WdbGoodsTab
+			branchId={data.activeBranch}
+			weekEnding={data.weekEnding}
 			{dayDates}
 			{goodsRows}
 			{computed}
+			thresholds={data.andon.thresholds}
 			canEdit={data.permissions.canEdit}
+			canResolve={data.andon.canResolve}
 			saving={savingMatrix}
 			onUpdateDelivery={handleUpdateGoodsDelivery}
 			onUpdateStockField={handleUpdateGoodsStock}

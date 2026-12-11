@@ -7,14 +7,14 @@ import {
 	snapToSundayISO,
 	sumDayNumbers,
 	type ShiftTone
-} from '$lib/domain/calculations';
+} from '#lib/domain/calculations';
 import {
 	DAY_KEYS,
 	type DayKey,
 	type DayNumberMap,
 	type DayStringMap,
 	type WdbDailyFigures
-} from '$lib/domain/types';
+} from '#lib/domain/types';
 
 export const ROTA_DAYS: readonly { key: DayKey; full: string }[] = [
 	{ key: 'Mon', full: 'Monday' },

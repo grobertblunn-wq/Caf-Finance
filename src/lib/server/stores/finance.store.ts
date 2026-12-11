@@ -6,10 +6,9 @@ import {
 	round2,
 	toNumericString,
 	validateBalancedJournalLines
-} from '$lib/domain/calculations';
-import type { BranchId } from '$lib/domain/types';
-import { getAllowedBranches } from '$lib/permissions';
-import { assertStoreAccess } from '$lib/server/auth/guards';
+} from '#lib/domain/calculations';
+import type { BranchId } from '#lib/domain/types';
+import { assertStoreAccess } from '#lib/server/auth/guards';
 import {
 	db,
 	schema,
@@ -30,7 +29,7 @@ import {
 	type WdbGoodsReceivedRow,
 	type WdbPettyCashRow,
 	type WdbWeekRow
-} from '$lib/server/db';
+} from '#lib/server/db';
 import { writeAuditLog } from './audit';
 import type {
 	CompanyDebtUpsertInput,
@@ -98,23 +97,23 @@ export async function getHistoricalWdbAnalytics(
 		...(branchFilter ? { branchId: branchFilter } : {})
 	});
 
-	const allowed = branchFilter ? [branchFilter] : getAllowedBranches(actor);
+	const scopedBranch = branchFilter ?? (actor.branchAccess === 'all' ? null : actor.branchAccess);
 
 	const [weeks, goodsReceived, pettyCash] = await Promise.all([
 		db
 			.select()
 			.from(schema.wdbWeeks)
-			.where(inArray(schema.wdbWeeks.branchId, allowed))
+			.where(scopedBranch ? eq(schema.wdbWeeks.branchId, scopedBranch) : undefined)
 			.orderBy(asc(schema.wdbWeeks.weekEnding)),
 		db
 			.select()
 			.from(schema.wdbGoodsReceived)
-			.where(inArray(schema.wdbGoodsReceived.branchId, allowed))
+			.where(scopedBranch ? eq(schema.wdbGoodsReceived.branchId, scopedBranch) : undefined)
 			.orderBy(desc(schema.wdbGoodsReceived.weekEnding)),
 		db
 			.select()
 			.from(schema.wdbPettyCash)
-			.where(inArray(schema.wdbPettyCash.branchId, allowed))
+			.where(scopedBranch ? eq(schema.wdbPettyCash.branchId, scopedBranch) : undefined)
 			.orderBy(desc(schema.wdbPettyCash.weekEnding))
 	]);
 

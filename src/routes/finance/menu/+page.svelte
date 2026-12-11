@@ -2,22 +2,20 @@
 	import { SvelteMap } from 'svelte/reactivity';
 	import { enhance } from '$app/forms';
 	import {
-		Coffee,
 		Download,
 		Pencil,
-		Percent,
 		Plus,
 		Search,
-		SlidersHorizontal,
 		Trash2,
-		TrendingUp,
 		X
 	} from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import SimpleSvgChart from '$lib/components/SimpleSvgChart.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { computeMenuMargins, round2 } from '$lib/domain/calculations';
-	import { formatGBP, formatPct } from '$lib/format';
+	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import SimpleSvgChart from '#lib/components/SimpleSvgChart.svelte';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { evaluateMenuMarginsSignal } from '#lib/domain/andon';
+	import { computeMenuMargins, round2 } from '#lib/domain/calculations';
+	import { formatGBP, formatPct } from '#lib/format';
 	import type { MenuItemView } from './+page.server';
 	import type { PageProps } from './$types';
 
@@ -31,6 +29,13 @@
 	let priceDeltaPct = $state(0);
 	let costInflationPct = $state(0);
 	let targetGpPct = $state(75);
+	let targetInitialized = $state(false);
+	$effect(() => {
+		if (!targetInitialized) {
+			targetGpPct = data.andon.thresholds.menuTargetGpPct;
+			targetInitialized = true;
+		}
+	});
 
 	// Modal / Drawer editor state
 	let showEditor = $state(false);
@@ -110,10 +115,30 @@
 			list.length > 0 ? list.reduce((s, i) => s + i.base.gpPct, 0) / list.length : 0;
 		const avgSimGp = list.length > 0 ? list.reduce((s, i) => s + i.sim.gpPct, 0) / list.length : 0;
 		const belowTarget = list.filter((i) => i.sim.gpPct < targetGpPct).length;
+		const severeBleed = list.filter((i) => i.sim.gpPct < Math.max(0, targetGpPct - 15)).length;
 		const avgCashMargin =
 			list.length > 0 ? list.reduce((s, i) => s + i.sim.gpAmount, 0) / list.length : 0;
-		return { avgBaseGp, avgSimGp, belowTarget, avgCashMargin };
+		return { avgBaseGp, avgSimGp, belowTarget, severeBleed, avgCashMargin };
 	});
+
+	const liveMenuSignal = $derived(
+		priceDeltaPct === 0 &&
+			costInflationPct === 0 &&
+			targetGpPct === data.andon.thresholds.menuTargetGpPct &&
+			selectedCategory === 'all' &&
+			!search.trim()
+			? data.andon.signals.filter((s) => s.id === 'menu_margins')
+			: [
+					evaluateMenuMarginsSignal({
+						periodKey: new Date().toISOString().slice(0, 7),
+						totalItems: filteredItems.length,
+						belowTargetCount: summary.belowTarget,
+						severeBleedCount: summary.severeBleed,
+						avgGpPct: summary.avgSimGp,
+						thresholds: { ...data.andon.thresholds, menuTargetGpPct: targetGpPct }
+					})
+				]
+	);
 
 	const categoryChart = $derived.by(() => {
 		const map = new SvelteMap<string, { sum: number; count: number }>();
@@ -153,37 +178,34 @@
 		</div>
 	{/if}
 
-	<!-- KPI Row -->
-	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-		<KpiCard
-			label="Menu Items Tracked"
-			value={`${filteredItems.length} / ${data.items.length}`}
-			subtext={`${data.categories.length} menu categories in PostgreSQL`}
-			tone="default"
-			icon={Coffee}
-		/>
-		<KpiCard
-			label="Simulated Avg GP%"
-			value={formatPct(summary.avgSimGp)}
-			subtext={`Base GP%: ${formatPct(summary.avgBaseGp)} (${includeVat ? 'Net of 20% VAT' : 'VAT-Free Basis'})`}
-			tone={summary.avgSimGp >= targetGpPct ? 'pass' : 'caution'}
-			icon={Percent}
-		/>
-		<KpiCard
-			label="Avg Cash Margin / Item"
-			value={formatGBP(summary.avgCashMargin)}
-			subtext={`Price Δ ${formatPct(priceDeltaPct, 1, true)} · Cost Δ ${formatPct(costInflationPct, 1, true)}`}
-			tone="info"
-			icon={TrendingUp}
-		/>
-		<KpiCard
-			label={`Items Below ${targetGpPct}% Target`}
-			value={String(summary.belowTarget)}
-			subtext="Use Suggested Inc-VAT column to reprice"
-			tone={summary.belowTarget > 0 ? 'caution' : 'pass'}
-			icon={SlidersHorizontal}
-		/>
-	</div>
+	<!-- ANDON Menu Margin Control -->
+	<AndonPageStrip signals={liveMenuSignal} canResolve={data.andon.canResolve} title="Menu Margin Controls" />
+
+	<!-- Quiet Context Strip -->
+	<ContextStatBar
+		items={[
+			{
+				label: 'Menu Items Tracked',
+				value: `${filteredItems.length} / ${data.items.length}`,
+				subtext: `${data.categories.length} menu categories`
+			},
+			{
+				label: 'Simulated Avg GP%',
+				value: formatPct(summary.avgSimGp),
+				subtext: `Base GP%: ${formatPct(summary.avgBaseGp)} (${includeVat ? 'Net of 20% VAT' : 'VAT-Free Basis'})`
+			},
+			{
+				label: 'Avg Cash Margin / Item',
+				value: formatGBP(summary.avgCashMargin),
+				subtext: `Price Δ ${formatPct(priceDeltaPct, 1, true)} · Cost Δ ${formatPct(costInflationPct, 1, true)}`
+			},
+			{
+				label: `Items Below ${targetGpPct}% Target`,
+				value: String(summary.belowTarget),
+				subtext: 'Use Suggested Inc-VAT column to reprice'
+			}
+		]}
+	/>
 
 	<!-- Simulator + Category GP% Chart -->
 	<div class="grid gap-5 lg:grid-cols-12">
@@ -202,7 +224,7 @@
 					onclick={() => {
 						priceDeltaPct = 0;
 						costInflationPct = 0;
-						targetGpPct = 75;
+						targetGpPct = data.andon.thresholds.menuTargetGpPct;
 					}}
 					class="rounded-lg border border-border-sage px-2.5 py-1 text-xs font-semibold text-ink-muted hover:bg-surface-subtle"
 				>
@@ -440,7 +462,7 @@
 						type="submit"
 						class="rounded-xl bg-sage-accent px-4 py-2 text-xs font-semibold text-white hover:bg-sage-hover"
 					>
-						Save to PostgreSQL
+						Save Menu Item
 					</button>
 					<button
 						type="button"

@@ -1,12 +1,12 @@
 import { error, redirect } from '@sveltejs/kit';
-import type { AppRole, BranchId, BranchScope } from '$lib/domain/types';
+import type { AppRole, BranchId, BranchScope } from '#lib/domain/types';
 import {
 	canAccessBranch,
 	canManageTargetUser,
 	hasPermission,
 	type PermissionAction,
 	type PermissionResource
-} from '$lib/permissions';
+} from '#lib/permissions';
 
 export interface AppUser {
 	id: string;
@@ -138,6 +138,16 @@ export function requireBranchAccess(
 		error(403, `Branch access denied for ${targetBranch}`);
 	}
 	return ctx;
+}
+
+export function requireActiveBranch(ctx: AuthContext): BranchId {
+	if (ctx.activeBranch) {
+		return ctx.activeBranch;
+	}
+	if (hasPermission(ctx.user, 'branches', 'manage')) {
+		redirect(303, '/branches?setup=1');
+	}
+	error(400, 'No branches are configured yet. Please ask an administrator to add a branch.');
 }
 
 export interface StoreAccessRequirement<R extends PermissionResource = PermissionResource> {

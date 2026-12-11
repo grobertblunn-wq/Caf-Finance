@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { formatGBP, formatNumber, formatPct } from '$lib/format';
-	import { cn } from '$lib/utils';
+	import { formatGBP, formatNumber, formatPct } from '#lib/format';
+	import { cn } from '#lib/utils';
 
 	export type ChartType = 'bar' | 'grouped-bar' | 'line' | 'combo' | 'horizontal-bar';
 	export type ChartValueFormat = 'gbp' | 'pct' | 'number';

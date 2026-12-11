@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Plus, Trash2, UtensilsCrossed } from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { round2, type WdbComputedTotals } from '$lib/domain/calculations';
-	import type { DayKey } from '$lib/domain/types';
-	import { formatGBP, formatNumber, formatPct } from '$lib/format';
+	import { Plus, Trash2 } from '@lucide/svelte';
+	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import { Button } from '#lib/components/ui/button';
+	import { evaluateWastageSignal, type AndonThresholds } from '#lib/domain/andon';
+	import { round2, type WdbComputedTotals } from '#lib/domain/calculations';
+	import type { DayKey } from '#lib/domain/types';
+	import { formatGBP, formatNumber, formatPct } from '#lib/format';
 	import {
 		WASTAGE_CATEGORIES,
 		WASTAGE_REASONS,
@@ -14,13 +16,16 @@
 	} from './wdb-constants';
 
 	interface Props {
+		branchId: string;
 		weekEnding: string;
 		items: readonly SerializedWastageItem[];
 		computed: WdbComputedTotals;
+		thresholds: AndonThresholds;
 		canEdit: boolean;
+		canResolve: boolean;
 	}
 
-	let { weekEnding, items, computed, canEdit }: Props = $props();
+	let { branchId, weekEnding, items, computed, thresholds, canEdit, canResolve }: Props = $props();
 
 	let newDay = $state<DayKey>('Mon');
 	let newProduct = $state('');
@@ -46,37 +51,46 @@
 	const wastagePctOfSales = $derived(
 		computed.grossSales > 0 ? (computed.wastageSalesVal / computed.grossSales) * 100 : 0
 	);
+	const wastageSignal = $derived([
+		evaluateWastageSignal({
+			branchId,
+			periodKey: weekEnding,
+			grossSales: computed.grossSales,
+			wastageSalesVal: computed.wastageSalesVal,
+			thresholds
+		})
+	]);
 </script>
 
 <div class="space-y-5">
-	<!-- Weekly Wastage Summary KPIs -->
-	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-		<KpiCard
-			label="Wastage Retail Value"
-			value={formatGBP(computed.wastageSalesVal)}
-			subtext={`${items.length} log entr${items.length === 1 ? 'y' : 'ies'} this week`}
-			tone={computed.wastageSalesVal > 100 ? 'caution' : 'dark'}
-			icon={UtensilsCrossed}
-		/>
-		<KpiCard
-			label="Wastage Ops Cost"
-			value={formatGBP(computed.wastageOpsCost)}
-			subtext="Estimated direct ingredient cost lost"
-			tone="default"
-		/>
-		<KpiCard
-			label="Total Units Wasted"
-			value={formatNumber(totalUnitsWasted)}
-			subtext="Combined item quantity"
-			tone="default"
-		/>
-		<KpiCard
-			label="Wastage % of Gross Sales"
-			value={formatPct(wastagePctOfSales, 2)}
-			subtext="Target < 1.5% of weekly sales"
-			tone={wastagePctOfSales > 2.5 ? 'critical' : wastagePctOfSales > 1.5 ? 'caution' : 'pass'}
-		/>
-	</div>
+	<!-- Wastage ANDON -->
+	<AndonPageStrip signals={wastageSignal} {canResolve} title="Wastage Rate Control" />
+
+	<!-- Quiet Context Strip -->
+	<ContextStatBar
+		items={[
+			{
+				label: 'Wastage Retail Value',
+				value: formatGBP(computed.wastageSalesVal),
+				subtext: `${items.length} log entr${items.length === 1 ? 'y' : 'ies'} this week`
+			},
+			{
+				label: 'Wastage Ops Cost',
+				value: formatGBP(computed.wastageOpsCost),
+				subtext: 'Estimated direct ingredient cost lost'
+			},
+			{
+				label: 'Total Units Wasted',
+				value: formatNumber(totalUnitsWasted),
+				subtext: 'Combined item quantity'
+			},
+			{
+				label: 'Wastage % of Gross Sales',
+				value: formatPct(wastagePctOfSales, 2),
+				subtext: `Target ≤ ${thresholds.wastageCautionPct}% of weekly sales`
+			}
+		]}
+	/>
 
 	<!-- Add Wastage Entry -->
 	{#if canEdit}

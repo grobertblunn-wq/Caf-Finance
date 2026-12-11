@@ -1,6 +1,6 @@
-import { parseNumeric, round2 } from '$lib/domain/calculations';
-import { requirePermission, toStoreActor } from '$lib/server/auth/guards';
-import { financeStore } from '$lib/server/stores';
+import { parseNumeric, round2 } from '#lib/domain/calculations';
+import { requirePermission, toStoreActor } from '#lib/server/auth/guards';
+import { financeStore } from '#lib/server/stores';
 import type { PageServerLoad } from './$types';
 
 export interface CostDriverRow {

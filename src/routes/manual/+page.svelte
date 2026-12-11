@@ -16,12 +16,12 @@
 		Thermometer,
 		Wrench
 	} from '@lucide/svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { Input } from '$lib/components/ui/input';
-	import { Progress } from '$lib/components/ui/progress';
-	import * as Tabs from '$lib/components/ui/tabs';
-	import { CRITICAL_TEMPS } from '$lib/domain/calculations';
-	import { formatUKDate } from '$lib/format';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { Input } from '#lib/components/ui/input';
+	import { Progress } from '#lib/components/ui/progress';
+	import * as Tabs from '#lib/components/ui/tabs';
+	import { CRITICAL_TEMPS } from '#lib/domain/calculations';
+	import { formatUKDate } from '#lib/format';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -38,9 +38,7 @@
 	let searchQuery = $state('');
 	let statusFilter = $state<'all' | 'passed' | 'remaining'>('all');
 
-	const branchName = $derived(
-		data.branch?.name ?? (data.branchId === 'shawlands' ? 'Shawlands' : 'Battlefield')
-	);
+	const branchName = $derived(data.branch?.name ?? data.branchId);
 
 	const totalSections = $derived(data.sections.length);
 	const passedSections = $derived(data.sections.filter((s) => s.passed).length);
@@ -227,7 +225,7 @@
 	</section>
 
 	<!-- 2-Tab Navigation -->
-	<Tabs.Root bind:value={activeTab} class="space-y-5">
+	<Tabs.Root bind:value={activeTab} class="w-full">
 		<Tabs.List
 			class="inline-flex h-auto w-full flex-wrap gap-1 rounded-2xl border border-border-sage bg-white p-1.5 shadow-xs sm:w-auto"
 		>

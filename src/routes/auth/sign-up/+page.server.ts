@@ -1,7 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
-import { auth } from '$lib/server/auth';
-import { writeAuditLog } from '$lib/server/stores';
+import { auth } from '#lib/server/auth';
+import { branchesStore, writeAuditLog } from '#lib/server/stores';
 import type { Actions, PageServerLoad } from './$types';
 
 const signUpSchema = z
@@ -10,7 +10,7 @@ const signUpSchema = z
 		email: z.string().trim().email('Please enter a valid email address'),
 		password: z.string().min(8, 'Password must be at least 8 characters'),
 		confirmPassword: z.string(),
-		branchAccess: z.enum(['battlefield', 'shawlands'])
+		branchAccess: z.string().trim().min(1, 'Please select a branch')
 	})
 	.refine((data) => data.password === data.confirmPassword, {
 		message: 'Passwords do not match',
@@ -21,7 +21,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 	if (locals.user && locals.session) {
 		redirect(303, '/');
 	}
-	return {};
+	const branches = await branchesStore.listPublicBranches();
+	return { branches };
 };
 
 export const actions: Actions = {
@@ -33,12 +34,10 @@ export const actions: Actions = {
 			.toLowerCase();
 		const password = String(formData.get('password') ?? '');
 		const confirmPassword = String(formData.get('confirmPassword') ?? '');
-		const rawBranch = String(formData.get('branchAccess') ?? 'battlefield')
+		const rawBranch = String(formData.get('branchAccess') ?? '')
 			.trim()
 			.toLowerCase();
-		// Self-registration is strictly scoped to a single branch and staff role
-		const branchAccess: 'battlefield' | 'shawlands' =
-			rawBranch === 'shawlands' ? 'shawlands' : 'battlefield';
+		const branchAccess = rawBranch;
 
 		const parsed = signUpSchema.safeParse({
 			name,
@@ -54,6 +53,15 @@ export const actions: Actions = {
 				email,
 				branchAccess,
 				error: parsed.error.issues[0]?.message ?? 'Please check your registration details'
+			});
+		}
+
+		if (!(await branchesStore.branchExists(parsed.data.branchAccess))) {
+			return fail(400, {
+				name,
+				email,
+				branchAccess,
+				error: 'Selected branch is invalid or no longer exists'
 			});
 		}
 

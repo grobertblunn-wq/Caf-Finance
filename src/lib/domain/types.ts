@@ -1,4 +1,4 @@
-export type BranchId = 'battlefield' | 'shawlands';
+export type BranchId = string;
 export type BranchScope = 'all' | BranchId;
 export type AppRole = 'admin' | 'manager' | 'staff';
 export type ColdUnitType = 'fridge' | 'drinks' | 'freezer';
@@ -11,7 +11,6 @@ export type AccountType = 'Asset' | 'Liability' | 'Equity' | 'Revenue' | 'Expens
 export type NormalBalance = 'DR' | 'CR';
 
 export const DAY_KEYS: readonly DayKey[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-export const BRANCH_IDS: readonly BranchId[] = ['battlefield', 'shawlands'];
 
 export type DayNumberMap = Record<DayKey, number>;
 export type DayStringMap = Record<DayKey, string>;

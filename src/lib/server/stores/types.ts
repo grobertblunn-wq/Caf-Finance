@@ -13,8 +13,8 @@ import type {
 	WdbCategorySales,
 	WdbDailyFigures,
 	WdbHourlySales
-} from '$lib/domain/types';
-import type { StoreActor } from '$lib/server/auth/guards';
+} from '#lib/domain/types';
+import type { StoreActor } from '#lib/server/auth/guards';
 
 export type { StoreActor };
 

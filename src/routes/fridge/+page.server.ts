@@ -5,11 +5,11 @@ import {
 	getTodayDayKey,
 	parseNumeric,
 	snapToMondayISO
-} from '$lib/domain/calculations';
-import { DAY_KEYS, type DayKey, type ShiftSlot } from '$lib/domain/types';
-import { hasPermission, resolveActiveBranch } from '$lib/permissions';
-import { requirePermission, toStoreActor } from '$lib/server/auth/guards';
-import { branchesStore, fridgeStore } from '$lib/server/stores';
+} from '#lib/domain/calculations';
+import { DAY_KEYS, type DayKey, type ShiftSlot } from '#lib/domain/types';
+import { hasPermission } from '#lib/permissions';
+import { requireActiveBranch, requirePermission, toStoreActor } from '#lib/server/auth/guards';
+import { branchesStore, fridgeStore } from '#lib/server/stores';
 import type { Actions, PageServerLoad } from './$types';
 
 const DAY_KEY_SET = new Set<string>(DAY_KEYS);
@@ -64,7 +64,7 @@ function mapActionError(action: string, err: unknown) {
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const ctx = requirePermission(locals, 'fridge', 'read', url.pathname);
 	const actor = toStoreActor(ctx.user);
-	const branchId = resolveActiveBranch(ctx.user, ctx.activeBranch);
+	const branchId = requireActiveBranch(ctx);
 
 	// Always snap ?week query param to canonical Monday (Fixes Bug #9)
 	const requestedWeek = url.searchParams.get('week') || undefined;
@@ -118,7 +118,7 @@ export const actions: Actions = {
 	logReading: async ({ locals, request }) => {
 		const ctx = requirePermission(locals, 'fridge', 'log');
 		const actor = toStoreActor(ctx.user);
-		const branchId = resolveActiveBranch(ctx.user, ctx.activeBranch);
+		const branchId = requireActiveBranch(ctx);
 		const formData = await request.formData();
 
 		const parsed = logReadingSchema.safeParse({
@@ -200,7 +200,7 @@ export const actions: Actions = {
 	updateUnits: async ({ locals, request }) => {
 		const ctx = requirePermission(locals, 'fridge', 'manageUnits');
 		const actor = toStoreActor(ctx.user);
-		const branchId = resolveActiveBranch(ctx.user, ctx.activeBranch);
+		const branchId = requireActiveBranch(ctx);
 		const formData = await request.formData();
 
 		const rawJson = String(formData.get('unitsJson') ?? '[]');
@@ -208,7 +208,7 @@ export const actions: Actions = {
 		try {
 			parsedJson = JSON.parse(rawJson);
 		} catch {
-			return fail(400, { action: 'updateUnits', error: 'Invalid cold unit payload' });
+			return fail(400, { action: 'updateUnits', error: 'Invalid cold unit details' });
 		}
 
 		const parsed = updateUnitsSchema.safeParse(parsedJson);
@@ -233,7 +233,7 @@ export const actions: Actions = {
 	verifyWeek: async ({ locals, request }) => {
 		const ctx = requirePermission(locals, 'fridge', 'verify');
 		const actor = toStoreActor(ctx.user);
-		const branchId = resolveActiveBranch(ctx.user, ctx.activeBranch);
+		const branchId = requireActiveBranch(ctx);
 		const formData = await request.formData();
 
 		const parsed = verifyWeekSchema.safeParse({

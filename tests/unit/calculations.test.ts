@@ -17,7 +17,7 @@ import {
 	toPence,
 	validateBalancedJournalLines,
 	type DebtSimItem
-} from '$lib/domain/calculations';
+} from '#lib/domain/calculations';
 
 describe('date snapping helpers', () => {
 	it('snaps any day of the week to its ISO Monday', () => {

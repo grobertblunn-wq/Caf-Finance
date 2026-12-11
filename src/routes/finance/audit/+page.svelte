@@ -3,17 +3,14 @@
 	import {
 		CheckCircle2,
 		Download,
-		FileSpreadsheet,
-		FileWarning,
-		Landmark,
 		Lock,
-		ShieldCheck,
 		Upload
 	} from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { formatGBP, formatNumber, formatUKDate } from '$lib/format';
-	import { parseRbsStatementCsv } from '../finance-meta';
+	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { formatGBP, formatNumber, formatUKDate } from '#lib/format';
+	import { parseBankStatementCsv } from '../finance-meta';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -21,7 +18,7 @@
 	let csvText = $state('');
 	let stmtLabel = $state('');
 
-	const previewRows = $derived(parseRbsStatementCsv(csvText, stmtLabel));
+	const previewRows = $derived(parseBankStatementCsv(csvText, stmtLabel, data.bankRules));
 
 	async function handleFileSelect(event: Event): Promise<void> {
 		const input = event.currentTarget as HTMLInputElement;
@@ -44,10 +41,11 @@
 		);
 		return { paidIn, withdrawn, txns, finalClose, allPennyExact };
 	});
+	const auditSignals = $derived(data.andon.signals.filter((s) => s.id === 'books_integrity'));
 </script>
 
 <svelte:head>
-	<title>Reconciliation Audit &amp; CSV Import — Spill The Beans</title>
+	<title>Reconciliation Audit &amp; CSV Import — {data.org.orgName}</title>
 </svelte:head>
 
 <div class="space-y-5">
@@ -66,47 +64,36 @@
 		</div>
 	{/if}
 
-	<!-- 4 Audit KPI Cards -->
-	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-		<KpiCard
-			label="RBS Statements Audited"
-			value={`${data.statements.length} Statements`}
-			subtext={`${formatNumber(totals.txns)} transactions chain-linked`}
-			tone={totals.allPennyExact ? 'pass' : 'critical'}
-			icon={ShieldCheck}
-		>
-			{#snippet badge()}
-				<StatusPill
-					tone={totals.allPennyExact ? 'pass' : 'critical'}
-					dot
-					label={totals.allPennyExact ? '100% Penny Exact' : 'Check Break'}
-				/>
-			{/snippet}
-		</KpiCard>
-		<KpiCard
-			label="Final Reconciled Balance"
-			value={formatGBP(totals.finalClose)}
-			subtext={`Total In ${formatGBP(totals.paidIn)} · Out ${formatGBP(totals.withdrawn)}`}
-			tone="dark"
-			icon={Landmark}
-		/>
-		<KpiCard
-			label="Excluded Files Governance"
-			value={`${data.excludedFiles.length} Files`}
-			subtext="Non-operating / duplicate accounts excluded"
-			tone="info"
-			icon={FileWarning}
-		/>
-		<KpiCard
-			label="WDB & Payroll Workbooks"
-			value={data.wdbAudit ? `${data.wdbAudit.totalWeeks} WDB Wks` : 'Audited'}
-			subtext={data.payrollAudit
-				? `${data.payrollAudit.verifiedRuns} verified / ${data.payrollAudit.totalRuns} total payroll runs`
-				: 'Verified in PostgreSQL'}
-			tone="default"
-			icon={FileSpreadsheet}
-		/>
-	</div>
+	<!-- ANDON Reconciliation Integrity -->
+	<AndonPageStrip signals={auditSignals} canResolve={false} title="Statement Reconciliation" />
+
+	<!-- Quiet Context Strip -->
+	<ContextStatBar
+		items={[
+			{
+				label: 'Statements Audited',
+				value: `${data.statements.length} Statements`,
+				subtext: `${totals.allPennyExact ? '100% Penny Exact' : 'Check Break'} · ${formatNumber(totals.txns)} txns`
+			},
+			{
+				label: 'Final Reconciled Balance',
+				value: formatGBP(totals.finalClose),
+				subtext: `Total In ${formatGBP(totals.paidIn)} · Out ${formatGBP(totals.withdrawn)}`
+			},
+			{
+				label: 'Excluded Files Governance',
+				value: `${data.excludedFiles.length} Files`,
+				subtext: 'Non-operating / duplicate accounts excluded'
+			},
+			{
+				label: 'WDB & Payroll Workbooks',
+				value: data.wdbAudit ? `${data.wdbAudit.totalWeeks} WDB Wks` : 'Audited',
+				subtext: data.payrollAudit
+					? `${data.payrollAudit.verifiedRuns} verified / ${data.payrollAudit.totalRuns} total payroll runs`
+					: 'Verified'
+			}
+		]}
+	/>
 
 	<!-- 14 RBS Bank Statements Penny Reconciliation Table -->
 	<section class="overflow-hidden rounded-2xl border border-border-sage bg-white shadow-xs">
@@ -115,7 +102,7 @@
 		>
 			<div>
 				<h2 class="text-base font-bold text-ink-primary">
-					RBS Bank Statement Penny-Reconciliation Register (Account 19241641)
+					Bank Statement Penny-Reconciliation Register
 				</h2>
 				<p class="text-xs text-ink-muted">
 					Every statement verifies Opening + Paid In − Withdrawn === Closing Balance and chains to
@@ -246,7 +233,7 @@
 
 		<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs lg:col-span-5">
 			<h2 class="text-sm font-bold text-ink-primary">WDB &amp; Payroll Workbook Audit Summary</h2>
-			<p class="mt-0.5 text-xs text-ink-muted">Migrated PostgreSQL integrity snapshot</p>
+			<p class="mt-0.5 text-xs text-ink-muted">Account integrity snapshot</p>
 
 			<div class="mt-4 space-y-3 text-xs">
 				{#if data.wdbAudit}
@@ -310,11 +297,11 @@
 					<Upload class="size-4 text-sage-accent" />
 					<div>
 						<h2 class="text-base font-bold text-ink-primary">
-							RBS CSV Statement Quick-Import (Idempotent)
+							Bank CSV Statement Quick-Import (Idempotent)
 						</h2>
 						<p class="text-xs text-ink-muted">
-							Upload or paste an RBS CSV export (`Date, Description, Value, Balance` or `PaidIn,
-							Withdrawn`). Existing transaction IDs are skipped automatically.
+							Upload or paste a bank CSV export (`Date, Description, Value, Balance` or `PaidIn,
+							Withdrawn`). Classified using your rules in Settings; existing IDs are skipped.
 						</p>
 					</div>
 				</div>

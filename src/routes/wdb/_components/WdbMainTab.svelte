@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { ChevronDown, ChevronRight, Save } from '@lucide/svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { sumDayNumbers, type WdbComputedTotals } from '$lib/domain/calculations';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { Button } from '#lib/components/ui/button';
+	import { sumDayNumbers, type WdbComputedTotals } from '#lib/domain/calculations';
 	import {
 		DAY_KEYS,
 		type DayKey,
 		type WdbCategorySales,
 		type WdbDailyFigures
-	} from '$lib/domain/types';
-	import { formatGBP, formatNumber } from '$lib/format';
+	} from '#lib/domain/types';
+	import { formatGBP, formatNumber } from '#lib/format';
 	import { WDB_CATEGORIES, WDB_DAYS } from './wdb-constants';
 
 	interface Props {

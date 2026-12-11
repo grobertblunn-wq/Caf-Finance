@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { Download, Printer, Users } from '@lucide/svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { sumDayNumbers } from '$lib/domain/calculations';
-	import { DAY_KEYS, type BranchId, type DayKey } from '$lib/domain/types';
-	import { downloadFile, formatNumber, toCsv } from '$lib/format';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { Button } from '#lib/components/ui/button';
+	import { sumDayNumbers } from '#lib/domain/calculations';
+	import { DAY_KEYS, type BranchId, type DayKey } from '#lib/domain/types';
+	import { downloadFile, formatNumber, toCsv } from '#lib/format';
 	import {
 		ROTA_DAYS,
 		SHIFT_LEGEND,

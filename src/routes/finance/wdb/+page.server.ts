@@ -1,8 +1,7 @@
-import { DEFAULT_WDB_HOUR_SLOTS, parseNumeric, round2 } from '$lib/domain/calculations';
-import { DAY_KEYS, type BranchId, type DayKey } from '$lib/domain/types';
-import { getAllowedBranches } from '$lib/permissions';
-import { requirePermission, toStoreActor } from '$lib/server/auth/guards';
-import { financeStore } from '$lib/server/stores';
+import { DEFAULT_WDB_HOUR_SLOTS, parseNumeric, round2 } from '#lib/domain/calculations';
+import { DAY_KEYS, type BranchId, type DayKey } from '#lib/domain/types';
+import { requirePermission, toStoreActor } from '#lib/server/auth/guards';
+import { branchesStore, financeStore } from '#lib/server/stores';
 import type { PageServerLoad } from './$types';
 
 export interface WdbWeekAnalyticsRow {
@@ -37,9 +36,12 @@ export interface WdbWeekAnalyticsRow {
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const ctx = requirePermission(locals, 'finance', 'wdbAnalytics', url.pathname + url.search);
 	const actor = toStoreActor(ctx.user);
-	const allowedBranches = getAllowedBranches(ctx.user);
 
-	const analytics = await financeStore.getHistoricalWdbAnalytics(actor);
+	const [branches, analytics] = await Promise.all([
+		branchesStore.listBranches(actor),
+		financeStore.getHistoricalWdbAnalytics(actor)
+	]);
+	const allowedBranches = branches.map((b) => b.id);
 
 	const weeks: WdbWeekAnalyticsRow[] = analytics.weeks.map((w) => {
 		const gross = parseNumeric(w.grossSales);
@@ -96,6 +98,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const months = [...new Set(weeks.map((w) => w.month))].sort((a, b) => b.localeCompare(a));
 
 	return {
+		branches: branches.map((b) => ({ id: b.id, name: b.name })),
 		allowedBranches,
 		months,
 		hourSlots: [...DEFAULT_WDB_HOUR_SLOTS],

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { Copy, Plus, RotateCcw, Save, Trash2 } from '@lucide/svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { sumDayNumbers } from '$lib/domain/calculations';
-	import { DAY_KEYS, type DayKey } from '$lib/domain/types';
-	import { formatGBP, formatNumber } from '$lib/format';
+	import { Button } from '#lib/components/ui/button';
+	import { sumDayNumbers } from '#lib/domain/calculations';
+	import { DAY_KEYS, type DayKey } from '#lib/domain/types';
+	import { formatGBP, formatNumber } from '#lib/format';
 	import {
 		ROTA_DAYS,
 		ROTA_ROLE_PRESETS,

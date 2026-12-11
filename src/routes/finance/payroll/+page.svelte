@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { SvelteMap } from 'svelte/reactivity';
-	import { CalendarDays, Clock, Download, Landmark, Umbrella, Users, X } from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import SimpleSvgChart from '$lib/components/SimpleSvgChart.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { formatGBP, formatNumber, formatUKDate } from '$lib/format';
+	import { CalendarDays, Download, X } from '@lucide/svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import SimpleSvgChart from '#lib/components/SimpleSvgChart.svelte';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { formatGBP, formatNumber, formatUKDate } from '#lib/format';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -157,39 +157,34 @@
 		</div>
 	</div>
 
-	<!-- 4 KPI Cards -->
-	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-		<KpiCard
-			label="Total Employer Payroll Cost"
-			value={formatGBP(totals.employerCost)}
-			subtext={`Across ${filteredRuns.length} fortnightly payroll runs`}
-			tone="dark"
-			icon={Users}
-		/>
-		<KpiCard
-			label="Net Pay to Staff"
-			value={formatGBP(totals.netPay)}
-			subtext={`Total HMRC PAYE/NI liability: ${formatGBP(totals.hmrc)}`}
-			tone="pass"
-			icon={Landmark}
-		/>
-		<KpiCard
-			label="Total Worked Hours"
-			value={`${formatNumber(totals.hours, 1)} hrs`}
-			subtext={totals.hours > 0
-				? `Avg loaded rate: ${formatGBP(totals.employerCost / totals.hours)}/hr`
-				: 'No worked hours'}
-			tone="info"
-			icon={Clock}
-		/>
-		<KpiCard
-			label="Accrued Holiday Liability"
-			value={formatGBP(totals.holidayLiability)}
-			subtext={`${data.holidayBalances.length} staff accrued holiday balances`}
-			tone="caution"
-			icon={Umbrella}
-		/>
-	</div>
+	<!-- Quiet Context Strip -->
+	<ContextStatBar
+		items={[
+			{
+				label: 'Total Employer Payroll Cost',
+				value: formatGBP(totals.employerCost),
+				subtext: `Across ${filteredRuns.length} fortnightly payroll runs`
+			},
+			{
+				label: 'Net Pay to Staff',
+				value: formatGBP(totals.netPay),
+				subtext: `Total HMRC PAYE/NI liability: ${formatGBP(totals.hmrc)}`
+			},
+			{
+				label: 'Total Worked Hours',
+				value: `${formatNumber(totals.hours, 1)} hrs`,
+				subtext:
+					totals.hours > 0
+						? `Avg loaded rate: ${formatGBP(totals.employerCost / totals.hours)}/hr`
+						: 'No worked hours'
+			},
+			{
+				label: 'Accrued Holiday Liability',
+				value: formatGBP(totals.holidayLiability),
+				subtext: `${data.holidayBalances.length} staff accrued holiday balances`
+			}
+		]}
+	/>
 
 	<!-- Fortnightly Employer Payroll Cost Chart -->
 	<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">

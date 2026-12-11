@@ -1,19 +1,15 @@
 <script lang="ts">
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import {
-		ArrowDownRight,
-		ArrowUpRight,
 		ChevronLeft,
 		ChevronRight,
 		Download,
-		ListFilter,
 		RotateCcw,
-		Scale,
 		Search
 	} from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { formatGBP, formatNumber, formatUKDate } from '$lib/format';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { formatGBP, formatNumber, formatUKDate } from '#lib/format';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -67,37 +63,31 @@
 </svelte:head>
 
 <div class="space-y-5">
-	<!-- 4 Filtered Slice KPIs -->
-	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-		<KpiCard
-			label="Matching Transactions"
-			value={formatNumber(data.totalCount)}
-			subtext={`Page ${data.page} of ${data.totalPages} (${data.pageSize}/page)`}
-			tone="default"
-			icon={ListFilter}
-		/>
-		<KpiCard
-			label="Filtered Paid In"
-			value={formatGBP(data.totalPaidIn)}
-			subtext="Total credits in current filter slice"
-			tone="pass"
-			icon={ArrowUpRight}
-		/>
-		<KpiCard
-			label="Filtered Withdrawn"
-			value={formatGBP(data.totalWithdrawn)}
-			subtext="Total debits in current filter slice"
-			tone="critical"
-			icon={ArrowDownRight}
-		/>
-		<KpiCard
-			label="Net Slice Movement"
-			value={formatGBP(netSlice, { signed: true })}
-			subtext="Paid In minus Withdrawn for filtered view"
-			tone={netSlice >= 0 ? 'pass' : 'critical'}
-			icon={Scale}
-		/>
-	</div>
+	<!-- Quiet Filtered Slice Context -->
+	<ContextStatBar
+		items={[
+			{
+				label: 'Matching Transactions',
+				value: formatNumber(data.totalCount),
+				subtext: `Page ${data.page} of ${data.totalPages} (${data.pageSize}/page)`
+			},
+			{
+				label: 'Filtered Paid In',
+				value: formatGBP(data.totalPaidIn),
+				subtext: 'Total credits in current filter slice'
+			},
+			{
+				label: 'Filtered Withdrawn',
+				value: formatGBP(data.totalWithdrawn),
+				subtext: 'Total debits in current filter slice'
+			},
+			{
+				label: 'Net Slice Movement',
+				value: formatGBP(netSlice, { signed: true }),
+				subtext: 'Paid In minus Withdrawn for filtered view'
+			}
+		]}
+	/>
 
 	<!-- Server-Side Filter Form -->
 	<section class="rounded-2xl border border-border-sage bg-white p-4 shadow-xs">

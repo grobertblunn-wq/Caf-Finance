@@ -1,24 +1,17 @@
 <script lang="ts">
 	import { ArrowLeft, CheckCircle2, Printer, ShieldAlert } from '@lucide/svelte';
-	import { getReadingDateForDay } from '$lib/domain/calculations';
-	import { DAY_KEYS, type DayKey, type ShiftSlot } from '$lib/domain/types';
-	import { formatTemp, formatUKDate } from '$lib/format';
+	import { getReadingDateForDay } from '#lib/domain/calculations';
+	import { DAY_KEYS, type DayKey, type ShiftSlot } from '#lib/domain/types';
+	import { formatTemp, formatUKDate } from '#lib/format';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	type TempReading = PageProps['data']['readings'][number];
 
-	const branchName = $derived(
-		data.branch?.name ?? (data.branchId === 'shawlands' ? 'Shawlands' : 'Battlefield')
-	);
-	const companyName = $derived(
-		data.branch?.companyName ??
-			(data.branchId === 'shawlands'
-				? 'Spill The Beans Shawlands Ltd'
-				: 'Spill The Beans Battlefield Ltd')
-	);
-	const premisesAddress = $derived(data.branch?.premises ?? `${branchName}, Glasgow`);
+	const branchName = $derived(data.branch?.name ?? data.branchId);
+	const companyName = $derived(data.branch?.companyName ?? '');
+	const premisesAddress = $derived(data.branch?.premises ?? data.branch?.location ?? branchName);
 	const weekEndSunday = $derived(getReadingDateForDay(data.weekCommencing, 'Sun'));
 
 	const readingsBySlot = $derived.by(() => {

@@ -2,6 +2,7 @@ import { DATABASE_URL } from '$app/env/private';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from './schema';
+import { resolvePostgresSsl } from './ssl';
 
 const databaseUrl = DATABASE_URL ?? process.env.DATABASE_URL;
 
@@ -13,7 +14,7 @@ if (!databaseUrl) {
 
 const client = postgres(databaseUrl ?? 'postgresql://postgres:postgres@127.0.0.1:5432/postgres', {
 	prepare: false,
-	ssl: databaseUrl ? 'require' : undefined,
+	ssl: resolvePostgresSsl(databaseUrl),
 	max: 5,
 	idle_timeout: 20
 });

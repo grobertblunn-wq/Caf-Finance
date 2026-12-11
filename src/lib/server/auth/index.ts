@@ -9,8 +9,8 @@ import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { admin } from 'better-auth/plugins';
 import { sveltekitCookies } from 'better-auth/svelte-kit';
-import { ac, roles } from '$lib/permissions';
-import { db, schema } from '$lib/server/db';
+import { ac, roles } from '#lib/permissions';
+import { db, schema } from '#lib/server/db';
 
 const baseURL =
 	BETTER_AUTH_URL ??
@@ -66,7 +66,7 @@ export const auth = betterAuth({
 			branchAccess: {
 				type: 'string',
 				required: false,
-				defaultValue: 'battlefield'
+				defaultValue: ''
 			},
 			jobTitle: {
 				type: 'string',

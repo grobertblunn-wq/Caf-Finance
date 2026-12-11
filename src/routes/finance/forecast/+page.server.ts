@@ -1,16 +1,24 @@
 import { fail } from '@sveltejs/kit';
-import { parseNumeric, round2 } from '$lib/domain/calculations';
-import type { ForecastScenarioConfig } from '$lib/domain/types';
-import { requirePermission, toStoreActor } from '$lib/server/auth/guards';
-import { financeStore } from '$lib/server/stores';
-import type { ForecastBaseMonth } from '../finance-meta';
+import { parseNumeric, round2 } from '#lib/domain/calculations';
+import type { ForecastScenarioConfig } from '#lib/domain/types';
+import { requirePermission, toStoreActor } from '#lib/server/auth/guards';
+import { financeStore, settingsStore } from '#lib/server/stores';
+import { DEFAULT_FORECAST_LEVERS, type ForecastBaseMonth, type ForecastLevers } from '../finance-meta';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const ctx = requirePermission(locals, 'finance', 'forecast', url.pathname + url.search);
 	const actor = toStoreActor(ctx.user);
 
-	const data = await financeStore.getForecastData(actor, 'forecast');
+	const [data, orgSettings] = await Promise.all([
+		financeStore.getForecastData(actor, 'forecast'),
+		settingsStore.getOrganisationSettings()
+	]);
+
+	const defaultLevers: ForecastLevers = {
+		...DEFAULT_FORECAST_LEVERS,
+		...(orgSettings.defaultForecastLevers as Partial<ForecastLevers>)
+	};
 
 	const baseMonths: ForecastBaseMonth[] = data.months.map((m) => ({
 		month: m.month,
@@ -43,7 +51,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	return {
 		baseMonths,
 		activeDebtMonthly,
-		savedScenarios
+		savedScenarios,
+		defaultLevers
 	};
 };
 
@@ -67,7 +76,7 @@ export const actions: Actions = {
 			configJson = JSON.parse(configRaw) as ForecastScenarioConfig;
 			overridesJson = JSON.parse(overridesRaw) as Record<string, number>;
 		} catch {
-			return fail(400, { error: 'Invalid forecast configuration payload.' });
+			return fail(400, { error: 'Invalid forecast settings.' });
 		}
 
 		await financeStore.saveForecastScenario(actor, {
@@ -77,6 +86,6 @@ export const actions: Actions = {
 			overridesJson
 		});
 
-		return { success: `Saved forecast scenario "${name}" to PostgreSQL.` };
+		return { success: `Saved forecast scenario "${name}".` };
 	}
 };

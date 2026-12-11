@@ -1,19 +1,17 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import {
-		Clock,
 		Download,
 		FlaskConical,
-		Save,
-		Sparkles,
-		TrendingUp,
-		Wallet
+		Save
 	} from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import SimpleSvgChart from '$lib/components/SimpleSvgChart.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { round2 } from '$lib/domain/calculations';
-	import { downloadFile, formatGBP, formatPct, toCsv } from '$lib/format';
+	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import SimpleSvgChart from '#lib/components/SimpleSvgChart.svelte';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { evaluateCashRunwaySignal } from '#lib/domain/andon';
+	import { round2 } from '#lib/domain/calculations';
+	import { downloadFile, formatGBP, formatPct, toCsv } from '#lib/format';
 	import {
 		HYPOTHETICAL_PRESETS,
 		formatMonthShort,
@@ -69,6 +67,17 @@
 	);
 	const customOpProfit = $derived(customRows.reduce((s, r) => s + r.operatingCashProfit, 0));
 	const customRevenue = $derived(customRows.reduce((s, r) => s + r.revenue, 0));
+	const customMinCash = $derived(
+		customRows.reduce((m, r) => Math.min(m, r.closingBalance), customRows[0]?.closingBalance ?? 0)
+	);
+	const liveLabSignal = $derived([
+		evaluateCashRunwaySignal({
+			periodKey: new Date().toISOString().slice(0, 7),
+			closingBalance: data.baseMonths[0]?.openingBalance ?? 0,
+			lowestForecastTrough: customRows.length > 0 ? customMinCash : null,
+			thresholds: data.andon.thresholds
+		})
+	]);
 
 	const trajectoryLabels = $derived(customRows.map((r) => formatMonthShort(r.month)));
 	const trajectorySeries = $derived.by(() => {
@@ -240,39 +249,36 @@
 		</div>
 	</section>
 
-	<!-- 4 KPI Cards -->
-	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-		<KpiCard
-			label="Lab 12M Revenue"
-			value={formatGBP(customRevenue)}
-			subtext={`Covers ${formatPct(levers.revenueDeltaPct, 1, true)} · Pricing ${formatPct(levers.pricingDeltaPct, 1, true)}`}
-			tone="pass"
-			icon={TrendingUp}
-		/>
-		<KpiCard
-			label="Lab Operating Profit"
-			value={formatGBP(customOpProfit, { signed: true })}
-			subtext={`Target Food GP ${formatPct(levers.foodGpPct)} · Labour ${formatPct(levers.labourDeltaPct, 1, true)}`}
-			tone={customOpProfit >= 0 ? 'pass' : 'critical'}
-			icon={Sparkles}
-		/>
-		<KpiCard
-			label="Lab Closing Cash (Nov 27)"
-			value={formatGBP(customEndingCash)}
-			subtext={`vs Base (${formatGBP(baseEndingCash)}): ${formatGBP(customEndingCash - baseEndingCash, { signed: true })}`}
-			tone={customEndingCash >= 0 ? 'dark' : 'critical'}
-			icon={Wallet}
-		/>
-		<KpiCard
-			label="Best Opening Schedule"
-			value={scheduleComparisons.reduce((best, s) =>
-				s.annualContrib > best.annualContrib ? s : best
-			).name}
-			subtext={`Based on ${data.weeksWithHourly} historical WDB hourly weeks`}
-			tone="info"
-			icon={Clock}
-		/>
-	</div>
+	<!-- Live Scenario Runway ANDON -->
+	<AndonPageStrip signals={liveLabSignal} canResolve={false} title="Scenario Cash Runway" />
+
+	<!-- Quiet Context Strip -->
+	<ContextStatBar
+		items={[
+			{
+				label: 'Lab 12M Revenue',
+				value: formatGBP(customRevenue),
+				subtext: `Covers ${formatPct(levers.revenueDeltaPct, 1, true)} · Pricing ${formatPct(levers.pricingDeltaPct, 1, true)}`
+			},
+			{
+				label: 'Lab Operating Profit',
+				value: formatGBP(customOpProfit, { signed: true }),
+				subtext: `Target Food GP ${formatPct(levers.foodGpPct)} · Labour ${formatPct(levers.labourDeltaPct, 1, true)}`
+			},
+			{
+				label: 'Lab Closing Cash (Nov 27)',
+				value: formatGBP(customEndingCash),
+				subtext: `vs Base (${formatGBP(baseEndingCash)}): ${formatGBP(customEndingCash - baseEndingCash, { signed: true })}`
+			},
+			{
+				label: 'Best Opening Schedule',
+				value: scheduleComparisons.reduce((best, s) =>
+					s.annualContrib > best.annualContrib ? s : best
+				).name,
+				subtext: `Based on ${data.weeksWithHourly} historical WDB hourly weeks`
+			}
+		]}
+	/>
 
 	<!-- Multi-Lever Sliders + Multi-Scenario Trajectory Chart -->
 	<div class="grid gap-5 lg:grid-cols-12">

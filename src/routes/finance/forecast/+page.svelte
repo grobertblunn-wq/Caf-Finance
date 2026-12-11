@@ -1,19 +1,16 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import {
-		AlertTriangle,
-		CalendarRange,
 		Download,
 		RotateCcw,
-		Save,
-		TrendingDown,
-		TrendingUp,
-		Wallet
+		Save
 	} from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import SimpleSvgChart from '$lib/components/SimpleSvgChart.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { downloadFile, formatGBP, formatPct, toCsv } from '$lib/format';
+	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import SimpleSvgChart from '#lib/components/SimpleSvgChart.svelte';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { evaluateCashRunwaySignal } from '#lib/domain/andon';
+	import { downloadFile, formatGBP, formatPct, toCsv } from '#lib/format';
 	import {
 		DEFAULT_FORECAST_LEVERS,
 		computeForecastProjection,
@@ -25,12 +22,19 @@
 	let { data, form }: PageProps = $props();
 
 	let levers = $state<ForecastLevers>({ ...DEFAULT_FORECAST_LEVERS });
+	let leversInitialized = $state(false);
 	let overrides = $state<Record<string, number>>({});
-	let scenarioName = $state('2026-27 Working Plan');
+	let scenarioName = $state('Working Forecast Plan');
 	let activePreset = $state('base');
 
 	$effect(() => {
-		if (levers.debtServiceMonthly === 0 && data.activeDebtMonthly > 0) {
+		if (!leversInitialized) {
+			levers = {
+				...data.defaultLevers,
+				debtServiceMonthly: data.activeDebtMonthly || data.defaultLevers.debtServiceMonthly
+			};
+			leversInitialized = true;
+		} else if (levers.debtServiceMonthly === 0 && data.activeDebtMonthly > 0) {
 			levers.debtServiceMonthly = data.activeDebtMonthly;
 		}
 	});
@@ -46,7 +50,7 @@
 		{
 			id: 'base',
 			label: '1. Base Run-Rate',
-			desc: 'Migrated new-menu baseline',
+			desc: 'Current menu baseline',
 			apply: () => ({ ...DEFAULT_FORECAST_LEVERS, debtServiceMonthly: data.activeDebtMonthly })
 		},
 		{
@@ -153,10 +157,27 @@
 		const totalOpProfit = rows.reduce((s, r) => s + r.operatingCashProfit, 0);
 		const totalNetMove = rows.reduce((s, r) => s + r.netCashMovement, 0);
 		const endingCash = rows.length > 0 ? rows[rows.length - 1].closingBalance : 0;
-		const minCash = rows.reduce((m, r) => Math.min(m, r.closingBalance), Infinity);
+		let minCash = rows.length > 0 ? rows[0].closingBalance : 0;
+		let minMonth: string | null = rows.length > 0 ? rows[0].month : null;
+		for (const r of rows) {
+			if (r.closingBalance < minCash) {
+				minCash = r.closingBalance;
+				minMonth = r.month;
+			}
+		}
 		const negativeMonths = rows.filter((r) => r.closingBalance < 0).length;
-		return { totalRev, totalOut, totalOpProfit, totalNetMove, endingCash, minCash, negativeMonths };
+		return { totalRev, totalOut, totalOpProfit, totalNetMove, endingCash, minCash, minMonth, negativeMonths };
 	});
+
+	const liveForecastSignal = $derived([
+		evaluateCashRunwaySignal({
+			periodKey: new Date().toISOString().slice(0, 7),
+			closingBalance: data.baseMonths[0]?.openingBalance ?? 0,
+			lowestForecastTrough: rows.length > 0 ? summary.minCash : null,
+			lowestTroughMonth: summary.minMonth,
+			thresholds: data.andon.thresholds
+		})
+	]);
 
 	const chartLabels = $derived(rows.map((r) => formatMonthShort(r.month)));
 	const chartSeries = $derived([
@@ -265,7 +286,7 @@
 
 		{#if data.savedScenarios.length > 0}
 			<div class="mt-3 flex flex-wrap items-center gap-2 border-t border-border-sage/70 pt-3">
-				<span class="text-[11px] font-semibold text-ink-muted uppercase">Saved in DB:</span>
+				<span class="text-[11px] font-semibold text-ink-muted uppercase">Saved Plans:</span>
 				{#each data.savedScenarios as s (s.id)}
 					<button
 						type="button"
@@ -279,39 +300,37 @@
 		{/if}
 	</section>
 
-	<!-- 4 KPI Cards -->
-	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-		<KpiCard
-			label="12M Projected Revenue"
-			value={formatGBP(summary.totalRev)}
-			subtext={`Avg ${formatGBP(summary.totalRev / 12)}/mo · Growth ${formatPct(levers.salesGrowthPct, 1, true)}`}
-			tone="pass"
-			icon={CalendarRange}
-		/>
-		<KpiCard
-			label="12M Operating Cash Profit"
-			value={formatGBP(summary.totalOpProfit, { signed: true })}
-			subtext={`Total operating outflows: ${formatGBP(summary.totalOut)}`}
-			tone={summary.totalOpProfit >= 0 ? 'pass' : 'critical'}
-			icon={TrendingUp}
-		/>
-		<KpiCard
-			label="Ending Cash (Nov 2027)"
-			value={formatGBP(summary.endingCash)}
-			subtext={`12M net movement: ${formatGBP(summary.totalNetMove, { signed: true })}`}
-			tone={summary.endingCash >= 0 ? 'dark' : 'critical'}
-			icon={Wallet}
-		/>
-		<KpiCard
-			label="Lowest Cash Trough"
-			value={formatGBP(Number.isFinite(summary.minCash) ? summary.minCash : 0)}
-			subtext={summary.negativeMonths > 0
-				? `${summary.negativeMonths} of 12 months below £0`
-				: 'Positive cash headroom all 12 months'}
-			tone={summary.negativeMonths > 0 ? 'critical' : 'pass'}
-			icon={summary.negativeMonths > 0 ? AlertTriangle : TrendingDown}
-		/>
-	</div>
+	<!-- Live Cash Runway ANDON -->
+	<AndonPageStrip signals={liveForecastSignal} canResolve={false} title="Simulated Cash Runway" />
+
+	<!-- Quiet Context Strip -->
+	<ContextStatBar
+		items={[
+			{
+				label: '12M Projected Revenue',
+				value: formatGBP(summary.totalRev),
+				subtext: `Avg ${formatGBP(summary.totalRev / 12)}/mo · Growth ${formatPct(levers.salesGrowthPct, 1, true)}`
+			},
+			{
+				label: '12M Operating Cash Profit',
+				value: formatGBP(summary.totalOpProfit, { signed: true }),
+				subtext: `Total operating outflows: ${formatGBP(summary.totalOut)}`
+			},
+			{
+				label: 'Ending Cash (Nov 2027)',
+				value: formatGBP(summary.endingCash),
+				subtext: `12M net movement: ${formatGBP(summary.totalNetMove, { signed: true })}`
+			},
+			{
+				label: 'Lowest Cash Trough',
+				value: formatGBP(Number.isFinite(summary.minCash) ? summary.minCash : 0),
+				subtext:
+					summary.negativeMonths > 0
+						? `${summary.negativeMonths} of 12 months below £0`
+						: 'Positive cash headroom all 12 months'
+			}
+		]}
+	/>
 
 	<!-- Levers Control Panel + Save Form -->
 	<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">

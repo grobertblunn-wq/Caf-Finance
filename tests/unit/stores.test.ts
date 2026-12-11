@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { assertStoreAccess, AuthorizationError, type StoreActor } from '$lib/server/auth/guards';
+import { assertStoreAccess, AuthorizationError, type StoreActor } from '#lib/server/auth/guards';
 
 const {
 	mockDbSelectLimit,
@@ -29,7 +29,7 @@ const {
 	};
 });
 
-vi.mock('$lib/server/db', () => ({
+vi.mock('#lib/server/db', () => ({
 	db: {
 		select: vi.fn(() => mockSelectChain),
 		transaction: mockDbTransaction,
@@ -38,6 +38,7 @@ vi.mock('$lib/server/db', () => ({
 		delete: mockDbDelete
 	},
 	schema: {
+		branches: { id: 'id', name: 'name', companyName: 'company_name', location: 'location' },
 		coldUnits: { id: 'id', branchId: 'branch_id', active: 'active', sortOrder: 'sort_order' },
 		tempReadings: {
 			id: 'id',
@@ -64,19 +65,34 @@ vi.mock('$lib/server/db', () => ({
 		journalEntries: { isManual: 'is_manual' },
 		journalLines: {},
 		wdbWeeks: { branchId: 'branch_id', weekEnding: 'week_ending' },
+		organisationSettings: { id: 'id' },
+		checkTemplates: { id: 'id', branchId: 'branch_id', active: 'active', sortOrder: 'sort_order', title: 'title' },
+		checkCompletions: { id: 'id', templateId: 'template_id', branchId: 'branch_id', checkDate: 'check_date', completedAt: 'completed_at' },
+		orgSuppliers: { id: 'id', name: 'name', supplierGroup: 'supplier_group', active: 'active', sortOrder: 'sort_order' },
+		bankClassificationRules: { id: 'id', matchPattern: 'match_pattern', priority: 'priority', active: 'active' },
+		andonResolutions: {
+			id: 'id',
+			signalId: 'signal_id',
+			branchId: 'branch_id',
+			periodKey: 'period_key',
+			status: 'status'
+		},
 		user: { id: 'id', email: 'email', role: 'role', name: 'name', active: 'active' },
 		account: {}
 	}
 }));
 
-vi.mock('$lib/server/stores/audit', () => ({
+vi.mock('#lib/server/stores/audit', () => ({
 	writeAuditLog: vi.fn(() => Promise.resolve())
 }));
 
-import * as financeStore from '$lib/server/stores/finance.store';
-import * as fridgeStore from '$lib/server/stores/fridge.store';
-import * as teamStore from '$lib/server/stores/team.store';
-import * as wdbStore from '$lib/server/stores/wdb.store';
+import * as branchesStore from '#lib/server/stores/branches.store';
+import * as checksStore from '#lib/server/stores/checks.store';
+import * as financeStore from '#lib/server/stores/finance.store';
+import * as fridgeStore from '#lib/server/stores/fridge.store';
+import * as settingsStore from '#lib/server/stores/settings.store';
+import * as teamStore from '#lib/server/stores/team.store';
+import * as wdbStore from '#lib/server/stores/wdb.store';
 
 const adminActor: StoreActor = {
 	id: 'u-admin',
@@ -228,7 +244,19 @@ describe('store-level RBAC & branch isolation', () => {
 		);
 	});
 
-	it('blocks managers from creating managers, admins, or cross-branch staff', async () => {
+	it('blocks managers from creating any user accounts (Owner/Admin only)', async () => {
+		await expectHttpStatus(
+			teamStore.createUser(managerBfActor, {
+				name: 'New Staff',
+				email: 'newstaff@spillthebeans.test',
+				password: 'Password123!',
+				role: 'staff',
+				branchAccess: 'battlefield'
+			}),
+			403,
+			/team:createStaff/i
+		);
+
 		await expectHttpStatus(
 			teamStore.createUser(managerBfActor, {
 				name: 'New Mgr',
@@ -237,19 +265,8 @@ describe('store-level RBAC & branch isolation', () => {
 				role: 'manager',
 				branchAccess: 'battlefield'
 			}),
-			403
-		);
-
-		await expectHttpStatus(
-			teamStore.createUser(managerBfActor, {
-				name: 'Shawlands Staff',
-				email: 'shstaff@spillthebeans.test',
-				password: 'Password123!',
-				role: 'staff',
-				branchAccess: 'shawlands'
-			}),
 			403,
-			/battlefield/i
+			/team:createStaff/i
 		);
 		expect(mockDbTransaction).not.toHaveBeenCalled();
 	});
@@ -339,6 +356,109 @@ describe('financeStore double-entry journal validation', () => {
 			/Unbalanced journal entry/i
 		);
 		expect(mockDbTransaction).not.toHaveBeenCalled();
+		expect(mockDbInsert).not.toHaveBeenCalled();
+	});
+});
+
+describe('branchesStore dynamic branch RBAC & validation', () => {
+	it('blocks non-admin users from creating, updating, or deleting branches', async () => {
+		await expectHttpStatus(
+			branchesStore.createBranch(managerBfActor, {
+				name: 'West End',
+				companyName: 'West End Ltd',
+				location: 'Glasgow'
+			}),
+			403,
+			/branches:manage/i
+		);
+
+		await expectHttpStatus(
+			branchesStore.deleteBranch(staffBfActor, 'battlefield'),
+			403,
+			/branches:manage/i
+		);
+		expect(mockDbTransaction).not.toHaveBeenCalled();
+	});
+
+	it('rejects invalid branch slugs and reserved "all" slug', async () => {
+		await expectHttpStatus(
+			branchesStore.createBranch(adminActor, {
+				id: 'all',
+				name: 'All Stores',
+				companyName: 'Test Ltd',
+				location: 'Glasgow'
+			}),
+			400,
+			/slug/i
+		);
+
+		await expectHttpStatus(
+			branchesStore.createBranch(adminActor, {
+				id: 'Invalid Slug!',
+				name: 'Invalid',
+				companyName: 'Test Ltd',
+				location: 'Glasgow'
+			}),
+			400,
+			/slug/i
+		);
+	});
+});
+
+describe('checksStore & settingsStore SaaS RBAC & validation', () => {
+	it('blocks staff from creating recurring check templates and non-admins from updating org settings', async () => {
+		await expectHttpStatus(
+			checksStore.createCheckTemplate(staffBfActor, {
+				branchId: 'battlefield',
+				title: 'Opening Checklist',
+				category: 'Operations',
+				frequency: 'daily',
+				checkType: 'pass_fail'
+			}),
+			403,
+			/checks:manageTemplates/i
+		);
+
+		await expectHttpStatus(
+			settingsStore.updateOrganisationSettings(managerBfActor, {
+				orgName: 'Unauthorized Rename'
+			}),
+			403,
+			/settings:manage/i
+		);
+	});
+
+	it('requires corrective action on non-pass checks when template requires it', async () => {
+		mockDbSelectLimit.mockResolvedValueOnce([
+			{
+				id: 'tpl-1',
+				branchId: null,
+				title: 'Probe Calibration',
+				category: 'Food Safety',
+				frequency: 'weekly',
+				checkType: 'numeric',
+				unitLabel: '°C',
+				targetMin: '-1.00',
+				targetMax: '1.00',
+				checklistItems: [],
+				requiresCorrectiveAction: true,
+				active: true,
+				sortOrder: 1
+			}
+		]);
+
+		await expectHttpStatus(
+			checksStore.logCheckCompletion(staffBfActor, {
+				templateId: 'tpl-1',
+				branchId: 'battlefield',
+				checkDate: '2026-12-11',
+				status: 'pass',
+				numericValue: 4.5,
+				correctiveAction: ''
+			}),
+			400,
+			/corrective action/i
+		);
 		expect(mockDbInsert).not.toHaveBeenCalled();
 	});
 });

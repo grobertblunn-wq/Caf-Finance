@@ -1,8 +1,8 @@
 <script lang="ts">
 	import '../app.css';
 	import { page } from '$app/state';
-	import favicon from '$lib/assets/favicon.svg';
-	import AppShell from '$lib/components/AppShell.svelte';
+	import favicon from '#lib/assets/favicon.svg';
+	import AppShell from '#lib/components/AppShell.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -18,15 +18,17 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<title>Spill The Beans — Operations &amp; Finance Hub</title>
+	<title>{data.org.orgName} — {data.org.tagline}</title>
 </svelte:head>
 
 {#if showShell && data.user}
 	<AppShell
 		user={data.user}
 		activeBranch={data.activeBranch}
+		org={data.org}
 		branches={data.branches}
 		fridgeAlertCount={data.fridgeAlertCount}
+		andonNavCounts={data.andon.navCounts}
 		navPermissions={data.navPermissions}
 	>
 		{@render children()}

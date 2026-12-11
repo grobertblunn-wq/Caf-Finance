@@ -1,22 +1,36 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Plus, RotateCcw, Trash2 } from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import type { WdbComputedTotals } from '$lib/domain/calculations';
-	import type { DayKey } from '$lib/domain/types';
-	import { formatGBP, formatPct } from '$lib/format';
+	import { Plus, Trash2 } from '@lucide/svelte';
+	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import { Button } from '#lib/components/ui/button';
+	import { evaluateRefundsSignal, type AndonThresholds } from '#lib/domain/andon';
+	import type { WdbComputedTotals } from '#lib/domain/calculations';
+	import type { DayKey } from '#lib/domain/types';
+	import { formatGBP, formatPct } from '#lib/format';
 	import { REFUND_REASONS, WDB_DAYS, type SerializedRefundItem } from './wdb-constants';
 
 	interface Props {
+		branchId: string;
 		weekEnding: string;
 		defaultAuthoriser: string;
 		items: readonly SerializedRefundItem[];
 		computed: WdbComputedTotals;
+		thresholds: AndonThresholds;
 		canEdit: boolean;
+		canResolve: boolean;
 	}
 
-	let { weekEnding, defaultAuthoriser, items, computed, canEdit }: Props = $props();
+	let {
+		branchId,
+		weekEnding,
+		defaultAuthoriser,
+		items,
+		computed,
+		thresholds,
+		canEdit,
+		canResolve
+	}: Props = $props();
 
 	let newDay = $state<DayKey>('Mon');
 	let newPaymentAndRef = $state('Card');
@@ -38,37 +52,47 @@
 	const avgRefund = $derived(
 		computed.refundCount > 0 ? computed.refundValue / computed.refundCount : 0
 	);
+	const refundSignal = $derived([
+		evaluateRefundsSignal({
+			branchId,
+			periodKey: weekEnding,
+			grossSales: computed.grossSales,
+			refundValue: computed.refundValue,
+			refundCount: computed.refundCount,
+			thresholds
+		})
+	]);
 </script>
 
 <div class="space-y-5">
-	<!-- Refund KPI Strip -->
-	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-		<KpiCard
-			label="Total Refunds Value"
-			value={formatGBP(computed.refundValue)}
-			subtext={`${computed.refundCount} refund${computed.refundCount === 1 ? '' : 's'} authorised`}
-			tone={computed.refundValue > 50 ? 'caution' : 'dark'}
-			icon={RotateCcw}
-		/>
-		<KpiCard
-			label="Refund Count"
-			value={String(computed.refundCount)}
-			subtext="Tracked across Mon–Sun"
-			tone="default"
-		/>
-		<KpiCard
-			label="Average Refund"
-			value={computed.refundCount > 0 ? formatGBP(avgRefund) : '—'}
-			subtext="Mean value per refund"
-			tone="default"
-		/>
-		<KpiCard
-			label="Refunds % of Gross Sales"
-			value={formatPct(refundPctOfSales, 2)}
-			subtext="Monitor for till or prep issues"
-			tone={refundPctOfSales > 1.5 ? 'critical' : refundPctOfSales > 0.75 ? 'caution' : 'pass'}
-		/>
-	</div>
+	<!-- Refund ANDON -->
+	<AndonPageStrip signals={refundSignal} {canResolve} title="Refunds Rate Control" />
+
+	<!-- Quiet Context Strip -->
+	<ContextStatBar
+		items={[
+			{
+				label: 'Total Refunds Value',
+				value: formatGBP(computed.refundValue),
+				subtext: `${computed.refundCount} refund${computed.refundCount === 1 ? '' : 's'} authorised`
+			},
+			{
+				label: 'Refund Count',
+				value: String(computed.refundCount),
+				subtext: 'Tracked across Mon–Sun'
+			},
+			{
+				label: 'Average Refund',
+				value: computed.refundCount > 0 ? formatGBP(avgRefund) : '—',
+				subtext: 'Mean value per refund'
+			},
+			{
+				label: 'Refunds % of Gross Sales',
+				value: formatPct(refundPctOfSales, 2),
+				subtext: `Target ≤ ${thresholds.refundCautionPct}% of gross sales`
+			}
+		]}
+	/>
 
 	<!-- Add Refund Form -->
 	{#if canEdit}

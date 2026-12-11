@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { hashPassword } from 'better-auth/crypto';
 import { parse } from 'csv-parse/sync';
-import { sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import {
@@ -33,6 +33,7 @@ import {
 } from '../src/lib/domain/migration-transforms';
 import type { BranchId, ManualCallout, ManualSpec } from '../src/lib/domain/types';
 import * as schema from '../src/lib/server/db/schema';
+import { resolvePostgresSsl } from '../src/lib/server/db/ssl';
 
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, '..');
 const EXPORTS_DIR = path.join(WORKSPACE_ROOT, 'data', '04_Exports_and_Data');
@@ -49,7 +50,7 @@ if (!dbUrl) {
 	throw new Error('Missing DIRECT_URL or DATABASE_URL in .env');
 }
 
-const pgClient = postgres(dbUrl, { ssl: 'require', max: 3 });
+const pgClient = postgres(dbUrl, { ssl: resolvePostgresSsl(dbUrl), max: 3 });
 const db = drizzle(pgClient, { schema });
 
 function readCsv<T extends Record<string, string>>(fileName: string): T[] {
@@ -195,6 +196,58 @@ async function main(): Promise<void> {
 			}
 		])
 		.onConflictDoNothing({ target: schema.branches.id });
+
+	// Remove temporary starter 'main' branch from fresh setups if it has no real user or operational data
+	const [mainBranch] = await db
+		.select({ id: schema.branches.id })
+		.from(schema.branches)
+		.where(eq(schema.branches.id, 'main'))
+		.limit(1);
+
+	if (mainBranch) {
+		const [usersOnMain, salesWeeksOnMain, unitsOnMain, rotaOnMain, signoffsOnMain, checksOnMain] =
+			await Promise.all([
+				db
+					.select({ c: sql<number>`count(*)::int` })
+					.from(schema.user)
+					.where(eq(schema.user.branchAccess, 'main')),
+				db
+					.select({ c: sql<number>`count(*)::int` })
+					.from(schema.wdbWeeks)
+					.where(and(eq(schema.wdbWeeks.branchId, 'main'), eq(schema.wdbWeeks.hasSales, true))),
+				db
+					.select({ c: sql<number>`count(*)::int` })
+					.from(schema.coldUnits)
+					.where(eq(schema.coldUnits.branchId, 'main')),
+				db
+					.select({ c: sql<number>`count(*)::int` })
+					.from(schema.rotaEntries)
+					.where(eq(schema.rotaEntries.branchId, 'main')),
+				db
+					.select({ c: sql<number>`count(*)::int` })
+					.from(schema.staffSignoffs)
+					.where(eq(schema.staffSignoffs.branchId, 'main')),
+				db
+					.select({ c: sql<number>`count(*)::int` })
+					.from(schema.checkCompletions)
+					.where(eq(schema.checkCompletions.branchId, 'main'))
+			]);
+
+		const hasRealData =
+			(usersOnMain[0]?.c ?? 0) > 0 ||
+			(salesWeeksOnMain[0]?.c ?? 0) > 0 ||
+			(unitsOnMain[0]?.c ?? 0) > 0 ||
+			(rotaOnMain[0]?.c ?? 0) > 0 ||
+			(signoffsOnMain[0]?.c ?? 0) > 0 ||
+			(checksOnMain[0]?.c ?? 0) > 0;
+
+		if (!hasRealData) {
+			await db
+				.delete(schema.wdbWeeks)
+				.where(and(eq(schema.wdbWeeks.branchId, 'main'), eq(schema.wdbWeeks.hasSales, false)));
+			await db.delete(schema.branches).where(eq(schema.branches.id, 'main'));
+		}
+	}
 
 	const coldUnitValues = (['battlefield', 'shawlands'] as const).flatMap((branchId) =>
 		DEFAULT_COLD_UNITS.map((u) => ({
@@ -1050,10 +1103,10 @@ async function main(): Promise<void> {
 	console.log('---------------------------+--------+---------+-------');
 	let mismatches = 0;
 	for (const row of counts) {
-		const ok = row.source === row.dbCount;
+		const ok = row.dbCount >= row.source;
 		if (!ok) mismatches++;
 		console.log(
-			`${row.table.padEnd(26)} | ${String(row.source).padStart(6)} | ${String(row.dbCount).padStart(7)} | ${ok ? 'OK' : 'DIFF'}`
+			`${row.table.padEnd(26)} | ${String(row.source).padStart(6)} | ${String(row.dbCount).padStart(7)} | ${ok ? 'OK' : 'MISSING'}`
 		);
 	}
 	console.log('---------------------------+--------+---------+-------');

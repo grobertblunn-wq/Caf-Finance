@@ -1,9 +1,9 @@
 import { fail } from '@sveltejs/kit';
-import { parseNumeric, round2 } from '$lib/domain/calculations';
-import { hasPermission } from '$lib/permissions';
-import { requirePermission, toStoreActor } from '$lib/server/auth/guards';
-import { financeStore } from '$lib/server/stores';
-import { parseRbsStatementCsv } from '../finance-meta';
+import { parseNumeric, round2 } from '#lib/domain/calculations';
+import { hasPermission } from '#lib/permissions';
+import { requirePermission, toStoreActor } from '#lib/server/auth/guards';
+import { financeStore, settingsStore } from '#lib/server/stores';
+import { parseBankStatementCsv } from '../finance-meta';
 import type { Actions, PageServerLoad } from './$types';
 
 export interface BankStatementAuditRow {
@@ -27,8 +27,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const ctx = requirePermission(locals, 'finance', 'audit', url.pathname + url.search);
 	const actor = toStoreActor(ctx.user);
 
-	const [auditData, wdbData, payrollData] = await Promise.all([
+	const [auditData, bankRules, wdbData, payrollData] = await Promise.all([
 		financeStore.getAuditAndStatementsData(actor),
+		settingsStore.listBankClassificationRules(true),
 		hasPermission(ctx.user, 'finance', 'wdbAnalytics')
 			? financeStore.getHistoricalWdbAnalytics(actor)
 			: Promise.resolve(null),
@@ -87,6 +88,15 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	return {
 		canImportBankCsv: hasPermission(ctx.user, 'finance', 'importBankCsv'),
+		bankRules: bankRules.map((r) => ({
+			matchPattern: r.matchPattern,
+			direction: r.direction,
+			flowType: r.flowType,
+			category: r.category,
+			subcat: r.subcat,
+			supplier: r.supplier,
+			costBehavior: r.costBehavior
+		})),
 		statements,
 		excludedFiles: auditData.excludedFiles,
 		checks: auditData.checks.map((c) => ({
@@ -110,10 +120,11 @@ export const actions: Actions = {
 		const stmtLabel = String(fd.get('stmtLabel') ?? '').trim();
 
 		if (!csvText) {
-			return fail(400, { error: 'Paste or upload an RBS CSV statement before importing.' });
+			return fail(400, { error: 'Paste or upload a bank CSV statement before importing.' });
 		}
 
-		const parsed = parseRbsStatementCsv(csvText, stmtLabel);
+		const bankRules = await settingsStore.listBankClassificationRules(true);
+		const parsed = parseBankStatementCsv(csvText, stmtLabel, bankRules);
 		if (parsed.length === 0) {
 			return fail(400, {
 				error:
@@ -123,7 +134,7 @@ export const actions: Actions = {
 
 		const res = await financeStore.importBankTransactions(actor, parsed);
 		return {
-			success: `RBS CSV import complete: ${res.insertedCount} new transactions inserted, ${res.skippedCount} existing duplicates skipped.`
+			success: `Bank CSV import complete: ${res.insertedCount} new transactions inserted, ${res.skippedCount} existing duplicates skipped.`
 		};
 	}
 };

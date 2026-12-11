@@ -1,29 +1,59 @@
-import { getAllowedFinanceTabs, hasPermission } from '$lib/permissions';
-import { toStoreActor } from '$lib/server/auth/guards';
-import { branchesStore, fridgeStore } from '$lib/server/stores';
+import { DEFAULT_ANDON_THRESHOLDS, summarizeAndonBoard } from '#lib/domain/andon';
+import { getAllowedFinanceTabs, hasPermission } from '#lib/permissions';
+import { toStoreActor } from '#lib/server/auth/guards';
+import { andonStore, branchesStore, settingsStore } from '#lib/server/stores';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = async ({ locals }) => {
 	const user = locals.user;
 	const session = locals.session;
 	const activeBranch = locals.activeBranch;
+	const org = await settingsStore.getOrganisationSettings();
+
+	const orgSummary = {
+		orgName: org.orgName,
+		tagline: org.tagline,
+		currencyCode: org.currencyCode,
+		currencySymbol: org.currencySymbol,
+		locale: org.locale,
+		exportPrefix: org.exportPrefix,
+		complianceFramework: org.complianceFramework,
+		handbookVersion: org.handbookVersion,
+		certificationValidityDays: org.certificationValidityDays
+	};
 
 	if (!user || !session) {
+		const emptyBoard = summarizeAndonBoard([]);
 		return {
 			user: null,
 			session: null,
 			activeBranch,
+			org: orgSummary,
 			branches: [],
 			fridgeAlertCount: 0,
+			andon: {
+				thresholds: DEFAULT_ANDON_THRESHOLDS,
+				signals: [],
+				navCounts: emptyBoard.navCounts,
+				totalCritical: 0,
+				totalCaution: 0,
+				totalActive: 0,
+				totalControls: 0,
+				canResolve: false
+			},
 			navPermissions: {
 				canFinance: false,
 				canFinancePnl: false,
 				canWdb: false,
 				canRota: false,
 				canFridge: false,
+				canChecks: false,
 				canManual: false,
 				canSignoff: false,
+				canTraining: false,
 				canTeam: false,
+				canManageBranches: false,
+				canSettings: false,
 				canAuditLog: false
 			}
 		};
@@ -31,11 +61,9 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 
 	const actor = toStoreActor(user);
 
-	const [branches, fridgeSummary] = await Promise.all([
+	const [branches, andonData] = await Promise.all([
 		branchesStore.listBranches(actor),
-		hasPermission(user, 'fridge', 'read')
-			? fridgeStore.getTodayFridgeSummary(actor, activeBranch)
-			: Promise.resolve(null)
+		andonStore.getAndonBoard(actor, activeBranch)
 	]);
 
 	const allowedFinanceTabs = getAllowedFinanceTabs(user);
@@ -49,21 +77,36 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 			impersonatedBy: session.impersonatedBy
 		},
 		activeBranch,
+		org: orgSummary,
 		branches: branches.map((b) => ({
 			id: b.id,
 			name: b.name,
 			location: b.location
 		})),
-		fridgeAlertCount: fridgeSummary?.alertCount ?? 0,
+		fridgeAlertCount: andonData.fridgeAlertCount,
+		andon: {
+			thresholds: andonData.thresholds,
+			signals: andonData.signals,
+			navCounts: andonData.board.navCounts,
+			totalCritical: andonData.board.totalCritical,
+			totalCaution: andonData.board.totalCaution,
+			totalActive: andonData.board.totalActive,
+			totalControls: andonData.board.totalControls,
+			canResolve: hasPermission(user, 'andon', 'resolve')
+		},
 		navPermissions: {
 			canFinance: allowedFinanceTabs.length > 0,
 			canFinancePnl: hasPermission(user, 'finance', 'pnl'),
 			canWdb: hasPermission(user, 'wdb', 'read'),
 			canRota: hasPermission(user, 'rota', 'view'),
 			canFridge: hasPermission(user, 'fridge', 'read'),
+			canChecks: hasPermission(user, 'checks', 'read'),
 			canManual: hasPermission(user, 'manual', 'read'),
 			canSignoff: hasPermission(user, 'signoff', 'read'),
+			canTraining: hasPermission(user, 'manual', 'read') || hasPermission(user, 'signoff', 'read'),
 			canTeam: hasPermission(user, 'team', 'read'),
+			canManageBranches: hasPermission(user, 'branches', 'manage'),
+			canSettings: hasPermission(user, 'settings', 'manage'),
 			canAuditLog: hasPermission(user, 'auditLog', 'read')
 		}
 	};

@@ -1,22 +1,38 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { AlertTriangle, Check, Pencil, Plus, Receipt, Trash2, X } from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import type { WdbComputedTotals } from '$lib/domain/calculations';
-	import type { DayKey } from '$lib/domain/types';
-	import { formatGBP } from '$lib/format';
+	import { Check, Pencil, Plus, Trash2, X } from '@lucide/svelte';
+	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { Button } from '#lib/components/ui/button';
+	import { evaluateWdbHygieneSignal } from '#lib/domain/andon';
+	import { sumDayNumbers, type WdbComputedTotals } from '#lib/domain/calculations';
+	import type { DayKey } from '#lib/domain/types';
+	import { formatGBP } from '#lib/format';
 	import { PETTY_CASH_CATEGORIES, WDB_DAYS, type SerializedPettyCashItem } from './wdb-constants';
 
 	interface Props {
+		branchId: string;
 		weekEnding: string;
 		items: readonly SerializedPettyCashItem[];
 		computed: WdbComputedTotals;
 		canEdit: boolean;
+		canResolve: boolean;
 	}
 
-	let { weekEnding, items, computed, canEdit }: Props = $props();
+	let { branchId, weekEnding, items, computed, canEdit, canResolve }: Props = $props();
+
+	const hygieneSignal = $derived([
+		evaluateWdbHygieneSignal({
+			branchId,
+			periodKey: weekEnding,
+			unclassifiedPettyCash: computed.expensesMissingClassification,
+			categoryDelta: sumDayNumbers(computed.daily.categoryCheck),
+			hourlyDelta: sumDayNumbers(computed.daily.hourlyCheck),
+			hasCategoryData: false,
+			hasHourlyData: false
+		})
+	]);
 
 	// Add form local state
 	let newDay = $state<DayKey>('Mon');
@@ -52,59 +68,37 @@
 </script>
 
 <div class="space-y-5">
-	<!-- Warning Banner if Unclassified -->
-	{#if computed.expensesMissingClassification > 0}
-		<div
-			class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-status-warn/35 bg-status-warn-soft px-4 py-3 text-status-warn"
-		>
-			<div class="flex items-center gap-2.5">
-				<AlertTriangle class="size-5 shrink-0" />
-				<div class="text-xs">
-					<p class="font-bold">
-						{computed.expensesMissingClassification} petty cash receipt{computed.expensesMissingClassification ===
-						1
-							? ''
-							: 's'} missing Food Stock classification
-					</p>
-					<p>
-						Tag each receipt as <strong>Food (Yes)</strong> or <strong>Non-Food (No)</strong> so purchases
-						flow accurately into True Food GP%.
-					</p>
-				</div>
-			</div>
-		</div>
-	{/if}
+	<!-- Petty Cash Tagging ANDON -->
+	<AndonPageStrip signals={hygieneSignal} {canResolve} title="Petty Cash Tagging" />
 
-	<!-- Petty Cash KPI Strip -->
-	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-		<KpiCard
-			label="Total Petty Cash"
-			value={formatGBP(computed.pettyCash)}
-			subtext={`${items.length} receipt${items.length === 1 ? '' : 's'} logged this week`}
-			tone="dark"
-			icon={Receipt}
-		/>
-		<KpiCard
-			label="Food Stock (Yes)"
-			value={formatGBP(computed.pettyCashFood)}
-			subtext="Flows into Food Purchases & True Food GP%"
-			tone="pass"
-		/>
-		<KpiCard
-			label="Non-Food (No)"
-			value={formatGBP(computed.pettyCashNonFood)}
-			subtext="Flows into Non-Food Usage %"
-			tone="info"
-		/>
-		<KpiCard
-			label="Unclassified Receipts"
-			value={String(computed.expensesMissingClassification)}
-			subtext={computed.expensesMissingClassification > 0
-				? 'Classify below to include in GP%'
-				: 'All receipts tagged'}
-			tone={computed.expensesMissingClassification > 0 ? 'caution' : 'pass'}
-		/>
-	</div>
+	<!-- Quiet Context Strip -->
+	<ContextStatBar
+		items={[
+			{
+				label: 'Total Petty Cash',
+				value: formatGBP(computed.pettyCash),
+				subtext: `${items.length} receipt${items.length === 1 ? '' : 's'} logged this week`
+			},
+			{
+				label: 'Food Stock (Yes)',
+				value: formatGBP(computed.pettyCashFood),
+				subtext: 'Flows into Food Purchases & True Food GP%'
+			},
+			{
+				label: 'Non-Food (No)',
+				value: formatGBP(computed.pettyCashNonFood),
+				subtext: 'Flows into Non-Food Usage %'
+			},
+			{
+				label: 'Unclassified Receipts',
+				value: String(computed.expensesMissingClassification),
+				subtext:
+					computed.expensesMissingClassification > 0
+						? 'Classify below to include in GP%'
+						: 'All receipts tagged'
+			}
+		]}
+	/>
 
 	<!-- Add New Petty Cash Receipt -->
 	{#if canEdit}

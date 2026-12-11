@@ -1,8 +1,10 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { APIError } from 'better-auth/api';
 import { z } from 'zod';
-import { auth } from '$lib/server/auth';
-import { resolveSessionFromHeaders } from '$lib/server/auth/session';
-import { writeAuditLog } from '$lib/server/stores';
+import { normalizeAppRole, normalizeBranchScope, resolveActiveBranch } from '#lib/permissions';
+import { auth } from '#lib/server/auth';
+import { resolveSessionFromHeaders } from '#lib/server/auth/session';
+import { branchesStore, writeAuditLog } from '#lib/server/stores';
 import type { Actions, PageServerLoad } from './$types';
 
 const signInSchema = z.object({
@@ -25,9 +27,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	if (locals.user && locals.session) {
 		redirect(303, next);
 	}
+	const branches = await branchesStore.listPublicBranches();
 	return {
 		next,
-		reason: url.searchParams.get('reason') ?? ''
+		reason: url.searchParams.get('reason') ?? '',
+		branches
 	};
 };
 
@@ -78,14 +82,27 @@ export const actions: Actions = {
 
 			signedInUser = res.user as unknown as SignedInUserPayload;
 		} catch (err) {
-			const message =
-				err instanceof Error && err.message ? err.message : 'Invalid email address or password';
-			const isBanned = message.toLowerCase().includes('ban');
-			return fail(isBanned ? 403 : 401, {
+			if (err instanceof APIError) {
+				const code = typeof err.body?.code === 'string' ? err.body.code : '';
+				if (code === 'BANNED_USER' || err.statusCode === 403) {
+					return fail(403, {
+						email,
+						error:
+							'Your account has been deactivated. Please speak with your café manager or owner.'
+					});
+				}
+				if (err.statusCode >= 400 && err.statusCode < 500) {
+					return fail(401, {
+						email,
+						error: 'Invalid email address or password.'
+					});
+				}
+			}
+
+			console.error('[auth/sign-in] Unexpected error during sign-in:', err);
+			return fail(500, {
 				email,
-				error: isBanned
-					? 'Your account has been deactivated. Please speak with your café manager or owner.'
-					: 'Invalid email address or password.'
+				error: 'Unable to sign in right now. Please try again later.'
 			});
 		}
 
@@ -103,25 +120,25 @@ export const actions: Actions = {
 
 		// Set default branch cookie from user's branch scope
 		if (signedInUser) {
-			const scope = signedInUser.branchAccess;
-			const defaultBranch = scope === 'shawlands' ? 'shawlands' : 'battlefield';
-			cookies.set('stb_branch', defaultBranch, {
-				path: '/',
-				httpOnly: false,
-				sameSite: 'lax',
-				maxAge: 60 * 60 * 24 * 90
-			});
+			const scope = normalizeBranchScope(signedInUser.branchAccess);
+			const branchIds = await branchesStore.listBranchIds();
+			const defaultBranch = resolveActiveBranch({ branchAccess: scope }, undefined, branchIds);
+			if (defaultBranch) {
+				cookies.set('stb_branch', defaultBranch, {
+					path: '/',
+					httpOnly: false,
+					sameSite: 'lax',
+					maxAge: 60 * 60 * 24 * 90
+				});
+			}
 
 			const resolved = await resolveSessionFromHeaders(request.headers).catch(() => null);
 			const actor = resolved?.user ?? {
 				id: signedInUser.id,
 				name: signedInUser.name,
 				email: signedInUser.email,
-				role: (signedInUser.role === 'admin' || signedInUser.role === 'manager'
-					? signedInUser.role
-					: 'staff') as 'admin' | 'manager' | 'staff',
-				branchAccess: (scope === 'all' || scope === 'shawlands' ? scope : 'battlefield') as
-					'all' | 'battlefield' | 'shawlands',
+				role: normalizeAppRole(signedInUser.role),
+				branchAccess: scope,
 				active: true,
 				customPermissions: {}
 			};

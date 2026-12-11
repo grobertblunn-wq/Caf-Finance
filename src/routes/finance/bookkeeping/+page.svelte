@@ -1,23 +1,20 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import {
-		BookOpenCheck,
 		CheckCircle2,
 		ChevronLeft,
 		ChevronRight,
 		Download,
-		FileSpreadsheet,
 		Lock,
 		Plus,
-		Scale,
 		Search,
-		ShieldCheck,
 		Trash2
 	} from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { fromPence, toPence } from '$lib/domain/calculations';
-	import { formatGBP, formatNumber, formatUKDate } from '$lib/format';
+	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { fromPence, toPence } from '#lib/domain/calculations';
+	import { formatGBP, formatNumber, formatUKDate } from '#lib/format';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -109,6 +106,7 @@
 	);
 
 	const tbBalanced = $derived(Math.abs(data.totalDebitPounds - data.totalCreditPounds) < 0.005);
+	const booksSignals = $derived(data.andon.signals.filter((s) => s.id === 'books_integrity'));
 
 	// Financial Statements derived live from Trial Balance
 	const statements = $derived.by(() => {
@@ -266,39 +264,35 @@
 		</div>
 	</section>
 
-	<!-- 4 Executive Bookkeeping KPIs -->
-	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-		<KpiCard
-			label="Trial Balance Equilibrium"
-			value={tbBalanced ? 'BALANCED' : 'OUT OF BAL'}
-			subtext={`DR ${formatGBP(data.totalDebitPounds)} = CR ${formatGBP(data.totalCreditPounds)}`}
-			tone={tbBalanced ? 'pass' : 'critical'}
-			icon={Scale}
-		/>
-		<KpiCard
-			label="12-Point Audit Checks"
-			value={`${passCount} Pass · ${warnCount} Warn`}
-			subtext={failCount > 0
-				? `${failCount} failures require attention`
-				: '0 hard double-entry failures'}
-			tone={failCount > 0 ? 'critical' : 'pass'}
-			icon={ShieldCheck}
-		/>
-		<KpiCard
-			label={`Journal Entries (${data.book})`}
-			value={formatNumber(data.totalJournalCount)}
-			subtext={`${data.accounts.length} UK FRS 105 GL accounts active`}
-			tone="info"
-			icon={BookOpenCheck}
-		/>
-		<KpiCard
-			label={`GL Net Profit (${data.book})`}
-			value={formatGBP(statements.netProfit, { signed: true })}
-			subtext={`Rev ${formatGBP(statements.totalRevenue)} · Assets ${formatGBP(statements.totalAssets)}`}
-			tone={statements.netProfit >= 0 ? 'dark' : 'critical'}
-			icon={FileSpreadsheet}
-		/>
-	</div>
+	<!-- ANDON Books Integrity Control -->
+	<AndonPageStrip signals={booksSignals} canResolve={false} title="Bookkeeping Integrity" />
+
+	<!-- Quiet Context Strip -->
+	<ContextStatBar
+		items={[
+			{
+				label: 'Trial Balance Equilibrium',
+				value: tbBalanced ? 'BALANCED' : 'OUT OF BAL',
+				subtext: `DR ${formatGBP(data.totalDebitPounds)} = CR ${formatGBP(data.totalCreditPounds)}`
+			},
+			{
+				label: '12-Point Audit Checks',
+				value: `${passCount} Pass · ${warnCount} Warn`,
+				subtext:
+					failCount > 0 ? `${failCount} failures require attention` : '0 accounting errors'
+			},
+			{
+				label: `Journal Entries (${data.book})`,
+				value: formatNumber(data.totalJournalCount),
+				subtext: `${data.accounts.length} UK FRS 105 GL accounts active`
+			},
+			{
+				label: `GL Net Profit (${data.book})`,
+				value: formatGBP(statements.netProfit, { signed: true }),
+				subtext: `Rev ${formatGBP(statements.totalRevenue)} · Assets ${formatGBP(statements.totalAssets)}`
+			}
+		]}
+	/>
 
 	<!-- SUB-TAB 1: 12-Point Verification Matrix -->
 	{#if activeSubTab === 'verification'}
@@ -385,7 +379,7 @@
 							Live Trial Balance ({data.book === 'accrual' ? 'Full Accrual' : 'Cash Basis'})
 						</h2>
 						<p class="text-xs text-ink-muted">
-							Dynamically aggregated in exact integer pence from PostgreSQL `journal_lines`
+							Calculated live to the penny from all posted journal entries
 						</p>
 					</div>
 					<StatusPill
@@ -1011,7 +1005,7 @@
 						<h2 class="text-base font-bold text-ink-primary">
 							UK FRS 105 Chart of Accounts ({data.accounts.length} Accounts)
 						</h2>
-						<p class="text-xs text-ink-muted">Canonical GL structure (1000 – 7990)</p>
+						<p class="text-xs text-ink-muted">Standard Chart of Accounts (1000 – 7990)</p>
 					</div>
 					<div class="relative">
 						<Search

@@ -2,9 +2,10 @@ import { building } from '$app/env';
 import { redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
-import { resolveActiveBranch } from '$lib/permissions';
-import { auth } from '$lib/server/auth';
-import { resolveSessionFromHeaders } from '$lib/server/auth/session';
+import { resolveActiveBranch } from '#lib/permissions';
+import { auth } from '#lib/server/auth';
+import { resolveSessionFromHeaders } from '#lib/server/auth/session';
+import { branchesStore } from '#lib/server/stores';
 
 const BRANCH_COOKIE_NAME = 'stb_branch';
 
@@ -22,7 +23,7 @@ function isPublicPath(pathname: string): boolean {
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.user = null;
 	event.locals.session = null;
-	event.locals.activeBranch = 'battlefield';
+	event.locals.activeBranch = '';
 
 	if (!building) {
 		if (event.url.pathname.startsWith('/api/auth')) {
@@ -44,9 +45,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 		} else if (resolved.status === 'authenticated' && resolved.user && resolved.session) {
 			event.locals.user = resolved.user;
 			event.locals.session = resolved.session;
+			const branchIds = await branchesStore.listBranchIds();
 			event.locals.activeBranch = resolveActiveBranch(
 				resolved.user,
-				event.cookies.get(BRANCH_COOKIE_NAME)
+				event.cookies.get(BRANCH_COOKIE_NAME),
+				branchIds
 			);
 		}
 

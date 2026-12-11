@@ -1,8 +1,8 @@
 import { fail, isHttpError } from '@sveltejs/kit';
 import { z } from 'zod';
-import { hasPermission, resolveActiveBranch } from '$lib/permissions';
-import { requirePermission, toStoreActor } from '$lib/server/auth/guards';
-import { branchesStore, hsStore } from '$lib/server/stores';
+import { hasPermission } from '#lib/permissions';
+import { requireActiveBranch, requirePermission, toStoreActor } from '#lib/server/auth/guards';
+import { branchesStore, hsStore, settingsStore } from '#lib/server/stores';
 import type { Actions, PageServerLoad } from './$types';
 
 const submitSignoffSchema = z.object({
@@ -34,14 +34,15 @@ function mapActionError(action: string, err: unknown) {
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const ctx = requirePermission(locals, 'signoff', 'read', url.pathname);
 	const actor = toStoreActor(ctx.user);
-	const branchId = resolveActiveBranch(ctx.user, ctx.activeBranch);
+	const branchId = requireActiveBranch(ctx);
 
-	const [signoffs, manualSections, branch] = await Promise.all([
+	const [signoffs, manualSections, branch, orgSettings] = await Promise.all([
 		hsStore.listSignoffs(actor, branchId),
 		hasPermission(ctx.user, 'manual', 'read')
 			? hsStore.listManualSections(actor)
 			: Promise.resolve([]),
-		branchesStore.getBranchById(actor, branchId)
+		branchesStore.getBranchById(actor, branchId),
+		settingsStore.getOrganisationSettings()
 	]);
 
 	const passedSections = manualSections.filter((s) => s.passed);
@@ -49,6 +50,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	return {
 		branchId,
 		branch,
+		orgSettings,
 		signoffs,
 		userQuizStats: {
 			passedCount: passedSections.length,
@@ -66,7 +68,7 @@ export const actions: Actions = {
 	submitSignOff: async ({ locals, request }) => {
 		const ctx = requirePermission(locals, 'signoff', 'submit');
 		const actor = toStoreActor(ctx.user);
-		const branchId = resolveActiveBranch(ctx.user, ctx.activeBranch);
+		const branchId = requireActiveBranch(ctx);
 		const formData = await request.formData();
 
 		const agreed = formData.get('agreed') === 'on' || formData.get('agreed') === 'true';

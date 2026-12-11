@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { and, asc, desc, eq } from 'drizzle-orm';
-import type { BranchId, QuizAnswerRecord } from '$lib/domain/types';
-import { assertStoreAccess } from '$lib/server/auth/guards';
+import type { BranchId, QuizAnswerRecord } from '#lib/domain/types';
+import { assertStoreAccess } from '#lib/server/auth/guards';
 import {
 	db,
 	schema,
@@ -9,8 +9,9 @@ import {
 	type ManualSectionRow,
 	type QuizAttemptRow,
 	type StaffSignoffRow
-} from '$lib/server/db';
+} from '#lib/server/db';
 import { writeAuditLog } from './audit';
+import { getOrganisationSettings } from './settings.store';
 import type { QuizSubmissionAnswer, StoreActor, SubmitSignoffInput } from './types';
 
 export interface ManualSectionSummary extends ManualSectionRow {
@@ -272,6 +273,11 @@ export async function submitSignoff(
 		.where(and(eq(schema.quizAttempts.userId, actor.id), eq(schema.quizAttempts.passed, true)));
 
 	const sectionsPassed = [...new Set(passedAttempts.map((a) => a.sectionId))].sort();
+	const org = await getOrganisationSettings();
+	const now = new Date();
+	const expiresAt = new Date(
+		now.getTime() + Math.max(30, org.certificationValidityDays) * 86_400_000
+	);
 
 	const [row] = await db
 		.insert(schema.staffSignoffs)
@@ -280,9 +286,10 @@ export async function submitSignoff(
 			userId: actor.id,
 			staffName,
 			roleLabel,
-			handbookVersion: input.handbookVersion?.trim() || 'v3.0 (2026)',
+			handbookVersion: input.handbookVersion?.trim() || org.handbookVersion || 'v3.0 (2026)',
 			sectionsPassed,
-			declaredAt: new Date()
+			declaredAt: now,
+			expiresAt
 		})
 		.returning();
 

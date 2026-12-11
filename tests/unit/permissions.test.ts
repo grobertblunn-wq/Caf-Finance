@@ -12,7 +12,7 @@ import {
 	normalizeBranchScope,
 	resolveActiveBranch,
 	type PermissionSubject
-} from '$lib/permissions';
+} from '#lib/permissions';
 
 const adminAll: PermissionSubject = {
 	id: 'user-admin',
@@ -72,16 +72,17 @@ describe('normalization helpers', () => {
 		expect(normalizeAppRole(null)).toBe('staff');
 	});
 
-	it('normalizes branch scopes and branch IDs safely', () => {
+	it('normalizes branch scopes and branch IDs dynamically', () => {
 		expect(normalizeBranchScope('ALL')).toBe('all');
 		expect(normalizeBranchScope(' Shawlands ')).toBe('shawlands');
-		expect(normalizeBranchScope('battlefield')).toBe('battlefield');
-		expect(normalizeBranchScope(undefined)).toBe('battlefield');
+		expect(normalizeBranchScope('west-end')).toBe('west-end');
+		expect(normalizeBranchScope(undefined)).toBe('');
 
 		expect(normalizeBranchId('shawlands')).toBe('shawlands');
 		expect(normalizeBranchId('SHAWLANDS')).toBe('shawlands');
-		expect(normalizeBranchId('battlefield')).toBe('battlefield');
-		expect(normalizeBranchId('all')).toBe('battlefield');
+		expect(normalizeBranchId('west-end')).toBe('west-end');
+		expect(normalizeBranchId('all')).toBe('');
+		expect(normalizeBranchId('all', 'west-end')).toBe('west-end');
 	});
 });
 
@@ -108,14 +109,18 @@ describe('hasPermission', () => {
 		expect(hasPermission(managerBattlefield, 'fridge', 'verify')).toBe(true);
 		expect(hasPermission(managerBattlefield, 'wdb', 'edit')).toBe(true);
 		expect(hasPermission(managerBattlefield, 'rota', 'manage')).toBe(true);
-		expect(hasPermission(managerBattlefield, 'team', 'createStaff')).toBe(true);
+		expect(hasPermission(managerBattlefield, 'checks', 'verify')).toBe(true);
 		expect(hasPermission(managerBattlefield, 'finance', 'wdbAnalytics')).toBe(true);
 
 		expect(hasPermission(managerBattlefield, 'finance', 'pnl')).toBe(false);
 		expect(hasPermission(managerBattlefield, 'finance', 'bookkeeping')).toBe(false);
 		expect(hasPermission(managerBattlefield, 'finance', 'bookkeepingPost')).toBe(false);
+		expect(hasPermission(managerBattlefield, 'team', 'read')).toBe(false);
+		expect(hasPermission(managerBattlefield, 'team', 'createStaff')).toBe(false);
 		expect(hasPermission(managerBattlefield, 'team', 'manageManagers')).toBe(false);
 		expect(hasPermission(managerBattlefield, 'team', 'manageAdmins')).toBe(false);
+		expect(hasPermission(managerBattlefield, 'settings', 'manage')).toBe(false);
+		expect(hasPermission(managerBattlefield, 'branches', 'manage')).toBe(false);
 		expect(hasPermission(managerBattlefield, 'auditLog', 'read')).toBe(false);
 	});
 
@@ -179,21 +184,32 @@ describe('branch scoping helpers', () => {
 	});
 
 	it('returns allowed branch lists accurately', () => {
-		expect(getAllowedBranches(adminAll)).toEqual(['battlefield', 'shawlands']);
+		expect(getAllowedBranches(adminAll, ['battlefield', 'shawlands', 'west-end'])).toEqual([
+			'battlefield',
+			'shawlands',
+			'west-end'
+		]);
+		expect(getAllowedBranches(adminAll)).toEqual([]);
 		expect(getAllowedBranches(managerBattlefield)).toEqual(['battlefield']);
 		expect(getAllowedBranches({ branchAccess: 'shawlands' })).toEqual(['shawlands']);
+		expect(
+			getAllowedBranches({ branchAccess: 'west-end' }, ['battlefield', 'shawlands'])
+		).toEqual([]);
 		expect(getAllowedBranches(null)).toEqual([]);
 	});
 
 	it('resolves active branch while locking single-branch users against tampering', () => {
-		expect(resolveActiveBranch(adminAll, 'shawlands')).toBe('shawlands');
-		expect(resolveActiveBranch(adminAll, 'battlefield')).toBe('battlefield');
-		expect(resolveActiveBranch(adminAll, 'invalid')).toBe('battlefield');
-		expect(resolveActiveBranch(adminAll, null)).toBe('battlefield');
+		const available = ['battlefield', 'shawlands', 'west-end'];
+		expect(resolveActiveBranch(adminAll, 'shawlands', available)).toBe('shawlands');
+		expect(resolveActiveBranch(adminAll, 'west-end', available)).toBe('west-end');
+		expect(resolveActiveBranch(adminAll, 'invalid', available)).toBe('battlefield');
+		expect(resolveActiveBranch(adminAll, null, available)).toBe('battlefield');
 
 		// Single-branch users ignore requested branch
-		expect(resolveActiveBranch(managerBattlefield, 'shawlands')).toBe('battlefield');
-		expect(resolveActiveBranch({ branchAccess: 'shawlands' }, 'battlefield')).toBe('shawlands');
+		expect(resolveActiveBranch(managerBattlefield, 'shawlands', available)).toBe('battlefield');
+		expect(resolveActiveBranch({ branchAccess: 'shawlands' }, 'battlefield', available)).toBe(
+			'shawlands'
+		);
 	});
 });
 
@@ -214,18 +230,26 @@ describe('granular finance tabs and route gating', () => {
 
 		// Staff
 		expect(canAccessRoute(staffBattlefield, '/')).toBe(true);
+		expect(canAccessRoute(staffBattlefield, '/checks')).toBe(true);
+		expect(canAccessRoute(staffBattlefield, '/training')).toBe(true);
 		expect(canAccessRoute(staffBattlefield, '/fridge')).toBe(true);
 		expect(canAccessRoute(staffBattlefield, '/manual/sec-1')).toBe(true);
 		expect(canAccessRoute(staffBattlefield, '/signoff')).toBe(true);
 		expect(canAccessRoute(staffBattlefield, '/rota')).toBe(true);
 		expect(canAccessRoute(staffBattlefield, '/wdb')).toBe(false);
 		expect(canAccessRoute(staffBattlefield, '/team')).toBe(false);
+		expect(canAccessRoute(staffBattlefield, '/branches')).toBe(false);
+		expect(canAccessRoute(staffBattlefield, '/settings')).toBe(false);
 		expect(canAccessRoute(staffBattlefield, '/finance')).toBe(false);
 		expect(canAccessRoute(staffBattlefield, '/finance/pnl')).toBe(false);
 
 		// Manager (default)
+		expect(canAccessRoute(managerBattlefield, '/checks')).toBe(true);
+		expect(canAccessRoute(managerBattlefield, '/training')).toBe(true);
 		expect(canAccessRoute(managerBattlefield, '/wdb')).toBe(true);
-		expect(canAccessRoute(managerBattlefield, '/team')).toBe(true);
+		expect(canAccessRoute(managerBattlefield, '/team')).toBe(false);
+		expect(canAccessRoute(managerBattlefield, '/branches')).toBe(false);
+		expect(canAccessRoute(managerBattlefield, '/settings')).toBe(false);
 		expect(canAccessRoute(managerBattlefield, '/finance')).toBe(true);
 		expect(canAccessRoute(managerBattlefield, '/finance/wdb')).toBe(true);
 		expect(canAccessRoute(managerBattlefield, '/finance/pnl')).toBe(false);
@@ -242,6 +266,10 @@ describe('granular finance tabs and route gating', () => {
 			expect(canAccessRoute(adminAll, `/finance/${tab}`)).toBe(true);
 		}
 		expect(canAccessRoute(adminAll, '/team')).toBe(true);
+		expect(canAccessRoute(adminAll, '/branches')).toBe(true);
+		expect(canAccessRoute(adminAll, '/settings')).toBe(true);
+		expect(canAccessRoute(adminAll, '/checks')).toBe(true);
+		expect(canAccessRoute(adminAll, '/training')).toBe(true);
 	});
 });
 
@@ -283,14 +311,14 @@ describe('canManageTargetUser', () => {
 		).toBe(false);
 	});
 
-	it('allows managers to manage only staff within their branch scope', () => {
+	it('reserves user account management strictly for active admins', () => {
 		expect(
 			canManageTargetUser(managerBattlefield, {
 				id: 'user-staff-bf',
 				role: 'staff',
 				branchAccess: 'battlefield'
 			})
-		).toBe(true);
+		).toBe(false);
 		expect(
 			canManageTargetUser(managerBattlefield, {
 				id: 'user-staff-sh',
@@ -306,26 +334,10 @@ describe('canManageTargetUser', () => {
 			})
 		).toBe(false);
 		expect(
-			canManageTargetUser(managerBattlefield, {
-				id: 'user-admin',
-				role: 'admin',
-				branchAccess: 'all'
-			})
-		).toBe(false);
-
-		// All-branch manager can manage staff in either branch, still not managers/admins
-		expect(
 			canManageTargetUser(managerAllBranches, {
 				id: 'user-staff-sh',
 				role: 'staff',
 				branchAccess: 'shawlands'
-			})
-		).toBe(true);
-		expect(
-			canManageTargetUser(managerAllBranches, {
-				id: 'other-mgr',
-				role: 'manager',
-				branchAccess: 'battlefield'
 			})
 		).toBe(false);
 	});

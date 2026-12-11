@@ -3,6 +3,7 @@ import { eq, gte, like, or } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from '../src/lib/server/db/schema';
+import { resolvePostgresSsl } from '../src/lib/server/db/ssl';
 
 const E2E_FRIDGE_WEEK = '2099-01-05';
 
@@ -20,7 +21,7 @@ async function main(): Promise<void> {
 	}
 
 	const since = parseSinceArg(process.argv.slice(2));
-	const client = postgres(dbUrl, { ssl: 'require', max: 2, prepare: false });
+	const client = postgres(dbUrl, { ssl: resolvePostgresSsl(dbUrl), max: 2, prepare: false });
 	const db = drizzle(client, { schema });
 
 	try {

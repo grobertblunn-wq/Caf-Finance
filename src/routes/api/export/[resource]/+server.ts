@@ -1,20 +1,20 @@
 import { error } from '@sveltejs/kit';
-import { fromPence } from '$lib/domain/calculations';
-import type { AuditSeverity, BranchId, BranchScope } from '$lib/domain/types';
-import { toCsv } from '$lib/format';
-import { canAccessBranch, hasPermission } from '$lib/permissions';
-import { requireApiAuth, toStoreActor } from '$lib/server/auth/guards';
-import { financeStore, fridgeStore, teamStore, wdbStore } from '$lib/server/stores';
+import { fromPence } from '#lib/domain/calculations';
+import type { AuditSeverity, BranchId, BranchScope } from '#lib/domain/types';
+import { toCsv } from '#lib/format';
+import { canAccessBranch, hasPermission } from '#lib/permissions';
+import { requireApiAuth, toStoreActor } from '#lib/server/auth/guards';
+import { branchesStore, financeStore, fridgeStore, settingsStore, teamStore, wdbStore } from '#lib/server/stores';
 import type { RequestHandler } from './$types';
 
-function resolveRequestedBranch(
+async function resolveRequestedBranch(
 	userBranchAccess: BranchScope,
 	activeBranch: BranchId,
 	param: string | null
-): BranchId {
+): Promise<BranchId> {
 	if (!param) return activeBranch;
 	const normalized = param.trim().toLowerCase();
-	if (normalized !== 'battlefield' && normalized !== 'shawlands') {
+	if (!(await branchesStore.branchExists(normalized))) {
 		error(400, 'Invalid branch filter');
 	}
 	if (!canAccessBranch({ branchAccess: userBranchAccess, active: true }, normalized)) {
@@ -24,11 +24,13 @@ function resolveRequestedBranch(
 }
 
 function buildExportResponse(
+	prefix: string,
 	resource: string,
 	format: 'csv' | 'json',
 	rows: readonly Record<string, unknown>[]
 ): Response {
 	const dateStamp = new Date().toISOString().slice(0, 10);
+	const safePrefix = prefix.replace(/[^a-z0-9_-]/gi, '') || 'OPS';
 	const safeName = resource.replace(/[^a-z0-9-_]/gi, '_');
 
 	if (format === 'json') {
@@ -36,7 +38,7 @@ function buildExportResponse(
 			status: 200,
 			headers: {
 				'content-type': 'application/json; charset=utf-8',
-				'content-disposition': `attachment; filename="STB_${safeName}_${dateStamp}.json"`,
+				'content-disposition': `attachment; filename="${safePrefix}_${safeName}_${dateStamp}.json"`,
 				'cache-control': 'no-store'
 			}
 		});
@@ -47,7 +49,7 @@ function buildExportResponse(
 		status: 200,
 		headers: {
 			'content-type': 'text/csv; charset=utf-8',
-			'content-disposition': `attachment; filename="STB_${safeName}_${dateStamp}.csv"`,
+			'content-disposition': `attachment; filename="${safePrefix}_${safeName}_${dateStamp}.csv"`,
 			'cache-control': 'no-store'
 		}
 	});
@@ -59,6 +61,8 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 	const resource = params.resource;
 	const formatParam = (url.searchParams.get('format') ?? 'csv').toLowerCase();
 	const format: 'csv' | 'json' = formatParam === 'json' ? 'json' : 'csv';
+	const org = await settingsStore.getOrganisationSettings();
+	const exportPrefix = org.exportPrefix || 'OPS';
 
 	switch (resource) {
 		case 'audit-logs': {
@@ -69,7 +73,8 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 			const branchParam = url.searchParams.get('branch') || undefined;
 			const search = url.searchParams.get('q') || undefined;
 			const validSeverities = new Set<AuditSeverity>(['info', 'warning', 'security', 'admin']);
-			const validBranches = new Set<BranchScope>(['all', 'battlefield', 'shawlands']);
+			const branchIds = await branchesStore.listBranchIds();
+			const validBranches = new Set<BranchScope>(['all', ...branchIds]);
 
 			const logs = await teamStore.listAuditLogs(actor, {
 				severity:
@@ -95,7 +100,7 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 				targetName: l.targetName ?? '',
 				detail: l.detail
 			}));
-			return buildExportResponse(resource, format, rows);
+			return buildExportResponse(exportPrefix, resource, format, rows);
 		}
 
 		case 'team': {
@@ -115,7 +120,7 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 				active: u.active,
 				createdAt: u.createdAt.toISOString()
 			}));
-			return buildExportResponse(resource, format, rows);
+			return buildExportResponse(exportPrefix, resource, format, rows);
 		}
 
 		case 'wdb-weekly': {
@@ -130,7 +135,7 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 			const branchFilter =
 				branchParam === 'all' && ctx.user.branchAccess === 'all'
 					? undefined
-					: resolveRequestedBranch(ctx.user.branchAccess, ctx.activeBranch, branchParam);
+					: await resolveRequestedBranch(ctx.user.branchAccess, ctx.activeBranch, branchParam);
 
 			const weeks = canFin
 				? (await financeStore.getHistoricalWdbAnalytics(actor, branchFilter)).weeks
@@ -161,7 +166,7 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 				rotaActualHrs: w.rotaActualHrs,
 				rotaOperationalHrs: w.rotaOperationalHrs
 			}));
-			return buildExportResponse(resource, format, rows);
+			return buildExportResponse(exportPrefix, resource, format, rows);
 		}
 
 		case 'petty-cash': {
@@ -176,7 +181,7 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 			const weekParam = url.searchParams.get('week');
 
 			if (weekParam && canWdb) {
-				const branchId = resolveRequestedBranch(
+				const branchId = await resolveRequestedBranch(
 					ctx.user.branchAccess,
 					ctx.activeBranch,
 					branchParam
@@ -193,13 +198,13 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 					foodStock: p.foodStock,
 					cost: p.cost
 				}));
-				return buildExportResponse(resource, format, rows);
+				return buildExportResponse(exportPrefix, resource, format, rows);
 			}
 
 			const branchFilter =
 				branchParam === 'all' && ctx.user.branchAccess === 'all'
 					? undefined
-					: resolveRequestedBranch(ctx.user.branchAccess, ctx.activeBranch, branchParam);
+					: await resolveRequestedBranch(ctx.user.branchAccess, ctx.activeBranch, branchParam);
 			const analytics = await financeStore.getHistoricalWdbAnalytics(actor, branchFilter);
 			const rows = analytics.pettyCash.map((p) => ({
 				branch: p.branchId,
@@ -212,7 +217,7 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 				foodStock: p.foodStock,
 				cost: p.cost
 			}));
-			return buildExportResponse(resource, format, rows);
+			return buildExportResponse(exportPrefix, resource, format, rows);
 		}
 
 		case 'menu': {
@@ -234,7 +239,7 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 				priceAuditNote: m.priceAuditNote,
 				active: m.active
 			}));
-			return buildExportResponse(resource, format, rows);
+			return buildExportResponse(exportPrefix, resource, format, rows);
 		}
 
 		case 'debt': {
@@ -256,7 +261,7 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 				includeInForecast: d.includeInForecast,
 				notes: d.notes
 			}));
-			return buildExportResponse(resource, format, rows);
+			return buildExportResponse(exportPrefix, resource, format, rows);
 		}
 
 		case 'payroll-runs': {
@@ -281,7 +286,7 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 				netPay: r.netPay,
 				hmrcLiability: r.hmrcLiability
 			}));
-			return buildExportResponse(resource, format, rows);
+			return buildExportResponse(exportPrefix, resource, format, rows);
 		}
 
 		case 'payroll-staff': {
@@ -310,7 +315,7 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 					totalEmployerCost: line.totalEmployerCost
 				};
 			});
-			return buildExportResponse(resource, format, rows);
+			return buildExportResponse(exportPrefix, resource, format, rows);
 		}
 
 		case 'ledger': {
@@ -357,7 +362,7 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 				supplier: t.supplier,
 				costBehavior: t.costBehavior
 			}));
-			return buildExportResponse(resource, format, rows);
+			return buildExportResponse(exportPrefix, resource, format, rows);
 		}
 
 		case 'trial-balance': {
@@ -381,7 +386,7 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 				closingDebit: fromPence(tb.closingDebitPence).toFixed(2),
 				closingCredit: fromPence(tb.closingCreditPence).toFixed(2)
 			}));
-			return buildExportResponse(`${resource}_${book}`, format, rows);
+			return buildExportResponse(exportPrefix, `${resource}_${book}`, format, rows);
 		}
 
 		case 'journal': {
@@ -421,7 +426,7 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 				if (data.journalEntries.length < pageSize) break;
 				pageNum++;
 			}
-			return buildExportResponse(`${resource}_${book}`, format, rows);
+			return buildExportResponse(exportPrefix, `${resource}_${book}`, format, rows);
 		}
 
 		case 'verification': {
@@ -444,14 +449,14 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 				variance: c.variance,
 				detail: c.detail
 			}));
-			return buildExportResponse(resource, format, rows);
+			return buildExportResponse(exportPrefix, resource, format, rows);
 		}
 
 		case 'rota': {
 			if (!hasPermission(ctx.user, 'rota', 'export')) {
 				error(403, 'Forbidden: missing rota export permission');
 			}
-			const branchId = resolveRequestedBranch(
+			const branchId = await resolveRequestedBranch(
 				ctx.user.branchAccess,
 				ctx.activeBranch,
 				url.searchParams.get('branch')
@@ -479,14 +484,14 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 				satActualHrs: e.actualHrs.Sat,
 				sunActualHrs: e.actualHrs.Sun
 			}));
-			return buildExportResponse(`${resource}_${branchId}_${rota.week.weekEnding}`, format, rows);
+			return buildExportResponse(exportPrefix, `${resource}_${branchId}_${rota.week.weekEnding}`, format, rows);
 		}
 
 		case 'fridge-readings': {
 			if (!hasPermission(ctx.user, 'fridge', 'export')) {
 				error(403, 'Forbidden: missing fridge export permission');
 			}
-			const branchId = resolveRequestedBranch(
+			const branchId = await resolveRequestedBranch(
 				ctx.user.branchAccess,
 				ctx.activeBranch,
 				url.searchParams.get('branch')
@@ -512,7 +517,7 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 					loggedAt: r.loggedAt.toISOString()
 				};
 			});
-			return buildExportResponse(`${resource}_${branchId}_${fridge.weekCommencing}`, format, rows);
+			return buildExportResponse(exportPrefix, `${resource}_${branchId}_${fridge.weekCommencing}`, format, rows);
 		}
 
 		default:

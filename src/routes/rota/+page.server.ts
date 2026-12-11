@@ -5,11 +5,11 @@ import {
 	parseNumeric,
 	round2,
 	snapToSundayISO
-} from '$lib/domain/calculations';
-import { DAY_KEYS, type DayNumberMap, type DayStringMap } from '$lib/domain/types';
-import { hasPermission } from '$lib/permissions';
-import { requirePermission, toStoreActor } from '$lib/server/auth/guards';
-import { branchesStore, wdbStore, type RotaEntrySaveInput } from '$lib/server/stores';
+} from '#lib/domain/calculations';
+import { DAY_KEYS, type DayNumberMap, type DayStringMap } from '#lib/domain/types';
+import { hasPermission } from '#lib/permissions';
+import { requireActiveBranch, requirePermission, toStoreActor } from '#lib/server/auth/guards';
+import { branchesStore, wdbStore, type RotaEntrySaveInput } from '#lib/server/stores';
 import {
 	computeDailyGrossSales,
 	normalizeDayNumberMap,
@@ -63,7 +63,7 @@ function parseJsonField<T>(raw: FormDataEntryValue | null): T | null {
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const ctx = requirePermission(locals, 'rota', 'view', url.pathname);
 	const actor = toStoreActor(ctx.user);
-	const branchId = ctx.activeBranch;
+	const branchId = requireActiveBranch(ctx);
 	const currentSunday = snapToSundayISO();
 
 	const weekParam = url.searchParams.get('week');
@@ -123,12 +123,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				}
 			: {
 					id: branchId,
-					name: branchId === 'shawlands' ? 'Shawlands' : 'Battlefield',
-					companyName:
-						branchId === 'shawlands'
-							? 'Spill The Beans Shawlands Ltd'
-							: 'Spill The Beans Battlefield Ltd',
-					location: branchId === 'shawlands' ? 'Shawlands, Glasgow' : 'Battlefield, Glasgow'
+					name: branchId,
+					companyName: '',
+					location: ''
 				},
 		activeBranch: branchId,
 		weekEnding: rotaData.week.weekEnding,
@@ -177,7 +174,7 @@ export const actions: Actions = {
 		if (!parsed.success) {
 			return fail(400, {
 				action: 'saveRota',
-				error: parsed.error.issues[0]?.message ?? 'Invalid rota schedule payload.'
+				error: parsed.error.issues[0]?.message ?? 'Invalid rota schedule data.'
 			});
 		}
 

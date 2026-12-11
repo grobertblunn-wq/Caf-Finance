@@ -1,8 +1,8 @@
 import { fail, isHttpError } from '@sveltejs/kit';
 import { z } from 'zod';
-import { hasPermission } from '$lib/permissions';
-import { requirePermission, toStoreActor } from '$lib/server/auth/guards';
-import { hsStore } from '$lib/server/stores';
+import { hasPermission } from '#lib/permissions';
+import { requirePermission, toStoreActor } from '#lib/server/auth/guards';
+import { hsStore } from '#lib/server/stores';
 import type { Actions, PageServerLoad } from './$types';
 
 const quizAnswersSchema = z

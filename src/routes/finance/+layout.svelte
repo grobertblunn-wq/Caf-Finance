@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Landmark, ShieldCheck } from '@lucide/svelte';
 	import { page } from '$app/state';
-	import { cn } from '$lib/utils';
+	import { cn } from '#lib/utils';
 	import { FINANCE_TABS } from './finance-meta';
 	import type { LayoutProps } from './$types';
 
@@ -32,13 +32,13 @@
 				<div class="min-w-0">
 					<div class="flex flex-wrap items-center gap-2">
 						<span class="text-[11px] font-semibold tracking-wider text-mint-soft uppercase">
-							Spill The Beans · Business &amp; Finance Suite
+							{data.org.orgName} · Business &amp; Finance Suite
 						</span>
 						<span
 							class="inline-flex items-center gap-1 rounded-full border border-sage-bright/40 bg-sage-accent/25 px-2.5 py-0.5 text-[11px] font-semibold text-mint-light"
 						>
 							<ShieldCheck class="size-3" />
-							{visibleTabs.length} of 12 tabs authorised
+							{visibleTabs.length} of 12 modules authorised
 						</span>
 					</div>
 					<h1 class="mt-0.5 text-xl font-bold tracking-tight text-white sm:text-2xl">
@@ -52,22 +52,27 @@
 
 			<div class="flex shrink-0 items-center gap-2 text-xs text-mint-soft">
 				<span class="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-medium">
-					UK FRS 105 · Live PostgreSQL
+					{data.org.currencyCode} · Double-Entry Ledger
 				</span>
 			</div>
 		</div>
 
-		<!-- Scrollable 12-Tab Sub-Navigation Strip -->
+		<!-- Scrollable Grouped Finance Sub-Navigation Strip -->
 		<nav
 			aria-label="Finance dashboard sections"
 			class="flex items-center gap-1.5 overflow-x-auto border-t border-white/10 bg-pine-dark/55 px-4 py-2.5"
 		>
-			{#each visibleTabs as tab (tab.key)}
+			{#each visibleTabs as tab, i (tab.key)}
 				{@const isActive =
 					page.url.pathname === tab.href || page.url.pathname.startsWith(`${tab.href}/`)}
+				{@const prevGroup = i > 0 ? visibleTabs[i - 1].group : tab.group}
+				{#if i > 0 && tab.group !== prevGroup}
+					<span class="mx-1 h-4 w-px shrink-0 bg-white/15" aria-hidden="true"></span>
+				{/if}
 				<a
 					href={tab.href}
 					aria-current={isActive ? 'page' : undefined}
+					title={tab.group === 'accounting' ? 'Accounting & Cash' : tab.group === 'planning' ? 'Planning & Scenarios' : 'Operational Analytics'}
 					class={cn(
 						'shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors',
 						isActive

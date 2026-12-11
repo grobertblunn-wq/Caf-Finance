@@ -1,18 +1,23 @@
 <script lang="ts">
-	import { Package, Percent, Plus, Save, Truck } from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { round2, sumDayNumbers, type WdbComputedTotals } from '$lib/domain/calculations';
-	import { DAY_KEYS, type DayKey, type SupplierGroup } from '$lib/domain/types';
-	import { formatGBP, formatPct } from '$lib/format';
+	import { Plus, Save } from '@lucide/svelte';
+	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import { Button } from '#lib/components/ui/button';
+	import { evaluateFoodGpSignal, type AndonThresholds } from '#lib/domain/andon';
+	import { round2, sumDayNumbers, type WdbComputedTotals } from '#lib/domain/calculations';
+	import { DAY_KEYS, type DayKey, type SupplierGroup } from '#lib/domain/types';
+	import { formatGBP, formatPct } from '#lib/format';
 	import { WDB_DAYS, type EditableGoodsRow } from './wdb-constants';
 
 	interface Props {
+		branchId: string;
+		weekEnding: string;
 		dayDates: Record<DayKey, string>;
 		goodsRows: EditableGoodsRow[];
 		computed: WdbComputedTotals;
+		thresholds: AndonThresholds;
 		canEdit: boolean;
+		canResolve: boolean;
 		saving: boolean;
 		onUpdateDelivery: (rowId: string, day: DayKey, value: number) => void;
 		onUpdateStockField: (
@@ -26,10 +31,14 @@
 	}
 
 	let {
+		branchId,
+		weekEnding,
 		dayDates,
 		goodsRows,
 		computed,
+		thresholds,
 		canEdit,
+		canResolve,
 		saving,
 		onUpdateDelivery,
 		onUpdateStockField,
@@ -88,15 +97,15 @@
 	const foodTotals = $derived(summarizeGroup(foodRows));
 	const nonFoodTotals = $derived(summarizeGroup(nonFoodRows));
 
-	const gpTone = $derived<'pass' | 'caution' | 'critical' | 'default'>(
-		computed.netSales <= 0
-			? 'default'
-			: computed.foodGpPct >= 70
-				? 'pass'
-				: computed.foodGpPct >= 62
-					? 'caution'
-					: 'critical'
-	);
+	const gpSignal = $derived([
+		evaluateFoodGpSignal({
+			branchId,
+			periodKey: weekEnding,
+			netSales: computed.netSales,
+			foodGpPct: computed.foodGpPct,
+			thresholds
+		})
+	]);
 
 	function handleAddSupplier(group: SupplierGroup) {
 		const name = (group === 'food' ? newFoodSupplier : newNonFoodSupplier).trim();
@@ -108,56 +117,34 @@
 </script>
 
 <div class="space-y-5">
-	<!-- True Food & Drink GP% Executive Strip -->
-	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-		<KpiCard
-			label="True Food & Drink GP%"
-			value={formatPct(computed.foodGpPct, 1)}
-			subtext={`Target ≥ 70.0% · GP ${formatGBP(computed.foodGpAmount)} on Net ${formatGBP(computed.netSales)}`}
-			tone={gpTone}
-			icon={Percent}
-		>
-			{#snippet badge()}
-				<StatusPill
-					tone={computed.netSales <= 0
-						? 'neutral'
-						: computed.foodGpPct >= 70
-							? 'pass'
-							: computed.foodGpPct >= 62
-								? 'caution'
-								: 'critical'}
-					label={computed.netSales <= 0
-						? 'No Sales'
-						: computed.foodGpPct >= 70
-							? 'On Target'
-							: 'Below 70%'}
-				/>
-			{/snippet}
-		</KpiCard>
+	<!-- True Food GP% ANDON -->
+	<AndonPageStrip signals={gpSignal} {canResolve} title="Food & Drink Margin" />
 
-		<KpiCard
-			label="Food Usage (COGS)"
-			value={formatGBP(computed.foodUsage)}
-			subtext={`Open ${formatGBP(foodTotals.opening)} + Purch ${formatGBP(computed.foodPurchases)} + Trf ${formatGBP(foodTotals.transfers)} − Close ${formatGBP(foodTotals.closing)}`}
-			tone="dark"
-			icon={Truck}
-		/>
-
-		<KpiCard
-			label="Food Purchases Total"
-			value={formatGBP(computed.foodPurchases)}
-			subtext={`Suppliers ${formatGBP(foodTotals.deliveries)} + Petty Cash Food ${formatGBP(computed.pettyCashFood)}`}
-			tone="default"
-			icon={Package}
-		/>
-
-		<KpiCard
-			label="Non-Food & Total Purchases %"
-			value={formatPct(computed.totalPurchasesPct, 1)}
-			subtext={`Non-Food Usage ${formatGBP(computed.nonFoodUsage)} (${formatPct(computed.nonFoodUsagePct, 1)} of Net)`}
-			tone="info"
-		/>
-	</div>
+	<!-- Quiet Context Strip -->
+	<ContextStatBar
+		items={[
+			{
+				label: 'True Food & Drink GP%',
+				value: formatPct(computed.foodGpPct, 1),
+				subtext: `Target ≥ ${thresholds.foodGpCautionPct.toFixed(1)}% · GP ${formatGBP(computed.foodGpAmount)} on Net ${formatGBP(computed.netSales)}`
+			},
+			{
+				label: 'Food Usage (COGS)',
+				value: formatGBP(computed.foodUsage),
+				subtext: `Open ${formatGBP(foodTotals.opening)} + Purch ${formatGBP(computed.foodPurchases)} + Trf ${formatGBP(foodTotals.transfers)} − Close ${formatGBP(foodTotals.closing)}`
+			},
+			{
+				label: 'Food Purchases Total',
+				value: formatGBP(computed.foodPurchases),
+				subtext: `Suppliers ${formatGBP(foodTotals.deliveries)} + Petty Cash Food ${formatGBP(computed.pettyCashFood)}`
+			},
+			{
+				label: 'Non-Food & Total Purchases %',
+				value: formatPct(computed.totalPurchasesPct, 1),
+				subtext: `Non-Food Usage ${formatGBP(computed.nonFoodUsage)} (${formatPct(computed.nonFoodUsagePct, 1)} of Net)`
+			}
+		]}
+	/>
 
 	<!-- Save Bar -->
 	<div

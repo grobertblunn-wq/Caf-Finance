@@ -1,25 +1,27 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { AlertCircle, Coffee, Lock, Mail, MapPin, ShieldCheck, User } from '@lucide/svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
+	import { Button } from '#lib/components/ui/button';
+	import { Input } from '#lib/components/ui/input';
+	import { Label } from '#lib/components/ui/label';
 	import type { PageProps } from './$types';
 
-	let { form }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 
 	let submitting = $state(false);
-	let selectedBranch = $state<'battlefield' | 'shawlands'>('battlefield');
+	let selectedBranch = $derived<string>(
+		form?.branchAccess || data.branches[0]?.id || ''
+	);
 
 	$effect(() => {
-		if (form?.branchAccess === 'shawlands' || form?.branchAccess === 'battlefield') {
+		if (form?.branchAccess && data.branches.some((b) => b.id === form.branchAccess)) {
 			selectedBranch = form.branchAccess;
 		}
 	});
 </script>
 
 <svelte:head>
-	<title>Create Account — Spill The Beans</title>
+	<title>Create Account — {data.org.orgName}</title>
 </svelte:head>
 
 <div class="grid min-h-screen bg-canvas lg:grid-cols-12">
@@ -35,7 +37,7 @@
 					<Coffee class="size-6" />
 				</div>
 				<div>
-					<p class="text-xl font-bold tracking-tight text-white">Spill The Beans</p>
+					<p class="text-xl font-bold tracking-tight text-white">{data.org.orgName}</p>
 					<p class="text-xs font-medium tracking-wider text-mint-soft uppercase">Team Onboarding</p>
 				</div>
 			</div>
@@ -51,9 +53,8 @@
 					Join your branch team workspace.
 				</h1>
 				<p class="text-sm leading-relaxed text-mint-soft/90">
-					Self-registered accounts automatically start with branch-scoped Staff permissions (Fridge
-					&amp; Freezer checks, H&amp;S Handbook &amp; Quizzes, Induction Sign-Off, and Read-Only
-					Rota).
+					Self-registered accounts automatically start with branch-scoped Staff permissions (Recurring
+					Checks, Training &amp; Compliance, and Read-Only Rota).
 				</p>
 			</div>
 		</div>
@@ -74,7 +75,7 @@
 					<Coffee class="size-6" />
 				</div>
 				<div>
-					<p class="text-lg font-bold tracking-tight text-pine-dark">Spill The Beans</p>
+					<p class="text-lg font-bold tracking-tight text-pine-dark">{data.org.orgName}</p>
 					<p class="text-xs font-medium text-sage-muted">Team Onboarding</p>
 				</div>
 			</div>
@@ -155,12 +156,12 @@
 						<Label class="text-ink-primary">Preferred branch</Label>
 						<input type="hidden" name="branchAccess" value={selectedBranch} />
 						<div class="grid grid-cols-2 gap-2.5">
-							{#each ['battlefield', 'shawlands'] as const as branchId (branchId)}
-								{@const active = selectedBranch === branchId}
+							{#each data.branches as branch (branch.id)}
+								{@const active = selectedBranch === branch.id}
 								<button
 									type="button"
 									onclick={() => {
-										selectedBranch = branchId;
+										selectedBranch = branch.id;
 									}}
 									class={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-all ${
 										active
@@ -168,8 +169,8 @@
 											: 'border-border-sage bg-surface-subtle text-ink-muted hover:border-border-strong'
 									}`}
 								>
-									<MapPin class="size-4 text-sage-accent" />
-									<span>{branchId === 'battlefield' ? 'Battlefield' : 'Shawlands'}</span>
+									<MapPin class="size-4 shrink-0 text-sage-accent" />
+									<span class="truncate">{branch.name}</span>
 								</button>
 							{/each}
 						</div>

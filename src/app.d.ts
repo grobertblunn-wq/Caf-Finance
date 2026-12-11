@@ -1,5 +1,5 @@
-import type { BranchId } from '$lib/domain/types';
-import type { AppSession, AppUser } from '$lib/server/auth/guards';
+import type { BranchId } from '#lib/domain/types';
+import type { AppSession, AppUser } from '#lib/server/auth/guards';
 
 // See https://svelte.dev/docs/kit/types#app.d.ts
 declare global {

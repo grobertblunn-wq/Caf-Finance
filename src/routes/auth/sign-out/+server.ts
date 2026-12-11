@@ -1,7 +1,7 @@
 import { json, redirect } from '@sveltejs/kit';
-import { auth } from '$lib/server/auth';
-import { toStoreActor } from '$lib/server/auth/guards';
-import { writeAuditLog } from '$lib/server/stores';
+import { auth } from '#lib/server/auth';
+import { toStoreActor } from '#lib/server/auth/guards';
+import { writeAuditLog } from '#lib/server/stores';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request, locals, cookies }) => {

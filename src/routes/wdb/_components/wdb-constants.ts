@@ -4,7 +4,7 @@ import {
 	parseNumeric,
 	round2,
 	snapToSundayISO
-} from '$lib/domain/calculations';
+} from '#lib/domain/calculations';
 import {
 	DAY_KEYS,
 	type DayKey,
@@ -13,7 +13,7 @@ import {
 	type WdbCategorySales,
 	type WdbDailyFigures,
 	type WdbHourlySales
-} from '$lib/domain/types';
+} from '#lib/domain/types';
 
 export type WdbTabId = 'summary' | 'wbd' | 'hourly' | 'expenses' | 'wastage' | 'refunds' | 'goods';
 
@@ -283,6 +283,11 @@ export function normalizeHourlySales(input?: WdbHourlySales | null): {
 	return { slots: slotOrder, sales };
 }
 
+export interface OrgSupplierDef {
+	name: string;
+	supplierGroup: SupplierGroup;
+}
+
 export function buildEditableGoodsRows(
 	dbRows: ReadonlyArray<{
 		id: string;
@@ -292,7 +297,8 @@ export function buildEditableGoodsRows(
 		deliveries: DayNumberMap;
 		stockTransfer: number;
 		closingStock: number;
-	}>
+	}>,
+	orgSuppliers?: readonly OrgSupplierDef[]
 ): EditableGoodsRow[] {
 	const byKey = new Map<string, EditableGoodsRow>();
 
@@ -310,11 +316,20 @@ export function buildEditableGoodsRows(
 		});
 	}
 
+	const foodDefaults =
+		orgSuppliers && orgSuppliers.length > 0
+			? orgSuppliers.filter((s) => s.supplierGroup === 'food').map((s) => s.name)
+			: DEFAULT_FOOD_SUPPLIERS;
+	const nonFoodDefaults =
+		orgSuppliers && orgSuppliers.length > 0
+			? orgSuppliers.filter((s) => s.supplierGroup === 'nonfood').map((s) => s.name)
+			: DEFAULT_NONFOOD_SUPPLIERS;
+
 	const foodRows: EditableGoodsRow[] = [];
 	const usedKeys = new Set<string>();
 
-	for (let i = 0; i < DEFAULT_FOOD_SUPPLIERS.length; i++) {
-		const name = DEFAULT_FOOD_SUPPLIERS[i];
+	for (let i = 0; i < foodDefaults.length; i++) {
+		const name = foodDefaults[i];
 		const key = `food|${name.toLowerCase()}`;
 		const existing = byKey.get(key);
 		usedKeys.add(key);
@@ -333,8 +348,8 @@ export function buildEditableGoodsRows(
 	}
 
 	const nonFoodRows: EditableGoodsRow[] = [];
-	for (let i = 0; i < DEFAULT_NONFOOD_SUPPLIERS.length; i++) {
-		const name = DEFAULT_NONFOOD_SUPPLIERS[i];
+	for (let i = 0; i < nonFoodDefaults.length; i++) {
+		const name = nonFoodDefaults[i];
 		const key = `nonfood|${name.toLowerCase()}`;
 		const existing = byKey.get(key);
 		usedKeys.add(key);

@@ -2,36 +2,27 @@
 	import { enhance } from '$app/forms';
 	import {
 		AlertCircle,
-		Award,
 		BookOpen,
 		CheckCircle2,
 		ClipboardCheck,
-		Clock,
-		FileCheck2,
 		Printer,
 		Search,
 		ShieldCheck,
 		UserCheck
 	} from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import { formatUKDate } from '$lib/format';
+	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { Button } from '#lib/components/ui/button';
+	import { Input } from '#lib/components/ui/input';
+	import { Label } from '#lib/components/ui/label';
+	import { formatUKDate } from '#lib/format';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
-	const branchName = $derived(
-		data.branch?.name ?? (data.branchId === 'shawlands' ? 'Shawlands' : 'Battlefield')
-	);
-	const companyName = $derived(
-		data.branch?.companyName ??
-			(data.branchId === 'shawlands'
-				? 'Spill The Beans Shawlands Ltd'
-				: 'Spill The Beans Battlefield Ltd')
-	);
+	const branchName = $derived(data.branch?.name ?? data.branchId);
+	const companyName = $derived(data.branch?.companyName ?? '');
 
 	// Form state pre-filled from logged-in user and reset cleanly on user/branch change
 	let staffName = $state('');
@@ -74,29 +65,26 @@
 		});
 	});
 
-	const declarationPoints = [
-		'I have read and understood the Spill The Beans Health & Safety & FSS CookSafe Handbook (v3.0 2026), including CCP-04 cold storage limits (Food Fridges 0–5°C, Critical >8°C; Freezers ≤−18°C) and mandatory HACCP Principle 5 corrective actions.',
-		'I understand the 14 UK Legal Allergens (Natasha’s Law / UK FIC Regulations), cross-contamination controls (dedicated plant-milk steam wand wiping/purging & clean utensils), and the strict zero-guess allergen policy.',
-		'I will report any vomiting, diarrhoea, or foodborne illness immediately and will NOT return to food handling duties until at least 48 hours clear of symptoms (Food Hygiene (Scotland) Regulations 2006).',
-		'I know the location of my branch’s fire assembly point, fire extinguishers, utility shut-offs, COSHH safety data sheets, first aid kit, and appointed first aider.',
-		'I understand that accurate twice-daily temperature logging, clean-as-you-go sanitising (BS EN 1276 / 13697 contact times), and honest incident reporting are mandatory conditions of working on shift.'
-	] as const;
+	const declarationPoints = $derived(data.orgSettings.declarationPoints);
 
 	const quizAllPassed = $derived(
 		data.userQuizStats.passedCount >= data.userQuizStats.totalCount &&
 			data.userQuizStats.totalCount > 0
 	);
+	const signoffSignals = $derived(
+		data.andon.signals.filter((s) => s.id === 'staff_certifications')
+	);
 </script>
 
 <svelte:head>
-	<title>Staff Induction Sign-Off ({branchName}) — Spill The Beans</title>
+	<title>Regulatory Training &amp; Compliance ({branchName}) — {data.orgSettings.orgName}</title>
 </svelte:head>
 
 <div class="print-portrait space-y-6">
 	<!-- Print-Only EHO Compliance Register Header -->
 	<div class="print-only rounded-xl bg-pine-dark p-4 text-white">
 		<p class="text-[10px] font-bold tracking-widest text-mint-soft uppercase">
-			Food Standards Scotland · Staff Training &amp; Induction Compliance Register
+			{data.orgSettings.complianceFramework} · Staff Training &amp; Certification Register
 		</p>
 		<h1 class="mt-0.5 text-lg font-bold text-white">
 			{companyName} — {branchName} Branch Sign-Off Register
@@ -120,17 +108,17 @@
 						EHO Training Compliance · {branchName}
 					</span>
 					<span class="text-xs font-medium text-mint-soft/85">
-						Handbook v3.0 (2026) · Digital Audit Trail
+						{data.orgSettings.handbookVersion} · Digital Audit Trail
 					</span>
 				</div>
 
 				<h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-					Staff Induction Sign-Off &amp; Compliance Register
+					Regulatory Training &amp; Certification Register
 				</h1>
 				<p class="max-w-2xl text-sm text-mint-soft/90">
-					Complete your legally binding CookSafe &amp; Health and Safety induction declaration for
-					<strong class="font-semibold text-white">{companyName}</strong>. Your server-verified quiz
-					pass count is automatically attached to your declaration.
+					Complete your {data.orgSettings.complianceFramework} compliance declaration for
+					<strong class="font-semibold text-white">{companyName || data.orgSettings.orgName}</strong>.
+					Your completed quiz results are automatically attached.
 				</p>
 			</div>
 
@@ -174,59 +162,43 @@
 		</div>
 	{/if}
 
-	<!-- KPI Strip -->
-	<section class="no-print grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Sign-off metrics">
-		<KpiCard
-			label={`Total Sign-Offs (${branchName})`}
-			value={String(totalCount)}
-			subtext="Submitted induction declarations on record"
-			icon={FileCheck2}
+	<!-- Staff Certifications ANDON -->
+	<div class="no-print">
+		<AndonPageStrip
+			signals={signoffSignals}
+			canResolve={data.andon.canResolve}
+			title="Certification Verification"
 		/>
+	</div>
 
-		<KpiCard
-			label="Manager Verified"
-			value={String(verifiedCount)}
-			subtext="Countersigned & EHO inspection ready"
-			tone={verifiedCount > 0 ? 'pass' : 'default'}
-			icon={ShieldCheck}
-		>
-			{#snippet badge()}
-				<StatusPill tone="pass" dot label="Verified" />
-			{/snippet}
-		</KpiCard>
-
-		<KpiCard
-			label="Pending Verification"
-			value={String(pendingCount)}
-			subtext="Awaiting Manager / Admin countersign"
-			tone={pendingCount > 0 ? 'caution' : 'pass'}
-			icon={Clock}
-		>
-			{#snippet badge()}
-				<StatusPill
-					tone={pendingCount > 0 ? 'caution' : 'pass'}
-					dot
-					label={pendingCount > 0 ? 'Action Needed' : 'Up to Date'}
-				/>
-			{/snippet}
-		</KpiCard>
-
-		<KpiCard
-			label="Your Verified Quizzes"
-			value={`${data.userQuizStats.passedCount} / ${data.userQuizStats.totalCount}`}
-			subtext="Server-verified CookSafe sections passed"
-			tone={quizAllPassed ? 'pass' : 'info'}
-			href="/manual"
-			icon={Award}
-		>
-			{#snippet badge()}
-				<StatusPill
-					tone={quizAllPassed ? 'pass' : 'info'}
-					label={quizAllPassed ? 'All Passed' : 'Continue Quizzes'}
-				/>
-			{/snippet}
-		</KpiCard>
-	</section>
+	<!-- Quiet Context Strip -->
+	<div class="no-print">
+		<ContextStatBar
+			items={[
+				{
+					label: `Total Sign-Offs (${branchName})`,
+					value: String(totalCount),
+					subtext: 'Submitted induction declarations on record'
+				},
+				{
+					label: 'Manager Verified',
+					value: String(verifiedCount),
+					subtext: 'Countersigned & EHO inspection ready'
+				},
+				{
+					label: 'Pending Verification',
+					value: String(pendingCount),
+					subtext: 'Awaiting Manager / Admin countersign'
+				},
+				{
+					label: 'Your Verified Quizzes',
+					value: `${data.userQuizStats.passedCount} / ${data.userQuizStats.totalCount}`,
+					subtext: 'Handbook quizzes passed',
+					href: '/manual'
+				}
+			]}
+		/>
+	</div>
 
 	<!-- ====================================================================== -->
 	<!-- DIGITAL INDUCTION DECLARATION FORM                                     -->
@@ -244,7 +216,7 @@
 					</div>
 					<div>
 						<h2 class="text-base font-bold text-ink-primary">
-							Digital Food Hygiene &amp; CookSafe Induction Declaration
+							Digital Regulatory Compliance Declaration
 						</h2>
 						<p class="mt-0.5 text-xs text-ink-muted">
 							Submitting creates a permanent, timestamped compliance record for the {branchName}
@@ -293,7 +265,7 @@
 				}}
 				class="mt-5 space-y-5"
 			>
-				<input type="hidden" name="handbookVersion" value="v3.0 (2026)" />
+				<input type="hidden" name="handbookVersion" value={data.orgSettings.handbookVersion} />
 
 				<div class="grid gap-4 sm:grid-cols-2">
 					<div class="space-y-1.5">
@@ -330,7 +302,7 @@
 				<!-- Legal Compliance Declaration Checklist -->
 				<div class="rounded-2xl border border-border-sage bg-surface-subtle p-4 sm:p-5">
 					<h3 class="text-xs font-bold tracking-wider text-sage-muted uppercase">
-						Mandatory Legal &amp; FSS CookSafe Declarations
+						Mandatory Compliance Declarations ({data.orgSettings.complianceFramework})
 					</h3>
 					<ul class="mt-3 space-y-2.5">
 						{#each declarationPoints as point, idx (idx)}
@@ -354,9 +326,9 @@
 						class="mt-0.5 size-4 shrink-0 rounded border-border-mid accent-sage-accent"
 					/>
 					<span class="text-xs leading-relaxed font-semibold text-pine-dark">
-						I confirm that I have read, understood, and agree to follow all Spill The Beans Health
-						&amp; Safety, Food Hygiene (Scotland) Regulations 2006, and FSS CookSafe HACCP
-						procedures (Handbook v3.0 2026) at the {branchName} branch.
+						I confirm that I have read, understood, and agree to follow all {data.orgSettings.orgName}
+						safety and {data.orgSettings.complianceFramework} procedures ({data.orgSettings.handbookVersion})
+						at the {branchName} branch.
 					</span>
 				</label>
 

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { AlertCircle, Coffee, Eye, EyeOff, Lock, Mail, ShieldCheck } from '@lucide/svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
+	import { Button } from '#lib/components/ui/button';
+	import { Input } from '#lib/components/ui/input';
+	import { Label } from '#lib/components/ui/label';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -19,7 +19,7 @@
 </script>
 
 <svelte:head>
-	<title>Sign In — Spill The Beans</title>
+	<title>Sign In — {data.org.orgName}</title>
 </svelte:head>
 
 <div class="grid min-h-screen bg-canvas lg:grid-cols-12">
@@ -35,9 +35,13 @@
 					<Coffee class="size-6" />
 				</div>
 				<div>
-					<p class="text-xl font-bold tracking-tight text-white">Spill The Beans</p>
+					<p class="text-xl font-bold tracking-tight text-white">{data.org.orgName}</p>
 					<p class="text-xs font-medium tracking-wider text-mint-soft uppercase">
-						Glasgow · Battlefield &amp; Shawlands
+						{#if data.branches.length > 0}
+							{data.branches.map((b) => b.name).join(' · ')}
+						{:else}
+							Multi-Branch Operations
+						{/if}
 					</p>
 				</div>
 			</div>
@@ -50,24 +54,22 @@
 					Unified Operations &amp; Finance Portal
 				</span>
 				<h1 class="text-4xl leading-tight font-bold tracking-tight text-white">
-					Daily café compliance, rotas, and financial clarity in one workspace.
+					Daily compliance, scheduling, and financial clarity in one workspace.
 				</h1>
 				<p class="text-sm leading-relaxed text-mint-soft/90">
-					Sign in with your team account to log CookSafe fridge temperatures, review weekly rotas,
-					manage the Weekly Day Book, or inspect live double-entry accounts.
+					Sign in with your team account to log recurring compliance checks, review weekly rotas,
+					record daily trading &amp; cash-up, or inspect live accounts.
 				</p>
 			</div>
 		</div>
 
 		<div class="relative z-10 grid grid-cols-2 gap-3 border-t border-white/15 pt-6 text-xs">
-			<div class="rounded-xl border border-white/10 bg-white/5 p-3.5">
-				<p class="font-semibold text-mint-light">Battlefield Branch</p>
-				<p class="mt-0.5 text-mint-soft/80">Spill The Beans Battlefield Ltd</p>
-			</div>
-			<div class="rounded-xl border border-white/10 bg-white/5 p-3.5">
-				<p class="font-semibold text-mint-light">Shawlands Branch</p>
-				<p class="mt-0.5 text-mint-soft/80">Spill The Beans Shawlands Ltd</p>
-			</div>
+			{#each data.branches.slice(0, 4) as branch (branch.id)}
+				<div class="rounded-xl border border-white/10 bg-white/5 p-3.5">
+					<p class="font-semibold text-mint-light">{branch.name} Branch</p>
+					<p class="mt-0.5 truncate text-mint-soft/80">{branch.companyName}</p>
+				</div>
+			{/each}
 		</div>
 	</div>
 
@@ -82,8 +84,8 @@
 					<Coffee class="size-6" />
 				</div>
 				<div>
-					<p class="text-lg font-bold tracking-tight text-pine-dark">Spill The Beans</p>
-					<p class="text-xs font-medium text-sage-muted">Operations &amp; Finance Hub</p>
+					<p class="text-lg font-bold tracking-tight text-pine-dark">{data.org.orgName}</p>
+					<p class="text-xs font-medium text-sage-muted">{data.org.tagline}</p>
 				</div>
 			</div>
 

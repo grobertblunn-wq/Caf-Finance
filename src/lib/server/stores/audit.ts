@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { db, schema } from '$lib/server/db';
+import { db, schema } from '#lib/server/db';
 import type { AuditLogInput } from './types';
 
 export async function writeAuditLog(input: AuditLogInput): Promise<void> {

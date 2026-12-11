@@ -3,12 +3,10 @@
 	import { goto } from '$app/navigation';
 	import {
 		AlertCircle,
-		AlertTriangle,
 		CalendarDays,
 		CheckCircle2,
 		ChevronLeft,
 		ChevronRight,
-		ClipboardList,
 		Download,
 		Minus,
 		Plus,
@@ -21,28 +19,29 @@
 		Trash2,
 		Wine
 	} from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Tabs from '$lib/components/ui/tabs';
-	import { Textarea } from '$lib/components/ui/textarea';
+	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { Button } from '#lib/components/ui/button';
+	import * as Dialog from '#lib/components/ui/dialog';
+	import { Input } from '#lib/components/ui/input';
+	import { Label } from '#lib/components/ui/label';
+	import * as Tabs from '#lib/components/ui/tabs';
+	import { Textarea } from '#lib/components/ui/textarea';
 	import {
 		evaluateTempStatus,
 		getReadingDateForDay,
 		parseNumeric,
 		snapToMondayISO
-	} from '$lib/domain/calculations';
+	} from '#lib/domain/calculations';
 	import {
 		DAY_KEYS,
 		type ColdUnitType,
 		type DayKey,
 		type ShiftSlot,
 		type TempStatus
-	} from '$lib/domain/types';
-	import { formatTemp, formatUKDate } from '$lib/format';
+	} from '#lib/domain/types';
+	import { formatTemp, formatUKDate } from '#lib/format';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -160,9 +159,7 @@
 	// ============================================================================
 	// Lookups & Computed Metrics (pure $derived, no fabricated readings - Bug #7)
 	// ============================================================================
-	const branchName = $derived(
-		data.branch?.name ?? (data.branchId === 'shawlands' ? 'Shawlands' : 'Battlefield')
-	);
+	const branchName = $derived(data.branch?.name ?? data.branchId);
 
 	const readingsBySlot = $derived.by(() => {
 		const map: Record<string, TempReading> = {};
@@ -373,6 +370,9 @@
 			}))
 		)
 	);
+	const fridgeSignals = $derived(
+		data.andon.signals.filter((s) => s.id === 'cold_storage_temps')
+	);
 </script>
 
 <svelte:head>
@@ -489,74 +489,39 @@
 		</div>
 	{/if}
 
-	<!-- Weekly KPI Summary Strip -->
-	<section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Weekly fridge KPIs">
-		<KpiCard
-			label="Weekly Slots Logged"
-			value={`${loggedCount} / ${totalWeeklySlots}`}
-			subtext={`${completionPct}% of Mon–Sun AM/PM checks recorded`}
-			tone={completionPct >= 90 ? 'pass' : 'default'}
-			icon={ClipboardList}
-		>
-			{#snippet badge()}
-				<StatusPill tone={completionPct >= 90 ? 'pass' : 'info'} label={`${completionPct}%`} />
-			{/snippet}
-		</KpiCard>
+	<!-- Cold Storage ANDON Control -->
+	<AndonPageStrip signals={fridgeSignals} canResolve={false} title="Cold Storage HACCP Control" />
 
-		<KpiCard
-			label="In-Range Readings"
-			value={String(passCount)}
-			subtext="Compliant with CookSafe CCP-04 targets"
-			tone={passCount > 0 ? 'pass' : 'default'}
-			icon={CheckCircle2}
-		>
-			{#snippet badge()}
-				<StatusPill tone="pass" label="Pass" />
-			{/snippet}
-		</KpiCard>
-
-		<KpiCard
-			label="HACCP Deviations"
-			value={String(alertCount)}
-			subtext={`${criticalCount} critical · ${cautionCount} caution (${data.correctiveActions.length} actions logged)`}
-			tone={criticalCount > 0 ? 'critical' : cautionCount > 0 ? 'caution' : 'pass'}
-			icon={AlertTriangle}
-		>
-			{#snippet badge()}
-				{#if criticalCount > 0}
-					<StatusPill tone="critical" dot label={`${criticalCount} Critical`} />
-				{:else if cautionCount > 0}
-					<StatusPill tone="caution" dot label={`${cautionCount} Caution`} />
-				{:else}
-					<StatusPill tone="pass" dot label="All Clear" />
-				{/if}
-			{/snippet}
-		</KpiCard>
-
-		<KpiCard
-			label="Manager Verification"
-			value={data.verification ? 'Verified' : 'Pending'}
-			subtext={data.verification
-				? `${data.verification.managerName} · ${formatUKDate(data.verification.signedAt, { includeTime: true })}`
-				: 'HACCP Principle 6 sign-off open'}
-			tone={data.verification ? 'pass' : 'info'}
-			icon={ShieldCheck}
-		>
-			{#snippet badge()}
-				<StatusPill
-					tone={data.verification ? 'pass' : 'caution'}
-					label={data.verification
-						? data.verification.probeCalibrated
-							? 'Probe Calibrated'
-							: 'Probe Unchecked'
-						: 'Awaiting Sign-Off'}
-				/>
-			{/snippet}
-		</KpiCard>
-	</section>
+	<!-- Quiet Weekly Context Strip -->
+	<ContextStatBar
+		items={[
+			{
+				label: 'Weekly Slots Logged',
+				value: `${loggedCount} / ${totalWeeklySlots}`,
+				subtext: `${completionPct}% of Mon–Sun AM/PM checks recorded`
+			},
+			{
+				label: 'In-Range Readings',
+				value: String(passCount),
+				subtext: 'Compliant with CookSafe CCP-04 targets'
+			},
+			{
+				label: 'HACCP Deviations',
+				value: String(alertCount),
+				subtext: `${criticalCount} critical · ${cautionCount} caution (${data.correctiveActions.length} actions logged)`
+			},
+			{
+				label: 'Manager Verification',
+				value: data.verification ? 'Verified' : 'Pending',
+				subtext: data.verification
+					? `${data.verification.managerName} · ${formatUKDate(data.verification.signedAt, { includeTime: true })}`
+					: 'HACCP Principle 6 sign-off open'
+			}
+		]}
+	/>
 
 	<!-- 3-Tab CookSafe Workspace -->
-	<Tabs.Root bind:value={activeTab} class="space-y-5">
+	<Tabs.Root bind:value={activeTab} class="w-full">
 		<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 			<Tabs.List
 				class="inline-flex h-auto w-full flex-wrap gap-1 rounded-2xl border border-border-sage bg-white p-1.5 shadow-xs sm:w-auto"

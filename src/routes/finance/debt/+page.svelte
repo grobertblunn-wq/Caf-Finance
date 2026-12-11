@@ -1,22 +1,19 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import {
-		AlertTriangle,
-		CalendarClock,
-		CreditCard,
 		Download,
 		Pencil,
-		Percent,
 		Plus,
 		Trash2,
-		Wallet,
 		X
 	} from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import SimpleSvgChart from '$lib/components/SimpleSvgChart.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { simulateDebtPayoff } from '$lib/domain/calculations';
-	import { formatGBP, formatPct } from '$lib/format';
+	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import SimpleSvgChart from '#lib/components/SimpleSvgChart.svelte';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { evaluateDebtAmortisationSignal } from '#lib/domain/andon';
+	import { simulateDebtPayoff } from '#lib/domain/calculations';
+	import { formatGBP, formatPct } from '#lib/format';
 	import type { CompanyDebtView } from './+page.server';
 	import type { PageProps } from './$types';
 
@@ -77,6 +74,20 @@
 
 	const sim = $derived(simulateDebtPayoff(data.debts, extraMonthlyBudget, strategy, 60));
 
+	const liveDebtSignal = $derived(
+		extraMonthlyBudget === 0 && strategy === 'avalanche'
+			? data.andon.signals.filter((s) => s.id === 'debt_amortisation')
+			: [
+					evaluateDebtAmortisationSignal({
+						periodKey: new Date().toISOString().slice(0, 7),
+						totalDebt: kpis.totalDebt,
+						weightedApr: kpis.weightedApr,
+						monthsToPayoff: sim.monthsToPayoff,
+						negativeAmortizationCreditors: sim.negativeAmortizationCreditors
+					})
+				]
+	);
+
 	const chartLabels = $derived(sim.trajectory.map((pt) => `M${pt.month}`));
 	const chartSeries = $derived([
 		{
@@ -128,56 +139,37 @@
 		</div>
 	{/if}
 
-	<!-- Negative Amortization Warning -->
-	{#if sim.negativeAmortizationCreditors.length > 0}
-		<div
-			class="flex items-start gap-3 rounded-2xl border border-status-danger/40 bg-status-danger-soft p-4 text-xs text-status-danger"
-		>
-			<AlertTriangle class="mt-0.5 size-4 shrink-0" />
-			<div>
-				<p class="font-bold">Negative Amortization Detected</p>
-				<p class="mt-0.5">
-					Minimum monthly payment does not cover accrued monthly interest for:
-					<strong>{sim.negativeAmortizationCreditors.join(', ')}</strong>. Increase monthly payment
-					or allocate extra repayment budget below.
-				</p>
-			</div>
-		</div>
-	{/if}
+	<!-- ANDON Debt Control -->
+	<AndonPageStrip signals={liveDebtSignal} canResolve={data.andon.canResolve} title="Debt & Interest Alerts" />
 
-	<!-- 4 KPI Cards -->
-	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-		<KpiCard
-			label="Total Company Debt"
-			value={formatGBP(kpis.totalDebt)}
-			subtext={`${data.debts.length} creditors (${kpis.activeCount} included in simulator)`}
-			tone="critical"
-			icon={CreditCard}
-		/>
-		<KpiCard
-			label="Weighted Avg APR"
-			value={formatPct(kpis.weightedApr, 2)}
-			subtext="Balance-weighted annual interest rate"
-			tone={kpis.weightedApr > 12 ? 'caution' : 'info'}
-			icon={Percent}
-		/>
-		<KpiCard
-			label="Monthly Min Payments"
-			value={formatGBP(kpis.monthlyMin)}
-			subtext={extraMonthlyBudget > 0
-				? `+ ${formatGBP(extraMonthlyBudget)} extra = ${formatGBP(kpis.monthlyMin + extraMonthlyBudget)}/mo`
-				: 'Scheduled monthly debt service'}
-			tone="default"
-			icon={Wallet}
-		/>
-		<KpiCard
-			label="Debt-Free Horizon"
-			value={sim.monthsToPayoff !== null ? `${sim.monthsToPayoff} months` : '> 60 months'}
-			subtext={`60m simulated interest: ${formatGBP(sim.totalInterest)}`}
-			tone={sim.monthsToPayoff !== null && sim.monthsToPayoff <= 36 ? 'pass' : 'caution'}
-			icon={CalendarClock}
-		/>
-	</div>
+	<!-- Quiet Context Strip -->
+	<ContextStatBar
+		items={[
+			{
+				label: 'Total Company Debt',
+				value: formatGBP(kpis.totalDebt),
+				subtext: `${data.debts.length} creditors (${kpis.activeCount} included in simulator)`
+			},
+			{
+				label: 'Weighted Avg APR',
+				value: formatPct(kpis.weightedApr, 2),
+				subtext: 'Balance-weighted annual interest rate'
+			},
+			{
+				label: 'Monthly Min Payments',
+				value: formatGBP(kpis.monthlyMin),
+				subtext:
+					extraMonthlyBudget > 0
+						? `+ ${formatGBP(extraMonthlyBudget)} extra = ${formatGBP(kpis.monthlyMin + extraMonthlyBudget)}/mo`
+						: 'Scheduled monthly debt service'
+			},
+			{
+				label: 'Debt-Free Horizon',
+				value: sim.monthsToPayoff !== null ? `${sim.monthsToPayoff} months` : '> 60 months',
+				subtext: `60m simulated interest: ${formatGBP(sim.totalInterest)}`
+			}
+		]}
+	/>
 
 	<!-- 60-Month Payoff Simulator Controls + Chart -->
 	<div class="grid gap-5 lg:grid-cols-12">

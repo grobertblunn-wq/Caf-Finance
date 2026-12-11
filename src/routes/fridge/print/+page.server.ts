@@ -1,13 +1,12 @@
-import { snapToMondayISO } from '$lib/domain/calculations';
-import { resolveActiveBranch } from '$lib/permissions';
-import { requirePermission, toStoreActor } from '$lib/server/auth/guards';
-import { branchesStore, fridgeStore } from '$lib/server/stores';
+import { snapToMondayISO } from '#lib/domain/calculations';
+import { requireActiveBranch, requirePermission, toStoreActor } from '#lib/server/auth/guards';
+import { branchesStore, fridgeStore } from '#lib/server/stores';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const ctx = requirePermission(locals, 'fridge', 'read', url.pathname);
 	const actor = toStoreActor(ctx.user);
-	const branchId = resolveActiveBranch(ctx.user, ctx.activeBranch);
+	const branchId = requireActiveBranch(ctx);
 	const weekCommencing = snapToMondayISO(url.searchParams.get('week') || undefined);
 
 	const [weekData, branch] = await Promise.all([

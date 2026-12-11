@@ -1,11 +1,16 @@
 <script lang="ts">
 	import { SvelteMap } from 'svelte/reactivity';
-	import { Clock, Download, FileSpreadsheet, Package, Percent, Wallet } from '@lucide/svelte';
-	import KpiCard from '$lib/components/KpiCard.svelte';
-	import SimpleSvgChart from '$lib/components/SimpleSvgChart.svelte';
-	import StatusPill from '$lib/components/StatusPill.svelte';
-	import { formatGBP, formatNumber, formatPct, formatUKDate } from '$lib/format';
-	import type { DayKey } from '$lib/domain/types';
+	import { Download, Package, Wallet } from '@lucide/svelte';
+	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
+	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import SimpleSvgChart from '#lib/components/SimpleSvgChart.svelte';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import {
+		evaluateCashVarianceSignal,
+		evaluateFoodGpSignal
+	} from '#lib/domain/andon';
+	import { formatGBP, formatNumber, formatPct, formatUKDate } from '#lib/format';
+	import type { DayKey } from '#lib/domain/types';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -155,8 +160,39 @@
 			? 'all'
 			: selectedBranch !== 'all'
 				? selectedBranch
-				: (data.allowedBranches[0] ?? 'battlefield')
+				: (data.allowedBranches[0] ?? '')
 	);
+
+	function branchLabel(branchId: string): string {
+		return data.branches.find((b) => b.id === branchId)?.name ?? branchId;
+	}
+
+	const filteredWdbSignals = $derived.by(() => {
+		const t = data.andon.thresholds;
+		const period = selectedMonth === 'all' ? 'All Months' : selectedMonth;
+		const bId = selectedBranch === 'all' ? data.activeBranch : selectedBranch;
+		return [
+			evaluateFoodGpSignal({
+				branchId: bId,
+				periodKey: period,
+				netSales: kpis.totalGross,
+				foodGpPct: kpis.avgFoodGp,
+				thresholds: t
+			}),
+			evaluateCashVarianceSignal({
+				branchId: bId,
+				periodKey: period,
+				cashVariance: kpis.totalCashVar,
+				hasSales: salesWeeks.length > 0,
+				thresholds: t
+			})
+		];
+	});
+
+	function branchTone(branchId: string): 'info' | 'neutral' {
+		const idx = data.branches.findIndex((b) => b.id === branchId);
+		return idx === 0 ? 'info' : 'neutral';
+	}
 </script>
 
 <svelte:head>
@@ -177,12 +213,16 @@
 						class="rounded-xl border border-border-mid bg-white px-3 py-1.5 text-xs font-semibold text-ink-primary"
 					>
 						<option value="all">All Branches ({data.weeks.length} wks)</option>
-						<option value="battlefield">Battlefield</option>
-						<option value="shawlands">Shawlands</option>
+						{#each data.branches as branch (branch.id)}
+							<option value={branch.id}>{branch.name}</option>
+						{/each}
 					</select>
 				</label>
 			{:else}
-				<StatusPill tone="info" label={`Branch: ${data.allowedBranches[0] ?? 'battlefield'}`} />
+				<StatusPill
+					tone="info"
+					label={`Branch: ${branchLabel(data.allowedBranches[0] ?? '')}`}
+				/>
 			{/if}
 
 			<label class="flex items-center gap-2 text-xs font-semibold text-ink-muted">
@@ -219,37 +259,34 @@
 		</div>
 	</div>
 
-	<!-- 4 KPI Cards -->
-	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-		<KpiCard
-			label="Cumulative Gross Takings"
-			value={formatGBP(kpis.totalGross)}
-			subtext={`Avg ${formatGBP(kpis.avgWeeklyGross)}/wk · Card share ${formatPct(kpis.cardSharePct)}`}
-			tone="pass"
-			icon={FileSpreadsheet}
-		/>
-		<KpiCard
-			label="Avg True Food GP%"
-			value={formatPct(kpis.avgFoodGp)}
-			subtext="Target ≥ 70.0% across WDB weeks"
-			tone={kpis.avgFoodGp >= 70 ? 'pass' : 'caution'}
-			icon={Percent}
-		/>
-		<KpiCard
-			label="Sales per Operational Hr"
-			value={formatGBP(kpis.avgSalesPerHr)}
-			subtext="Gross takings ÷ operational rota hours"
-			tone="info"
-			icon={Clock}
-		/>
-		<KpiCard
-			label="Cumulative Cash Variance"
-			value={formatGBP(kpis.totalCashVar, { signed: true })}
-			subtext="Actual Cash Banked − Expected Cash to Bank"
-			tone={Math.abs(kpis.totalCashVar) <= 50 ? 'pass' : 'caution'}
-			icon={Wallet}
-		/>
-	</div>
+	<!-- ANDON Controls for Filtered WDB Slice -->
+	<AndonPageStrip signals={filteredWdbSignals} canResolve={false} title="Trading & Cash Controls" />
+
+	<!-- Quiet Context Strip -->
+	<ContextStatBar
+		items={[
+			{
+				label: 'Cumulative Gross Takings',
+				value: formatGBP(kpis.totalGross),
+				subtext: `Avg ${formatGBP(kpis.avgWeeklyGross)}/wk · Card share ${formatPct(kpis.cardSharePct)}`
+			},
+			{
+				label: 'Avg True Food GP%',
+				value: formatPct(kpis.avgFoodGp),
+				subtext: `Target ≥ ${data.andon.thresholds.foodGpCautionPct.toFixed(1)}% across WDB weeks`
+			},
+			{
+				label: 'Sales per Operational Hr',
+				value: formatGBP(kpis.avgSalesPerHr),
+				subtext: `Target ≥ ${formatGBP(data.andon.thresholds.salesPerManHrCautionGbp)}/hr`
+			},
+			{
+				label: 'Cumulative Cash Variance',
+				value: formatGBP(kpis.totalCashVar, { signed: true }),
+				subtext: 'Actual Cash Banked − Expected Cash to Bank'
+			}
+		]}
+	/>
 
 	<!-- Weekly Gross Takings (Card vs Cash) + Food GP% Combo Chart -->
 	<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
@@ -262,7 +299,7 @@
 					Showing most recent {chartWeeks.length} trading weeks in current filter
 				</p>
 			</div>
-			<StatusPill tone="pass" label="Live PostgreSQL WDB" />
+			<StatusPill tone="pass" label="Live Trading Data" />
 		</div>
 		<SimpleSvgChart
 			type="combo"
@@ -440,11 +477,8 @@
 							<td class="px-3.5 py-2 font-semibold text-ink-primary">
 								{formatUKDate(w.weekEnding)}
 							</td>
-							<td class="px-3.5 py-2 capitalize">
-								<StatusPill
-									tone={w.branchId === 'battlefield' ? 'info' : 'neutral'}
-									label={w.branchId}
-								/>
+							<td class="px-3.5 py-2">
+								<StatusPill tone={branchTone(w.branchId)} label={branchLabel(w.branchId)} />
 							</td>
 							<td class="px-3.5 py-2 text-right font-semibold tabular-nums">
 								{formatGBP(w.grossSales)}

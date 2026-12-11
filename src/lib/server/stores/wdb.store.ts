@@ -9,14 +9,14 @@ import {
 	sumDayNumbers,
 	toNumericString,
 	type WdbComputedTotals
-} from '$lib/domain/calculations';
+} from '#lib/domain/calculations';
 import type {
 	BranchId,
 	WdbCategorySales,
 	WdbDailyFigures,
 	WdbHourlySales
-} from '$lib/domain/types';
-import { assertStoreAccess } from '$lib/server/auth/guards';
+} from '#lib/domain/types';
+import { assertStoreAccess } from '#lib/server/auth/guards';
 import {
 	db,
 	schema,
@@ -26,7 +26,7 @@ import {
 	type WdbRefundRow,
 	type WdbWastageRow,
 	type WdbWeekRow
-} from '$lib/server/db';
+} from '#lib/server/db';
 import { writeAuditLog } from './audit';
 import type {
 	RotaEntrySaveInput,

@@ -3,7 +3,8 @@
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import {
-		BookOpen,
+		Award,
+		Building2,
 		CalendarDays,
 		ClipboardCheck,
 		Coffee,
@@ -14,12 +15,13 @@
 		LogOut,
 		MapPin,
 		Menu,
-		Thermometer,
+		Settings,
 		Users,
 		X
 	} from '@lucide/svelte';
-	import type { AppRole, BranchId, BranchScope } from '$lib/domain/types';
-	import { cn } from '$lib/utils';
+	import type { AndonNavCount, AndonNavSection } from '#lib/domain/andon';
+	import type { AppRole, BranchId, BranchScope } from '#lib/domain/types';
+	import { cn } from '#lib/utils';
 
 	export interface ShellUser {
 		id: string;
@@ -37,119 +39,194 @@
 		location: string;
 	}
 
+	export interface ShellOrg {
+		orgName: string;
+		tagline: string;
+	}
+
 	export interface NavPermissions {
 		canFinance: boolean;
 		canFinancePnl: boolean;
 		canWdb: boolean;
 		canRota: boolean;
 		canFridge: boolean;
+		canChecks: boolean;
 		canManual: boolean;
 		canSignoff: boolean;
+		canTraining: boolean;
 		canTeam: boolean;
+		canManageBranches: boolean;
+		canSettings: boolean;
 		canAuditLog: boolean;
 	}
 
 	interface Props {
 		user: ShellUser;
 		activeBranch: BranchId;
+		org: ShellOrg;
 		branches: readonly ShellBranch[];
 		fridgeAlertCount: number;
+		andonNavCounts?: Record<AndonNavSection, AndonNavCount>;
 		navPermissions: NavPermissions;
 		children: Snippet;
 	}
 
-	let { user, activeBranch, branches, fridgeAlertCount, navPermissions, children }: Props =
-		$props();
+	let {
+		user,
+		activeBranch,
+		org,
+		branches,
+		fridgeAlertCount,
+		andonNavCounts,
+		navPermissions,
+		children
+	}: Props = $props();
 
 	let mobileMenuOpen = $state(false);
 	let switchingBranch = $state(false);
 
+	type NavSection = 'Overview' | 'Operations' | 'Compliance' | 'Finance' | 'Administration';
+
 	interface NavItem {
 		id: string;
+		section: NavSection;
 		label: string;
 		shortLabel: string;
 		href: string;
+		matchPrefixes?: string[];
 		icon: Component<{ class?: string }>;
 		visible: boolean;
 		badge?: number;
+		badgeTone?: 'critical' | 'caution';
 		mobilePriority?: boolean;
+	}
+
+	function sectionBadge(sec: AndonNavSection): { badge?: number; badgeTone?: 'critical' | 'caution' } {
+		const counts = andonNavCounts?.[sec];
+		if (!counts || counts.total <= 0) return {};
+		return {
+			badge: counts.total,
+			badgeTone: counts.critical > 0 ? 'critical' : 'caution'
+		};
 	}
 
 	const navItems = $derived<NavItem[]>([
 		{
 			id: 'overview',
-			label: 'Overview',
-			shortLabel: 'Home',
+			section: 'Overview',
+			label: user.role === 'staff' ? 'Shift Hub' : 'Overview',
+			shortLabel: user.role === 'staff' ? 'Shift' : 'Home',
 			href: '/',
 			icon: Home,
 			visible: true,
 			mobilePriority: true
 		},
 		{
+			id: 'checks',
+			section: 'Operations',
+			label: 'Checks & Tasks',
+			shortLabel: 'Checks',
+			href: '/checks',
+			matchPrefixes: ['/checks', '/fridge'],
+			icon: ClipboardCheck,
+			visible: navPermissions.canChecks || navPermissions.canFridge,
+			...(andonNavCounts
+				? sectionBadge('checks')
+				: fridgeAlertCount > 0
+					? { badge: fridgeAlertCount, badgeTone: 'critical' as const }
+					: {}),
+			mobilePriority: true
+		},
+		{
 			id: 'wdb',
-			label: 'Weekly Day Book',
-			shortLabel: 'WDB',
+			section: 'Operations',
+			label: 'Trading & Cash-Up',
+			shortLabel: 'Trading',
 			href: '/wdb',
 			icon: FileSpreadsheet,
 			visible: navPermissions.canWdb,
+			...sectionBadge('wdb'),
 			mobilePriority: true
 		},
 		{
 			id: 'rota',
-			label: 'Staff Rota',
+			section: 'Operations',
+			label: 'Rota & Shifts',
 			shortLabel: 'Rota',
 			href: '/rota',
 			icon: CalendarDays,
 			visible: navPermissions.canRota,
+			...sectionBadge('rota'),
 			mobilePriority: true
 		},
 		{
-			id: 'fridge',
-			label: 'Fridge & Freezer',
-			shortLabel: 'Fridge',
-			href: '/fridge',
-			icon: Thermometer,
-			visible: navPermissions.canFridge,
-			badge: fridgeAlertCount > 0 ? fridgeAlertCount : undefined,
+			id: 'training',
+			section: 'Compliance',
+			label: 'Training & Compliance',
+			shortLabel: 'Training',
+			href: '/training',
+			matchPrefixes: ['/training', '/manual', '/signoff'],
+			icon: Award,
+			visible: navPermissions.canTraining,
+			...sectionBadge('training'),
 			mobilePriority: true
-		},
-		{
-			id: 'manual',
-			label: 'H&S Manual',
-			shortLabel: 'Manual',
-			href: '/manual',
-			icon: BookOpen,
-			visible: navPermissions.canManual,
-			mobilePriority: true
-		},
-		{
-			id: 'signoff',
-			label: 'Staff Sign-Off',
-			shortLabel: 'Sign-Off',
-			href: '/signoff',
-			icon: ClipboardCheck,
-			visible: navPermissions.canSignoff
 		},
 		{
 			id: 'finance',
-			label: 'Business & Finance',
-			shortLabel: 'Finance',
-			href: '/finance',
+			section: 'Finance',
+			label:
+				user.role === 'manager' && !navPermissions.canFinancePnl
+					? 'Ops Analytics'
+					: 'Business & Finance',
+			shortLabel:
+				user.role === 'manager' && !navPermissions.canFinancePnl ? 'Analytics' : 'Finance',
+			href:
+				user.role === 'manager' && !navPermissions.canFinancePnl ? '/finance/wdb' : '/finance',
+			matchPrefixes: ['/finance'],
 			icon: Landmark,
 			visible: navPermissions.canFinance,
+			...sectionBadge('finance'),
 			mobilePriority: true
 		},
 		{
 			id: 'team',
+			section: 'Administration',
 			label: 'Team & Roles',
 			shortLabel: 'Team',
 			href: '/team',
 			icon: Users,
 			visible: navPermissions.canTeam
+		},
+		{
+			id: 'branches',
+			section: 'Administration',
+			label: 'Branches',
+			shortLabel: 'Branches',
+			href: '/branches',
+			icon: Building2,
+			visible: navPermissions.canManageBranches
+		},
+		{
+			id: 'settings',
+			section: 'Administration',
+			label: 'Settings & Branding',
+			shortLabel: 'Settings',
+			href: '/settings',
+			icon: Settings,
+			visible: navPermissions.canSettings
 		}
 	]);
 
 	const visibleNavItems = $derived(navItems.filter((item) => item.visible));
+	const navSections = $derived.by(() => {
+		const order: NavSection[] = ['Overview', 'Operations', 'Compliance', 'Finance', 'Administration'];
+		return order
+			.map((section) => ({
+				section,
+				items: visibleNavItems.filter((i) => i.section === section)
+			}))
+			.filter((g) => g.items.length > 0);
+	});
 	const mobileBottomItems = $derived(
 		visibleNavItems.filter((item) => item.mobilePriority).slice(0, 5)
 	);
@@ -157,8 +234,8 @@
 	const activeBranchMeta = $derived(
 		branches.find((b) => b.id === activeBranch) ?? {
 			id: activeBranch,
-			name: activeBranch === 'shawlands' ? 'Shawlands' : 'Battlefield',
-			location: 'Glasgow'
+			name: activeBranch || 'No Branch',
+			location: ''
 		}
 	);
 
@@ -170,13 +247,19 @@
 				: 'Team Staff'
 	);
 
-	const branchScopeLabel = $derived(
-		user.branchAccess === 'all'
-			? 'All Branches'
-			: user.branchAccess === 'shawlands'
-				? 'Shawlands Only'
-				: 'Battlefield Only'
-	);
+	const branchScopeLabel = $derived.by(() => {
+		if (user.branchAccess === 'all') return 'All Branches';
+		const match = branches.find((b) => b.id === user.branchAccess);
+		return match ? `${match.name} Only` : user.branchAccess || 'Unassigned';
+	});
+
+	function branchShortCode(name: string): string {
+		const words = name.trim().split(/\s+/).filter(Boolean);
+		if (words.length >= 2) {
+			return `${words[0][0]}${words[1][0]}`.toUpperCase();
+		}
+		return (words[0]?.slice(0, 2) || 'BR').toUpperCase();
+	}
 
 	const userInitials = $derived.by(() => {
 		const parts = (user.displayName || user.name).trim().split(/\s+/).filter(Boolean);
@@ -186,10 +269,11 @@
 		return (parts[0]?.slice(0, 2) || 'SB').toUpperCase();
 	});
 
-	function isActiveRoute(href: string): boolean {
+	function isActiveRoute(item: NavItem): boolean {
 		const path = page.url.pathname;
-		if (href === '/') return path === '/';
-		return path === href || path.startsWith(`${href}/`);
+		if (item.href === '/') return path === '/';
+		const prefixes = item.matchPrefixes ?? [item.href];
+		return prefixes.some((p) => path === p || path.startsWith(`${p}/`));
 	}
 
 	async function switchBranch(target: BranchId): Promise<void> {
@@ -224,9 +308,9 @@
 				<Coffee class="size-5" />
 			</div>
 			<div class="min-w-0">
-				<p class="truncate text-base font-bold tracking-tight text-white">Spill The Beans</p>
+				<p class="truncate text-base font-bold tracking-tight text-white">{org.orgName}</p>
 				<p class="truncate text-[11px] font-medium tracking-wider text-mint-soft uppercase">
-					Operations &amp; Finance Hub
+					{org.tagline}
 				</p>
 			</div>
 		</div>
@@ -242,23 +326,33 @@
 						<Lock class="size-3" />
 						Locked
 					</span>
+				{:else if navPermissions.canManageBranches}
+					<a
+						href="/branches"
+						class="text-[11px] font-semibold text-mint-mid transition-colors hover:text-white"
+					>
+						Manage
+					</a>
 				{/if}
 			</div>
 
 			{#if user.branchAccess === 'all'}
 				<div
-					class="grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-pine-dark/70 p-1"
+					class={cn(
+						'grid gap-1 rounded-xl border border-white/10 bg-pine-dark/70 p-1',
+						branches.length <= 1 ? 'grid-cols-1' : 'grid-cols-2'
+					)}
 					role="group"
 					aria-label="Switch active branch"
 				>
-					{#each ['battlefield', 'shawlands'] as const as branchId (branchId)}
-						{@const isSelected = activeBranch === branchId}
+					{#each branches as branch (branch.id)}
+						{@const isSelected = activeBranch === branch.id}
 						<button
 							type="button"
 							disabled={switchingBranch}
-							onclick={() => switchBranch(branchId)}
+							onclick={() => switchBranch(branch.id)}
 							class={cn(
-								'flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-all',
+								'flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-all',
 								isSelected
 									? 'bg-sage-accent text-white shadow-xs'
 									: 'text-mint-soft hover:bg-white/10 hover:text-white',
@@ -266,7 +360,7 @@
 							)}
 						>
 							<MapPin class="size-3.5 shrink-0" />
-							<span>{branchId === 'battlefield' ? 'Battlefield' : 'Shawlands'}</span>
+							<span class="truncate">{branch.name}</span>
 						</button>
 					{/each}
 				</div>
@@ -284,39 +378,53 @@
 		</div>
 
 		<!-- Primary Navigation -->
-		<nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Primary navigation">
-			{#each visibleNavItems as item (item.id)}
-				{@const Icon = item.icon}
-				{@const active = isActiveRoute(item.href)}
-				<a
-					href={item.href}
-					aria-current={active ? 'page' : undefined}
-					class={cn(
-						'group flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all',
-						active
-							? 'bg-sage-accent text-white shadow-xs ring-1 ring-sage-bright/40'
-							: 'text-mint-soft hover:bg-white/10 hover:text-white'
-					)}
-				>
-					<span class="flex min-w-0 items-center gap-3">
-						<Icon
-							class={cn(
-								'size-4.5 shrink-0 transition-colors',
-								active ? 'text-white' : 'text-mint-mid/80 group-hover:text-white'
-							)}
-						/>
-						<span class="truncate">{item.label}</span>
-					</span>
-
-					{#if item.badge && item.badge > 0}
-						<span
-							class="inline-flex min-w-5 items-center justify-center rounded-full bg-status-danger px-1.5 py-0.5 text-[11px] font-bold text-white tabular-nums"
-							title={`${item.badge} active temperature alert${item.badge === 1 ? '' : 's'}`}
-						>
-							{item.badge}
-						</span>
+		<nav class="flex-1 space-y-4 overflow-y-auto px-3 py-4" aria-label="Primary navigation">
+			{#each navSections as group (group.section)}
+				<div>
+					{#if group.section !== 'Overview'}
+						<p class="mb-1.5 px-3 text-[10px] font-bold tracking-wider text-mint-soft/65 uppercase">
+							{group.section}
+						</p>
 					{/if}
-				</a>
+					<div class="space-y-1">
+						{#each group.items as item (item.id)}
+							{@const Icon = item.icon}
+							{@const active = isActiveRoute(item)}
+							<a
+								href={item.href}
+								aria-current={active ? 'page' : undefined}
+								class={cn(
+									'group flex items-center justify-between gap-3 rounded-xl px-3.5 py-2 text-sm font-medium transition-all',
+									active
+										? 'bg-sage-accent text-white shadow-xs ring-1 ring-sage-bright/40'
+										: 'text-mint-soft hover:bg-white/10 hover:text-white'
+								)}
+							>
+								<span class="flex min-w-0 items-center gap-3">
+									<Icon
+										class={cn(
+											'size-4.5 shrink-0 transition-colors',
+											active ? 'text-white' : 'text-mint-mid/80 group-hover:text-white'
+										)}
+									/>
+									<span class="truncate">{item.label}</span>
+								</span>
+
+								{#if item.badge && item.badge > 0}
+									<span
+										class={cn(
+											'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold text-white tabular-nums',
+											item.badgeTone === 'caution' ? 'bg-status-warn' : 'bg-status-danger'
+										)}
+										title={`${item.badge} open alert${item.badge === 1 ? '' : 's'}`}
+									>
+										{item.badge}
+									</span>
+								{/if}
+							</a>
+						{/each}
+					</div>
+				</div>
 			{/each}
 		</nav>
 
@@ -375,31 +483,46 @@
 					{/if}
 				</button>
 				<a href="/" class="min-w-0">
-					<p class="truncate text-sm font-bold text-white">Spill The Beans</p>
+					<p class="truncate text-sm font-bold text-white">{org.orgName}</p>
 					<p class="truncate text-[11px] text-mint-soft">{activeBranchMeta.name} Branch</p>
 				</a>
 			</div>
 
 			{#if user.branchAccess === 'all'}
-				<div
-					class="flex shrink-0 items-center rounded-lg border border-white/15 bg-pine-dark/60 p-0.5"
-				>
-					{#each ['battlefield', 'shawlands'] as const as branchId (branchId)}
-						<button
-							type="button"
-							disabled={switchingBranch}
-							onclick={() => switchBranch(branchId)}
-							class={cn(
-								'rounded-md px-2 py-1 text-[11px] font-semibold transition-colors',
-								activeBranch === branchId
-									? 'bg-sage-accent text-white'
-									: 'text-mint-soft hover:text-white'
-							)}
-						>
-							{branchId === 'battlefield' ? 'BF' : 'SH'}
-						</button>
-					{/each}
-				</div>
+				{#if branches.length <= 3}
+					<div
+						class="flex shrink-0 items-center rounded-lg border border-white/15 bg-pine-dark/60 p-0.5"
+					>
+						{#each branches as branch (branch.id)}
+							<button
+								type="button"
+								disabled={switchingBranch}
+								onclick={() => switchBranch(branch.id)}
+								title={branch.name}
+								class={cn(
+									'rounded-md px-2 py-1 text-[11px] font-semibold transition-colors',
+									activeBranch === branch.id
+										? 'bg-sage-accent text-white'
+										: 'text-mint-soft hover:text-white'
+								)}
+							>
+								{branchShortCode(branch.name)}
+							</button>
+						{/each}
+					</div>
+				{:else}
+					<select
+						aria-label="Switch active branch"
+						disabled={switchingBranch}
+						value={activeBranch}
+						onchange={(e) => switchBranch((e.currentTarget as HTMLSelectElement).value)}
+						class="h-8 max-w-36 shrink-0 rounded-lg border border-white/20 bg-pine-dark/80 px-2 text-xs font-semibold text-white"
+					>
+						{#each branches as branch (branch.id)}
+							<option value={branch.id}>{branch.name}</option>
+						{/each}
+					</select>
+				{/if}
 			{:else}
 				<span
 					class="inline-flex shrink-0 items-center gap-1 rounded-full border border-sage-bright/40 bg-pine-dark/60 px-2.5 py-1 text-[11px] font-semibold text-mint-light"
@@ -428,7 +551,7 @@
 					<div class="flex items-center justify-between border-b border-white/10 px-4 py-4">
 						<div class="flex items-center gap-2.5">
 							<Coffee class="size-5 text-mint-light" />
-							<span class="text-sm font-bold text-white">Spill The Beans</span>
+							<span class="text-sm font-bold text-white">{org.orgName}</span>
 						</div>
 						<button
 							type="button"
@@ -445,7 +568,7 @@
 					<nav class="flex-1 space-y-1 overflow-y-auto px-3 py-3">
 						{#each visibleNavItems as item (item.id)}
 							{@const Icon = item.icon}
-							{@const active = isActiveRoute(item.href)}
+							{@const active = isActiveRoute(item)}
 							<a
 								href={item.href}
 								onclick={() => {
@@ -464,7 +587,10 @@
 								</span>
 								{#if item.badge && item.badge > 0}
 									<span
-										class="inline-flex min-w-5 items-center justify-center rounded-full bg-status-danger px-1.5 py-0.5 text-[11px] font-bold text-white"
+										class={cn(
+											'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold text-white',
+											item.badgeTone === 'caution' ? 'bg-status-warn' : 'bg-status-danger'
+										)}
 									>
 										{item.badge}
 									</span>
@@ -508,7 +634,7 @@
 			>
 				{#each mobileBottomItems as item (item.id)}
 					{@const Icon = item.icon}
-					{@const active = isActiveRoute(item.href)}
+					{@const active = isActiveRoute(item)}
 					<a
 						href={item.href}
 						class={cn(
@@ -520,7 +646,10 @@
 							<Icon class="size-5" />
 							{#if item.badge && item.badge > 0}
 								<span
-									class="absolute -top-1.5 -right-2.5 inline-flex min-w-4 items-center justify-center rounded-full bg-status-danger px-1 text-[10px] font-bold text-white"
+									class={cn(
+										'absolute -top-1.5 -right-2.5 inline-flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white',
+										item.badgeTone === 'caution' ? 'bg-status-warn' : 'bg-status-danger'
+									)}
 								>
 									{item.badge}
 								</span>
