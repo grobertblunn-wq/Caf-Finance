@@ -24,12 +24,12 @@ test.describe('Authentication & Session Lifecycle', () => {
 	}) => {
 		await signInAs(page, SEEDED_ACCOUNTS.admin.email, SEEDED_ACCOUNTS.admin.password);
 		await expect(page).toHaveURL(/\/$/);
-		await expect(page.getByRole('heading', { name: /Welcome back, Robert/i })).toBeVisible();
+		await expect(page.getByRole('heading', { name: /Welcome back, Graeme/i })).toBeVisible();
 
 		// Session persists across hard reload
 		await page.reload();
 		await expect(page).toHaveURL(/\/$/);
-		await expect(page.getByRole('heading', { name: /Welcome back, Robert/i })).toBeVisible();
+		await expect(page.getByRole('heading', { name: /Welcome back, Graeme/i })).toBeVisible();
 
 		// Sign out revokes session and redirects to sign-in
 		await signOut(page);

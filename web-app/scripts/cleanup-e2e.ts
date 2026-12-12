@@ -20,7 +20,13 @@ async function main(): Promise<void> {
 	}
 
 	const since = parseSinceArg(process.argv.slice(2));
-	const client = postgres(dbUrl, { ssl: 'require', max: 2, prepare: false });
+	const client = postgres(dbUrl, {
+		ssl: 'require',
+		max: 2,
+		prepare: false,
+		fetch_types: false,
+		max_pipeline: 0
+	});
 	const db = drizzle(client, { schema });
 
 	try {

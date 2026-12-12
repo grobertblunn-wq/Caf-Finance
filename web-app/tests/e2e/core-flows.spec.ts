@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { E2E_FRIDGE_WEEK, SEEDED_ACCOUNTS, signInAs, signOut } from './helpers';
+import { E2E_FRIDGE_WEEK, gotoHydrated, SEEDED_ACCOUNTS, signInAs, signOut } from './helpers';
 
 test.describe('Core Operational Flows & Regression Fixes', () => {
 	test.beforeEach(async ({ page }) => {
@@ -8,7 +8,7 @@ test.describe('Core Operational Flows & Regression Fixes', () => {
 
 	test.afterEach(async ({ page }) => {
 		if (!page.url().includes('/auth/sign-in')) {
-			await page.goto('/');
+			await gotoHydrated(page, '/');
 			await signOut(page);
 		}
 	});
@@ -16,7 +16,7 @@ test.describe('Core Operational Flows & Regression Fixes', () => {
 	test('Overview & Branch Switcher: Shawlands does not leak Battlefield WDB figures (Bug #12)', async ({
 		page
 	}) => {
-		await page.goto('/');
+		await gotoHydrated(page, '/');
 		const switcher = page.locator('aside').getByRole('group', { name: /Switch active branch/i });
 
 		// Ensure Battlefield is active first
@@ -47,7 +47,7 @@ test.describe('Core Operational Flows & Regression Fixes', () => {
 	test('CookSafe Fridge Checks: unlogged slots, exact Weekly Sheet slot modal (Bug #6), HACCP P5 gate, and clean A4 EHO Print View', async ({
 		page
 	}) => {
-		await page.goto(`/fridge?week=${E2E_FRIDGE_WEEK}`);
+		await gotoHydrated(page, `/fridge?week=${E2E_FRIDGE_WEEK}`);
 		await expect(
 			page.getByRole('heading', { name: /Fridge & Freezer Temperature Checks/i })
 		).toBeVisible();
@@ -56,7 +56,10 @@ test.describe('Core Operational Flows & Regression Fixes', () => {
 		await expect(page.getByText('Not logged').first()).toBeVisible();
 
 		// Bug #6 fix: click specific Weekly Sheet cell (Wed AM, FRIDGE 1) and verify exact modal slot
-		await page.getByRole('tab', { name: /Weekly Sheet \(EHO\)/i }).click();
+		const sheetTab = page.getByRole('tab', { name: /Weekly Sheet \(EHO\)/i });
+		await sheetTab.click();
+		await expect(sheetTab).toHaveAttribute('aria-selected', 'true');
+
 		const wedAmRow = page
 			.locator('tbody tr')
 			.filter({ hasText: /^Wed\s+AM/ })
@@ -88,12 +91,14 @@ test.describe('Core Operational Flows & Regression Fixes', () => {
 		await expect(page.getByRole('status')).toContainText(/saved|recorded/i);
 
 		// Verify reading & corrective action appear in Corrective Actions ledger
-		await page.getByRole('tab', { name: /Corrective Actions \(1\)/i }).click();
+		const actionsTab = page.getByRole('tab', { name: /Corrective Actions \(1\)/i });
+		await actionsTab.click();
+		await expect(actionsTab).toHaveAttribute('aria-selected', 'true');
 		await expect(page.getByText(actionText)).toBeVisible();
-		await expect(page.getByText('10.0°C')).toBeVisible();
+		await expect(page.getByText('10.0°C').first()).toBeVisible();
 
 		// Verify A4 EHO Print View renders cleanly with zero app chrome sidebar
-		await page.goto(`/fridge/print?week=${E2E_FRIDGE_WEEK}`);
+		await gotoHydrated(page, `/fridge/print?week=${E2E_FRIDGE_WEEK}`);
 		await expect(page.locator('aside')).toHaveCount(0);
 		await expect(
 			page.getByRole('heading', { name: /Cold Storage Monitoring Sheet/i })
@@ -105,7 +110,7 @@ test.describe('Core Operational Flows & Regression Fixes', () => {
 	test('H&S Manual, 14 UK Allergens, 6-question Randomized Quiz submission & Sign-Off register', async ({
 		page
 	}) => {
-		await page.goto('/manual');
+		await gotoHydrated(page, '/manual');
 		await expect(page.getByText(/10 Compliance Sections/i)).toBeVisible();
 
 		// Verify 10 section cards exist
@@ -113,7 +118,9 @@ test.describe('Core Operational Flows & Regression Fixes', () => {
 		await expect(sectionCards).toHaveCount(10);
 
 		// Verify Allergens & Quick Ref tab renders all 14 UK Allergens
-		await page.getByRole('tab', { name: /Allergens & Quick Ref/i }).click();
+		const allergensTab = page.getByRole('tab', { name: /Allergens & Quick Ref/i });
+		await allergensTab.click();
+		await expect(allergensTab).toHaveAttribute('aria-selected', 'true');
 		for (const allergen of [
 			'Celery',
 			'Cereals containing Gluten',
@@ -121,13 +128,16 @@ test.describe('Core Operational Flows & Regression Fixes', () => {
 			'Sesame Seeds',
 			'Sulphur Dioxide (>10mg/kg)'
 		]) {
-			await expect(page.getByText(allergen).first()).toBeVisible();
+			await expect(page.getByRole('heading', { name: allergen, exact: true })).toBeVisible();
 		}
 
 		// Switch back and open Section 1
-		await page.getByRole('tab', { name: /10-Section Handbook/i }).click();
+		const handbookTab = page.getByRole('tab', { name: /10-Section Handbook/i });
+		await handbookTab.click();
+		await expect(handbookTab).toHaveAttribute('aria-selected', 'true');
 		await sectionCards.first().getByRole('link').first().click();
 		await expect(page).toHaveURL(/\/manual\/.+/);
+		await page.waitForLoadState('networkidle');
 
 		// Answer all 6 randomized questions
 		const questionFieldsets = page.locator('#knowledge-check fieldset');
@@ -144,11 +154,11 @@ test.describe('Core Operational Flows & Regression Fixes', () => {
 		await expect(page.getByText(/Question-by-Question Review/i)).toBeVisible({ timeout: 15_000 });
 
 		// Reload and confirm attempt persisted in Recent Attempts
-		await page.reload();
+		await page.reload({ waitUntil: 'networkidle' });
 		await expect(page.getByText(/Your Recent Attempts/i)).toBeVisible();
 
 		// Staff Induction Sign-Off register loads cleanly
-		await page.goto('/signoff');
+		await gotoHydrated(page, '/signoff');
 		await expect(
 			page.getByRole('heading', { name: /Staff Induction Sign-Off & Compliance Register/i })
 		).toBeVisible();
@@ -157,7 +167,7 @@ test.describe('Core Operational Flows & Regression Fixes', () => {
 	test('WDB historical week all 7 tabs & Staff Rota Schedule Board + Edit Grid', async ({
 		page
 	}) => {
-		await page.goto('/wdb');
+		await gotoHydrated(page, '/wdb');
 		const savedWeeksSelect = page.locator('#wdb-saved-weeks');
 		await expect(savedWeeksSelect).toBeVisible();
 
@@ -165,7 +175,7 @@ test.describe('Core Operational Flows & Regression Fixes', () => {
 		const firstOptionVal = await savedWeeksSelect.locator('option').first().getAttribute('value');
 		expect(firstOptionVal).toBeTruthy();
 		if (firstOptionVal) {
-			await page.goto(`/wdb?week=${encodeURIComponent(firstOptionVal)}`);
+			await gotoHydrated(page, `/wdb?week=${encodeURIComponent(firstOptionVal)}`);
 		}
 
 		// Click through all 7 WDB tabs cleanly
@@ -187,7 +197,7 @@ test.describe('Core Operational Flows & Regression Fixes', () => {
 		}
 
 		// Staff Rota: verify Schedule Board & Edit Shifts & Hours grid
-		await page.goto('/rota');
+		await gotoHydrated(page, '/rota');
 		await expect(page.getByRole('button', { name: /Schedule Board/i })).toBeVisible();
 		await page.getByRole('button', { name: /Edit Shifts & Hours/i }).click();
 		await expect(
