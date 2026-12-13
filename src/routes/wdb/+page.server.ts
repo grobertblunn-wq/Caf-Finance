@@ -79,7 +79,7 @@ const pettyCashSchema = z.object({
 	receiptNo: z.string().max(60).optional().default(''),
 	description: z.string().trim().min(1, 'Description is required').max(200),
 	category: z.string().max(80).optional().default(''),
-	foodStock: z.enum(['', 'Yes', 'No']).optional().default(''),
+	foodStock: z.enum(['Yes', 'No'], { message: 'Select Food Stock (Yes or No).' }),
 	cost: z.coerce.number().finite().positive('Cost must be greater than £0.00')
 });
 

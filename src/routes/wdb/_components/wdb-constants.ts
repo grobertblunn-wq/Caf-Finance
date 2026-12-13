@@ -15,17 +15,37 @@ import {
 	type WdbHourlySales
 } from '#lib/domain/types';
 
-export type WdbTabId = 'summary' | 'wbd' | 'hourly' | 'expenses' | 'wastage' | 'refunds' | 'goods';
+export type WdbTabId =
+	| 'close'
+	| 'summary'
+	| 'wbd'
+	| 'hourly'
+	| 'expenses'
+	| 'wastage'
+	| 'refunds'
+	| 'goods';
 
 export const WDB_TABS: readonly { id: WdbTabId; label: string; shortLabel: string }[] = [
-	{ id: 'summary', label: 'Weekly Summary', shortLabel: 'Summary' },
-	{ id: 'wbd', label: 'WBD (Sales & Cash)', shortLabel: 'WBD' },
-	{ id: 'hourly', label: 'Hourly Figures', shortLabel: 'Hourly' },
-	{ id: 'expenses', label: 'Expenses (Petty Cash)', shortLabel: 'Expenses' },
+	{ id: 'summary', label: 'Week Review', shortLabel: 'Review' },
+	{ id: 'close', label: 'Close Day', shortLabel: 'Close Day' },
+	{ id: 'wbd', label: 'Sales & Cash Sheet', shortLabel: 'Sales & Cash' },
+	{ id: 'expenses', label: 'Petty Cash', shortLabel: 'Petty Cash' },
+	{ id: 'goods', label: 'Goods & GP%', shortLabel: 'Goods & GP%' },
 	{ id: 'wastage', label: 'Wastage', shortLabel: 'Wastage' },
-	{ id: 'refunds', label: 'Refund Breakdown', shortLabel: 'Refunds' },
-	{ id: 'goods', label: 'Goods Received & GP%', shortLabel: 'Goods & GP%' }
+	{ id: 'refunds', label: 'Refunds', shortLabel: 'Refunds' },
+	{ id: 'hourly', label: 'Hourly Breakdown (Advanced)', shortLabel: 'Hourly' }
 ];
+
+export const WDB_SHEET_TAB_IDS: readonly WdbTabId[] = [
+	'wbd',
+	'expenses',
+	'goods',
+	'wastage',
+	'refunds',
+	'hourly'
+];
+
+export const WDB_SHEET_TABS = WDB_TABS.filter((t) => WDB_SHEET_TAB_IDS.includes(t.id));
 
 export const WDB_DAYS: readonly { key: DayKey; full: string }[] = [
 	{ key: 'Mon', full: 'Monday' },

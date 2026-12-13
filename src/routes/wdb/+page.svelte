@@ -3,10 +3,12 @@
 	import { goto } from '$app/navigation';
 	import {
 		AlertCircle,
+		BarChart3,
 		Calendar,
 		CheckCircle2,
 		ChevronLeft,
 		ChevronRight,
+		ClipboardCheck,
 		Download,
 		FileSpreadsheet,
 		Printer,
@@ -32,6 +34,7 @@
 	} from '#lib/domain/types';
 	import { downloadFile, formatGBP, formatUKDate } from '#lib/format';
 	import type { PageProps } from './$types';
+	import WdbDailyCloseTab from './_components/WdbDailyCloseTab.svelte';
 	import WdbExpensesTab from './_components/WdbExpensesTab.svelte';
 	import WdbGoodsTab from './_components/WdbGoodsTab.svelte';
 	import WdbHourlyTab from './_components/WdbHourlyTab.svelte';
@@ -40,7 +43,8 @@
 	import WdbSummaryTab from './_components/WdbSummaryTab.svelte';
 	import WdbWastageTab from './_components/WdbWastageTab.svelte';
 	import {
-		WDB_TABS,
+		WDB_SHEET_TAB_IDS,
+		WDB_SHEET_TABS,
 		buildEditableGoodsRows,
 		getDayDatesForWeekEnding,
 		normalizeCategorySales,
@@ -234,7 +238,7 @@
 
 	function triggerSaveCurrentTab() {
 		if (!data.permissions.canEdit) return;
-		if (activeTab === 'wbd' || activeTab === 'summary') {
+		if (activeTab === 'close' || activeTab === 'wbd' || activeTab === 'summary') {
 			wbdFormEl?.requestSubmit();
 		} else if (activeTab === 'hourly') {
 			hourlyFormEl?.requestSubmit();
@@ -245,11 +249,14 @@
 
 	const canSaveCurrentTab = $derived(
 		data.permissions.canEdit &&
-			(activeTab === 'summary' ||
+			(activeTab === 'close' ||
+				activeTab === 'summary' ||
 				activeTab === 'wbd' ||
 				activeTab === 'hourly' ||
 				activeTab === 'goods')
 	);
+
+	const isSheetMode = $derived(WDB_SHEET_TAB_IDS.includes(activeTab));
 
 	function handleExportJson() {
 		const payload = {
@@ -362,7 +369,7 @@
 					{/if}
 					{#if hasUnsavedMatrixChanges}
 						<span
-							class="no-print rounded-full bg-status-warn px-2.5 py-0.5 text-[11px] font-bold text-white"
+							class="no-print rounded-full border border-status-warn bg-status-warn-soft px-2.5 py-0.5 text-[11px] font-bold text-ink-primary"
 						>
 							Unsaved changes
 						</span>
@@ -402,7 +409,7 @@
 						size="sm"
 						disabled={savingMatrix}
 						onclick={triggerSaveCurrentTab}
-						class="h-8 bg-sage-bright text-white hover:bg-sage-accent"
+						class="h-8 bg-sage-accent text-white hover:bg-sage-hover"
 					>
 						<Save class="size-3.5" />
 						{savingMatrix ? 'Saving…' : 'Save Tab'}
@@ -498,7 +505,7 @@
 					size="sm"
 					variant="outline"
 					onclick={() => navigateToWeek(data.currentSunday)}
-					class="h-8 border-border-strong bg-surface-tint px-3 text-xs font-semibold text-sage-accent hover:bg-surface-banner"
+					class="h-8 border-border-strong bg-surface-tint px-3 text-xs font-semibold text-ink-primary hover:bg-surface-banner"
 				>
 					This Week
 				</Button>
@@ -529,63 +536,113 @@
 	<!-- Form Action Feedback Banner -->
 	{#if form?.message || form?.error}
 		<div
-			class="no-print flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium {form.error
-				? 'border-status-danger/35 bg-status-danger-soft text-status-danger'
-				: 'border-status-pass/35 bg-status-pass-soft text-status-pass'}"
+			class="no-print flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium text-ink-primary {form.error
+				? 'border-status-danger/50 bg-status-danger-soft'
+				: 'border-status-pass/45 bg-status-pass-soft'}"
 		>
 			{#if form.error}
-				<AlertCircle class="size-4 shrink-0" />
+				<AlertCircle class="size-4 shrink-0 text-status-danger" />
 				<span>{form.error}</span>
 			{:else}
-				<CheckCircle2 class="size-4 shrink-0" />
+				<CheckCircle2 class="size-4 shrink-0 text-status-pass" />
 				<span>{form.message}</span>
 			{/if}
 		</div>
 	{/if}
 
-	<!-- 7-Tab Navigation Strip -->
+	<!-- Primary 3-Mode Workspace Switcher -->
 	<nav
-		aria-label="Weekly Day Book tabs"
-		class="no-print flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-border-sage bg-white p-1.5 shadow-xs"
+		aria-label="Trading and Cash-Up mode"
+		class="no-print grid grid-cols-3 gap-1.5 rounded-2xl border border-border-sage bg-surface-subtle p-1.5"
 	>
-		{#each WDB_TABS as tab (tab.id)}
-			{@const isActive = activeTab === tab.id}
-			<button
-				type="button"
-				onclick={() => handleSelectTab(tab.id)}
-				class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition {isActive
-					? 'bg-pine-dark text-white shadow-xs'
-					: 'text-ink-muted hover:bg-surface-tint hover:text-ink-primary'}"
-			>
-				<span>{tab.label}</span>
-				{#if tab.id === 'expenses' && computed.expensesMissingClassification > 0}
-					<span
-						class="rounded-full px-1.5 py-0.5 text-[10px] font-bold {isActive
-							? 'bg-status-warn text-white'
-							: 'bg-status-warn-soft text-status-warn'}"
-					>
-						{computed.expensesMissingClassification}
-					</span>
-				{:else if tab.id === 'wastage' && data.wastage.length > 0}
-					<span
-						class="rounded-full px-1.5 py-0.5 text-[10px] font-bold {isActive
-							? 'bg-white/20 text-mint-light'
-							: 'bg-surface-tint text-ink-muted'}"
-					>
-						{data.wastage.length}
-					</span>
-				{:else if tab.id === 'refunds' && data.refunds.length > 0}
-					<span
-						class="rounded-full px-1.5 py-0.5 text-[10px] font-bold {isActive
-							? 'bg-white/20 text-mint-light'
-							: 'bg-surface-tint text-ink-muted'}"
-					>
-						{data.refunds.length}
-					</span>
-				{/if}
-			</button>
-		{/each}
+		<button
+			type="button"
+			onclick={() => handleSelectTab('summary')}
+			class="flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition {activeTab === 'summary'
+				? 'bg-pine-dark text-white shadow-xs'
+				: 'text-ink-muted hover:text-ink-primary'}"
+		>
+			<BarChart3 class="size-4" />
+			<span>Week Review</span>
+		</button>
+
+		<button
+			type="button"
+			onclick={() => handleSelectTab('close')}
+			class="flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition {activeTab === 'close'
+				? 'bg-pine-dark text-white shadow-xs'
+				: 'text-ink-muted hover:text-ink-primary'}"
+		>
+			<ClipboardCheck class="size-4" />
+			<span>Close Day</span>
+		</button>
+
+		<button
+			type="button"
+			onclick={() => handleSelectTab(isSheetMode ? activeTab : 'wbd')}
+			class="flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition {isSheetMode
+				? 'bg-pine-dark text-white shadow-xs'
+				: 'text-ink-muted hover:text-ink-primary'}"
+		>
+			<FileSpreadsheet class="size-4" />
+			<span>Full Weekly Sheet</span>
+			{#if computed.expensesMissingClassification > 0}
+				<span
+					class="rounded-full px-1.5 py-0.5 text-[10px] font-bold {isSheetMode
+						? 'bg-mint-soft text-pine-dark'
+						: 'border border-status-warn/50 bg-status-warn-soft text-ink-primary'}"
+				>
+					{computed.expensesMissingClassification}
+				</span>
+			{/if}
+		</button>
 	</nav>
+
+	<!-- Secondary Full Weekly Sheet Sub-Tabs -->
+	{#if isSheetMode}
+		<nav
+			aria-label="Full Weekly Sheet sections"
+			class="no-print flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-border-sage bg-white p-1.5 shadow-xs"
+		>
+			{#each WDB_SHEET_TABS as tab (tab.id)}
+				{@const isActive = activeTab === tab.id}
+				<button
+					type="button"
+					onclick={() => handleSelectTab(tab.id)}
+					class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition {isActive
+						? 'bg-sage-accent text-white shadow-xs'
+						: 'text-ink-muted hover:bg-surface-tint hover:text-ink-primary'}"
+				>
+					<span>{tab.label}</span>
+					{#if tab.id === 'expenses' && computed.expensesMissingClassification > 0}
+						<span
+							class="rounded-full px-1.5 py-0.5 text-[10px] font-bold {isActive
+								? 'bg-status-warn-soft text-ink-primary'
+								: 'border border-status-warn/55 bg-status-warn-soft text-ink-primary'}"
+						>
+							{computed.expensesMissingClassification}
+						</span>
+					{:else if tab.id === 'wastage' && data.wastage.length > 0}
+						<span
+							class="rounded-full px-1.5 py-0.5 text-[10px] font-bold {isActive
+								? 'bg-pine-dark text-mint-light'
+								: 'bg-surface-tint text-ink-primary'}"
+						>
+							{data.wastage.length}
+						</span>
+					{:else if tab.id === 'refunds' && data.refunds.length > 0}
+						<span
+							class="rounded-full px-1.5 py-0.5 text-[10px] font-bold {isActive
+								? 'bg-pine-dark text-mint-light'
+								: 'bg-surface-tint text-ink-primary'}"
+						>
+							{data.refunds.length}
+						</span>
+					{/if}
+				</button>
+			{/each}
+		</nav>
+	{/if}
 
 	<!-- Active Tab Content -->
 	{#if activeTab === 'summary'}
@@ -600,6 +657,23 @@
 			thresholds={data.andon.thresholds}
 			canResolve={data.andon.canResolve}
 			onSelectTab={handleSelectTab}
+		/>
+	{:else if activeTab === 'close'}
+		<WdbDailyCloseTab
+			weekEnding={data.weekEnding}
+			{dayDates}
+			{dailyFigures}
+			{computed}
+			pettyCash={data.pettyCash}
+			wastage={data.wastage}
+			refunds={data.refunds}
+			{goodsRows}
+			canEdit={data.permissions.canEdit}
+			saving={savingMatrix}
+			hasUnsavedChanges={hasUnsavedMatrixChanges}
+			onUpdateDailyField={handleUpdateDailyField}
+			onSaveWbd={() => wbdFormEl?.requestSubmit()}
+			onOpenSheetTab={handleSelectTab}
 		/>
 	{:else if activeTab === 'wbd'}
 		<WdbMainTab
@@ -699,9 +773,9 @@
 			</Dialog.Description>
 		</Dialog.Header>
 
-		<div class="rounded-lg border border-status-danger/30 bg-status-danger-soft p-3 text-xs">
+		<div class="rounded-lg border border-status-danger/50 bg-status-danger-soft p-3 text-xs">
 			<div class="flex items-center justify-between">
-				<span class="font-semibold text-status-danger">Current Week Gross Sales:</span>
+				<span class="font-semibold text-ink-primary">Current Week Gross Sales:</span>
 				<StatusPill tone="critical" label={formatGBP(computed.grossSales)} />
 			</div>
 		</div>

@@ -116,15 +116,15 @@
 		>
 			<!-- Espresso-Pine Animated Header -->
 			<div class="relative overflow-hidden bg-linear-to-br from-pine-dark via-pine-mid to-pine-light px-5 pt-5 pb-6 text-white">
-				<!-- Subtle decorative ring animation -->
+				<!-- Subtle decorative rings positioned away from the close button -->
 				<div
-					class="pointer-events-none absolute -top-10 -right-10 size-36 rounded-full border border-sage-bright/25 motion-safe:animate-pulse"
+					class="pointer-events-none absolute -bottom-12 -left-12 size-36 rounded-full border border-sage-bright/20 motion-safe:animate-pulse"
 				></div>
 				<div
-					class="pointer-events-none absolute -top-4 -right-4 size-24 rounded-full border border-mint-soft/20"
+					class="pointer-events-none absolute -bottom-6 -left-6 size-24 rounded-full border border-mint-soft/15"
 				></div>
 
-				<div class="flex items-start justify-between gap-3">
+				<div class="relative flex items-start justify-between gap-3">
 					<div>
 						<p class="text-[11px] font-semibold tracking-widest text-mint-soft uppercase">
 							{#if isRefresher}
@@ -141,7 +141,7 @@
 						type="button"
 						onclick={() => handleDismiss(true)}
 						aria-label="Close guide"
-						class="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-mint-light transition hover:bg-white/20"
+						class="flex size-8 shrink-0 items-center justify-center rounded-lg text-mint-soft transition hover:text-white"
 					>
 						<X class="size-4" />
 					</button>
@@ -161,7 +161,7 @@
 									: 'w-4 bg-white/25'}"
 						></button>
 					{/each}
-					<span class="ml-auto text-[11px] font-medium text-mint-soft/90 tabular-nums">
+					<span class="ml-auto text-[11px] font-medium text-mint-soft tabular-nums">
 						{stepIndex + 1} / {steps.length}
 					</span>
 				</div>
@@ -174,7 +174,7 @@
 					<div in:fly={{ x: 18, duration: 220, easing: cubicOut }} class="space-y-4">
 						<div class="flex items-start gap-3.5">
 							<div
-								class="relative flex size-12 shrink-0 items-center justify-center rounded-2xl border border-border-strong/50 bg-surface-tint text-sage-accent shadow-xs"
+								class="relative flex size-12 shrink-0 items-center justify-center rounded-2xl border border-border-strong/60 bg-surface-tint text-pine-dark shadow-xs"
 							>
 								<IconComp class="size-6" />
 							</div>
@@ -188,14 +188,14 @@
 
 						{#if currentStep?.tip}
 							<div class="rounded-xl border border-border-sage bg-surface-subtle px-3.5 py-2.5 text-xs text-ink-primary">
-								<span class="font-semibold text-sage-accent">Pro tip: </span>
+								<span class="font-semibold text-pine-dark">Pro tip: </span>
 								{currentStep.tip}
 							</div>
 						{/if}
 
 						{#if stepIndex === 0 && inspectionPoints.length > 0}
 							<div class="rounded-xl border border-border-sage bg-surface-tint/60 p-3">
-								<p class="text-[11px] font-semibold tracking-wider text-sage-muted uppercase">
+								<p class="text-[11px] font-semibold tracking-wider text-ink-primary uppercase">
 									What gets inspected ({inspectionPoints.length} points)
 								</p>
 								<ul class="mt-2 space-y-1.5">

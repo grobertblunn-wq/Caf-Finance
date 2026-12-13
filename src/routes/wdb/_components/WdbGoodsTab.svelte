@@ -182,7 +182,7 @@
 				<h3 class="text-sm font-bold text-pine-dark">
 					Food &amp; Drink Suppliers ({foodRows.length})
 				</h3>
-				<p class="text-xs text-sage-muted">
+				<p class="text-xs text-ink-primary">
 					Supplier Deliveries: {formatGBP(foodTotals.deliveries)} + Food Petty Cash: {formatGBP(
 						computed.pettyCashFood
 					)} = {formatGBP(computed.foodPurchases)}

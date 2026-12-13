@@ -1077,6 +1077,41 @@ export const taskInspections = pgTable(
 	]
 );
 
+export const taskIssues = pgTable(
+	'task_issues',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		branchId: text('branch_id')
+			.notNull()
+			.references(() => branches.id, { onDelete: 'cascade' }),
+		templateId: uuid('template_id').references(() => checkTemplates.id, {
+			onDelete: 'set null'
+		}),
+		completionId: uuid('completion_id').references(() => checkCompletions.id, {
+			onDelete: 'set null'
+		}),
+		title: text('title').notNull(),
+		severity: text('severity').notNull().default('caution'),
+		status: text('status').notNull().default('open'),
+		summary: text('summary').notNull().default(''),
+		reportedByUserId: text('reported_by_user_id').references(() => user.id, {
+			onDelete: 'set null'
+		}),
+		reportedByName: text('reported_by_name').notNull(),
+		reportedAt: timestamp('reported_at').notNull().defaultNow(),
+		resolvedByUserId: text('resolved_by_user_id').references(() => user.id, {
+			onDelete: 'set null'
+		}),
+		resolvedByName: text('resolved_by_name'),
+		resolutionNote: text('resolution_note').notNull().default(''),
+		resolvedAt: timestamp('resolved_at')
+	},
+	(table) => [
+		index('task_issues_branch_status_idx').on(table.branchId, table.status, table.reportedAt.desc()),
+		index('task_issues_status_reported_idx').on(table.status, table.reportedAt.desc())
+	]
+);
+
 export const orgSuppliers = pgTable('org_suppliers', {
 	id: uuid('id').defaultRandom().primaryKey(),
 	name: text('name').notNull().unique(),
@@ -1172,6 +1207,7 @@ export type TaskAssignmentRow = typeof taskAssignments.$inferSelect;
 export type StaffTaskSkillRow = typeof staffTaskSkills.$inferSelect;
 export type CheckCompletionRow = typeof checkCompletions.$inferSelect;
 export type TaskInspectionRow = typeof taskInspections.$inferSelect;
+export type TaskIssueRow = typeof taskIssues.$inferSelect;
 export type OrgSupplierRow = typeof orgSuppliers.$inferSelect;
 export type BankClassificationRuleRow = typeof bankClassificationRules.$inferSelect;
 export type AndonResolutionRow = typeof andonResolutions.$inferSelect;

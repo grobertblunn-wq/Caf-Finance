@@ -45,7 +45,7 @@
 							{item.value}
 						</p>
 						{#if item.subtext}
-							<p class="mt-0.5 text-[11px] text-ink-light">{item.subtext}</p>
+							<p class="mt-0.5 text-[11px] text-ink-muted">{item.subtext}</p>
 						{/if}
 					</a>
 				{:else}
@@ -57,7 +57,7 @@
 							{item.value}
 						</p>
 						{#if item.subtext}
-							<p class="mt-0.5 text-[11px] text-ink-light">{item.subtext}</p>
+							<p class="mt-0.5 text-[11px] text-ink-muted">{item.subtext}</p>
 						{/if}
 					</div>
 				{/if}

@@ -366,7 +366,7 @@
 								<td class="px-4 py-2 text-right text-ink-muted tabular-nums">
 									{formatGBP(h.latestRate)}
 								</td>
-								<td class="px-4 py-2 text-right font-bold text-status-warn tabular-nums">
+								<td class="px-4 py-2 text-right font-bold text-ink-primary tabular-nums">
 									{formatGBP(h.estLiability)}
 								</td>
 							</tr>

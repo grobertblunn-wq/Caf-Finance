@@ -1,7 +1,13 @@
 import { fail, isHttpError } from '@sveltejs/kit';
 import { z } from 'zod';
 import {
+	evaluateTempStatus,
+	parseNumeric,
+	snapToMondayISO
+} from '#lib/domain/calculations';
+import {
 	clampSkillGrade,
+	getDayKeyFromISODate,
 	type AssignmentTargetType,
 	type InspectionMode,
 	type InspectionPointDef,
@@ -20,7 +26,7 @@ const createTemplateSchema = z.object({
 	title: z.string().trim().min(2, 'Template title must be at least 2 characters'),
 	category: z.string().trim().min(2, 'Category is required'),
 	frequency: z.enum(['per_shift', 'daily', 'weekly', 'monthly']),
-	checkType: z.enum(['pass_fail', 'numeric', 'checklist']),
+	checkType: z.enum(['pass_fail', 'numeric', 'checklist', 'cold_storage']),
 	scope: z.enum(['all', 'branch']),
 	inspectionMode: z.enum(['adaptive', 'always', 'none']).default('adaptive'),
 	unitLabel: z.string().trim().optional(),
@@ -110,13 +116,19 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const dateParam = url.searchParams.get('date') ?? '';
 	const checkDate = /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : getTodayISO();
 
-	const [dashboard, branch, fridgeSummary] = await Promise.all([
+	const weekCommencing = snapToMondayISO(checkDate);
+	const canFridge = hasPermission(ctx.user, 'fridge', 'read');
+
+	const [dashboard, branch, fridgeSummary, fridgeWeek] = await Promise.all([
 		checksStore.getChecksDashboard(actor, branchId, checkDate),
 		branchesStore.getBranchById(actor, branchId),
-		hasPermission(ctx.user, 'fridge', 'read')
-			? fridgeStore.getTodayFridgeSummary(actor, branchId)
-			: Promise.resolve(null)
+		canFridge ? fridgeStore.getTodayFridgeSummary(actor, branchId) : Promise.resolve(null),
+		canFridge ? fridgeStore.getFridgeWeekData(actor, branchId, weekCommencing) : Promise.resolve(null)
 	]);
+
+	const todayTempReadings = (fridgeWeek?.readings ?? []).filter(
+		(r) => r.readingDate === checkDate
+	);
 
 	return {
 		currentUserId: ctx.user.id,
@@ -142,12 +154,14 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		awaitingInspectionCompletions: dashboard.awaitingInspectionCompletions,
 		summary: dashboard.summary,
 		fridgeSummary,
+		coldUnits: fridgeWeek?.units ?? [],
+		todayTempReadings,
 		permissions: {
 			canLog: hasPermission(ctx.user, 'checks', 'log'),
 			canVerify: hasPermission(ctx.user, 'checks', 'verify'),
 			canInspect: hasPermission(ctx.user, 'checks', 'inspect'),
 			canManageTemplates: hasPermission(ctx.user, 'checks', 'manageTemplates'),
-			canFridge: hasPermission(ctx.user, 'fridge', 'read')
+			canFridge
 		},
 		canScopeAllBranches: ctx.user.branchAccess === 'all'
 	};
@@ -206,6 +220,122 @@ export const actions: Actions = {
 			};
 		} catch (err) {
 			return mapActionError('logCheck', err);
+		}
+	},
+
+	logColdStorageTask: async ({ locals, request }) => {
+		const ctx = requirePermission(locals, 'checks', 'log');
+		const actor = toStoreActor(ctx.user);
+		const branchId = requireActiveBranch(ctx);
+		const fd = await request.formData();
+
+		const templateId = String(fd.get('templateId') ?? '').trim();
+		const checkDateRaw = String(fd.get('checkDate') ?? '').trim();
+		const checkDate = /^\d{4}-\d{2}-\d{2}$/.test(checkDateRaw) ? checkDateRaw : getTodayISO();
+		const shiftSlotRaw = String(fd.get('shiftSlot') ?? 'AM').toUpperCase();
+		const shiftSlot = shiftSlotRaw === 'PM' ? ('PM' as const) : ('AM' as const);
+		const shiftPatternId = String(fd.get('shiftPatternId') ?? '').trim() || null;
+		const reworkOfCompletionId = String(fd.get('reworkOfCompletionId') ?? '').trim() || null;
+		const notes = String(fd.get('notes') ?? '').trim();
+		const correctiveAction = String(fd.get('correctiveAction') ?? '').trim();
+
+		const weekCommencing = snapToMondayISO(checkDate);
+		const dayKey = getDayKeyFromISODate(checkDate);
+		const recordedTime = new Date().toISOString().slice(11, 16);
+		const initialsRaw = (actor.displayName || actor.name)
+			.split(/\s+/)
+			.map((p) => p[0] ?? '')
+			.join('')
+			.toUpperCase();
+		const initials = initialsRaw || 'ST';
+
+		try {
+			const fridgeWeek = await fridgeStore.getFridgeWeekData(actor, branchId, weekCommencing);
+			const readingsToSave: Array<{
+				unitId: string;
+				code: string;
+				tempC: number;
+				status: 'pass' | 'caution' | 'critical';
+			}> = [];
+
+			for (const unit of fridgeWeek.units) {
+				const raw = String(fd.get(`unit_${unit.id}`) ?? '').trim();
+				if (!raw) continue;
+				const tempC = Number(raw);
+				if (!Number.isFinite(tempC)) {
+					return fail(400, {
+						action: 'logColdStorageTask',
+						error: `Invalid temperature for ${unit.code}`
+					});
+				}
+				const status = evaluateTempStatus(
+					{
+						type: unit.type,
+						targetMax: parseNumeric(unit.targetMax),
+						criticalLimit: parseNumeric(unit.criticalLimit)
+					},
+					tempC
+				);
+				readingsToSave.push({ unitId: unit.id, code: unit.code, tempC, status });
+			}
+
+			if (readingsToSave.length === 0) {
+				return fail(400, {
+					action: 'logColdStorageTask',
+					error: 'Enter at least one unit temperature.'
+				});
+			}
+
+			const hasCritical = readingsToSave.some((r) => r.status === 'critical');
+			const hasCaution = readingsToSave.some((r) => r.status === 'caution');
+			if ((hasCritical || hasCaution) && !correctiveAction) {
+				return fail(400, {
+					action: 'logColdStorageTask',
+					error: 'Please record what action you took for the warm unit.'
+				});
+			}
+
+			for (const r of readingsToSave) {
+				await fridgeStore.logTempReading(actor, {
+					branchId,
+					unitId: r.unitId,
+					weekCommencing,
+					dayKey,
+					shift: shiftSlot,
+					tempC: r.tempC,
+					recordedTime,
+					initials,
+					actionTaken: r.status !== 'pass' ? correctiveAction : ''
+				});
+			}
+
+			const readingsSummary = readingsToSave
+				.map((r) => `${r.code}: ${r.tempC.toFixed(1)}°C`)
+				.join(', ');
+			const combinedNotes = [readingsSummary, notes].filter(Boolean).join(' — ');
+			const overallStatus: CheckStatus = hasCritical ? 'fail' : hasCaution ? 'caution' : 'pass';
+
+			const saved = await checksStore.logCheckCompletion(actor, {
+				templateId,
+				branchId,
+				checkDate,
+				shiftSlot,
+				shiftPatternId,
+				reworkOfCompletionId,
+				status: overallStatus,
+				notes: combinedNotes,
+				correctiveAction
+			});
+
+			return {
+				action: 'logColdStorageTask',
+				success:
+					saved.workflowStatus === 'awaiting_inspection'
+						? `Logged ${shiftSlot} temperatures (${readingsSummary}) and queued for inspection.`
+						: `Logged ${shiftSlot} temperatures (${readingsSummary}).`
+			};
+		} catch (err) {
+			return mapActionError('logColdStorageTask', err);
 		}
 	},
 

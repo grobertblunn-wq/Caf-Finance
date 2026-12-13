@@ -272,7 +272,7 @@
 					{/if}
 					{#if hasUnsavedChanges}
 						<span
-							class="no-print rounded-full bg-status-warn px-2.5 py-0.5 text-[11px] font-bold text-white"
+							class="no-print rounded-full border border-status-warn bg-status-warn-soft px-2.5 py-0.5 text-[11px] font-bold text-ink-primary"
 						>
 							Unsaved changes
 						</span>
@@ -369,7 +369,7 @@
 					size="sm"
 					variant="outline"
 					onclick={() => navigateToWeek(data.currentSunday)}
-					class="h-8 border-border-strong bg-surface-tint px-3 text-xs font-semibold text-sage-accent hover:bg-surface-banner"
+					class="h-8 border-border-strong bg-surface-tint px-3 text-xs font-semibold text-ink-primary hover:bg-surface-banner"
 				>
 					This Week
 				</Button>
@@ -400,15 +400,15 @@
 	<!-- Action Feedback Banner -->
 	{#if form?.message || form?.error}
 		<div
-			class="no-print flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium {form.error
-				? 'border-status-danger/35 bg-status-danger-soft text-status-danger'
-				: 'border-status-pass/35 bg-status-pass-soft text-status-pass'}"
+			class="no-print flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium text-ink-primary {form.error
+				? 'border-status-danger/50 bg-status-danger-soft'
+				: 'border-status-pass/45 bg-status-pass-soft'}"
 		>
 			{#if form.error}
-				<AlertCircle class="size-4 shrink-0" />
+				<AlertCircle class="size-4 shrink-0 text-status-danger" />
 				<span>{form.error}</span>
 			{:else}
-				<CheckCircle2 class="size-4 shrink-0" />
+				<CheckCircle2 class="size-4 shrink-0 text-status-pass" />
 				<span>{form.message}</span>
 			{/if}
 		</div>

@@ -271,7 +271,7 @@
 											<input type="hidden" name="id" value={item.id} />
 											<button
 												type="submit"
-												class="rounded-md p-1.5 text-ink-muted hover:bg-status-danger-soft hover:text-status-danger"
+												class="rounded-md p-1.5 text-ink-muted hover:bg-status-danger hover:text-white"
 												title="Remove refund entry"
 											>
 												<Trash2 class="size-3.5" />

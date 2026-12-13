@@ -16,35 +16,47 @@
 		type SkillGradeMeta
 	} from '#lib/domain/tasks';
 	import type {
+		BranchStaffMember,
 		CheckTemplateRow,
 		ShiftPatternRow,
+		StaffTaskSkillRow,
 		TaskAssignmentRow
-	} from '#lib/server/db';
-	import type { BranchStaffMember } from '#lib/server/stores/checks.store';
+	} from '#lib/server/stores/checks.store';
+	import SkillsMatrixPanel from './SkillsMatrixPanel.svelte';
 
 	interface Props {
+		currentUserId: string;
 		branchName: string;
 		canScopeAllBranches: boolean;
 		templates: CheckTemplateRow[];
 		shiftPatterns: ShiftPatternRow[];
 		assignments: TaskAssignmentRow[];
 		branchStaff: BranchStaffMember[];
+		mySkills: StaffTaskSkillRow[];
+		skillsMatrix: StaffTaskSkillRow[];
 		gradeTable?: Record<SkillGrade, SkillGradeMeta>;
 		onOpenCreateTemplate: () => void;
+		onOpenTutorial: (template: CheckTemplateRow) => void;
 	}
 
 	let {
+		currentUserId,
 		branchName,
 		canScopeAllBranches,
 		templates,
 		shiftPatterns,
 		assignments,
 		branchStaff,
+		mySkills,
+		skillsMatrix,
 		gradeTable = SKILL_GRADES,
-		onOpenCreateTemplate
+		onOpenCreateTemplate,
+		onOpenTutorial
 	}: Props = $props();
 
-	let section = $state<'assignments' | 'patterns' | 'templates' | 'grades'>('assignments');
+	let section = $state<'templates' | 'assignments' | 'patterns' | 'team_skills' | 'grades'>(
+		'templates'
+	);
 	let assignTargetType = $state<AssignmentTargetType>('shift_pattern');
 
 	// Edit template inspection criteria dialog
@@ -95,8 +107,17 @@
 
 <div class="space-y-4">
 	<!-- Sub-navigation pills -->
-	<div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-sage bg-white p-3 shadow-xs">
+	<div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-sage bg-white p-2.5 shadow-xs">
 		<div class="flex flex-wrap gap-1.5">
+			<button
+				type="button"
+				onclick={() => (section = 'templates')}
+				class="min-h-10 rounded-xl px-3.5 py-2 text-xs font-semibold transition {section === 'templates'
+					? 'bg-pine-dark text-white'
+					: 'bg-surface-subtle text-ink-muted hover:text-ink-primary'}"
+			>
+				Tasks ({templates.length})
+			</button>
 			<button
 				type="button"
 				onclick={() => (section = 'assignments')}
@@ -104,7 +125,7 @@
 					? 'bg-pine-dark text-white'
 					: 'bg-surface-subtle text-ink-muted hover:text-ink-primary'}"
 			>
-				Task Assignments ({assignments.length})
+				Assignments ({assignments.length})
 			</button>
 			<button
 				type="button"
@@ -113,16 +134,16 @@
 					? 'bg-pine-dark text-white'
 					: 'bg-surface-subtle text-ink-muted hover:text-ink-primary'}"
 			>
-				Shift Patterns ({shiftPatterns.length})
+				Shifts ({shiftPatterns.length})
 			</button>
 			<button
 				type="button"
-				onclick={() => (section = 'templates')}
-				class="min-h-10 rounded-xl px-3.5 py-2 text-xs font-semibold transition {section === 'templates'
+				onclick={() => (section = 'team_skills')}
+				class="min-h-10 rounded-xl px-3.5 py-2 text-xs font-semibold transition {section === 'team_skills'
 					? 'bg-pine-dark text-white'
 					: 'bg-surface-subtle text-ink-muted hover:text-ink-primary'}"
 			>
-				Tasks &amp; Criteria ({templates.length})
+				Team Skills
 			</button>
 			<button
 				type="button"
@@ -131,7 +152,7 @@
 					? 'bg-pine-dark text-white'
 					: 'bg-surface-subtle text-ink-muted hover:text-ink-primary'}"
 			>
-				Grade Intervals
+				Inspection Schedule
 			</button>
 		</div>
 
@@ -275,7 +296,7 @@
 									type="submit"
 									variant="outline"
 									size="sm"
-									class="h-8 border-status-danger/30 text-[11px] text-status-danger hover:bg-status-danger-soft"
+									class="h-8 border-status-danger/40 text-[11px] text-status-danger hover:border-status-danger hover:bg-status-danger hover:text-white"
 								>
 									<Trash2 class="size-3.5" />
 								</Button>
@@ -380,7 +401,7 @@
 									type="submit"
 									variant="outline"
 									size="sm"
-									class="h-8 border-status-danger/30 text-[11px] text-status-danger hover:bg-status-danger-soft"
+									class="h-8 border-status-danger/40 text-[11px] text-status-danger hover:border-status-danger hover:bg-status-danger hover:text-white"
 								>
 									<Trash2 class="size-3.5" />
 								</Button>
@@ -401,11 +422,11 @@
 							<StatusPill tone={tpl.active ? 'pass' : 'neutral'} label={tpl.active ? 'Active' : 'Archived'} />
 							<StatusPill
 								tone={tpl.inspectionMode === 'always' ? 'caution' : tpl.inspectionMode === 'none' ? 'neutral' : 'info'}
-								label={`Inspect: ${tpl.inspectionMode ?? 'adaptive'}`}
+								label={tpl.inspectionMode === 'always' ? 'Every time' : tpl.inspectionMode === 'none' ? 'No check' : 'By skill'}
 							/>
 						</div>
 						<p class="text-xs text-ink-muted">
-							{tpl.category} · {tpl.frequency} · {(tpl.inspectionPoints ?? []).length} inspection points · {tpl.branchId ? branchName : 'All Branches'}
+							{tpl.category} · {tpl.frequency} · {(tpl.inspectionPoints ?? []).length} check points · {tpl.branchId ? branchName : 'All Branches'}
 						</p>
 					</div>
 
@@ -415,10 +436,10 @@
 							variant="outline"
 							size="sm"
 							onclick={() => openEditTemplate(tpl)}
-							class="h-8 border-sage-accent/40 text-[11px] text-sage-accent hover:bg-surface-tint"
+							class="h-8 border-sage-accent/45 text-[11px] text-ink-primary hover:bg-surface-tint"
 						>
 							<Settings2 class="mr-1 size-3.5" />
-							Inspection Criteria & Guide
+							Edit Checks &amp; Guide
 						</Button>
 						<form method="POST" action="?/toggleTemplate" use:enhance>
 							<input type="hidden" name="templateId" value={tpl.id} />
@@ -433,7 +454,7 @@
 								type="submit"
 								variant="outline"
 								size="sm"
-								class="h-8 border-status-danger/30 text-[11px] text-status-danger hover:bg-status-danger-soft"
+								class="h-8 border-status-danger/40 text-[11px] text-status-danger hover:border-status-danger hover:bg-status-danger hover:text-white"
 							>
 								<Trash2 class="size-3.5" />
 							</Button>
@@ -442,6 +463,17 @@
 				</div>
 			{/each}
 		</div>
+	{:else if section === 'team_skills'}
+		<SkillsMatrixPanel
+			{currentUserId}
+			canManage={true}
+			{templates}
+			{mySkills}
+			{skillsMatrix}
+			{branchStaff}
+			{gradeTable}
+			{onOpenTutorial}
+		/>
 	{:else}
 		<!-- CONFIGURABLE SKILL GRADE INTERVALS -->
 		<form
@@ -450,16 +482,9 @@
 			use:enhance
 			class="space-y-4 rounded-2xl border border-border-sage bg-white p-5 shadow-xs"
 		>
-			<div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-				<div>
-					<h3 class="text-sm font-bold text-ink-primary">
-						Skip-Lot Inspection Intervals &amp; Promotion Rules
-					</h3>
-					<p class="text-xs text-ink-muted">
-						Set how often each grade is inspected (1 in N turns) and how many consecutive clean inspections promote to the next grade.
-					</p>
-				</div>
-			</div>
+			<h3 class="text-sm font-bold text-ink-primary">
+				How Often Each Skill Level Is Inspected
+			</h3>
 
 			<div class="grid gap-3 sm:grid-cols-2">
 				{#each [0, 1, 2, 3] as const as g (g)}
@@ -468,13 +493,13 @@
 						<div class="flex items-center justify-between gap-2">
 							<p class="text-xs font-bold text-pine-dark">{meta.shortLabel}</p>
 							{#if g === 3}
-								<StatusPill tone="pass" label="Can Inspect Peers" />
+								<StatusPill tone="pass" label="Can inspect others" />
 							{/if}
 						</div>
 
 						<div class="grid grid-cols-2 gap-3">
 							<div class="space-y-1">
-								<Label for="cadence-{g}" class="text-[11px]">Inspect 1 in N turns</Label>
+								<Label for="cadence-{g}" class="text-[11px]">Inspect every (runs)</Label>
 								<Input
 									id="cadence-{g}"
 									name="cadence_{g}"
@@ -488,7 +513,7 @@
 
 							<div class="space-y-1">
 								{#if g < 3}
-									<Label for="promote-{g}" class="text-[11px]">Clean passes to G{g + 1}</Label>
+									<Label for="promote-{g}" class="text-[11px]">Clean passes to level up</Label>
 									<Input
 										id="promote-{g}"
 										name="promote_{g}"
@@ -499,9 +524,9 @@
 										class="h-10 bg-white"
 									/>
 								{:else}
-									<Label class="text-[11px]">Promotion</Label>
+									<Label class="text-[11px]">Level</Label>
 									<div class="flex h-10 items-center rounded-lg border border-border-sage bg-white/70 px-3 text-[11px] font-medium text-ink-muted">
-										Max Grade
+										Top level
 									</div>
 								{/if}
 							</div>
@@ -518,29 +543,26 @@
 					variant="outline"
 					class="h-10 rounded-xl text-xs"
 				>
-					Reset Defaults
+					Reset
 				</Button>
 				<Button
 					type="submit"
 					class="h-10 rounded-xl bg-sage-accent px-5 text-xs font-semibold text-white hover:bg-sage-hover"
 				>
-					Save Grade Table
+					Save Schedule
 				</Button>
 			</div>
 		</form>
 	{/if}
 </div>
 
-<!-- EDIT TEMPLATE INSPECTION CRITERIA & TUTORIAL -->
+<!-- EDIT TASK CHECKS & GUIDE -->
 <Dialog.Root bind:open={editOpen}>
 	<Dialog.Content class="max-h-[90vh] overflow-y-auto sm:max-w-lg">
 		<Dialog.Header>
 			<Dialog.Title class="text-pine-dark">
-				Edit Criteria & Guide — {editingTemplate?.title}
+				{editingTemplate?.title}
 			</Dialog.Title>
-			<Dialog.Description>
-				Configure adaptive inspection rules, what inspectors check, quick-note chips, and tutorial steps.
-			</Dialog.Description>
 		</Dialog.Header>
 
 		{#if editingTemplate}
@@ -558,21 +580,21 @@
 				<input type="hidden" name="templateId" value={editingTemplate.id} />
 
 				<div class="space-y-1.5">
-					<Label for="edit-mode" class="text-xs">Inspection Cadence Mode</Label>
+					<Label for="edit-mode" class="text-xs">How often to inspect</Label>
 					<select
 						id="edit-mode"
 						name="inspectionMode"
 						bind:value={editInspectionMode}
 						class="h-10 w-full rounded-xl border border-border-mid bg-surface-subtle px-3 text-xs font-medium"
 					>
-						<option value="adaptive">Adaptive (Skills Matrix Skip-Lot: G0 1:1 → G1 1:2 → G2 1:3 → G3 1:5)</option>
-						<option value="always">Always Inspect (Mandatory every time)</option>
-						<option value="none">No Routine Inspection</option>
+						<option value="adaptive">Based on staff skill</option>
+						<option value="always">Every time</option>
+						<option value="none">No inspection</option>
 					</select>
 				</div>
 
 				<div class="space-y-1.5">
-					<Label for="edit-pts" class="text-xs">Inspection Points (one per line)</Label>
+					<Label for="edit-pts" class="text-xs">What the inspector checks (one per line)</Label>
 					<Textarea
 						id="edit-pts"
 						name="inspectionPointsRaw"
@@ -583,7 +605,7 @@
 				</div>
 
 				<div class="space-y-1.5">
-					<Label for="edit-notes" class="text-xs">Pre-canned Quick Notes for Staff (one per line)</Label>
+					<Label for="edit-notes" class="text-xs">Quick-tap notes for staff (one per line)</Label>
 					<Textarea
 						id="edit-notes"
 						name="quickNotesRaw"
@@ -594,7 +616,7 @@
 
 				<div class="space-y-1.5">
 					<Label for="edit-tut" class="text-xs">
-						Tutorial Steps (optional: <code class="font-mono">Title | Body | Tip</code> per line)
+						Step-by-step guide (optional: <code class="font-mono">Title | Step | Tip</code> per line)
 					</Label>
 					<Textarea
 						id="edit-tut"

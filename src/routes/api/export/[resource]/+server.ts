@@ -4,7 +4,7 @@ import type { AuditSeverity, BranchId, BranchScope } from '#lib/domain/types';
 import { toCsv } from '#lib/format';
 import { canAccessBranch, hasPermission } from '#lib/permissions';
 import { requireApiAuth, toStoreActor } from '#lib/server/auth/guards';
-import { branchesStore, financeStore, fridgeStore, settingsStore, teamStore, wdbStore } from '#lib/server/stores';
+import { branchesStore, checksStore, financeStore, fridgeStore, settingsStore, teamStore, wdbStore } from '#lib/server/stores';
 import type { RequestHandler } from './$types';
 
 async function resolveRequestedBranch(
@@ -121,6 +121,28 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 				createdAt: u.createdAt.toISOString()
 			}));
 			return buildExportResponse(exportPrefix, resource, format, rows);
+		}
+
+		case 'checks': {
+			if (!hasPermission(ctx.user, 'checks', 'read')) {
+				error(403, 'Forbidden: missing checks read permission');
+			}
+			const branchId = await resolveRequestedBranch(
+				ctx.user.branchAccess,
+				ctx.activeBranch,
+				url.searchParams.get('branch')
+			);
+			const templateId = url.searchParams.get('templateId') || undefined;
+			const fromDate = url.searchParams.get('from') || undefined;
+			const toDate = url.searchParams.get('to') || undefined;
+			const auditRows = await checksStore.getTaskAuditReport(actor, {
+				branchId,
+				templateId,
+				fromDate,
+				toDate,
+				limit: 1000
+			});
+			return buildExportResponse(exportPrefix, `task_audit_${branchId}`, format, auditRows as unknown as Record<string, unknown>[]);
 		}
 
 		case 'wdb-weekly': {

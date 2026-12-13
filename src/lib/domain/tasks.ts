@@ -48,43 +48,43 @@ export interface SkillGradeMeta {
 export const SKILL_GRADES: Record<SkillGrade, SkillGradeMeta> = {
 	0: {
 		grade: 0,
-		label: 'New / Trainee',
-		shortLabel: 'Grade 0 · New',
+		label: 'Learning',
+		shortLabel: 'Grade 0 · Learning',
 		cadence: 1,
-		cadenceLabel: 'Inspect every turn (1 in 1)',
+		cadenceLabel: 'Inspected every time',
 		cleanToPromote: 3,
 		canInspectOthers: false,
-		description: 'Every completion enters the inspection queue until 3 clean passes.'
+		description: 'Checked every time until 3 clean passes.'
 	},
 	1: {
 		grade: 1,
-		label: 'Developing',
-		shortLabel: 'Grade 1 · Developing',
+		label: 'Practicing',
+		shortLabel: 'Grade 1 · Practicing',
 		cadence: 2,
-		cadenceLabel: 'Inspect every 2nd turn (1 in 2)',
+		cadenceLabel: 'Inspected every 2 times',
 		cleanToPromote: 3,
 		canInspectOthers: false,
-		description: 'Spot-checked every second turn; 3 clean inspections promote to Competent.'
+		description: 'Checked every 2nd time; 3 clean passes move to Confident.'
 	},
 	2: {
 		grade: 2,
-		label: 'Competent',
-		shortLabel: 'Grade 2 · Competent',
+		label: 'Confident',
+		shortLabel: 'Grade 2 · Confident',
 		cadence: 3,
-		cadenceLabel: 'Inspect every 3rd turn (1 in 3)',
+		cadenceLabel: 'Inspected every 3 times',
 		cleanToPromote: 3,
 		canInspectOthers: false,
-		description: 'Trusted on standard shifts; periodic 1-in-3 audit keeps quality sharp.'
+		description: 'Checked every 3rd time; 3 clean passes move to Trusted.'
 	},
 	3: {
 		grade: 3,
-		label: 'Proficient / Inspector',
-		shortLabel: 'Grade 3 · Proficient',
+		label: 'Trusted',
+		shortLabel: 'Grade 3 · Trusted',
 		cadence: 5,
-		cadenceLabel: 'Audit every 5th turn (1 in 5)',
+		cadenceLabel: 'Inspected every 5 times',
 		cleanToPromote: null,
 		canInspectOthers: true,
-		description: 'Low-waste 1-in-5 audit cadence and authorised to inspect teammates on this task.'
+		description: 'Checked every 5th time and can inspect others on this task.'
 	}
 };
 
@@ -97,9 +97,7 @@ export interface SkillGradeOverride {
 export type SkillGradeConfig = Partial<Record<'0' | '1' | '2' | '3', SkillGradeOverride>>;
 
 export function formatCadenceLabel(cadence: number): string {
-	return cadence <= 1
-		? 'Inspect every turn (1 in 1)'
-		: `Inspect every ${cadence} turns (1 in ${cadence})`;
+	return cadence <= 1 ? 'Inspected every time' : `Inspected every ${cadence} times`;
 }
 
 export function mergeSkillGrades(
@@ -148,6 +146,48 @@ export const DEFAULT_INSPECTION_PRESETS: readonly string[] = [
 	'Restock or date labelling incomplete',
 	'Corrective action required'
 ];
+
+const URGENT_ISSUE_PATTERNS = [
+	/\bpest\b/i,
+	/\bcallout\b/i,
+	/\burgent\b/i,
+	/\bbroken\b/i,
+	/\bhazard\b/i,
+	/\bleak\b/i,
+	/\babove\b/i,
+	/\bout of service\b/i
+];
+
+const CAUTION_ISSUE_PATTERNS = [
+	/\bdamaged\b/i,
+	/\bneeds\b/i,
+	/\bmissing\b/i,
+	/\brepair\b/i,
+	/\breplacement\b/i,
+	/\bunblocking\b/i,
+	/\blow\b/i,
+	/\bissue\b/i,
+	/\bexpired\b/i,
+	/\bflagged\b/i,
+	/\bfailed\b/i,
+	/\bwarm\b/i
+];
+
+const CLEAN_CONFIRM_PATTERNS = [
+	/\ball\s+clear\b/i,
+	/\bno\s+pest\b/i,
+	/\bzero\s+pest\b/i,
+	/\bin\s+range\b/i
+];
+
+export function classifyQuickNote(text: string): 'note' | 'caution' | 'fail' {
+	const clean = text.trim();
+	if (!clean) return 'note';
+	if (CLEAN_CONFIRM_PATTERNS.some((re) => re.test(clean))) return 'note';
+	if (URGENT_ISSUE_PATTERNS.some((re) => re.test(clean))) return 'fail';
+	if (CAUTION_ISSUE_PATTERNS.some((re) => re.test(clean))) return 'caution';
+	return 'note';
+}
 
 export const DEFAULT_TASK_TUTORIAL_STEPS: readonly TutorialStepDef[] = [
 	{

@@ -273,7 +273,7 @@
 					Team &amp; Access Controls
 				</p>
 				<h1 class="mt-1 text-2xl font-bold tracking-tight text-white">Team &amp; Roles</h1>
-				<p class="mt-1 text-sm text-mint-soft/90">
+				<p class="mt-1 text-sm text-mint-soft">
 					{#if isAdmin}
 						Full Owner / Admin control over all branch accounts, finance tab grants, and the
 						security audit trail.
@@ -311,20 +311,20 @@
 	<!-- Flash Feedback Banner -->
 	{#if form?.success}
 		<div
-			class="flex items-center gap-2.5 rounded-xl border border-status-pass/30 bg-status-pass-soft px-4 py-3 text-sm font-medium text-status-pass"
+			class="flex items-center gap-2.5 rounded-xl border border-status-pass/45 bg-status-pass-soft px-4 py-3 text-sm font-medium text-ink-primary"
 			role="status"
 		>
-			<CheckCircle2 class="size-4 shrink-0" />
+			<CheckCircle2 class="size-4 shrink-0 text-status-pass" />
 			<span>{form.success}</span>
 		</div>
 	{/if}
 
 	{#if form?.error}
 		<div
-			class="flex items-center gap-2.5 rounded-xl border border-status-danger/30 bg-status-danger-soft px-4 py-3 text-sm font-medium text-status-danger"
+			class="flex items-center gap-2.5 rounded-xl border border-status-danger/50 bg-status-danger-soft px-4 py-3 text-sm font-medium text-ink-primary"
 			role="alert"
 		>
-			<AlertCircle class="size-4 shrink-0" />
+			<AlertCircle class="size-4 shrink-0 text-status-danger" />
 			<span>{form.error}</span>
 		</div>
 	{/if}
@@ -368,7 +368,7 @@
 						</div>
 						<div>
 							<p class="text-sm font-bold text-pine-dark">1. Owner / Admin</p>
-							<p class="mt-0.5 text-xs text-ink-muted">
+							<p class="mt-0.5 text-xs text-ink-primary">
 								All branches, 12 Finance tabs, double-entry posting, security audit trail &amp; full
 								account control.
 							</p>
@@ -385,7 +385,7 @@
 						</div>
 						<div>
 							<p class="text-sm font-bold text-ink-primary">2. Café Manager</p>
-							<p class="mt-0.5 text-xs text-ink-muted">
+							<p class="mt-0.5 text-xs text-ink-primary">
 								Branch WDB, Rota editing, EHO verification, Sign-Off checks &amp; branch Staff
 								account management.
 							</p>
@@ -402,7 +402,7 @@
 						</div>
 						<div>
 							<p class="text-sm font-bold text-ink-primary">3. Staff / Keyholder</p>
-							<p class="mt-0.5 text-xs text-ink-muted">
+							<p class="mt-0.5 text-xs text-ink-primary">
 								Daily Fridge AM/PM checks, HACCP actions, H&amp;S Manual quizzes, Sign-Off &amp;
 								read-only Rota.
 							</p>
@@ -594,8 +594,8 @@
 															variant="outline"
 															size="sm"
 															class={member.active
-																? 'h-8 border-status-warn/40 text-xs text-status-warn hover:bg-status-warn-soft'
-																: 'h-8 border-status-pass/40 text-xs text-status-pass hover:bg-status-pass-soft'}
+																? 'h-8 border-status-warn/55 text-xs text-ink-primary hover:bg-status-warn-soft'
+																: 'h-8 border-status-pass/50 text-xs text-ink-primary hover:bg-status-pass-soft'}
 														>
 															{#if member.active}
 																<UserX class="size-3.5" />
@@ -615,7 +615,7 @@
 															onclick={() => {
 																deleteTarget = member;
 															}}
-															class="h-8 border-status-danger/35 text-xs text-status-danger hover:bg-status-danger-soft"
+															class="h-8 border-status-danger/40 text-xs text-status-danger hover:border-status-danger hover:bg-status-danger hover:text-white"
 														>
 															<Trash2 class="size-3.5" />
 															<span class="sr-only">Delete {member.name}</span>
@@ -807,23 +807,23 @@
 										<td class="px-4 py-3 text-center">
 											{#if level === 'full'}
 												<span
-													class="inline-flex items-center gap-1 rounded-full bg-status-pass-soft px-2.5 py-0.5 font-semibold text-status-pass"
+													class="inline-flex items-center gap-1 rounded-full border border-status-pass/45 bg-status-pass-soft px-2.5 py-0.5 font-semibold text-ink-primary"
 												>
-													<Check class="size-3.5" />
+													<Check class="size-3.5 text-status-pass" />
 													Full
 												</span>
 											{:else if level === 'scoped'}
 												<span
-													class="inline-flex items-center gap-1 rounded-full bg-status-info-soft px-2.5 py-0.5 font-semibold text-status-info"
+													class="inline-flex items-center gap-1 rounded-full border border-status-info/40 bg-status-info-soft px-2.5 py-0.5 font-semibold text-ink-primary"
 												>
-													<Check class="size-3.5" />
+													<Check class="size-3.5 text-status-info" />
 													Scoped
 												</span>
 											{:else}
 												<span
-													class="inline-flex items-center gap-1 rounded-full bg-surface-tint px-2.5 py-0.5 font-medium text-ink-light"
+													class="inline-flex items-center gap-1 rounded-full border border-border-sage bg-surface-tint px-2.5 py-0.5 font-medium text-ink-primary"
 												>
-													<Minus class="size-3.5" />
+													<Minus class="size-3.5 text-ink-muted" />
 													Blocked
 												</span>
 											{/if}

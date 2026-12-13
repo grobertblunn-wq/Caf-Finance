@@ -411,31 +411,14 @@ export function evaluateWdbHygieneSignal(input: {
 	branchId: string;
 	periodKey: string;
 	unclassifiedPettyCash: number;
-	categoryDelta: number;
-	hourlyDelta: number;
-	hasCategoryData: boolean;
-	hasHourlyData: boolean;
+	categoryDelta?: number;
+	hourlyDelta?: number;
+	hasCategoryData?: boolean;
+	hasHourlyData?: boolean;
 }): AndonSignal {
-	const {
-		branchId,
-		periodKey,
-		unclassifiedPettyCash,
-		categoryDelta,
-		hourlyDelta,
-		hasCategoryData,
-		hasHourlyData
-	} = input;
-
-	const catOff = hasCategoryData && Math.abs(categoryDelta) >= 0.01;
-	const hrOff = hasHourlyData && Math.abs(hourlyDelta) >= 0.01;
-	const issues: string[] = [];
-	if (unclassifiedPettyCash > 0) {
-		issues.push(`${unclassifiedPettyCash} untagged petty cash receipt${unclassifiedPettyCash === 1 ? '' : 's'}`);
-	}
-	if (catOff) issues.push(`Category Δ ${formatGBP(categoryDelta, { signed: true })}`);
-	if (hrOff) issues.push(`Hourly Δ ${formatGBP(hourlyDelta, { signed: true })}`);
-
-	const severity: AndonSeverity = issues.length > 0 ? 'caution' : 'ok';
+	const { branchId, periodKey, unclassifiedPettyCash } = input;
+	const untagged = Math.max(0, Math.round(unclassifiedPettyCash));
+	const severity: AndonSeverity = untagged > 0 ? 'caution' : 'ok';
 
 	return makeSignal({
 		id: 'wdb_hygiene',
@@ -444,21 +427,21 @@ export function evaluateWdbHygieneSignal(input: {
 		scope: 'branch',
 		branchId,
 		periodKey,
-		title: 'Trading Book Hygiene',
-		metricValue: issues.length === 0 ? 'Clean' : `${issues.length} Issue${issues.length === 1 ? '' : 's'}`,
-		thresholdLabel: '0 untagged receipts · £0.00 cross-check Δ',
+		title: 'Petty Cash Tagging',
+		metricValue: untagged === 0 ? 'All tagged' : `${untagged} untagged`,
+		thresholdLabel: '0 untagged receipts',
 		severity,
 		triggerSummary:
-			issues.length > 0
-				? `${issues.join(' · ')} — distorts True Food GP% and sales analysis.`
-				: 'Petty cash tagged and category/hourly breakdowns balance to Gross Sales.',
+			untagged > 0
+				? `${untagged} petty cash receipt${untagged === 1 ? ' needs' : 's need'} a Food Stock (Yes/No) tag for accurate Food GP%.`
+				: 'All petty cash receipts are tagged for Food GP%.',
 		actionPlan:
-			issues.length > 0
-				? 'Tag Food Stock (Yes/No) on petty cash items and align Category & Hourly tabs with Z-read Gross Sales.'
+			untagged > 0
+				? 'Tag each receipt as Food Stock (Yes or No) in Petty Cash.'
 				: 'No action required.',
 		ownerRole: 'Branch Manager',
-		actionHref: '/wdb',
-		actionLabel: 'Fix Trading Entries',
+		actionHref: '/wdb?tab=expenses',
+		actionLabel: 'Tag Receipts',
 		canAcknowledge: true
 	});
 }

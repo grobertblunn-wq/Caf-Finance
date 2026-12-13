@@ -84,7 +84,7 @@
 					Multi-Site Organisation Configuration
 				</p>
 				<h1 class="mt-1 text-2xl font-bold tracking-tight text-white">Branches</h1>
-				<p class="mt-1 text-sm text-mint-soft/90">
+				<p class="mt-1 text-sm text-mint-soft">
 					Add, configure, or remove café sites dynamically. Every branch maintains its own Weekly Day
 					Books, rotas, CookSafe fridge units, and staff sign-offs.
 				</p>
@@ -103,20 +103,20 @@
 
 	{#if form?.error}
 		<div
-			class="flex items-start gap-2.5 rounded-2xl border border-status-danger/30 bg-status-danger-soft p-4 text-sm text-status-danger"
+			class="flex items-start gap-2.5 rounded-2xl border border-status-danger/50 bg-status-danger-soft p-4 text-sm font-medium text-ink-primary"
 			role="alert"
 		>
-			<AlertCircle class="mt-0.5 size-4 shrink-0" />
+			<AlertCircle class="mt-0.5 size-4 shrink-0 text-status-danger" />
 			<span>{form.error}</span>
 		</div>
 	{/if}
 
 	{#if form?.success}
 		<div
-			class="flex items-start gap-2.5 rounded-2xl border border-status-pass/30 bg-status-pass-soft p-4 text-sm text-status-pass"
+			class="flex items-start gap-2.5 rounded-2xl border border-status-pass/45 bg-status-pass-soft p-4 text-sm font-medium text-ink-primary"
 			role="status"
 		>
-			<CheckCircle2 class="mt-0.5 size-4 shrink-0" />
+			<CheckCircle2 class="mt-0.5 size-4 shrink-0 text-status-pass" />
 			<span>{form.success}</span>
 		</div>
 	{/if}
@@ -166,7 +166,7 @@
 								{/if}
 							</div>
 							<p class="mt-1 text-sm font-medium text-ink-muted">{branch.companyName}</p>
-							<p class="mt-0.5 inline-flex items-center gap-1.5 text-xs text-ink-light">
+							<p class="mt-0.5 inline-flex items-center gap-1.5 text-xs text-ink-muted">
 								<MapPin class="size-3.5 text-sage-accent" />
 								<span>{branch.location}</span>
 							</p>
@@ -191,7 +191,7 @@
 								variant="outline"
 								size="sm"
 								onclick={() => openDeleteDialog(branch)}
-								class="border-status-danger/30 text-status-danger hover:bg-status-danger-soft"
+								class="border-status-danger/40 text-status-danger hover:border-status-danger hover:bg-status-danger hover:text-white"
 							>
 								<Trash2 class="size-3.5" />
 								<span>Delete</span>
@@ -202,31 +202,31 @@
 					<!-- Operational Stats -->
 					<div class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
 						<div class="rounded-xl border border-border-sage bg-surface-subtle px-3 py-2">
-							<p class="text-[11px] font-medium text-ink-light">Users</p>
+							<p class="text-[11px] font-medium text-ink-muted">Users</p>
 							<p class="mt-0.5 text-sm font-bold text-ink-primary tabular-nums">
 								{branch.userCount}
 							</p>
 						</div>
 						<div class="rounded-xl border border-border-sage bg-surface-subtle px-3 py-2">
-							<p class="text-[11px] font-medium text-ink-light">WDB Weeks</p>
+							<p class="text-[11px] font-medium text-ink-muted">WDB Weeks</p>
 							<p class="mt-0.5 text-sm font-bold text-ink-primary tabular-nums">
 								{branch.recordCounts.wdbWeeks}
 							</p>
 						</div>
 						<div class="rounded-xl border border-border-sage bg-surface-subtle px-3 py-2">
-							<p class="text-[11px] font-medium text-ink-light">Cold Units</p>
+							<p class="text-[11px] font-medium text-ink-muted">Cold Units</p>
 							<p class="mt-0.5 text-sm font-bold text-ink-primary tabular-nums">
 								{branch.recordCounts.coldUnits}
 							</p>
 						</div>
 						<div class="rounded-xl border border-border-sage bg-surface-subtle px-3 py-2">
-							<p class="text-[11px] font-medium text-ink-light">Readings</p>
+							<p class="text-[11px] font-medium text-ink-muted">Readings</p>
 							<p class="mt-0.5 text-sm font-bold text-ink-primary tabular-nums">
 								{branch.recordCounts.tempReadings}
 							</p>
 						</div>
 						<div class="rounded-xl border border-border-sage bg-surface-subtle px-3 py-2">
-							<p class="text-[11px] font-medium text-ink-light">Rota Rows</p>
+							<p class="text-[11px] font-medium text-ink-muted">Rota Rows</p>
 							<p class="mt-0.5 text-sm font-bold text-ink-primary tabular-nums">
 								{branch.recordCounts.rotaEntries}
 							</p>
@@ -255,7 +255,7 @@
 				</div>
 
 				{#if deleteBlocked}
-					<p class="mt-3 text-[11px] text-ink-light">
+					<p class="mt-3 text-[11px] text-ink-muted">
 						{#if isOnlyBranch}
 							At least one branch must remain active.
 						{:else if blockedByUsers}
@@ -497,9 +497,9 @@
 
 			{#if blockedByLast}
 				<div
-					class="flex items-start gap-2.5 rounded-xl border border-status-warn/40 bg-status-warn-soft p-3.5 text-xs text-status-warn"
+					class="flex items-start gap-2.5 rounded-xl border border-status-warn/55 bg-status-warn-soft p-3.5 text-xs font-medium text-ink-primary"
 				>
-					<ShieldAlert class="mt-0.5 size-4 shrink-0" />
+					<ShieldAlert class="mt-0.5 size-4 shrink-0 text-status-warn" />
 					<span>You cannot delete the last remaining branch in the workspace.</span>
 				</div>
 				<Dialog.Footer>
@@ -509,9 +509,9 @@
 				</Dialog.Footer>
 			{:else if blockedByUsers}
 				<div
-					class="flex items-start gap-2.5 rounded-xl border border-status-warn/40 bg-status-warn-soft p-3.5 text-xs text-status-warn"
+					class="flex items-start gap-2.5 rounded-xl border border-status-warn/55 bg-status-warn-soft p-3.5 text-xs font-medium text-ink-primary"
 				>
-					<ShieldAlert class="mt-0.5 size-4 shrink-0" />
+					<ShieldAlert class="mt-0.5 size-4 shrink-0 text-status-warn" />
 					<span>
 						{deleteTarget.userCount} user account{deleteTarget.userCount === 1 ? ' is' : 's are'} still
 						assigned to {deleteTarget.name}. Please reassign them in
@@ -529,7 +529,7 @@
 
 					{#if hasRecords}
 						<div
-							class="space-y-2 rounded-xl border border-status-danger/30 bg-status-danger-soft p-3.5 text-xs text-status-danger"
+							class="space-y-2 rounded-xl border border-status-danger/50 bg-status-danger-soft p-3.5 text-xs text-ink-primary"
 						>
 							<p class="font-semibold">
 								This branch contains {deleteTarget.totalOperationalRecords.toLocaleString('en-GB')}

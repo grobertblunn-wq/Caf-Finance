@@ -6,6 +6,7 @@ import svelte from 'eslint-plugin-svelte';
 import { defineConfig, includeIgnoreFile } from 'eslint/config';
 import globals from 'globals';
 import ts from 'typescript-eslint';
+import wcag3 from './scripts/eslint-wcag3-apca.js';
 
 const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
 
@@ -72,6 +73,16 @@ export default defineConfig(
 					]
 				}
 			]
+		}
+	},
+	{
+		// WCAG 3 APCA Perceptual Contrast enforced as error across the entire app
+		files: ['src/**/*.{svelte,ts,js}'],
+		plugins: {
+			wcag3
+		},
+		rules: {
+			'wcag3/apca-contrast': ['error', { minLc: 75 }]
 		}
 	},
 	{

@@ -1,7 +1,7 @@
 import { DEFAULT_ANDON_THRESHOLDS, summarizeAndonBoard } from '#lib/domain/andon';
 import { getAllowedFinanceTabs, hasPermission } from '#lib/permissions';
 import { toStoreActor } from '#lib/server/auth/guards';
-import { andonStore, branchesStore, settingsStore } from '#lib/server/stores';
+import { andonStore, branchesStore, checksStore, settingsStore } from '#lib/server/stores';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = async ({ locals }) => {
@@ -31,6 +31,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 			org: orgSummary,
 			branches: [],
 			fridgeAlertCount: 0,
+			openIssues: [],
 			andon: {
 				thresholds: DEFAULT_ANDON_THRESHOLDS,
 				signals: [],
@@ -61,9 +62,12 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 
 	const actor = toStoreActor(user);
 
-	const [branches, andonData] = await Promise.all([
+	const [branches, andonData, openIssues] = await Promise.all([
 		branchesStore.listBranches(actor),
-		andonStore.getAndonBoard(actor, activeBranch)
+		andonStore.getAndonBoard(actor, activeBranch),
+		hasPermission(user, 'checks', 'inspect')
+			? checksStore.listOpenTaskIssues(actor).catch(() => [])
+			: Promise.resolve([])
 	]);
 
 	const allowedFinanceTabs = getAllowedFinanceTabs(user);
@@ -84,6 +88,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 			location: b.location
 		})),
 		fridgeAlertCount: andonData.fridgeAlertCount,
+		openIssues,
 		andon: {
 			thresholds: andonData.thresholds,
 			signals: andonData.signals,

@@ -172,7 +172,7 @@
 				<h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">
 					{data.section.title}
 				</h1>
-				<p class="max-w-3xl text-sm text-mint-soft/90">{data.section.subtitle}</p>
+				<p class="max-w-3xl text-sm text-mint-soft">{data.section.subtitle}</p>
 			</div>
 
 			<div
@@ -194,7 +194,7 @@
 		<!-- Chapter Quick Jump Strip -->
 		{#if data.chapters.length > 0}
 			<div class="no-print mt-5 flex flex-wrap items-center gap-1.5 border-t border-white/15 pt-4">
-				<span class="mr-1 text-[11px] font-semibold text-mint-soft/80 uppercase">Chapters:</span>
+				<span class="mr-1 text-[11px] font-semibold text-mint-soft uppercase">Chapters:</span>
 				{#each data.chapters as ch, idx (ch.id)}
 					<a
 						href={`#chapter-${ch.id}`}
@@ -347,9 +347,9 @@
 		{#if form?.error && form.action === 'submitQuiz'}
 			<div
 				role="alert"
-				class="mt-4 flex items-start gap-2.5 rounded-xl border border-status-danger/35 bg-status-danger-soft px-4 py-3 text-xs font-medium text-status-danger"
+				class="mt-4 flex items-start gap-2.5 rounded-xl border border-status-danger/50 bg-status-danger-soft px-4 py-3 text-xs font-medium text-ink-primary"
 			>
-				<AlertCircle class="mt-0.5 size-4 shrink-0" />
+				<AlertCircle class="mt-0.5 size-4 shrink-0 text-status-danger" />
 				<span>{form.error}</span>
 			</div>
 		{/if}
@@ -507,7 +507,7 @@
 										<span
 											class={[
 												'flex size-5 shrink-0 items-center justify-center rounded-md text-[11px] font-bold',
-												chosen ? 'bg-sage-accent text-white' : 'bg-surface-tint text-sage-muted'
+												chosen ? 'bg-sage-accent text-white' : 'bg-surface-tint text-ink-primary'
 											]}
 										>
 											{optionLetters[optIdx] ?? optIdx + 1}

@@ -23,11 +23,11 @@
 	}: Props = $props();
 
 	const toneClasses: Record<StatusTone, string> = {
-		pass: 'border-status-pass/25 bg-status-pass-soft text-status-pass',
-		caution: 'border-status-warn/25 bg-status-warn-soft text-status-warn',
-		critical: 'border-status-danger/25 bg-status-danger-soft text-status-danger',
-		info: 'border-status-info/25 bg-status-info-soft text-status-info',
-		neutral: 'border-border-sage bg-surface-tint text-ink-muted'
+		pass: 'border-status-pass/45 bg-status-pass-soft text-ink-primary',
+		caution: 'border-status-warn/55 bg-status-warn-soft text-ink-primary',
+		critical: 'border-status-danger/55 bg-status-danger-soft text-ink-primary',
+		info: 'border-status-info/45 bg-status-info-soft text-ink-primary',
+		neutral: 'border-border-sage bg-surface-tint text-ink-primary'
 	};
 
 	const dotClasses: Record<StatusTone, string> = {

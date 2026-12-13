@@ -368,21 +368,17 @@
 						{#each DAY_KEYS as d (d)}
 							{@const v = computed.daily.cashVariance[d]}
 							<td
-								class="px-2 py-2.5 text-right tabular-nums {Math.abs(v) < 0.01
-									? 'text-status-pass'
-									: v > 0
-										? 'text-status-warn'
-										: 'text-status-danger'}"
+								class="px-2 py-2.5 text-right text-ink-primary tabular-nums"
 							>
 								{formatGBP(v, { signed: true })}
 							</td>
 						{/each}
 						<td
-							class="px-3.5 py-2.5 text-right tabular-nums {Math.abs(computed.cashVariance) < 0.01
-								? 'bg-status-pass-soft text-status-pass'
+							class="px-3.5 py-2.5 text-right text-ink-primary tabular-nums {Math.abs(computed.cashVariance) < 0.01
+								? 'bg-status-pass-soft'
 								: computed.cashVariance > 0
-									? 'bg-status-warn-soft text-status-warn'
-									: 'bg-status-danger-soft text-status-danger'}"
+									? 'bg-status-warn-soft'
+									: 'bg-status-danger-soft'}"
 						>
 							{formatGBP(computed.cashVariance, { signed: true })}
 						</td>
@@ -449,7 +445,7 @@
 							<tr>
 								<td class="px-3.5 py-1.5 text-ink-primary">
 									<span
-										class="mr-1.5 inline-block rounded-sm bg-surface-tint px-1.5 py-0.5 text-[10px] font-semibold text-sage-muted"
+										class="mr-1.5 inline-block rounded-sm bg-surface-tint px-1.5 py-0.5 text-[10px] font-semibold text-ink-primary"
 									>
 										{cat.group}
 									</span>
@@ -489,17 +485,15 @@
 							{#each DAY_KEYS as d (d)}
 								{@const delta = computed.daily.categoryCheck[d]}
 								<td
-									class="px-2 py-2 text-right tabular-nums {Math.abs(delta) < 0.01
-										? 'text-status-pass'
-										: 'text-status-warn'}"
+									class="px-2 py-2 text-right text-ink-primary tabular-nums"
 								>
 									{formatGBP(delta, { signed: true })}
 								</td>
 							{/each}
 							<td
-								class="px-3.5 py-2 text-right tabular-nums {Math.abs(totalCategoryCheck) < 0.01
-									? 'bg-status-pass-soft text-status-pass'
-									: 'bg-status-warn-soft text-status-warn'}"
+								class="px-3.5 py-2 text-right text-ink-primary tabular-nums {Math.abs(totalCategoryCheck) < 0.01
+									? 'bg-status-pass-soft'
+									: 'bg-status-warn-soft'}"
 							>
 								{formatGBP(totalCategoryCheck, { signed: true })}
 							</td>
@@ -536,7 +530,7 @@
 					</p>
 				</div>
 			</div>
-			<span class="text-xs font-semibold text-sage-accent">
+			<span class="text-xs font-semibold text-ink-primary">
 				{showOtherTill ? 'Hide' : 'Expand'}
 			</span>
 		</button>

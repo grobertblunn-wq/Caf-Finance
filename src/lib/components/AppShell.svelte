@@ -4,10 +4,10 @@
 	import { page } from '$app/state';
 	import {
 		Award,
+		Bell,
 		Building2,
 		CalendarDays,
 		ClipboardCheck,
-		Coffee,
 		FileSpreadsheet,
 		Home,
 		Landmark,
@@ -21,7 +21,9 @@
 	} from '@lucide/svelte';
 	import type { AndonNavCount, AndonNavSection } from '#lib/domain/andon';
 	import type { AppRole, BranchId, BranchScope } from '#lib/domain/types';
+	import type { TaskIssueRow } from '#lib/server/stores/checks.store';
 	import { cn } from '#lib/utils';
+	import IssuesDrawer from './IssuesDrawer.svelte';
 
 	export interface ShellUser {
 		id: string;
@@ -66,6 +68,7 @@
 		org: ShellOrg;
 		branches: readonly ShellBranch[];
 		fridgeAlertCount: number;
+		openIssues?: readonly TaskIssueRow[];
 		andonNavCounts?: Record<AndonNavSection, AndonNavCount>;
 		navPermissions: NavPermissions;
 		children: Snippet;
@@ -77,13 +80,18 @@
 		org,
 		branches,
 		fridgeAlertCount,
+		openIssues = [],
 		andonNavCounts,
 		navPermissions,
 		children
 	}: Props = $props();
 
 	let mobileMenuOpen = $state(false);
+	let issuesDrawerOpen = $state(false);
 	let switchingBranch = $state(false);
+
+	const canSeeIssuesInbox = $derived(user.role === 'admin' || user.role === 'manager');
+	const branchNamesById = $derived(new Map(branches.map((b) => [b.id, b.name])));
 
 	type NavSection = 'Overview' | 'Operations' | 'Compliance' | 'Finance' | 'Administration';
 
@@ -301,18 +309,36 @@
 		class="no-print sticky top-0 hidden h-screen w-72 shrink-0 flex-col border-r border-pine-light bg-linear-to-b from-pine-dark via-pine-mid to-pine-light text-white md:flex"
 	>
 		<!-- Brand Header -->
-		<div class="flex items-center gap-3 border-b border-white/10 px-5 py-5">
-			<div
-				class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-sage-bright/40 bg-white/10 text-mint-light shadow-inner"
-			>
-				<Coffee class="size-5" />
+		<div class="flex items-center justify-between gap-2 border-b border-white/10 px-5 py-5">
+			<div class="flex min-w-0 items-center gap-3">
+				<img
+					src="/icon.svg"
+					alt={org.orgName}
+					class="size-10 shrink-0 rounded-xl shadow-inner"
+				/>
+				<div class="min-w-0">
+					<p class="truncate text-base font-bold tracking-tight text-white">{org.orgName}</p>
+					<p class="truncate text-[11px] font-medium tracking-wider text-mint-soft uppercase">
+						{org.tagline}
+					</p>
+				</div>
 			</div>
-			<div class="min-w-0">
-				<p class="truncate text-base font-bold tracking-tight text-white">{org.orgName}</p>
-				<p class="truncate text-[11px] font-medium tracking-wider text-mint-soft uppercase">
-					{org.tagline}
-				</p>
-			</div>
+
+			{#if canSeeIssuesInbox}
+				<button
+					type="button"
+					onclick={() => (issuesDrawerOpen = true)}
+					aria-label={`Open reported issues (${openIssues.length})`}
+					class="relative flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-mint-light transition hover:bg-white/20"
+				>
+					<Bell class="size-4" />
+					{#if openIssues.length > 0}
+						<span class="absolute -top-1.5 -right-1.5 flex min-w-5 items-center justify-center rounded-full bg-status-danger px-1 py-0.5 text-[10px] font-bold text-white tabular-nums">
+							{openIssues.length}
+						</span>
+					{/if}
+				</button>
+			{/if}
 		</div>
 
 		<!-- Branch Switcher -->
@@ -322,7 +348,7 @@
 					Active Branch
 				</span>
 				{#if user.branchAccess !== 'all'}
-					<span class="inline-flex items-center gap-1 text-[11px] text-mint-soft/80">
+					<span class="inline-flex items-center gap-1 text-[11px] text-mint-soft">
 						<Lock class="size-3" />
 						Locked
 					</span>
@@ -382,7 +408,7 @@
 			{#each navSections as group (group.section)}
 				<div>
 					{#if group.section !== 'Overview'}
-						<p class="mb-1.5 px-3 text-[10px] font-bold tracking-wider text-mint-soft/65 uppercase">
+						<p class="mb-1.5 px-3 text-[10px] font-bold tracking-wider text-mint-soft uppercase">
 							{group.section}
 						</p>
 					{/if}
@@ -413,8 +439,10 @@
 								{#if item.badge && item.badge > 0}
 									<span
 										class={cn(
-											'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold text-white tabular-nums',
-											item.badgeTone === 'caution' ? 'bg-status-warn' : 'bg-status-danger'
+											'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums',
+											item.badgeTone === 'caution'
+												? 'bg-status-warn-soft text-ink-primary ring-1 ring-status-warn'
+												: 'bg-status-danger text-white'
 										)}
 										title={`${item.badge} open alert${item.badge === 1 ? '' : 's'}`}
 									>
@@ -444,7 +472,7 @@
 						>
 							{roleLabel}
 						</span>
-						<span class="truncate text-[11px] text-mint-soft/80">{branchScopeLabel}</span>
+						<span class="truncate text-[11px] text-mint-soft">{branchScopeLabel}</span>
 					</div>
 				</div>
 			</div>
@@ -488,6 +516,22 @@
 				</a>
 			</div>
 
+			<div class="flex shrink-0 items-center gap-2">
+				{#if canSeeIssuesInbox}
+					<button
+						type="button"
+						onclick={() => (issuesDrawerOpen = true)}
+						aria-label={`Open reported issues (${openIssues.length})`}
+						class="relative flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-mint-light"
+					>
+						<Bell class="size-4" />
+						{#if openIssues.length > 0}
+							<span class="absolute -top-1.5 -right-1.5 flex min-w-4.5 items-center justify-center rounded-full bg-status-danger px-1 text-[10px] font-bold text-white tabular-nums">
+								{openIssues.length}
+							</span>
+						{/if}
+					</button>
+				{/if}
 			{#if user.branchAccess === 'all'}
 				{#if branches.length <= 3}
 					<div
@@ -531,6 +575,7 @@
 					{activeBranchMeta.name}
 				</span>
 			{/if}
+			</div>
 		</header>
 
 		<!-- Mobile Slide-Over Menu -->
@@ -550,7 +595,7 @@
 				>
 					<div class="flex items-center justify-between border-b border-white/10 px-4 py-4">
 						<div class="flex items-center gap-2.5">
-							<Coffee class="size-5 text-mint-light" />
+							<img src="/icon.svg" alt={org.orgName} class="size-7 shrink-0 rounded-lg" />
 							<span class="text-sm font-bold text-white">{org.orgName}</span>
 						</div>
 						<button
@@ -588,8 +633,10 @@
 								{#if item.badge && item.badge > 0}
 									<span
 										class={cn(
-											'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold text-white',
-											item.badgeTone === 'caution' ? 'bg-status-warn' : 'bg-status-danger'
+											'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold',
+											item.badgeTone === 'caution'
+												? 'bg-status-warn-soft text-ink-primary ring-1 ring-status-warn'
+												: 'bg-status-danger text-white'
 										)}
 									>
 										{item.badge}
@@ -647,8 +694,10 @@
 							{#if item.badge && item.badge > 0}
 								<span
 									class={cn(
-										'absolute -top-1.5 -right-2.5 inline-flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white',
-										item.badgeTone === 'caution' ? 'bg-status-warn' : 'bg-status-danger'
+										'absolute -top-1.5 -right-2.5 inline-flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold',
+										item.badgeTone === 'caution'
+											? 'bg-status-warn-soft text-ink-primary ring-1 ring-status-warn'
+											: 'bg-status-danger text-white'
 									)}
 								>
 									{item.badge}
@@ -662,3 +711,12 @@
 		</nav>
 	</div>
 </div>
+
+{#if canSeeIssuesInbox}
+	<IssuesDrawer
+		bind:open={issuesDrawerOpen}
+		issues={openIssues}
+		{branchNamesById}
+		onClose={() => (issuesDrawerOpen = false)}
+	/>
+{/if}

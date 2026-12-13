@@ -35,6 +35,7 @@
 		org={data.org}
 		branches={data.branches}
 		fridgeAlertCount={data.fridgeAlertCount}
+		openIssues={data.openIssues}
 		andonNavCounts={data.andon.navCounts}
 		navPermissions={data.navPermissions}
 	>

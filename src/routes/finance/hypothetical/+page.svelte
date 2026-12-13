@@ -184,14 +184,14 @@
 <div class="space-y-5">
 	{#if form?.success}
 		<div
-			class="rounded-xl border border-status-pass/30 bg-status-pass-soft px-4 py-3 text-xs font-semibold text-status-pass"
+			class="rounded-xl border border-status-pass/45 bg-status-pass-soft px-4 py-3 text-xs font-semibold text-ink-primary"
 		>
 			{form.success}
 		</div>
 	{/if}
 	{#if form?.error}
 		<div
-			class="rounded-xl border border-status-danger/30 bg-status-danger-soft px-4 py-3 text-xs font-semibold text-status-danger"
+			class="rounded-xl border border-status-danger/50 bg-status-danger-soft px-4 py-3 text-xs font-semibold text-ink-primary"
 		>
 			{form.error}
 		</div>
@@ -216,35 +216,39 @@
 
 		<div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
 			{#each scenarioSummaries as preset (preset.id)}
-				<button
-					type="button"
-					onclick={() => selectPreset(preset.id)}
-					class={`rounded-xl border p-3 text-left transition-all ${
-						selectedPresetId === preset.id
-							? 'border-pine-dark bg-pine-dark text-white shadow-sm'
-							: 'border-border-sage bg-surface-subtle text-ink-primary hover:border-border-strong hover:bg-surface-tint'
-					}`}
-				>
-					<div class="text-xs font-bold">{preset.name}</div>
-					<div
-						class={`mt-1 text-sm font-bold tabular-nums ${
-							selectedPresetId === preset.id
-								? 'text-mint-light'
-								: preset.endCash >= 0
-									? 'text-status-pass'
-									: 'text-status-danger'
-						}`}
+				{#if selectedPresetId === preset.id}
+					<button
+						type="button"
+						onclick={() => selectPreset(preset.id)}
+						class="rounded-xl border border-pine-dark bg-pine-dark p-3 text-left text-white shadow-sm transition-all"
 					>
-						{formatGBP(preset.endCash, { compact: true })}
-					</div>
-					<div
-						class={`mt-0.5 line-clamp-2 text-[10px] ${
-							selectedPresetId === preset.id ? 'text-mint-soft/80' : 'text-ink-muted'
-						}`}
+						<div class="text-xs font-bold">{preset.name}</div>
+						<div class="mt-1 text-sm font-bold text-mint-light tabular-nums">
+							{formatGBP(preset.endCash, { compact: true })}
+						</div>
+						<div class="mt-0.5 line-clamp-2 text-[10px] text-mint-soft">
+							{preset.tagline}
+						</div>
+					</button>
+				{:else}
+					<button
+						type="button"
+						onclick={() => selectPreset(preset.id)}
+						class="rounded-xl border border-border-sage bg-white p-3 text-left text-ink-primary transition-all hover:border-border-strong hover:bg-surface-subtle"
 					>
-						{preset.tagline}
-					</div>
-				</button>
+						<div class="text-xs font-bold">{preset.name}</div>
+						<div
+							class={`mt-1 text-sm font-bold tabular-nums ${
+								preset.endCash >= 0 ? 'text-status-pass' : 'text-status-danger'
+							}`}
+						>
+							{formatGBP(preset.endCash, { compact: true })}
+						</div>
+						<div class="mt-0.5 line-clamp-2 text-[10px] text-ink-muted">
+							{preset.tagline}
+						</div>
+					</button>
+				{/if}
 			{/each}
 		</div>
 	</section>

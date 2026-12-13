@@ -49,7 +49,7 @@
 	let editReceiptNo = $state('');
 	let editDescription = $state('');
 	let editCategory = $state('');
-	let editFoodStock = $state<'' | 'Yes' | 'No'>('');
+	let editFoodStock = $state<'Yes' | 'No'>('Yes');
 	let editCost = $state('');
 
 	function startEdit(item: SerializedPettyCashItem) {
@@ -58,7 +58,7 @@
 		editReceiptNo = item.receiptNo;
 		editDescription = item.description;
 		editCategory = item.category;
-		editFoodStock = item.foodStock;
+		editFoodStock = item.foodStock === 'No' ? 'No' : 'Yes';
 		editCost = String(item.cost);
 	}
 
@@ -197,7 +197,6 @@
 					>
 						<option value="Yes">Yes</option>
 						<option value="No">No</option>
-						<option value="">Unset</option>
 					</select>
 				</div>
 
@@ -327,7 +326,6 @@
 												>
 													<option value="Yes">Yes</option>
 													<option value="No">No</option>
-													<option value="">Unset</option>
 												</select>
 											</div>
 											<div class="sm:col-span-1">
@@ -372,7 +370,7 @@
 									<td class="px-3 py-2.5 text-center">
 										{#if canEdit}
 											<div class="no-print inline-flex items-center gap-1">
-												{#each ['Yes', 'No', ''] as flag (flag)}
+												{#each ['Yes', 'No'] as flag (flag)}
 													{@const active = item.foodStock === flag}
 													<form method="POST" action="?/updatePettyCash" use:enhance>
 														<input type="hidden" name="id" value={item.id} />
@@ -389,12 +387,10 @@
 															class="rounded-md border px-2 py-0.5 text-[11px] font-semibold transition {active
 																? flag === 'Yes'
 																	? 'border-status-pass bg-status-pass text-white'
-																	: flag === 'No'
-																		? 'border-status-info bg-status-info text-white'
-																		: 'border-status-warn bg-status-warn text-white'
-																: 'border-border-sage bg-white text-ink-muted hover:bg-surface-tint'}"
+																	: 'border-status-info bg-status-info text-white'
+																: 'border-border-sage bg-white text-ink-muted hover:bg-surface-tint hover:text-ink-primary'}"
 														>
-															{flag === '' ? '?' : flag}
+															{flag}
 														</button>
 													</form>
 												{/each}
@@ -431,7 +427,7 @@
 													<input type="hidden" name="id" value={item.id} />
 													<button
 														type="submit"
-														class="rounded-md p-1.5 text-ink-muted hover:bg-status-danger-soft hover:text-status-danger"
+														class="rounded-md p-1.5 text-ink-muted hover:bg-status-danger hover:text-white"
 														title="Delete receipt"
 													>
 														<Trash2 class="size-3.5" />

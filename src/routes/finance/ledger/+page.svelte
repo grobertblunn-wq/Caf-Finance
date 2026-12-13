@@ -218,7 +218,7 @@
 					{:else}
 						{#each data.items as tx (tx.id)}
 							<tr class="hover:bg-surface-subtle">
-								<td class="px-3.5 py-2.5 font-mono text-[11px] text-ink-light">
+								<td class="px-3.5 py-2.5 font-mono text-[11px] text-ink-muted">
 									{tx.externalTxnId}
 								</td>
 								<td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-ink-primary">
@@ -232,7 +232,7 @@
 								</td>
 								<td class="px-3.5 py-2.5">
 									<div class="font-medium text-ink-primary">{tx.category}</div>
-									<div class="text-[11px] text-ink-light">{tx.subcat}</div>
+									<div class="text-[11px] text-ink-muted">{tx.subcat}</div>
 								</td>
 								<td class="px-3.5 py-2.5">
 									<StatusPill

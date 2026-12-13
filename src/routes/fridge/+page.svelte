@@ -412,7 +412,7 @@
 				<h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">
 					Fridge &amp; Freezer Temperature Checks
 				</h1>
-				<p class="max-w-2xl text-sm text-mint-soft/90">
+				<p class="max-w-2xl text-sm text-mint-soft">
 					Week Commencing <strong class="font-semibold text-white">
 						{formatUKDate(data.weekCommencing)}
 					</strong>
@@ -474,17 +474,17 @@
 	{#if form?.error}
 		<div
 			role="alert"
-			class="flex items-start gap-3 rounded-2xl border border-status-danger/30 bg-status-danger-soft px-4 py-3 text-sm text-status-danger"
+			class="flex items-start gap-3 rounded-2xl border border-status-danger/50 bg-status-danger-soft px-4 py-3 text-sm font-medium text-ink-primary"
 		>
-			<AlertCircle class="mt-0.5 size-4 shrink-0" />
+			<AlertCircle class="mt-0.5 size-4 shrink-0 text-status-danger" />
 			<p class="font-medium">{form.error}</p>
 		</div>
 	{:else if form?.success}
 		<div
 			role="status"
-			class="flex items-start gap-3 rounded-2xl border border-status-pass/30 bg-status-pass-soft px-4 py-3 text-sm text-status-pass"
+			class="flex items-start gap-3 rounded-2xl border border-status-pass/45 bg-status-pass-soft px-4 py-3 text-sm font-medium text-ink-primary"
 		>
-			<CheckCircle2 class="mt-0.5 size-4 shrink-0" />
+			<CheckCircle2 class="mt-0.5 size-4 shrink-0 text-status-pass" />
 			<p class="font-medium">{form.success}</p>
 		</div>
 	{/if}
@@ -611,12 +611,7 @@
 									]}
 								>
 									<span class="text-xs font-bold">{day}</span>
-									<span
-										class={[
-											'mt-0.5 text-[10px] tabular-nums',
-											isSelected ? 'text-mint-soft' : 'text-ink-muted'
-										]}
-									>
+									<span class="mt-0.5 text-[10px] tabular-nums opacity-90">
 										{formatShortDayDate(day)}
 									</span>
 								</button>
@@ -645,7 +640,7 @@
 						<div
 							class="rounded-xl border border-border-sage bg-surface-tint px-3.5 py-2 text-right"
 						>
-							<p class="text-[11px] font-medium text-ink-muted">
+							<p class="text-[11px] font-medium text-ink-primary">
 								{selectedDay}
 								{selectedShift} Progress
 							</p>
@@ -719,9 +714,7 @@
 													'text-2xl font-bold tracking-tight tabular-nums',
 													tone === 'critical'
 														? 'text-status-danger'
-														: tone === 'caution'
-															? 'text-status-warn'
-															: 'text-pine-dark'
+														: 'text-pine-dark'
 												]}
 											>
 												{formatTemp(reading.tempC)}
@@ -746,7 +739,7 @@
 											</p>
 										</div>
 										<span
-											class="rounded-lg bg-surface-tint px-2.5 py-1 text-xs font-semibold text-sage-accent transition-colors group-hover:bg-sage-accent group-hover:text-white"
+											class="rounded-lg border border-border-sage bg-surface-tint px-2.5 py-1 text-xs font-semibold text-ink-primary transition-colors group-hover:border-sage-accent group-hover:bg-sage-accent group-hover:text-white"
 										>
 											Log temp
 										</span>
@@ -795,11 +788,11 @@
 									<th class="border-r border-pine-light/60 px-2.5 py-2.5 text-center align-top">
 										<div class="font-bold tracking-wide text-mint-light">{unit.code}</div>
 										<div
-											class="mt-0.5 max-w-[110px] truncate text-[10px] font-normal text-mint-soft/85"
+											class="mt-0.5 max-w-[110px] truncate text-[10px] font-normal text-mint-soft"
 										>
 											{unit.name}
 										</div>
-										<div class="mt-1 text-[10px] font-medium text-mint-soft/75">
+										<div class="mt-1 text-[10px] font-medium text-mint-soft">
 											{unit.type === 'freezer'
 												? `≤${unit.targetMax}°C`
 												: `${unit.targetMin}–${unit.targetMax}°C`}
@@ -824,13 +817,13 @@
 												class={[
 													'rounded-md px-1.5 py-0.5 text-[10px] font-bold',
 													row.shift === 'AM'
-														? 'bg-surface-tint text-sage-accent'
+														? 'border border-border-sage bg-surface-tint text-ink-primary'
 														: 'bg-pine-dark/10 text-pine-dark'
 												]}
 											>
 												{row.shift}
 											</span>
-											<span class="text-[10px] font-normal text-ink-light tabular-nums">
+											<span class="text-[10px] font-normal text-ink-muted tabular-nums">
 												{formatShortDayDate(row.day)}
 											</span>
 										</div>
@@ -844,14 +837,14 @@
 												disabled={!data.permissions.canLog}
 												onclick={() => openTempModal(row.day, row.shift, unit)}
 												class={[
-													'flex min-h-[44px] w-full flex-col items-center justify-center rounded-lg px-1.5 py-1 transition-all focus-visible:ring-2 focus-visible:ring-sage-accent focus-visible:outline-none',
+													'flex min-h-[44px] w-full flex-col items-center justify-center rounded-lg px-1.5 py-1 text-ink-primary transition-all focus-visible:ring-2 focus-visible:ring-sage-accent focus-visible:outline-none',
 													reading?.status === 'critical'
-														? 'border border-status-danger/40 bg-status-danger-soft text-status-danger hover:bg-status-danger-soft/80'
+														? 'border border-status-danger/55 bg-status-danger-soft hover:border-status-danger'
 														: reading?.status === 'caution'
-															? 'border border-status-warn/40 bg-status-warn-soft text-status-warn hover:bg-status-warn-soft/80'
+															? 'border border-status-warn/60 bg-status-warn-soft hover:border-status-warn'
 															: reading?.status === 'pass'
-																? 'border border-status-pass/25 bg-status-pass-soft/75 text-status-pass hover:bg-status-pass-soft'
-																: 'border border-transparent text-ink-light hover:border-border-strong hover:bg-surface-tint hover:text-sage-accent'
+																? 'border border-status-pass/45 bg-status-pass-soft/75 hover:bg-status-pass-soft'
+																: 'border border-transparent text-ink-muted hover:border-border-strong hover:bg-surface-tint hover:text-ink-primary'
 												]}
 											>
 												{#if reading}
@@ -978,7 +971,7 @@
 				{:else}
 					<div class="rounded-xl border border-border-sage bg-surface-subtle p-4 text-xs">
 						{#if data.verification}
-							<p class="font-semibold text-status-pass">
+							<p class="font-semibold text-ink-primary">
 								Verified by {data.verification.managerName} on {formatUKDate(
 									data.verification.signedAt,
 									{ includeTime: true }
@@ -1031,9 +1024,9 @@
 				{#if data.correctiveActions.length === 0}
 					<div class="flex flex-col items-center justify-center px-6 py-12 text-center">
 						<div
-							class="flex size-12 items-center justify-center rounded-2xl bg-status-pass-soft text-status-pass"
+							class="flex size-12 items-center justify-center rounded-2xl border border-status-pass/40 bg-status-pass-soft text-pine-dark"
 						>
-							<CheckCircle2 class="size-6" />
+							<CheckCircle2 class="size-6 text-status-pass" />
 						</div>
 						<h3 class="mt-3 text-sm font-bold text-ink-primary">
 							No Corrective Actions Logged This Week
@@ -1455,7 +1448,7 @@
 										? `≤ ${draft.targetMax}°C`
 										: `${draft.targetMin}–${draft.targetMax}°C`}
 								</p>
-								<p class="text-[10px] text-status-danger">Crit {draft.criticalLimit}°C</p>
+								<p class="text-[10px] font-semibold text-ink-primary">Crit {draft.criticalLimit}°C</p>
 							</div>
 						</div>
 					{/each}

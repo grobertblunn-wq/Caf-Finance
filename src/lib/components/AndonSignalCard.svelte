@@ -146,24 +146,24 @@
 			<div class="flex flex-wrap items-center gap-2">
 				<span
 					class={cn(
-						'inline-flex size-6 shrink-0 items-center justify-center rounded-lg',
+						'inline-flex size-6 shrink-0 items-center justify-center rounded-lg border',
 						isCritical
-							? 'bg-status-danger-soft text-status-danger'
+							? 'border-status-danger/45 bg-status-danger-soft text-ink-primary'
 							: isCaution
-								? 'bg-status-warn-soft text-status-warn'
+								? 'border-status-warn/50 bg-status-warn-soft text-ink-primary'
 								: isAcknowledged
-									? 'bg-surface-tint text-sage-accent'
-									: 'bg-status-pass-soft text-status-pass'
+									? 'border-border-sage bg-surface-tint text-ink-primary'
+									: 'border-status-pass/40 bg-status-pass-soft text-ink-primary'
 					)}
 				>
 					{#if isCritical}
-						<ShieldAlert class="size-3.5" />
+						<ShieldAlert class="size-3.5 text-status-danger" />
 					{:else if isCaution}
-						<AlertTriangle class="size-3.5" />
+						<AlertTriangle class="size-3.5 text-status-warn" />
 					{:else if isAcknowledged}
-						<Clock class="size-3.5" />
+						<Clock class="size-3.5 text-sage-accent" />
 					{:else}
-						<CheckCircle2 class="size-3.5" />
+						<CheckCircle2 class="size-3.5 text-status-pass" />
 					{/if}
 				</span>
 
@@ -175,7 +175,7 @@
 					{signal.ownerRole}
 				</span>
 				{#if signal.scope === 'company'}
-					<span class="text-[11px] font-medium text-ink-light">Company-wide</span>
+					<span class="text-[11px] font-medium text-ink-muted">Company-wide</span>
 				{/if}
 			</div>
 
@@ -220,7 +220,7 @@
 					class={cn(
 						'flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs',
 						isEscalated
-							? 'border-status-danger/30 bg-status-danger-soft/40 text-status-danger'
+							? 'border-status-danger/45 bg-status-danger-soft/60 text-ink-primary'
 							: 'border-border-sage bg-surface-tint/70 text-ink-muted'
 					)}
 				>
@@ -234,7 +234,7 @@
 						{/if}
 						<span>“{signal.resolution.actionTaken}”</span>
 						{#if signal.resolution.status === 'snoozed' && signal.resolution.snoozeUntil}
-							<span class="ml-1 text-[11px] text-ink-light">
+							<span class="ml-1 text-[11px] text-ink-muted">
 								(until {formatUKDate(signal.resolution.snoozeUntil)})
 							</span>
 						{/if}
@@ -266,7 +266,7 @@
 								? 'bg-status-danger text-white hover:bg-status-danger/90'
 								: isCaution
 									? 'bg-pine-dark text-white hover:bg-pine-mid'
-									: 'border border-border-sage bg-surface-subtle text-sage-accent hover:bg-surface-tint'
+									: 'border border-border-sage bg-surface-subtle text-ink-primary hover:bg-surface-tint'
 						)}
 					>
 						<span>{signal.actionLabel}</span>
@@ -370,7 +370,9 @@
 				</div>
 			{/if}
 			{#if errorMsg}
-				<p class="text-xs font-semibold text-status-danger">{errorMsg}</p>
+				<p class="rounded-lg border border-status-danger/45 bg-status-danger-soft px-2.5 py-1.5 text-xs font-semibold text-ink-primary">
+					{errorMsg}
+				</p>
 			{/if}
 		</form>
 	{/if}

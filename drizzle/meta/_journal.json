@@ -50,6 +50,13 @@
       "when": 1797436800000,
       "tag": "0006_tasks_inspections_skills",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797523200000,
+      "tag": "0007_task_issues",
+      "breakpoints": true
     }
   ]
 }

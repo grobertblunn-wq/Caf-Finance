@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SvelteMap } from 'svelte/reactivity';
 	import { enhance } from '$app/forms';
 	import { Award, CheckCircle2, HelpCircle, ShieldCheck, SlidersHorizontal } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button';
@@ -11,8 +12,11 @@
 		type SkillGrade,
 		type SkillGradeMeta
 	} from '#lib/domain/tasks';
-	import type { CheckTemplateRow, StaffTaskSkillRow } from '#lib/server/db';
-	import type { BranchStaffMember } from '#lib/server/stores/checks.store';
+	import type {
+		BranchStaffMember,
+		CheckTemplateRow,
+		StaffTaskSkillRow
+	} from '#lib/server/stores/checks.store';
 
 	interface Props {
 		currentUserId: string;
@@ -46,13 +50,13 @@
 	const activeTemplates = $derived(templates.filter((t) => t.active));
 
 	const mySkillMap = $derived.by(() => {
-		const m = new Map<string, StaffTaskSkillRow>();
+		const m = new SvelteMap<string, StaffTaskSkillRow>();
 		for (const s of mySkills) m.set(s.templateId, s);
 		return m;
 	});
 
 	const matrixMap = $derived.by(() => {
-		const m = new Map<string, StaffTaskSkillRow>();
+		const m = new SvelteMap<string, StaffTaskSkillRow>();
 		for (const s of skillsMatrix) m.set(`${s.userId}:${s.templateId}`, s);
 		return m;
 	});
@@ -62,9 +66,9 @@
 			case 3:
 				return 'border-pine-light bg-pine-dark text-mint-soft';
 			case 2:
-				return 'border-status-pass/40 bg-status-pass-soft text-status-pass';
+				return 'border-status-pass/50 bg-status-pass-soft text-ink-primary';
 			case 1:
-				return 'border-status-info/35 bg-status-info-soft text-status-info';
+				return 'border-status-info/45 bg-status-info-soft text-ink-primary';
 			default:
 				return 'border-border-mid bg-surface-subtle text-ink-muted';
 		}
@@ -82,7 +86,7 @@
 
 <div class="space-y-4">
 	{#if canManage}
-		<div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-sage bg-white p-3 shadow-xs">
+		<div class="flex items-center rounded-2xl border border-border-sage bg-white p-2.5 shadow-xs">
 			<div class="flex items-center gap-1.5 rounded-xl bg-surface-subtle p-1">
 				<button
 					type="button"
@@ -91,7 +95,7 @@
 						? 'bg-pine-dark text-white shadow-xs'
 						: 'text-ink-muted hover:text-ink-primary'}"
 				>
-					My Progression
+					My Progress
 				</button>
 				<button
 					type="button"
@@ -100,12 +104,9 @@
 						? 'bg-pine-dark text-white shadow-xs'
 						: 'text-ink-muted hover:text-ink-primary'}"
 				>
-					Team Skills Matrix ({branchStaff.length})
+					Team ({branchStaff.length})
 				</button>
 			</div>
-			<p class="text-[11px] text-ink-muted">
-				3 clean inspections advance a grade · Grade 3 unlocks peer inspection
-			</p>
 		</div>
 	{/if}
 
@@ -141,15 +142,15 @@
 						<div class="flex items-center justify-between text-[11px]">
 							{#if target !== null}
 								<span class="font-medium text-ink-primary">
-									{streak} / {target} clean inspections to Grade {grade + 1}
+									{streak} / {target} clean passes to Grade {grade + 1}
 								</span>
 							{:else}
 								<span class="inline-flex items-center gap-1 font-semibold text-status-pass">
 									<ShieldCheck class="size-3.5" />
-									Max Grade · Authorised to inspect teammates
+									Trusted — can inspect others
 								</span>
 							{/if}
-							<span class="text-ink-light tabular-nums">
+							<span class="text-ink-muted tabular-nums">
 								{row?.totalCompletions ?? 0} runs
 							</span>
 						</div>
@@ -164,9 +165,9 @@
 					<div class="mt-3 flex items-center justify-between border-t border-border-sage pt-2.5 text-[11px] text-ink-muted">
 						<span>
 							{#if row?.turnsSinceInspection}
-								Turns since audit: {row.turnsSinceInspection}
+								Done {row.turnsSinceInspection}× since last check
 							{:else}
-								Ready for next turn
+								Due next check
 							{/if}
 						</span>
 						<button
@@ -175,7 +176,7 @@
 							class="inline-flex items-center gap-1 font-semibold text-sage-accent hover:underline"
 						>
 							<HelpCircle class="size-3.5" />
-							Task Guide
+							Guide
 						</button>
 					</div>
 				</div>
@@ -286,7 +287,7 @@
 				</div>
 
 				<div class="space-y-1.5">
-					<Label for="grade-note" class="text-xs">Reason / Note (audited)</Label>
+					<Label for="grade-note" class="text-xs">Note (optional)</Label>
 					<Input
 						id="grade-note"
 						name="note"

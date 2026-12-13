@@ -273,13 +273,13 @@
 				<MapPin class="size-3.5" />
 				{branchName} Shift Hub
 			</span>
-			<span class="text-xs font-medium text-mint-soft/85">{todayFormatted}</span>
+			<span class="text-xs font-medium text-mint-soft">{todayFormatted}</span>
 		</div>
 
 		<h1 class="mt-3 text-2xl font-bold tracking-tight text-white">
 			Hi {greetingName}, ready for shift
 		</h1>
-		<p class="mt-1 text-xs text-mint-soft/90 sm:text-sm">
+		<p class="mt-1 text-xs text-mint-soft sm:text-sm">
 			Action any open safety signals first, then complete your shift checks and temperature logs.
 		</p>
 	</section>
@@ -294,7 +294,7 @@
 			class="group flex flex-col justify-between rounded-2xl border border-border-sage bg-white p-4 shadow-xs transition-all hover:border-sage-accent active:scale-[0.99] sm:p-5"
 		>
 			<div class="flex items-start justify-between gap-2">
-				<div class="flex size-11 items-center justify-center rounded-xl bg-surface-tint text-sage-accent">
+				<div class="flex size-11 items-center justify-center rounded-xl border border-border-sage bg-surface-tint text-pine-dark">
 					<Thermometer class="size-5" />
 				</div>
 				{#if fridgeAlerts > 0}
@@ -316,7 +316,7 @@
 			class="group flex flex-col justify-between rounded-2xl border border-border-sage bg-white p-4 shadow-xs transition-all hover:border-sage-accent active:scale-[0.99] sm:p-5"
 		>
 			<div class="flex items-start justify-between gap-2">
-				<div class="flex size-11 items-center justify-center rounded-xl bg-surface-tint text-sage-accent">
+				<div class="flex size-11 items-center justify-center rounded-xl border border-border-sage bg-surface-tint text-pine-dark">
 					<ClipboardCheck class="size-5" />
 				</div>
 				<span class="text-xs font-semibold text-ink-muted tabular-nums">
@@ -334,7 +334,7 @@
 			class="group flex flex-col justify-between rounded-2xl border border-border-sage bg-white p-4 shadow-xs transition-all hover:border-sage-accent active:scale-[0.99] sm:p-5"
 		>
 			<div class="flex items-start justify-between gap-2">
-				<div class="flex size-11 items-center justify-center rounded-xl bg-surface-tint text-sage-accent">
+				<div class="flex size-11 items-center justify-center rounded-xl border border-border-sage bg-surface-tint text-pine-dark">
 					<CalendarDays class="size-5" />
 				</div>
 				<span class="text-xs font-semibold text-ink-muted">Work Sheet</span>
@@ -350,7 +350,7 @@
 			class="group flex flex-col justify-between rounded-2xl border border-border-sage bg-white p-4 shadow-xs transition-all hover:border-sage-accent active:scale-[0.99] sm:p-5"
 		>
 			<div class="flex items-start justify-between gap-2">
-				<div class="flex size-11 items-center justify-center rounded-xl bg-surface-tint text-sage-accent">
+				<div class="flex size-11 items-center justify-center rounded-xl border border-border-sage bg-surface-tint text-pine-dark">
 					<BookOpen class="size-5" />
 				</div>
 				<span class="text-xs font-semibold text-ink-muted tabular-nums">
@@ -421,13 +421,13 @@
 					<span class="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-mint-light">
 						{isManager ? 'Branch Manager View' : 'Owner / Admin View'}
 					</span>
-					<span class="text-xs font-medium text-mint-soft/85">{todayFormatted}</span>
+					<span class="text-xs font-medium text-mint-soft">{todayFormatted}</span>
 				</div>
 
 				<h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">
 					Welcome back, {greetingName}
 				</h1>
-				<p class="max-w-2xl text-sm text-mint-soft/90">
+				<p class="max-w-2xl text-sm text-mint-soft">
 					{companyName || data.org.orgName} · Live operational &amp; financial checks for {branchName}.
 				</p>
 			</div>
@@ -569,7 +569,7 @@
 					<div>
 						<div class="flex items-start justify-between gap-3">
 							<div
-								class="flex size-11 items-center justify-center rounded-xl bg-surface-tint text-sage-accent transition-colors group-hover:bg-sage-accent group-hover:text-white"
+								class="flex size-11 items-center justify-center rounded-xl border border-border-sage bg-surface-tint text-pine-dark transition-colors group-hover:border-sage-accent group-hover:bg-sage-accent group-hover:text-white"
 							>
 								<Icon class="size-5" />
 							</div>
@@ -693,11 +693,12 @@
 							<p class="mt-1 text-sm font-medium text-ink-primary">{data.branch.localEho}</p>
 							<p class="mt-0.5 text-xs text-ink-muted">A&amp;E: {data.branch.nearestAe}</p>
 						</div>
-						<div class="rounded-xl border border-status-danger/25 bg-status-danger-soft/50 p-3.5">
-							<p class="text-[11px] font-semibold tracking-wider text-status-danger uppercase">
+						<div class="rounded-xl border border-status-danger/45 bg-status-danger-soft/60 p-3.5">
+							<p class="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-ink-primary uppercase">
+								<span class="size-2 rounded-full bg-status-danger"></span>
 								Gas &amp; 999 Emergency
 							</p>
-							<p class="mt-1 text-sm font-semibold text-status-danger">{data.branch.gasEmergency}</p>
+							<p class="mt-1 text-sm font-bold text-ink-primary">{data.branch.gasEmergency}</p>
 							<p class="mt-0.5 text-xs text-ink-muted">Fire / Ambulance / Police: Dial 999</p>
 						</div>
 					</div>

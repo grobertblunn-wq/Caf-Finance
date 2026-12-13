@@ -179,7 +179,7 @@
 						<BookOpen class="size-3.5" />
 						FSS CookSafe &amp; UK H&amp;S Handbook v3.0
 					</span>
-					<span class="text-xs font-medium text-mint-soft/85">
+					<span class="text-xs font-medium text-mint-soft">
 						{totalSections} Compliance Sections · 180-Question Randomized Bank
 					</span>
 				</div>
@@ -187,7 +187,7 @@
 				<h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">
 					Health &amp; Safety Manual &amp; Knowledge Checks
 				</h1>
-				<p class="max-w-2xl text-sm text-mint-soft/90">
+				<p class="max-w-2xl text-sm text-mint-soft">
 					Read each operational chapter and pass the randomized 6-question Knowledge Check (≥80%)
 					before completing your digital staff induction sign-off.
 				</p>
@@ -207,7 +207,7 @@
 					<Progress value={passProgressPct} class="h-2.5 bg-white/15 [&>div]:bg-sage-bright" />
 				</div>
 				<div class="mt-3 flex items-center justify-between gap-2 text-xs">
-					<span class="text-mint-soft/85">
+					<span class="text-mint-soft">
 						{passedSections >= totalSections && totalSections > 0
 							? 'All sections passed!'
 							: `${Math.max(0, totalSections - passedSections)} section${totalSections - passedSections === 1 ? '' : 's'} remaining`}
@@ -303,7 +303,7 @@
 											{sec.code}
 										</span>
 										<span
-											class="rounded-lg border border-border-sage bg-surface-tint px-2.5 py-1 text-[11px] font-semibold text-sage-muted"
+											class="rounded-lg border border-border-sage bg-surface-tint px-2.5 py-1 text-[11px] font-semibold text-ink-primary"
 										>
 											{sec.category}
 										</span>
@@ -344,7 +344,7 @@
 									</span>
 								</div>
 
-								<p class="mt-2 text-[11px] text-ink-light">
+								<p class="mt-2 text-[11px] text-ink-muted">
 									Standard: {sec.standard} · {sec.version}
 									{#if sec.lastAttemptAt}
 										· Last quiz {formatUKDate(sec.lastAttemptAt)}
@@ -445,9 +445,9 @@
 				>
 					<div class="flex items-center gap-2.5">
 						<div
-							class="flex size-10 items-center justify-center rounded-xl bg-status-danger-soft text-status-danger"
+							class="flex size-10 items-center justify-center rounded-xl border border-status-danger/45 bg-status-danger-soft text-ink-primary"
 						>
-							<ShieldAlert class="size-5" />
+							<ShieldAlert class="size-5 text-status-danger" />
 						</div>
 						<div>
 							<h2 class="text-base font-bold text-ink-primary">
@@ -496,7 +496,7 @@
 					>
 						<div class="flex items-center gap-2.5">
 							<div
-								class="flex size-10 items-center justify-center rounded-xl bg-surface-tint text-sage-accent"
+								class="flex size-10 items-center justify-center rounded-xl border border-border-sage bg-surface-tint text-pine-dark"
 							>
 								<Building2 class="size-5" />
 							</div>
@@ -555,11 +555,12 @@
 							<p class="mt-1 text-xs text-ink-muted">Nearest A&amp;E: {data.branch.nearestAe}</p>
 						</div>
 
-						<div class="rounded-xl border border-status-danger/30 bg-status-danger-soft/60 p-3.5">
-							<p class="text-[11px] font-semibold tracking-wider text-status-danger uppercase">
+						<div class="rounded-xl border border-status-danger/45 bg-status-danger-soft/60 p-3.5">
+							<p class="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-ink-primary uppercase">
+								<span class="size-2 rounded-full bg-status-danger"></span>
 								Gas Emergency &amp; 999
 							</p>
-							<p class="mt-1 text-sm font-bold text-status-danger">{data.branch.gasEmergency}</p>
+							<p class="mt-1 text-sm font-bold text-ink-primary">{data.branch.gasEmergency}</p>
 							<p class="mt-1 text-xs text-ink-muted">
 								Police / Fire / Ambulance: Dial 999 · NHS 24 Scotland: 111
 							</p>

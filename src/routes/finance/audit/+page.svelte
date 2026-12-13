@@ -51,14 +51,14 @@
 <div class="space-y-5">
 	{#if form?.success}
 		<div
-			class="rounded-xl border border-status-pass/30 bg-status-pass-soft px-4 py-3 text-xs font-semibold text-status-pass"
+			class="rounded-xl border border-status-pass/45 bg-status-pass-soft px-4 py-3 text-xs font-semibold text-ink-primary"
 		>
 			{form.success}
 		</div>
 	{/if}
 	{#if form?.error}
 		<div
-			class="rounded-xl border border-status-danger/30 bg-status-danger-soft px-4 py-3 text-xs font-semibold text-status-danger"
+			class="rounded-xl border border-status-danger/50 bg-status-danger-soft px-4 py-3 text-xs font-semibold text-ink-primary"
 		>
 			{form.error}
 		</div>
@@ -174,10 +174,10 @@
 						<td class="px-4 py-3 text-right tabular-nums">
 							{formatGBP(data.statements[0]?.prevBalance ?? 0)}
 						</td>
-						<td class="px-4 py-3 text-right text-status-pass tabular-nums">
+						<td class="px-4 py-3 text-right text-ink-primary tabular-nums">
 							{formatGBP(totals.paidIn)}
 						</td>
-						<td class="px-4 py-3 text-right text-status-danger tabular-nums">
+						<td class="px-4 py-3 text-right text-ink-primary tabular-nums">
 							{formatGBP(totals.withdrawn)}
 						</td>
 						<td class="px-4 py-3 text-right text-pine-dark tabular-nums">
@@ -278,7 +278,7 @@
 							</div>
 							<div class="rounded-lg bg-white p-2">
 								<div class="text-[11px] text-ink-muted">Draft/Dupes</div>
-								<div class="font-bold text-status-warn tabular-nums">
+								<div class="font-bold text-ink-primary tabular-nums">
 									{data.payrollAudit.duplicateOrDraftRuns}
 								</div>
 							</div>

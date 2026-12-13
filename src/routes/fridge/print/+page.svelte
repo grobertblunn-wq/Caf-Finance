@@ -102,7 +102,7 @@
 				<p class="text-sm font-bold text-white tabular-nums">
 					{formatUKDate(data.weekCommencing)} – {formatUKDate(weekEndSunday)}
 				</p>
-				<p class="text-[10px] text-mint-soft/85">
+				<p class="text-[10px] text-mint-soft">
 					Logged: {data.readings.length} / {data.units.length * 14} slots
 				</p>
 			</div>
@@ -114,15 +114,15 @@
 		>
 			<div>
 				<strong class="text-pine-dark">Food Fridges:</strong>
-				<span class="text-ink-muted"> Target 0°C–5°C · Legal Critical &gt; 8°C</span>
+				<span class="text-ink-primary"> Target 0°C–5°C · Legal Critical &gt; 8°C</span>
 			</div>
 			<div>
 				<strong class="text-pine-dark">Drinks Chillers:</strong>
-				<span class="text-ink-muted"> Target 0°C–8°C · Critical &gt; 10°C</span>
+				<span class="text-ink-primary"> Target 0°C–8°C · Critical &gt; 10°C</span>
 			</div>
 			<div>
 				<strong class="text-pine-dark">Freezers:</strong>
-				<span class="text-ink-muted"> Target ≤ −18°C · Critical &gt; −15°C</span>
+				<span class="text-ink-primary"> Target ≤ −18°C · Critical &gt; −15°C</span>
 			</div>
 		</div>
 
@@ -137,8 +137,8 @@
 						{#each data.units as unit (unit.id)}
 							<th class="border border-pine-dark px-1.5 py-1.5 text-center align-top">
 								<div class="font-bold text-mint-light">{unit.code}</div>
-								<div class="text-[9px] font-normal text-mint-soft/90">{unit.name}</div>
-								<div class="text-[9px] text-mint-soft/75">
+								<div class="text-[9px] font-normal text-mint-soft">{unit.name}</div>
+								<div class="text-[9px] text-mint-soft">
 									{unit.type === 'freezer'
 										? `≤${unit.targetMax}°C`
 										: `${unit.targetMin}–${unit.targetMax}°C`}
@@ -166,12 +166,12 @@
 									class={[
 										'border border-border-mid px-1.5 py-1 text-center align-middle',
 										reading?.status === 'critical'
-											? 'bg-status-danger-soft text-status-danger'
+											? 'bg-status-danger-soft text-ink-primary'
 											: reading?.status === 'caution'
-												? 'bg-status-warn-soft text-status-warn'
+												? 'bg-status-warn-soft text-ink-primary'
 												: reading?.status === 'pass'
 													? 'bg-status-pass-soft/50 text-ink-primary'
-													: 'text-ink-light'
+													: 'text-ink-muted'
 									]}
 								>
 									{#if reading}
@@ -179,17 +179,13 @@
 										<div class="text-[9px] leading-tight text-ink-muted">
 											{reading.initials} · {reading.recordedTime}
 											{#if reading.status !== 'pass'}
-												<strong
-													class={reading.status === 'critical'
-														? 'text-status-danger'
-														: 'text-status-warn'}
-												>
+												<strong class="font-bold text-ink-primary">
 													[{reading.status === 'critical' ? 'CRIT' : 'CAUT'}]
 												</strong>
 											{/if}
 										</div>
 									{:else}
-										<span class="text-[10px] text-ink-light/60">—</span>
+										<span class="text-[10px] text-ink-muted">—</span>
 									{/if}
 								</td>
 							{/each}
@@ -307,7 +303,7 @@
 					<p class="text-[11px] text-ink-muted">
 						Timestamp: {formatUKDate(data.verification.signedAt, { includeTime: true })}
 					</p>
-					<p class="text-[10px] text-status-pass">
+					<p class="text-[10px] font-semibold text-ink-primary">
 						Record locked &amp; audited in Spill The Beans Operations Hub.
 					</p>
 				{:else}
@@ -325,7 +321,7 @@
 			</div>
 		</section>
 
-		<footer class="flex items-center justify-between pt-1 text-[10px] text-ink-light">
+		<footer class="flex items-center justify-between pt-1 text-[10px] text-ink-muted">
 			<span>{companyName} · Retain EHO cold storage logs for minimum 12 months.</span>
 			<span>
 				Generated {formatUKDate(data.printedAt, { includeTime: true })} by {data.printedBy}

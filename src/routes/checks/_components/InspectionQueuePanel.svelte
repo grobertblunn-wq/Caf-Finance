@@ -1,14 +1,17 @@
 <script lang="ts">
+	import { SvelteMap } from 'svelte/reactivity';
 	import { enhance } from '$app/forms';
 	import {
 		AlertTriangle,
 		Award,
+		Check,
 		CheckCircle2,
 		ChevronDown,
 		HelpCircle,
 		ShieldCheck,
 		Sparkles,
-		UserCheck
+		UserCheck,
+		X
 	} from '@lucide/svelte';
 	import StatusPill from '#lib/components/StatusPill.svelte';
 	import { Button } from '#lib/components/ui/button';
@@ -28,7 +31,7 @@
 		CheckCompletionRow,
 		CheckTemplateRow,
 		StaffTaskSkillRow
-	} from '#lib/server/db';
+	} from '#lib/server/stores/checks.store';
 
 	interface Props {
 		currentUserId: string;
@@ -53,7 +56,7 @@
 	}: Props = $props();
 
 	let activeId = $state<string | null>(null);
-	let pointResults = $state<Record<string, boolean>>({});
+	let pointResults = $state<Record<string, 'pass' | 'fail'>>({});
 	let selectedPresets = $state<string[]>([]);
 	let notes = $state('');
 	let chosenVerdict = $state<InspectionVerdict>('clean');
@@ -63,7 +66,7 @@
 	const inspectableSet = $derived(new Set(inspectableTemplateIds));
 
 	const skillLookup = $derived.by(() => {
-		const map = new Map<string, StaffTaskSkillRow>();
+		const map = new SvelteMap<string, StaffTaskSkillRow>();
 		for (const s of skillsMatrix) {
 			map.set(`${s.userId}:${s.templateId}`, s);
 		}
@@ -93,19 +96,25 @@
 			return;
 		}
 		activeId = completion.id;
-		const pts = getPoints(completion);
-		const init: Record<string, boolean> = {};
-		for (const pt of pts) {
-			init[pt.id] = true;
-		}
-		pointResults = init;
+		pointResults = {};
 		selectedPresets = [];
 		notes = '';
 		chosenVerdict = completion.status === 'pass' ? 'clean' : 'notes_minor';
 	}
 
-	function togglePoint(ptId: string): void {
-		pointResults = { ...pointResults, [ptId]: !pointResults[ptId] };
+	function setPoint(ptId: string, state: 'pass' | 'fail'): void {
+		pointResults = { ...pointResults, [ptId]: state };
+		if (state === 'fail' && chosenVerdict === 'clean') {
+			chosenVerdict = 'rework_required';
+		}
+	}
+
+	function serializePointResults(pts: InspectionPointDef[]): string {
+		const out: Record<string, boolean> = {};
+		for (const pt of pts) {
+			out[pt.id] = pointResults[pt.id] === 'pass';
+		}
+		return JSON.stringify(out);
 	}
 
 	function togglePreset(preset: string): void {
@@ -119,19 +128,19 @@
 	function reasonBadge(reason: string): string {
 		switch (reason) {
 			case 'trainee_100pct':
-				return 'New / Grade 0 · Every turn';
+				return 'New on this task';
 			case 'periodic_audit':
-				return 'Scheduled skip-lot audit';
+				return 'Spot check';
 			case 'mandatory_task':
-				return 'Mandatory HACCP check';
+				return 'Every time';
 			case 'refresher_audit':
-				return '60d+ Refresher audit';
+				return 'Refresher check';
 			case 'rework_resubmission':
-				return 'Rework resubmission';
+				return 'Redone';
 			case 'non_pass_escalation':
-				return 'Non-pass escalation';
+				return 'Issue reported';
 			default:
-				return 'Spot inspection';
+				return 'Spot check';
 		}
 	}
 
@@ -139,10 +148,10 @@
 		const isSelf = completion.completedByUserId === currentUserId;
 		if (isSelf) {
 			return verdict === 'rework_required'
-				? 'Self-inspection: reopens task for rework'
-				: 'Self-inspection logged (does not advance grade)';
+				? 'Reopens task to redo'
+				: 'Checking your own task (won’t change your level)';
 		}
-		if (!completion.completedByUserId) return 'Logs verified outcome';
+		if (!completion.completedByUserId) return 'Saves inspection';
 
 		const skill = skillLookup.get(`${completion.completedByUserId}:${completion.templateId}`);
 		const grade = clampSkillGrade(skill?.grade ?? 0);
@@ -155,33 +164,33 @@
 			gradeTable
 		});
 		if (outcome.promoted) {
-			return `Promotes ${completion.completedByName} to Grade ${outcome.nextGrade} (${gradeTable[outcome.nextGrade].label})!`;
+			return `Moves ${completion.completedByName} up to ${gradeTable[outcome.nextGrade].shortLabel}!`;
 		}
 		if (outcome.demoted) {
-			return `Steps ${completion.completedByName} down to Grade ${outcome.nextGrade} & reopens task`;
+			return `Moves ${completion.completedByName} down to ${gradeTable[outcome.nextGrade].shortLabel} & reopens task`;
 		}
 		if (verdict === 'rework_required') {
-			return `Resets clean streak & reopens task for ${completion.completedByName}`;
+			return `Reopens task for ${completion.completedByName}`;
 		}
 		if (verdict === 'notes_minor') {
-			return 'Passes task; resets clean streak for coaching';
+			return 'Signed off with note';
 		}
 		const target = gradeTable[grade].cleanToPromote;
 		return target
-			? `Clean streak ${outcome.nextConsecutiveClean}/${target} toward Grade ${Math.min(3, grade + 1)}`
-			: 'Maintains Grade 3 Proficient status';
+			? `${outcome.nextConsecutiveClean}/${target} clean passes toward Grade ${Math.min(3, grade + 1)}`
+			: 'Trusted level';
 	}
 </script>
 
 <div class="space-y-4">
 	{#if awaitingCompletions.length === 0}
 		<div class="rounded-2xl border border-border-sage bg-white p-6 text-center shadow-xs">
-			<div class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-status-pass-soft text-status-pass">
+			<div class="mx-auto flex size-12 items-center justify-center rounded-2xl border border-status-pass/40 bg-status-pass-soft text-pine-dark">
 				<ShieldCheck class="size-6" />
 			</div>
-			<h3 class="mt-3 text-base font-bold text-ink-primary">Inspection Queue Clear</h3>
+			<h3 class="mt-3 text-base font-bold text-ink-primary">All caught up</h3>
 			<p class="mt-1 text-xs text-ink-muted">
-				No tasks currently require your inspection. Adaptive skip-lot rules keep proven Grade 1–3 staff moving without extra friction.
+				Nothing waiting to be inspected.
 			</p>
 		</div>
 	{:else}
@@ -219,8 +228,8 @@
 							<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
 								<span class="font-medium text-ink-primary">Done by {item.completedByName}</span>
 								<span>· {formatUKDate(item.checkDate)}</span>
-								<span class="inline-flex items-center gap-1 rounded-full bg-surface-tint px-2 py-0.5 text-[11px] font-semibold text-sage-accent">
-									<Award class="size-3" />
+								<span class="inline-flex items-center gap-1 rounded-full border border-border-sage bg-surface-tint px-2 py-0.5 text-[11px] font-semibold text-ink-primary">
+									<Award class="size-3 text-sage-accent" />
 									{gradeTable[grade].shortLabel}
 								</span>
 							</div>
@@ -233,7 +242,7 @@
 						</div>
 
 						<div class="flex shrink-0 items-center gap-1.5 pt-1">
-							<span class="rounded-lg bg-surface-tint px-2.5 py-1.5 text-xs font-semibold text-sage-accent">
+							<span class="rounded-lg border border-border-sage bg-surface-tint px-2.5 py-1.5 text-xs font-semibold text-ink-primary">
 								{isOpen ? 'Close' : 'Inspect'}
 							</span>
 							<ChevronDown class="size-4 text-ink-muted transition-transform {isOpen ? 'rotate-180' : ''}" />
@@ -241,6 +250,7 @@
 					</button>
 
 					{#if isOpen}
+						{@const allPointsChecked = points.length === 0 || points.every((p) => pointResults[p.id] === 'pass' || pointResults[p.id] === 'fail')}
 						<form
 							method="POST"
 							action="?/inspectCompletion"
@@ -249,56 +259,74 @@
 						>
 							<input type="hidden" name="completionId" value={item.id} />
 							<input type="hidden" name="verdict" value={chosenVerdict} />
-							<input type="hidden" name="pointResultsJson" value={JSON.stringify(pointResults)} />
+							<input type="hidden" name="pointResultsJson" value={serializePointResults(points)} />
 							<input type="hidden" name="selectedPresetsJson" value={JSON.stringify(selectedPresets)} />
 
 							<div class="flex items-center justify-between gap-2">
 								{#if isSelf}
-									<div class="flex items-center gap-1.5 rounded-xl border border-status-warn/30 bg-status-warn-soft px-3 py-2 text-xs font-medium text-status-warn">
-										<UserCheck class="size-4 shrink-0" />
-										<span>Self-inspection (solo shift) — logged normally, won’t raise skill grade.</span>
+									<div class="flex items-center gap-1.5 rounded-xl border border-status-warn/50 bg-status-warn-soft px-3 py-2 text-xs font-medium text-ink-primary">
+										<UserCheck class="size-4 shrink-0 text-status-warn" />
+										<span>Checking your own task (won’t change your level).</span>
 									</div>
 								{:else}
-									<p class="text-xs font-semibold text-ink-muted">
-										Verify physical standard & pick verdict
-									</p>
+									<span></span>
 								{/if}
 
 								{#if tpl}
 									<button
 										type="button"
 										onclick={() => onOpenTutorial(tpl)}
-										class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border-mid bg-white px-2.5 py-1.5 text-[11px] font-semibold text-sage-accent hover:bg-surface-tint"
+										class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border-mid bg-white px-2.5 py-1.5 text-[11px] font-semibold text-ink-primary hover:bg-surface-tint"
 									>
-										<HelpCircle class="size-3.5" />
+										<HelpCircle class="size-3.5 text-sage-accent" />
 										Guide
 									</button>
 								{/if}
 							</div>
 
-							<!-- Inspection Points -->
+							<!-- Inspection Points (explicit tick or cross — no auto-pass) -->
 							{#if points.length > 0}
+								{@const checkedCount = points.filter((p) => pointResults[p.id] === 'pass' || pointResults[p.id] === 'fail').length}
 								<div class="space-y-2">
 									<p class="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
-										Inspection Points ({points.filter((p) => pointResults[p.id] !== false).length}/{points.length} passed)
+										Inspection Points ({checkedCount}/{points.length} checked)
 									</p>
 									<div class="grid gap-2">
 										{#each points as pt (pt.id)}
-											{@const passed = pointResults[pt.id] !== false}
-											<button
-												type="button"
-												onclick={() => togglePoint(pt.id)}
-												class="flex min-h-11 items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition {passed
-													? 'border-status-pass/35 bg-white text-ink-primary'
-													: 'border-status-danger/40 bg-status-danger-soft text-status-danger'}"
+											{@const state = pointResults[pt.id]}
+											<div
+												class="flex min-h-12 items-center justify-between gap-3 rounded-xl border px-3.5 py-2 text-xs font-medium transition {state === 'pass'
+													? 'border-status-pass/45 bg-white text-ink-primary'
+													: state === 'fail'
+														? 'border-status-danger/55 bg-status-danger-soft text-ink-primary'
+														: 'border-border-sage bg-white text-ink-primary'}"
 											>
-												<span>{pt.label}</span>
-												<span class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold {passed
-													? 'bg-status-pass-soft text-status-pass'
-													: 'bg-white text-status-danger'}">
-													{passed ? 'PASS' : 'FAIL'}
-												</span>
-											</button>
+												<span class="min-w-0 flex-1">{pt.label}</span>
+												<div class="flex shrink-0 items-center gap-1.5">
+													<button
+														type="button"
+														onclick={() => setPoint(pt.id, 'pass')}
+														aria-label={`Pass: ${pt.label}`}
+														aria-pressed={state === 'pass'}
+														class="flex size-9 items-center justify-center rounded-lg border transition {state === 'pass'
+															? 'border-status-pass bg-status-pass text-white shadow-xs'
+															: 'border-border-mid bg-surface-subtle text-ink-muted hover:border-status-pass hover:bg-status-pass hover:text-white'}"
+													>
+														<Check class="size-4" />
+													</button>
+													<button
+														type="button"
+														onclick={() => setPoint(pt.id, 'fail')}
+														aria-label={`Fail: ${pt.label}`}
+														aria-pressed={state === 'fail'}
+														class="flex size-9 items-center justify-center rounded-lg border transition {state === 'fail'
+															? 'border-status-danger bg-status-danger text-white shadow-xs'
+															: 'border-border-mid bg-surface-subtle text-ink-muted hover:border-status-danger hover:bg-status-danger hover:text-white'}"
+													>
+														<X class="size-4" />
+													</button>
+												</div>
+											</div>
 										{/each}
 									</div>
 								</div>
@@ -307,7 +335,7 @@
 							<!-- Pre-canned inspection feedback chips -->
 							<div class="space-y-2">
 								<p class="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
-									Quick Feedback (1-tap)
+									Quick notes
 								</p>
 								<div class="flex flex-wrap gap-1.5">
 									{#each DEFAULT_INSPECTION_PRESETS as preset (preset)}
@@ -350,10 +378,10 @@
 									type="button"
 									onclick={() => (chosenVerdict = 'notes_minor')}
 									class="flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition {chosenVerdict === 'notes_minor'
-										? 'border-status-warn bg-status-warn text-white shadow-xs'
+										? 'border-status-warn bg-status-warn-soft text-ink-primary shadow-xs ring-2 ring-status-warn/50'
 										: 'border-border-mid bg-white text-ink-primary hover:bg-status-warn-soft'}"
 								>
-									<Sparkles class="size-4" />
+									<Sparkles class="size-4 text-status-warn" />
 									Pass w/ Notes
 								</button>
 								<button
@@ -370,11 +398,14 @@
 
 							<div class="flex flex-col gap-2 rounded-xl border border-border-sage bg-white px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
 								<p class="text-xs font-medium text-ink-muted">
-									{outcomePreview(item, chosenVerdict)}
+									{allPointsChecked
+										? outcomePreview(item, chosenVerdict)
+										: 'Check all points above before submitting'}
 								</p>
 								<Button
 									type="submit"
-									class="h-11 rounded-xl bg-pine-dark px-5 text-xs font-bold text-white hover:bg-pine-mid"
+									disabled={!allPointsChecked}
+									class="h-11 rounded-xl bg-pine-dark px-5 text-xs font-bold text-white hover:bg-pine-mid disabled:opacity-50"
 								>
 									Submit Inspection
 								</Button>
@@ -396,10 +427,7 @@
 			>
 				<div>
 					<p class="text-xs font-bold text-ink-primary">
-						Ad-Hoc Spot Check ({spotCheckCandidates.length} skip-lot exempt tasks)
-					</p>
-					<p class="text-[11px] text-ink-muted">
-						Tasks completed by Grade 1–3 staff without a scheduled audit can still be spot-checked anytime.
+						Spot-check completed tasks ({spotCheckCandidates.length})
 					</p>
 				</div>
 				<ChevronDown class="size-4 text-ink-muted transition-transform {showSpotCheck ? 'rotate-180' : ''}" />
@@ -426,7 +454,7 @@
 									value={JSON.stringify(['Spotless — great standard'])}
 								/>
 								<input type="hidden" name="notes" value="Ad-hoc spot check" />
-								<Button type="submit" size="sm" variant="outline" class="h-8 border-sage-accent/40 text-[11px] text-sage-accent">
+								<Button type="submit" size="sm" variant="outline" class="h-8 border-sage-accent/45 text-[11px] text-ink-primary hover:bg-surface-tint">
 									Spot-Check Clean
 								</Button>
 							</form>

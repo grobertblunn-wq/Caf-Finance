@@ -228,14 +228,14 @@
 <div class="space-y-5">
 	{#if form?.success}
 		<div
-			class="rounded-xl border border-status-pass/30 bg-status-pass-soft px-4 py-3 text-xs font-semibold text-status-pass"
+			class="rounded-xl border border-status-pass/45 bg-status-pass-soft px-4 py-3 text-xs font-semibold text-ink-primary"
 		>
 			{form.success}
 		</div>
 	{/if}
 	{#if form?.error}
 		<div
-			class="rounded-xl border border-status-danger/30 bg-status-danger-soft px-4 py-3 text-xs font-semibold text-status-danger"
+			class="rounded-xl border border-status-danger/50 bg-status-danger-soft px-4 py-3 text-xs font-semibold text-ink-primary"
 		>
 			{form.error}
 		</div>
@@ -267,9 +267,9 @@
 					<button
 						type="button"
 						onclick={() => (overrides = {})}
-						class="inline-flex items-center gap-1 rounded-xl border border-status-warn/40 bg-status-warn-soft px-3 py-1.5 text-xs font-semibold text-status-warn"
+						class="inline-flex items-center gap-1 rounded-xl border border-status-warn/55 bg-status-warn-soft px-3 py-1.5 text-xs font-semibold text-ink-primary"
 					>
-						<RotateCcw class="size-3.5" />
+						<RotateCcw class="size-3.5 text-status-warn" />
 						Clear {overrideCount} Overrides
 					</button>
 				{/if}
@@ -291,7 +291,7 @@
 					<button
 						type="button"
 						onclick={() => loadSavedScenario(s)}
-						class="rounded-full border border-border-strong bg-surface-tint px-3 py-1 text-xs font-semibold text-sage-accent hover:bg-surface-banner"
+						class="rounded-full border border-border-strong bg-surface-tint px-3 py-1 text-xs font-semibold text-ink-primary hover:bg-surface-banner"
 					>
 						{s.name}
 					</button>

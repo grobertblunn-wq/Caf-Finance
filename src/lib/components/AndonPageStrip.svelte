@@ -74,9 +74,9 @@
 						<StatusPill tone="info" label={`${acknowledged.length} acknowledged`} />
 					{/if}
 				</span>
-				<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-sage-accent">
+				<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-primary">
 					<span>View thresholds</span>
-					<ChevronDown class="size-3.5" />
+					<ChevronDown class="size-3.5 text-sage-accent" />
 				</span>
 			</summary>
 			<div class="mt-3 space-y-2.5">

@@ -165,14 +165,14 @@
 <div class="space-y-5">
 	{#if form?.success}
 		<div
-			class="rounded-xl border border-status-pass/30 bg-status-pass-soft px-4 py-3 text-xs font-semibold text-status-pass"
+			class="rounded-xl border border-status-pass/45 bg-status-pass-soft px-4 py-3 text-xs font-semibold text-ink-primary"
 		>
 			{form.success}
 		</div>
 	{/if}
 	{#if form?.error}
 		<div
-			class="rounded-xl border border-status-danger/30 bg-status-danger-soft px-4 py-3 text-xs font-semibold text-status-danger"
+			class="rounded-xl border border-status-danger/50 bg-status-danger-soft px-4 py-3 text-xs font-semibold text-ink-primary"
 		>
 			{form.error}
 		</div>
@@ -251,7 +251,7 @@
 				<label class="block space-y-1.5">
 					<div class="flex justify-between text-xs font-semibold">
 						<span class="text-ink-primary">Ingredient Cost Inflation</span>
-						<span class="text-status-warn tabular-nums">
+						<span class="text-ink-primary tabular-nums underline decoration-status-warn decoration-2 underline-offset-2">
 							{formatPct(costInflationPct, 1, true)}
 						</span>
 					</div>
@@ -506,7 +506,7 @@
 									{/if}
 								</div>
 								{#if row.priceAuditNote}
-									<div class="text-[11px] text-ink-light">{row.priceAuditNote}</div>
+									<div class="text-[11px] text-ink-muted">{row.priceAuditNote}</div>
 								{/if}
 							</td>
 							<td class="px-3.5 py-2.5 text-right font-semibold tabular-nums">
@@ -538,7 +538,7 @@
 									<button
 										type="button"
 										onclick={() => openEdit(row)}
-										class="rounded-lg p-1.5 text-sage-accent hover:bg-surface-tint"
+										class="rounded-lg p-1.5 text-ink-primary hover:bg-surface-tint"
 										title="Edit item"
 									>
 										<Pencil class="size-3.5" />
@@ -547,7 +547,7 @@
 										<input type="hidden" name="id" value={row.id} />
 										<button
 											type="submit"
-											class="rounded-lg p-1.5 text-status-danger hover:bg-status-danger-soft"
+											class="rounded-lg p-1.5 text-status-danger hover:bg-status-danger hover:text-white"
 											title="Delete item"
 										>
 											<Trash2 class="size-3.5" />

@@ -126,14 +126,14 @@
 <div class="space-y-5">
 	{#if form?.success}
 		<div
-			class="rounded-xl border border-status-pass/30 bg-status-pass-soft px-4 py-3 text-xs font-semibold text-status-pass"
+			class="rounded-xl border border-status-pass/45 bg-status-pass-soft px-4 py-3 text-xs font-semibold text-ink-primary"
 		>
 			{form.success}
 		</div>
 	{/if}
 	{#if form?.error}
 		<div
-			class="rounded-xl border border-status-danger/30 bg-status-danger-soft px-4 py-3 text-xs font-semibold text-status-danger"
+			class="rounded-xl border border-status-danger/50 bg-status-danger-soft px-4 py-3 text-xs font-semibold text-ink-primary"
 		>
 			{form.error}
 		</div>
@@ -223,7 +223,7 @@
 					</div>
 					<div class="mt-1 flex justify-between">
 						<span class="text-ink-muted">60m Projected Interest:</span>
-						<span class="font-bold text-status-danger tabular-nums">
+						<span class="font-bold text-ink-primary tabular-nums">
 							{formatGBP(sim.totalInterest)}
 						</span>
 					</div>
@@ -481,7 +481,7 @@
 									<button
 										type="button"
 										onclick={() => openEdit(d)}
-										class="rounded-lg p-1.5 text-sage-accent hover:bg-surface-tint"
+										class="rounded-lg p-1.5 text-ink-primary hover:bg-surface-tint"
 										title="Edit creditor"
 									>
 										<Pencil class="size-3.5" />
@@ -490,7 +490,7 @@
 										<input type="hidden" name="id" value={d.id} />
 										<button
 											type="submit"
-											class="rounded-lg p-1.5 text-status-danger hover:bg-status-danger-soft"
+											class="rounded-lg p-1.5 text-status-danger hover:bg-status-danger hover:text-white"
 											title="Delete creditor"
 										>
 											<Trash2 class="size-3.5" />

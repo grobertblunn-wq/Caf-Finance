@@ -7,7 +7,6 @@
 		evaluateCashVarianceSignal,
 		evaluateFoodGpSignal,
 		evaluateRefundsSignal,
-		evaluateRotaLabourSignal,
 		evaluateWastageSignal,
 		evaluateWdbHygieneSignal,
 		type AndonThresholds
@@ -93,15 +92,6 @@
 			refundValue: computed.refundValue,
 			refundCount: computed.refundCount,
 			thresholds
-		}),
-		evaluateRotaLabourSignal({
-			branchId,
-			periodKey: weekEnding,
-			forecastHrs: computed.rotaForecastHrs,
-			actualHrs: computed.rotaActualHrs,
-			operationalHrs: computed.rotaOperationalHrs,
-			grossSales: computed.grossSales,
-			thresholds
 		})
 	]);
 
@@ -170,7 +160,10 @@
 			{
 				label: 'Operational Labour',
 				value: `${formatNumber(computed.rotaOperationalHrs, 1)} hrs`,
-				subtext: `Actual ${formatNumber(computed.rotaActualHrs, 1)}h · Forecast ${formatNumber(computed.rotaForecastHrs, 1)}h`,
+				subtext:
+					computed.salesPerManHr > 0
+						? `${formatGBP(computed.salesPerManHr)}/hr · Actual ${formatNumber(computed.rotaActualHrs, 1)}h vs ${formatNumber(computed.rotaForecastHrs, 1)}h`
+						: `Actual ${formatNumber(computed.rotaActualHrs, 1)}h · Forecast ${formatNumber(computed.rotaForecastHrs, 1)}h`,
 				href: canRota ? `/rota?week=${weekEnding}` : undefined
 			}
 		]}
@@ -186,10 +179,10 @@
 				</div>
 				<button
 					type="button"
-					onclick={() => onSelectTab('wbd')}
+					onclick={() => onSelectTab('close')}
 					class="no-print inline-flex items-center gap-1 text-xs font-semibold text-sage-accent hover:text-sage-hover"
 				>
-					Edit Sales <ArrowRight class="size-3.5" />
+					Close Day / Edit Sales <ArrowRight class="size-3.5" />
 				</button>
 			</div>
 			<SimpleSvgChart
@@ -198,7 +191,7 @@
 				series={dailyChartSeries}
 				height={240}
 				valueFormat="gbp"
-				emptyMessage="Enter daily sales in the WBD tab to see the weekly chart."
+				emptyMessage="Log daily sales in Close Day to see the weekly chart."
 			/>
 		</div>
 
@@ -223,7 +216,7 @@
 				series={paymentChartSeries}
 				height={240}
 				valueFormat="gbp"
-				emptyMessage="Enter card and cash figures in the WBD tab."
+				emptyMessage="Enter card and cash figures in Close Day."
 			/>
 		</div>
 	</div>
@@ -347,23 +340,13 @@
 						{#each DAY_KEYS as d (d)}
 							{@const v = computed.daily.cashVariance[d]}
 							<td
-								class="px-2.5 py-2 text-right font-semibold tabular-nums {Math.abs(v) < 0.01
-									? 'text-status-pass'
-									: v > 0
-										? 'text-status-warn'
-										: 'text-status-danger'}"
+								class="px-2.5 py-2 text-right font-semibold text-ink-primary tabular-nums"
 							>
 								{formatGBP(v, { signed: true })}
 							</td>
 						{/each}
 						<td
-							class="bg-surface-tint px-3.5 py-2 text-right font-bold tabular-nums {Math.abs(
-								computed.cashVariance
-							) < 0.01
-								? 'text-status-pass'
-								: computed.cashVariance > 0
-									? 'text-status-warn'
-									: 'text-status-danger'}"
+							class="bg-surface-tint px-3.5 py-2 text-right font-bold text-ink-primary tabular-nums"
 						>
 							{formatGBP(computed.cashVariance, { signed: true })}
 						</td>
@@ -388,7 +371,7 @@
 							</td>
 						{/each}
 						<td
-							class="bg-surface-tint px-3.5 py-2 text-right font-bold text-sage-accent tabular-nums"
+							class="bg-surface-tint px-3.5 py-2 text-right font-bold text-ink-primary tabular-nums"
 						>
 							{computed.salesPerManHr > 0 ? formatGBP(computed.salesPerManHr) : '—'}
 						</td>

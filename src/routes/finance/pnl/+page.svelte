@@ -281,26 +281,18 @@
 				<tfoot class="border-t-2 border-border-strong bg-surface-subtle font-bold text-ink-primary">
 					<tr>
 						<td class="px-4 py-3">Total ({visibleMonths.length} months)</td>
-						<td class="px-4 py-3 text-right text-status-pass tabular-nums">
+						<td class="px-4 py-3 text-right text-ink-primary tabular-nums">
 							{formatGBP(totals.operatingIn)}
 						</td>
 						<td class="px-4 py-3 text-right tabular-nums">{formatGBP(totals.nonOperatingIn)}</td>
-						<td class="px-4 py-3 text-right text-status-danger tabular-nums">
+						<td class="px-4 py-3 text-right text-ink-primary tabular-nums">
 							{formatGBP(totals.operatingOut)}
 						</td>
 						<td class="px-4 py-3 text-right tabular-nums">{formatGBP(totals.nonOperatingOut)}</td>
-						<td
-							class={`px-4 py-3 text-right tabular-nums ${
-								totals.operatingProfit >= 0 ? 'text-status-pass' : 'text-status-danger'
-							}`}
-						>
+						<td class="px-4 py-3 text-right text-ink-primary tabular-nums">
 							{formatGBP(totals.operatingProfit, { signed: true })}
 						</td>
-						<td
-							class={`px-4 py-3 text-right tabular-nums ${
-								totals.netCashFlow >= 0 ? 'text-status-pass' : 'text-status-danger'
-							}`}
-						>
+						<td class="px-4 py-3 text-right text-ink-primary tabular-nums">
 							{formatGBP(totals.netCashFlow, { signed: true })}
 						</td>
 						<td class="px-4 py-3 text-right text-pine-dark tabular-nums">

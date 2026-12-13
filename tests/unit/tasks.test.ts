@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	applyInspectionOutcomeToSkill,
 	canUserInspectTemplate,
+	classifyQuickNote,
 	evaluateInspectionRequirement,
 	mergeSkillGrades,
 	resolveAssignmentsForDate,
@@ -318,7 +319,7 @@ describe('manager-configurable skill grade intervals', () => {
 		});
 
 		expect(customTable[1].cadence).toBe(3);
-		expect(customTable[1].cadenceLabel).toBe('Inspect every 3 turns (1 in 3)');
+		expect(customTable[1].cadenceLabel).toBe('Inspected every 3 times');
 		expect(customTable[2].cadence).toBe(5);
 		expect(customTable[3].cadence).toBe(10);
 
@@ -348,5 +349,16 @@ describe('manager-configurable skill grade intervals', () => {
 		});
 		expect(promo.promoted).toBe(true);
 		expect(promo.nextGrade).toBe(2);
+	});
+});
+
+describe('1-tap quick note vs issue classification', () => {
+	it('classifies pest/urgent items as fail, maintenance defects as caution, and clean confirmations as note', () => {
+		expect(classifyQuickNote('Pest sign found — needs immediate callout')).toBe('fail');
+		expect(classifyQuickNote('Fridge above 5°C — moved stock')).toBe('fail');
+		expect(classifyQuickNote('Door seal or fly screen damaged')).toBe('caution');
+		expect(classifyQuickNote('Drain needs unblocking / treatment')).toBe('caution');
+		expect(classifyQuickNote('All clear — no pest signs')).toBe('note');
+		expect(classifyQuickNote('Gaskets & shelves spotless')).toBe('note');
 	});
 });

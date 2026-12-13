@@ -141,7 +141,7 @@
 				<h1 class="mt-1 text-2xl font-bold tracking-tight text-white">
 					Training &amp; Regulatory Compliance
 				</h1>
-				<p class="mt-1 text-sm text-mint-soft/90">
+				<p class="mt-1 text-sm text-mint-soft">
 					Complete policy handbooks and knowledge quizzes, maintain statutory staff certifications
 					with renewal tracking, and access branch safety quick-reference guides.
 				</p>
@@ -160,20 +160,20 @@
 
 	{#if form?.error}
 		<div
-			class="flex items-start gap-2.5 rounded-2xl border border-status-danger/30 bg-status-danger-soft p-4 text-sm text-status-danger"
+			class="flex items-start gap-2.5 rounded-2xl border border-status-danger/50 bg-status-danger-soft p-4 text-sm font-medium text-ink-primary"
 			role="alert"
 		>
-			<AlertCircle class="mt-0.5 size-4 shrink-0" />
+			<AlertCircle class="mt-0.5 size-4 shrink-0 text-status-danger" />
 			<span>{form.error}</span>
 		</div>
 	{/if}
 
 	{#if form?.success}
 		<div
-			class="flex items-start gap-2.5 rounded-2xl border border-status-pass/30 bg-status-pass-soft p-4 text-sm text-status-pass"
+			class="flex items-start gap-2.5 rounded-2xl border border-status-pass/45 bg-status-pass-soft p-4 text-sm font-medium text-ink-primary"
 			role="status"
 		>
-			<CheckCircle2 class="mt-0.5 size-4 shrink-0" />
+			<CheckCircle2 class="mt-0.5 size-4 shrink-0 text-status-pass" />
 			<span>{form.success}</span>
 		</div>
 	{/if}
@@ -251,7 +251,7 @@
 								class={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
 									moduleFilter === val
 										? 'bg-sage-accent text-white'
-										: 'bg-surface-subtle text-ink-muted hover:bg-surface-tint'
+										: 'bg-surface-subtle text-ink-primary hover:bg-surface-tint'
 								}`}
 							>
 								{label}
@@ -276,7 +276,7 @@
 						>
 							<div>
 								<div class="flex items-center justify-between gap-2">
-									<span class="rounded-md bg-surface-tint px-2 py-0.5 font-mono text-xs font-semibold text-sage-accent">
+									<span class="rounded-md border border-border-sage bg-surface-tint px-2 py-0.5 font-mono text-xs font-semibold text-ink-primary">
 										{sec.code}
 									</span>
 									{#if sec.passed}
@@ -290,7 +290,7 @@
 								</h2>
 								<p class="mt-1 text-xs text-ink-muted">{sec.subtitle}</p>
 							</div>
-							<div class="mt-4 flex items-center justify-between border-t border-border-sage pt-3 text-xs text-ink-light">
+							<div class="mt-4 flex items-center justify-between border-t border-border-sage pt-3 text-xs text-ink-muted">
 								<span>{sec.standard} · {sec.readMinutes} min</span>
 								<span class="inline-flex items-center gap-1 font-semibold text-sage-accent">
 									Open <ArrowRight class="size-3.5" />
@@ -436,7 +436,7 @@
 											</td>
 											<td class="px-4 py-3 text-right">
 												{#if cert.verifiedAt}
-													<span class="text-ink-light">
+													<span class="text-ink-muted">
 														Verified by {cert.verifiedByName ?? 'Manager'}
 													</span>
 												{:else if data.permissions.canVerify}
@@ -446,13 +446,13 @@
 															type="submit"
 															variant="outline"
 															size="sm"
-															class="h-7 border-sage-accent/40 text-[11px] text-sage-accent hover:bg-surface-tint"
+															class="h-7 border-sage-accent/45 text-[11px] text-ink-primary hover:bg-surface-tint"
 														>
 															Verify
 														</Button>
 													</form>
 												{:else}
-													<span class="text-ink-light">Pending</span>
+													<span class="text-ink-muted">Pending</span>
 												{/if}
 											</td>
 										</tr>
@@ -509,11 +509,11 @@
 								{data.branch.localEho} · {data.branch.nearestAe}
 							</p>
 						</div>
-						<div class="rounded-xl border border-border-sage bg-surface-subtle p-3.5 text-xs">
-							<p class="flex items-center gap-1.5 font-semibold text-ink-muted">
+						<div class="rounded-xl border border-status-danger/40 bg-status-danger-soft/50 p-3.5 text-xs">
+							<p class="flex items-center gap-1.5 font-semibold text-ink-primary">
 								<Phone class="size-3.5 text-status-danger" /> Gas Emergency
 							</p>
-							<p class="mt-1 font-bold text-status-danger">{data.branch.gasEmergency}</p>
+							<p class="mt-1 font-bold text-ink-primary">{data.branch.gasEmergency}</p>
 						</div>
 					</div>
 				</section>

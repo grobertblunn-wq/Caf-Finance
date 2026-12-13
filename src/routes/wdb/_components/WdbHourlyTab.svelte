@@ -197,17 +197,15 @@
 						{#each DAY_KEYS as d (d)}
 							{@const delta = computed.daily.hourlyCheck[d]}
 							<td
-								class="px-2 py-2 text-right tabular-nums {Math.abs(delta) < 0.01
-									? 'text-status-pass'
-									: 'text-status-warn'}"
+								class="px-2 py-2 text-right font-semibold text-ink-primary tabular-nums"
 							>
 								{formatGBP(delta, { signed: true })}
 							</td>
 						{/each}
 						<td
-							class="px-3.5 py-2 text-right tabular-nums {Math.abs(weeklyHourlyCheck) < 0.01
-								? 'bg-status-pass-soft text-status-pass'
-								: 'bg-status-warn-soft text-status-warn'}"
+							class="border-l border-border-sage px-3.5 py-2 text-right font-bold text-ink-primary tabular-nums {Math.abs(weeklyHourlyCheck) < 0.01
+								? 'bg-status-pass-soft'
+								: 'bg-status-warn-soft'}"
 						>
 							{formatGBP(weeklyHourlyCheck, { signed: true })}
 						</td>
@@ -255,11 +253,7 @@
 							</td>
 						{/each}
 						<td
-							class="bg-surface-subtle px-3.5 py-2 text-right font-bold tabular-nums {computed.grossSales -
-								weeklyForecast >=
-							0
-								? 'text-status-pass'
-								: 'text-status-danger'}"
+							class="bg-surface-subtle px-3.5 py-2 text-right font-bold text-ink-primary tabular-nums"
 						>
 							{formatGBP(computed.grossSales - weeklyForecast, { signed: true })}
 						</td>
@@ -278,10 +272,10 @@
 					</tr>
 
 					<tr class="bg-surface-tint">
-						<td class="px-3.5 py-2 font-bold text-sage-accent">Sales / Operational Man-Hr</td>
+						<td class="px-3.5 py-2 font-bold text-pine-dark">Sales / Operational Man-Hr</td>
 						{#each DAY_KEYS as d (d)}
 							{@const sm = dailyOpHrs[d] > 0 ? computed.daily.grossSales[d] / dailyOpHrs[d] : 0}
-							<td class="px-2 py-2 text-right font-semibold text-sage-accent tabular-nums">
+							<td class="px-2 py-2 text-right font-semibold text-ink-primary tabular-nums">
 								{sm > 0 ? formatGBP(sm) : '—'}
 							</td>
 						{/each}

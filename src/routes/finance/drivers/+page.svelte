@@ -322,7 +322,7 @@
 				<tbody class="divide-y divide-border-sage/70">
 					{#each data.drivers as d, idx (d.category)}
 						<tr class="hover:bg-surface-subtle">
-							<td class="px-4 py-2.5 text-ink-light tabular-nums">{idx + 1}</td>
+							<td class="px-4 py-2.5 text-ink-muted tabular-nums">{idx + 1}</td>
 							<td class="px-4 py-2.5 font-semibold">
 								<a
 									href={`/finance/ledger?category=${encodeURIComponent(d.category)}`}

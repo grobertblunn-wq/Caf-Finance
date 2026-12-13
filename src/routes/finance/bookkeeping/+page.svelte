@@ -205,14 +205,14 @@
 <div class="space-y-5">
 	{#if form?.success}
 		<div
-			class="rounded-xl border border-status-pass/30 bg-status-pass-soft px-4 py-3 text-xs font-semibold text-status-pass"
+			class="rounded-xl border border-status-pass/45 bg-status-pass-soft px-4 py-3 text-xs font-semibold text-ink-primary"
 		>
 			{form.success}
 		</div>
 	{/if}
 	{#if form?.error}
 		<div
-			class="rounded-xl border border-status-danger/30 bg-status-danger-soft px-4 py-3 text-xs font-semibold text-status-danger"
+			class="rounded-xl border border-status-danger/50 bg-status-danger-soft px-4 py-3 text-xs font-semibold text-ink-primary"
 		>
 			{form.error}
 		</div>
@@ -354,7 +354,7 @@
 								<td class="px-4 py-3 text-right tabular-nums">{formatNumber(chk.actual, 2)}</td>
 								<td
 									class={`px-4 py-3 text-right font-bold tabular-nums ${
-										Math.abs(chk.variance) < 0.005 ? 'text-status-pass' : 'text-status-warn'
+										Math.abs(chk.variance) < 0.005 ? 'text-status-pass' : 'text-ink-primary'
 									}`}
 								>
 									{formatNumber(chk.variance, 2)}
@@ -443,10 +443,10 @@
 					<tfoot class="border-t-2 border-border-strong bg-surface-subtle font-bold">
 						<tr>
 							<td colspan="5" class="px-4 py-3 text-pine-dark">Trial Balance Closing Totals</td>
-							<td class="px-4 py-3 text-right text-status-pass tabular-nums">
+							<td class="px-4 py-3 text-right text-ink-primary tabular-nums">
 								{formatGBP(data.totalDebitPounds)}
 							</td>
-							<td class="px-4 py-3 text-right text-status-pass tabular-nums">
+							<td class="px-4 py-3 text-right text-ink-primary tabular-nums">
 								{formatGBP(data.totalCreditPounds)}
 							</td>
 						</tr>
@@ -487,7 +487,7 @@
 						<h3 class="mb-2 font-bold tracking-wider text-sage-accent uppercase">Assets</h3>
 						{#each statements.assets as a (a.code)}
 							<div class="flex justify-between py-1">
-								<span><span class="font-mono text-ink-light">{a.code}</span> {a.accountName}</span>
+								<span><span class="font-mono text-ink-muted">{a.code}</span> {a.accountName}</span>
 								<span class="font-semibold tabular-nums">{formatGBP(a.amount)}</span>
 							</div>
 						{/each}
@@ -503,7 +503,7 @@
 						<h3 class="mb-2 font-bold tracking-wider text-status-danger uppercase">Liabilities</h3>
 						{#each statements.liabilities as l (l.code)}
 							<div class="flex justify-between py-1">
-								<span><span class="font-mono text-ink-light">{l.code}</span> {l.accountName}</span>
+								<span><span class="font-mono text-ink-muted">{l.code}</span> {l.accountName}</span>
 								<span class="font-semibold tabular-nums">{formatGBP(l.amount)}</span>
 							</div>
 						{/each}
@@ -519,7 +519,7 @@
 						</h3>
 						{#each statements.equity as e (e.code)}
 							<div class="flex justify-between py-1">
-								<span><span class="font-mono text-ink-light">{e.code}</span> {e.accountName}</span>
+								<span><span class="font-mono text-ink-muted">{e.code}</span> {e.accountName}</span>
 								<span class="font-semibold tabular-nums">{formatGBP(e.amount)}</span>
 							</div>
 						{/each}
@@ -553,7 +553,7 @@
 						<h3 class="mb-2 font-bold tracking-wider text-status-pass uppercase">Income</h3>
 						{#each statements.revenues as r (r.code)}
 							<div class="flex justify-between py-1">
-								<span><span class="font-mono text-ink-light">{r.code}</span> {r.accountName}</span>
+								<span><span class="font-mono text-ink-muted">{r.code}</span> {r.accountName}</span>
 								<span class="font-semibold text-status-pass tabular-nums">
 									{formatGBP(r.amount)}
 								</span>
@@ -568,10 +568,10 @@
 					</div>
 
 					<div class="py-4">
-						<h3 class="mb-2 font-bold tracking-wider text-status-warn uppercase">Cost of Sales</h3>
+						<h3 class="mb-2 font-bold tracking-wider text-pine-dark uppercase">Cost of Sales</h3>
 						{#each statements.cogs as c (c.code)}
 							<div class="flex justify-between py-1">
-								<span><span class="font-mono text-ink-light">{c.code}</span> {c.accountName}</span>
+								<span><span class="font-mono text-ink-muted">{c.code}</span> {c.accountName}</span>
 								<span class="font-semibold tabular-nums">{formatGBP(c.amount)}</span>
 							</div>
 						{/each}
@@ -589,7 +589,7 @@
 						</h3>
 						{#each statements.opEx as o (o.code)}
 							<div class="flex justify-between py-1">
-								<span><span class="font-mono text-ink-light">{o.code}</span> {o.accountName}</span>
+								<span><span class="font-mono text-ink-muted">{o.code}</span> {o.accountName}</span>
 								<span class="font-semibold tabular-nums">{formatGBP(o.amount)}</span>
 							</div>
 						{/each}
@@ -928,7 +928,7 @@
 													<button
 														type="button"
 														onclick={() => removeDraftLine(line.id)}
-														class="rounded-lg p-1 text-status-danger hover:bg-status-danger-soft"
+														class="rounded-lg p-1 text-status-danger hover:bg-status-danger hover:text-white"
 														title="Remove line"
 													>
 														<Trash2 class="size-3.5" />
@@ -944,7 +944,7 @@
 											<button
 												type="button"
 												onclick={addDraftLine}
-												class="inline-flex items-center gap-1 rounded-lg border border-border-strong bg-white px-2.5 py-1 text-xs font-semibold text-sage-accent hover:bg-surface-tint"
+												class="inline-flex items-center gap-1 rounded-lg border border-border-strong bg-white px-2.5 py-1 text-xs font-semibold text-ink-primary hover:bg-surface-tint"
 											>
 												<Plus class="size-3.5" />
 												Add Line

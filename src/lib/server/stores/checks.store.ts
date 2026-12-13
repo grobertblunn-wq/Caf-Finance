@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { and, asc, desc, eq, inArray, isNull, or } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm';
 import {
 	parseNumeric,
 	snapToSundayISO,
@@ -37,14 +37,25 @@ import {
 	type ShiftPatternRow,
 	type StaffTaskSkillRow,
 	type TaskAssignmentRow,
-	type TaskInspectionRow
+	type TaskInspectionRow,
+	type TaskIssueRow
 } from '#lib/server/db';
+
+export type {
+	CheckCompletionRow,
+	CheckTemplateRow,
+	ShiftPatternRow,
+	StaffTaskSkillRow,
+	TaskAssignmentRow,
+	TaskInspectionRow,
+	TaskIssueRow
+};
 import { writeAuditLog } from './audit';
 import { getOrganisationSettings } from './settings.store';
 import type { StoreActor } from './types';
 
 export type CheckFrequency = 'per_shift' | 'daily' | 'weekly' | 'monthly';
-export type CheckType = 'pass_fail' | 'numeric' | 'checklist';
+export type CheckType = 'pass_fail' | 'numeric' | 'checklist' | 'cold_storage';
 export type CheckStatus = 'pass' | 'caution' | 'fail';
 
 export interface CreateCheckTemplateInput {
@@ -1040,6 +1051,24 @@ export async function logCheckCompletion(
 			detail: `Resubmitted reworked "${template.title}" (rework #${resubmitted.reworkCount}) for inspection`
 		});
 
+		if (resolvedStatus !== 'pass') {
+			const summary =
+				[correctiveAction, (input.notes ?? '').trim()].filter(Boolean).join(' — ') ||
+				'Issue reported';
+			await db.insert(schema.taskIssues).values({
+				branchId: input.branchId,
+				templateId: template.id,
+				completionId: resubmitted.id,
+				title: template.title,
+				severity: resolvedStatus,
+				status: 'open',
+				summary,
+				reportedByUserId: actor.id,
+				reportedByName: completedByName,
+				reportedAt: now
+			});
+		}
+
 		return resubmitted;
 	}
 
@@ -1129,6 +1158,24 @@ export async function logCheckCompletion(
 		targetName: template.title,
 		detail: `Completed "${template.title}" on ${input.checkDate} (${resolvedStatus.toUpperCase()}, ${workflowStatus})${numericValueStr ? ` — ${numericValueStr}${template.unitLabel}` : ''}`
 	});
+
+	if (resolvedStatus !== 'pass') {
+		const summary =
+			[correctiveAction, (input.notes ?? '').trim()].filter(Boolean).join(' — ') ||
+			'Issue reported';
+		await db.insert(schema.taskIssues).values({
+			branchId: input.branchId,
+			templateId: template.id,
+			completionId: created.id,
+			title: template.title,
+			severity: resolvedStatus,
+			status: 'open',
+			summary,
+			reportedByUserId: actor.id,
+			reportedByName: completedByName,
+			reportedAt: now
+		});
+	}
 
 	return created;
 }
@@ -1464,6 +1511,210 @@ export async function updateSkillGradeConfig(
 	});
 
 	return normalizedTable;
+}
+
+export async function listOpenTaskIssues(actor: StoreActor): Promise<TaskIssueRow[]> {
+	if (!actor.active) return [];
+	if (!hasPermission(actor, 'checks', 'inspect')) return [];
+
+	const statusCond = inArray(schema.taskIssues.status, ['open', 'acknowledged']);
+	if (actor.branchAccess === 'all') {
+		return db
+			.select()
+			.from(schema.taskIssues)
+			.where(statusCond)
+			.orderBy(desc(schema.taskIssues.reportedAt))
+			.limit(50);
+	}
+
+	return db
+		.select()
+		.from(schema.taskIssues)
+		.where(and(statusCond, eq(schema.taskIssues.branchId, actor.branchAccess)))
+		.orderBy(desc(schema.taskIssues.reportedAt))
+		.limit(50);
+}
+
+export async function updateTaskIssueStatus(
+	actor: StoreActor,
+	input: {
+		issueId: string;
+		status: 'acknowledged' | 'resolved';
+		resolutionNote?: string;
+	}
+): Promise<TaskIssueRow> {
+	assertStoreAccess(actor, { resource: 'checks', action: 'inspect' });
+
+	const [existing] = await db
+		.select()
+		.from(schema.taskIssues)
+		.where(eq(schema.taskIssues.id, input.issueId))
+		.limit(1);
+	if (!existing) error(404, 'Reported issue not found');
+
+	assertStoreAccess(actor, {
+		resource: 'checks',
+		action: 'inspect',
+		branchId: existing.branchId
+	});
+
+	const now = new Date();
+	const actorName = actor.displayName || actor.name;
+	const note = (input.resolutionNote ?? '').trim();
+
+	const [updated] = await db
+		.update(schema.taskIssues)
+		.set({
+			status: input.status,
+			...(input.status === 'resolved'
+				? {
+						resolvedByUserId: actor.id,
+						resolvedByName: actorName,
+						resolvedAt: now,
+						resolutionNote: note
+					}
+				: note
+					? { resolutionNote: note }
+					: {})
+		})
+		.where(eq(schema.taskIssues.id, input.issueId))
+		.returning();
+
+	await writeAuditLog({
+		actor,
+		eventType: input.status === 'resolved' ? 'task_issue_resolved' : 'task_issue_acknowledged',
+		severity: 'admin',
+		branch: existing.branchId,
+		targetName: existing.title,
+		detail: `${input.status === 'resolved' ? 'Resolved' : 'Acknowledged'} issue on "${existing.title}"${note ? ` — ${note}` : ''}`
+	});
+
+	return updated;
+}
+
+export interface TaskAuditRow {
+	completionId: string;
+	branchId: string;
+	templateId: string;
+	taskTitle: string;
+	category: string;
+	checkType: string;
+	checkDate: string;
+	shiftSlot: string;
+	status: string;
+	workflowStatus: string;
+	numericValue: string | null;
+	unitLabel: string;
+	notes: string;
+	correctiveAction: string;
+	completedByName: string;
+	completedAt: string;
+	inspectedByName: string | null;
+	inspectedAt: string | null;
+	inspectionVerdict: string | null;
+	inspectionNotes: string | null;
+	issueStatus: string | null;
+	issueResolvedBy: string | null;
+	issueResolutionNote: string | null;
+}
+
+export async function getTaskAuditReport(
+	actor: StoreActor,
+	input: {
+		branchId: BranchId;
+		templateId?: string;
+		fromDate?: string;
+		toDate?: string;
+		limit?: number;
+	}
+): Promise<TaskAuditRow[]> {
+	assertStoreAccess(actor, { resource: 'checks', action: 'read', branchId: input.branchId });
+
+	const conditions = [eq(schema.checkCompletions.branchId, input.branchId)];
+	if (input.templateId?.trim()) {
+		conditions.push(eq(schema.checkCompletions.templateId, input.templateId.trim()));
+	}
+	if (input.fromDate && /^\d{4}-\d{2}-\d{2}$/.test(input.fromDate)) {
+		conditions.push(gte(schema.checkCompletions.checkDate, input.fromDate));
+	}
+	if (input.toDate && /^\d{4}-\d{2}-\d{2}$/.test(input.toDate)) {
+		conditions.push(lte(schema.checkCompletions.checkDate, input.toDate));
+	}
+
+	const [templates, completions] = await Promise.all([
+		listCheckTemplates(actor, input.branchId, true),
+		db
+			.select()
+			.from(schema.checkCompletions)
+			.where(and(...conditions))
+			.orderBy(desc(schema.checkCompletions.checkDate), desc(schema.checkCompletions.completedAt))
+			.limit(input.limit ?? 250)
+	]);
+
+	if (completions.length === 0) return [];
+
+	const templateMap = new Map(templates.map((t) => [t.id, t]));
+	const completionIds = completions.map((c) => c.id);
+
+	const [inspections, issues] = await Promise.all([
+		db
+			.select()
+			.from(schema.taskInspections)
+			.where(inArray(schema.taskInspections.completionId, completionIds))
+			.orderBy(desc(schema.taskInspections.inspectedAt)),
+		db
+			.select()
+			.from(schema.taskIssues)
+			.where(inArray(schema.taskIssues.completionId, completionIds))
+			.orderBy(desc(schema.taskIssues.reportedAt))
+	]);
+
+	const latestInspectionByComp = new Map<string, TaskInspectionRow>();
+	for (const insp of inspections) {
+		if (!latestInspectionByComp.has(insp.completionId)) {
+			latestInspectionByComp.set(insp.completionId, insp);
+		}
+	}
+
+	const latestIssueByComp = new Map<string, TaskIssueRow>();
+	for (const iss of issues) {
+		if (iss.completionId && !latestIssueByComp.has(iss.completionId)) {
+			latestIssueByComp.set(iss.completionId, iss);
+		}
+	}
+
+	return completions.map((c) => {
+		const tpl = templateMap.get(c.templateId);
+		const insp = latestInspectionByComp.get(c.id);
+		const iss = latestIssueByComp.get(c.id);
+		return {
+			completionId: c.id,
+			branchId: c.branchId,
+			templateId: c.templateId,
+			taskTitle: tpl?.title ?? 'Task',
+			category: tpl?.category ?? '',
+			checkType: tpl?.checkType ?? 'pass_fail',
+			checkDate: c.checkDate,
+			shiftSlot: c.shiftSlot,
+			status: c.status,
+			workflowStatus: c.workflowStatus,
+			numericValue: c.numericValue,
+			unitLabel: tpl?.unitLabel ?? '',
+			notes: c.notes,
+			correctiveAction: c.correctiveAction,
+			completedByName: c.completedByName,
+			completedAt: c.completedAt.toISOString(),
+			inspectedByName: insp?.inspectorName ?? c.verifiedByName ?? null,
+			inspectedAt: insp?.inspectedAt.toISOString() ?? (c.verifiedAt ? c.verifiedAt.toISOString() : null),
+			inspectionVerdict: insp?.verdict ?? null,
+			inspectionNotes: insp
+				? [...(insp.selectedPresets ?? []), insp.notes].filter(Boolean).join(' · ')
+				: null,
+			issueStatus: iss?.status ?? null,
+			issueResolvedBy: iss?.resolvedByName ?? null,
+			issueResolutionNote: iss?.resolutionNote ?? null
+		};
+	});
 }
 
 export async function markTutorialSeen(

@@ -56,7 +56,7 @@
 				<h1 class="text-4xl leading-tight font-bold tracking-tight text-white">
 					Daily compliance, scheduling, and financial clarity in one workspace.
 				</h1>
-				<p class="text-sm leading-relaxed text-mint-soft/90">
+				<p class="text-sm leading-relaxed text-mint-soft">
 					Sign in with your team account to log recurring compliance checks, review weekly rotas,
 					record daily trading &amp; cash-up, or inspect live accounts.
 				</p>
@@ -67,7 +67,7 @@
 			{#each data.branches.slice(0, 4) as branch (branch.id)}
 				<div class="rounded-xl border border-white/10 bg-white/5 p-3.5">
 					<p class="font-semibold text-mint-light">{branch.name} Branch</p>
-					<p class="mt-0.5 truncate text-mint-soft/80">{branch.companyName}</p>
+					<p class="mt-0.5 truncate text-mint-soft">{branch.companyName}</p>
 				</div>
 			{/each}
 		</div>
@@ -85,7 +85,7 @@
 				</div>
 				<div>
 					<p class="text-lg font-bold tracking-tight text-pine-dark">{data.org.orgName}</p>
-					<p class="text-xs font-medium text-sage-muted">{data.org.tagline}</p>
+					<p class="text-xs font-medium text-ink-muted">{data.org.tagline}</p>
 				</div>
 			</div>
 
@@ -102,20 +102,20 @@
 
 				{#if inactiveBanner}
 					<div
-						class="mb-5 flex items-start gap-2.5 rounded-xl border border-status-warn/30 bg-status-warn-soft p-3.5 text-sm text-status-warn"
+						class="mb-5 flex items-start gap-2.5 rounded-xl border border-status-warn/50 bg-status-warn-soft p-3.5 text-sm font-medium text-ink-primary"
 						role="alert"
 					>
-						<AlertCircle class="mt-0.5 size-4 shrink-0" />
+						<AlertCircle class="mt-0.5 size-4 shrink-0 text-status-warn" />
 						<span>{inactiveBanner}</span>
 					</div>
 				{/if}
 
 				{#if form?.error}
 					<div
-						class="mb-5 flex items-start gap-2.5 rounded-xl border border-status-danger/30 bg-status-danger-soft p-3.5 text-sm text-status-danger"
+						class="mb-5 flex items-start gap-2.5 rounded-xl border border-status-danger/50 bg-status-danger-soft p-3.5 text-sm font-medium text-ink-primary"
 						role="alert"
 					>
-						<AlertCircle class="mt-0.5 size-4 shrink-0" />
+						<AlertCircle class="mt-0.5 size-4 shrink-0 text-status-danger" />
 						<span>{form.error}</span>
 					</div>
 				{/if}
@@ -172,7 +172,7 @@
 								onclick={() => {
 									showPassword = !showPassword;
 								}}
-								class="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-ink-light hover:text-ink-primary"
+								class="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-ink-muted hover:text-ink-primary"
 								aria-label={showPassword ? 'Hide password' : 'Show password'}
 							>
 								{#if showPassword}

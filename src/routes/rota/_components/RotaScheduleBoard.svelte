@@ -192,7 +192,7 @@
 										{/if}
 									</div>
 									{#if row.contractHrs > 0}
-										<div class="mt-0.5 text-[10px] text-ink-light">
+										<div class="mt-0.5 text-[10px] text-ink-muted">
 											Contract: {formatNumber(row.contractHrs, 1)}h
 										</div>
 									{/if}
@@ -223,7 +223,7 @@
 												<span>{formatNumber(hrs, 1)}h</span>
 											</div>
 										{:else}
-											<span class="text-ink-light">—</span>
+											<span class="text-ink-muted">—</span>
 										{/if}
 									</td>
 								{/each}

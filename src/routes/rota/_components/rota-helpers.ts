@@ -63,13 +63,13 @@ export function classifyShiftTone(rawShift: string): ShiftToneMeta {
 			return {
 				tone,
 				label: 'Open',
-				badgeClass: 'border-border-strong/70 bg-status-pass-soft text-status-pass'
+				badgeClass: 'border-status-pass/45 bg-status-pass-soft text-ink-primary'
 			};
 		case 'mid':
 			return {
 				tone,
 				label: 'Mid',
-				badgeClass: 'border-status-info/30 bg-status-info-soft text-status-info'
+				badgeClass: 'border-status-info/40 bg-status-info-soft text-ink-primary'
 			};
 		case 'close':
 			return {
@@ -81,25 +81,25 @@ export function classifyShiftTone(rawShift: string): ShiftToneMeta {
 			return {
 				tone,
 				label: 'Hol',
-				badgeClass: 'border-status-warn/35 bg-status-warn-soft text-status-warn'
+				badgeClass: 'border-status-warn/55 bg-status-warn-soft text-ink-primary'
 			};
 		case 'sick':
 			return {
 				tone,
 				label: 'Sick',
-				badgeClass: 'border-status-danger/35 bg-status-danger-soft text-status-danger'
+				badgeClass: 'border-status-danger/55 bg-status-danger-soft text-ink-primary'
 			};
 		case 'off':
 			return {
 				tone,
 				label: 'Off',
-				badgeClass: 'border-dashed border-border-sage bg-surface-subtle text-ink-light'
+				badgeClass: 'border-dashed border-border-sage bg-surface-subtle text-ink-muted'
 			};
 		default:
 			return {
 				tone: 'empty',
 				label: '—',
-				badgeClass: 'border-border-sage/70 bg-white text-ink-light'
+				badgeClass: 'border-border-sage/70 bg-white text-ink-muted'
 			};
 	}
 }
@@ -114,13 +114,13 @@ export const SHIFT_LEGEND: readonly {
 		tone: 'open',
 		title: 'Open',
 		hint: '< 09:00',
-		cls: 'border-border-strong/70 bg-status-pass-soft text-status-pass'
+		cls: 'border-status-pass/45 bg-status-pass-soft text-ink-primary'
 	},
 	{
 		tone: 'mid',
 		title: 'Mid',
 		hint: '09:00–10:59',
-		cls: 'border-status-info/30 bg-status-info-soft text-status-info'
+		cls: 'border-status-info/40 bg-status-info-soft text-ink-primary'
 	},
 	{
 		tone: 'close',
@@ -132,19 +132,19 @@ export const SHIFT_LEGEND: readonly {
 		tone: 'holiday',
 		title: 'Holiday',
 		hint: 'H / HOL',
-		cls: 'border-status-warn/35 bg-status-warn-soft text-status-warn'
+		cls: 'border-status-warn/55 bg-status-warn-soft text-ink-primary'
 	},
 	{
 		tone: 'sick',
 		title: 'Sick',
 		hint: 'S / SICK',
-		cls: 'border-status-danger/35 bg-status-danger-soft text-status-danger'
+		cls: 'border-status-danger/55 bg-status-danger-soft text-ink-primary'
 	},
 	{
 		tone: 'off',
 		title: 'Off',
 		hint: 'X / OFF',
-		cls: 'border-dashed border-border-sage bg-surface-subtle text-ink-light'
+		cls: 'border-dashed border-border-sage bg-surface-subtle text-ink-muted'
 	}
 ];
 

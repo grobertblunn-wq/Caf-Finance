@@ -107,7 +107,7 @@
 						<ClipboardCheck class="size-3.5" />
 						EHO Training Compliance · {branchName}
 					</span>
-					<span class="text-xs font-medium text-mint-soft/85">
+					<span class="text-xs font-medium text-mint-soft">
 						{data.orgSettings.handbookVersion} · Digital Audit Trail
 					</span>
 				</div>
@@ -115,7 +115,7 @@
 				<h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">
 					Regulatory Training &amp; Certification Register
 				</h1>
-				<p class="max-w-2xl text-sm text-mint-soft/90">
+				<p class="max-w-2xl text-sm text-mint-soft">
 					Complete your {data.orgSettings.complianceFramework} compliance declaration for
 					<strong class="font-semibold text-white">{companyName || data.orgSettings.orgName}</strong>.
 					Your completed quiz results are automatically attached.
@@ -147,17 +147,17 @@
 	{#if form?.error}
 		<div
 			role="alert"
-			class="no-print flex items-start gap-3 rounded-2xl border border-status-danger/35 bg-status-danger-soft px-4 py-3 text-sm text-status-danger"
+			class="no-print flex items-start gap-3 rounded-2xl border border-status-danger/50 bg-status-danger-soft px-4 py-3 text-sm text-ink-primary"
 		>
-			<AlertCircle class="mt-0.5 size-4 shrink-0" />
+			<AlertCircle class="mt-0.5 size-4 shrink-0 text-status-danger" />
 			<p class="font-medium">{form.error}</p>
 		</div>
 	{:else if form?.success}
 		<div
 			role="status"
-			class="no-print flex items-start gap-3 rounded-2xl border border-status-pass/35 bg-status-pass-soft px-4 py-3 text-sm text-status-pass"
+			class="no-print flex items-start gap-3 rounded-2xl border border-status-pass/45 bg-status-pass-soft px-4 py-3 text-sm text-ink-primary"
 		>
-			<CheckCircle2 class="mt-0.5 size-4 shrink-0" />
+			<CheckCircle2 class="mt-0.5 size-4 shrink-0 text-status-pass" />
 			<p class="font-medium">{form.success}</p>
 		</div>
 	{/if}

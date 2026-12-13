@@ -1,14 +1,9 @@
 <script lang="ts">
 	import { SvelteMap } from 'svelte/reactivity';
 	import { Download, Package, Wallet } from '@lucide/svelte';
-	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
 	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
 	import SimpleSvgChart from '#lib/components/SimpleSvgChart.svelte';
 	import StatusPill from '#lib/components/StatusPill.svelte';
-	import {
-		evaluateCashVarianceSignal,
-		evaluateFoodGpSignal
-	} from '#lib/domain/andon';
 	import { formatGBP, formatNumber, formatPct, formatUKDate } from '#lib/format';
 	import type { DayKey } from '#lib/domain/types';
 	import type { PageProps } from './$types';
@@ -167,28 +162,6 @@
 		return data.branches.find((b) => b.id === branchId)?.name ?? branchId;
 	}
 
-	const filteredWdbSignals = $derived.by(() => {
-		const t = data.andon.thresholds;
-		const period = selectedMonth === 'all' ? 'All Months' : selectedMonth;
-		const bId = selectedBranch === 'all' ? data.activeBranch : selectedBranch;
-		return [
-			evaluateFoodGpSignal({
-				branchId: bId,
-				periodKey: period,
-				netSales: kpis.totalGross,
-				foodGpPct: kpis.avgFoodGp,
-				thresholds: t
-			}),
-			evaluateCashVarianceSignal({
-				branchId: bId,
-				periodKey: period,
-				cashVariance: kpis.totalCashVar,
-				hasSales: salesWeeks.length > 0,
-				thresholds: t
-			})
-		];
-	});
-
 	function branchTone(branchId: string): 'info' | 'neutral' {
 		const idx = data.branches.findIndex((b) => b.id === branchId);
 		return idx === 0 ? 'info' : 'neutral';
@@ -258,9 +231,6 @@
 			</a>
 		</div>
 	</div>
-
-	<!-- ANDON Controls for Filtered WDB Slice -->
-	<AndonPageStrip signals={filteredWdbSignals} canResolve={false} title="Trading & Cash Controls" />
 
 	<!-- Quiet Context Strip -->
 	<ContextStatBar
@@ -496,7 +466,7 @@
 									Math.abs(w.cashVariance) < 0.05
 										? 'text-status-pass'
 										: Math.abs(w.cashVariance) <= 20
-											? 'text-status-warn'
+											? 'text-ink-primary underline decoration-status-warn decoration-2 underline-offset-2'
 											: 'text-status-danger'
 								}`}
 							>

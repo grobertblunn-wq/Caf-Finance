@@ -52,14 +52,14 @@
 				<h1 class="text-4xl leading-tight font-bold tracking-tight text-white">
 					Join your branch team workspace.
 				</h1>
-				<p class="text-sm leading-relaxed text-mint-soft/90">
+				<p class="text-sm leading-relaxed text-mint-soft">
 					Self-registered accounts automatically start with branch-scoped Staff permissions (Recurring
 					Checks, Training &amp; Compliance, and Read-Only Rota).
 				</p>
 			</div>
 		</div>
 
-		<p class="border-t border-white/15 pt-5 text-xs text-mint-soft/80">
+		<p class="border-t border-white/15 pt-5 text-xs text-mint-soft">
 			Need Manager or Finance privileges? Sign up first and ask a Director to upgrade your role in
 			Team &amp; Roles.
 		</p>
@@ -76,7 +76,7 @@
 				</div>
 				<div>
 					<p class="text-lg font-bold tracking-tight text-pine-dark">{data.org.orgName}</p>
-					<p class="text-xs font-medium text-sage-muted">Team Onboarding</p>
+					<p class="text-xs font-medium text-ink-muted">Team Onboarding</p>
 				</div>
 			</div>
 
@@ -95,10 +95,10 @@
 
 				{#if form?.error}
 					<div
-						class="mb-5 flex items-start gap-2.5 rounded-xl border border-status-danger/30 bg-status-danger-soft p-3.5 text-sm text-status-danger"
+						class="mb-5 flex items-start gap-2.5 rounded-xl border border-status-danger/50 bg-status-danger-soft p-3.5 text-sm font-medium text-ink-primary"
 						role="alert"
 					>
-						<AlertCircle class="mt-0.5 size-4 shrink-0" />
+						<AlertCircle class="mt-0.5 size-4 shrink-0 text-status-danger" />
 						<span>{form.error}</span>
 					</div>
 				{/if}

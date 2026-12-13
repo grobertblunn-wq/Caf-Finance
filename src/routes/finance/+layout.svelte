@@ -45,7 +45,7 @@
 						{activeTab ? `${activeTab.num}. ${activeTab.label}` : 'Business & Finance Dashboard'}
 					</h1>
 					{#if activeTab}
-						<p class="mt-0.5 text-xs text-mint-soft/85">{activeTab.subtitle}</p>
+						<p class="mt-0.5 text-xs text-mint-soft">{activeTab.subtitle}</p>
 					{/if}
 				</div>
 			</div>
@@ -77,7 +77,7 @@
 						'shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors',
 						isActive
 							? 'bg-sage-accent text-white shadow-xs ring-1 ring-mint-mid/50'
-							: 'text-mint-soft/85 hover:bg-white/10 hover:text-white'
+							: 'text-mint-soft hover:bg-white/10 hover:text-white'
 					)}
 				>
 					{tab.shortLabel}

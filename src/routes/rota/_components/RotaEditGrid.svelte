@@ -100,7 +100,7 @@
 				size="sm"
 				variant="outline"
 				onclick={onRequestReset}
-				class="h-8 border-status-danger/40 text-xs font-semibold text-status-danger hover:bg-status-danger-soft"
+				class="h-8 border-status-danger/45 text-xs font-semibold text-status-danger hover:border-status-danger hover:bg-status-danger hover:text-white"
 			>
 				<RotateCcw class="size-3.5" />
 				Reset Rota
@@ -220,13 +220,13 @@
 											/>
 										</div>
 										<div class="flex items-center justify-between pt-0.5">
-											<span class="text-[10px] text-ink-light">
+											<span class="text-[10px] text-ink-muted">
 												Contract {formatNumber(row.contractHrs, 1)}h
 											</span>
 											<button
 												type="button"
 												onclick={() => onRemoveStaffRow(row)}
-												class="no-print inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-[10px] font-semibold text-status-danger hover:bg-status-danger-soft"
+												class="no-print inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-[10px] font-semibold text-ink-primary hover:bg-status-danger hover:text-white"
 												title="Remove staff row"
 											>
 												<Trash2 class="size-3" />
@@ -389,7 +389,7 @@
 						</td>
 					</tr>
 
-					<tr class="bg-surface-banner font-bold text-sage-accent">
+					<tr class="bg-surface-banner font-bold text-pine-dark">
 						<td colspan={2} class="px-3 py-2.5">7. Sales / Operational Man-Hr</td>
 						{#each DAY_KEYS as d (d)}
 							<td class="px-2 py-2.5 text-right tabular-nums">
