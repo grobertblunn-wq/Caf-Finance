@@ -13,7 +13,9 @@ import {
 	uuid
 } from 'drizzle-orm/pg-core';
 import type { AndonThresholds } from '../../domain/andon';
+import type { InspectionPointDef, SkillGradeConfig, TutorialStepDef } from '../../domain/tasks';
 import type {
+	DayKey,
 	DayNumberMap,
 	DayStringMap,
 	ForecastScenarioConfig,
@@ -862,6 +864,10 @@ export const organisationSettings = pgTable('organisation_settings', {
 		.$type<Partial<AndonThresholds>>()
 		.notNull()
 		.default({}),
+	skillGradeConfig: jsonb('skill_grade_config')
+		.$type<SkillGradeConfig>()
+		.notNull()
+		.default({}),
 	updatedAt: timestamp('updated_at').notNull().defaultNow()
 });
 
@@ -879,6 +885,13 @@ export const checkTemplates = pgTable(
 		targetMax: numeric('target_max', { precision: 8, scale: 2 }),
 		checklistItems: jsonb('checklist_items').$type<string[]>().notNull().default([]),
 		requiresCorrectiveAction: boolean('requires_corrective_action').notNull().default(true),
+		inspectionMode: text('inspection_mode').notNull().default('adaptive'),
+		inspectionPoints: jsonb('inspection_points')
+			.$type<InspectionPointDef[]>()
+			.notNull()
+			.default([]),
+		quickNotes: jsonb('quick_notes').$type<string[]>().notNull().default([]),
+		tutorialSteps: jsonb('tutorial_steps').$type<TutorialStepDef[]>().notNull().default([]),
 		active: boolean('active').notNull().default(true),
 		sortOrder: integer('sort_order').notNull().default(0),
 		createdAt: timestamp('created_at').notNull().defaultNow(),
@@ -886,6 +899,92 @@ export const checkTemplates = pgTable(
 	},
 	(table) => [
 		index('check_templates_branch_active_idx').on(table.branchId, table.active, table.sortOrder)
+	]
+);
+
+export const shiftPatterns = pgTable(
+	'shift_patterns',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		branchId: text('branch_id').references(() => branches.id, { onDelete: 'cascade' }),
+		code: text('code').notNull(),
+		name: text('name').notNull(),
+		startTime: text('start_time').notNull().default('07:00'),
+		endTime: text('end_time').notNull().default('12:00'),
+		daysOfWeek: jsonb('days_of_week')
+			.$type<DayKey[]>()
+			.notNull()
+			.default(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']),
+		sortOrder: integer('sort_order').notNull().default(0),
+		active: boolean('active').notNull().default(true),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [
+		index('shift_patterns_branch_active_idx').on(table.branchId, table.active, table.sortOrder)
+	]
+);
+
+export const taskAssignments = pgTable(
+	'task_assignments',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		branchId: text('branch_id')
+			.notNull()
+			.references(() => branches.id, { onDelete: 'cascade' }),
+		templateId: uuid('template_id')
+			.notNull()
+			.references(() => checkTemplates.id, { onDelete: 'cascade' }),
+		targetType: text('target_type').notNull().default('shift_pattern'),
+		shiftPatternId: uuid('shift_pattern_id').references(() => shiftPatterns.id, {
+			onDelete: 'set null'
+		}),
+		roleLabel: text('role_label').notNull().default(''),
+		assignedUserId: text('assigned_user_id').references(() => user.id, {
+			onDelete: 'set null'
+		}),
+		daysOfWeek: jsonb('days_of_week').$type<DayKey[]>().notNull().default([]),
+		active: boolean('active').notNull().default(true),
+		createdByUserId: text('created_by_user_id').references(() => user.id, {
+			onDelete: 'set null'
+		}),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [
+		index('task_assignments_branch_active_idx').on(table.branchId, table.active),
+		index('task_assignments_template_idx').on(table.templateId)
+	]
+);
+
+export const staffTaskSkills = pgTable(
+	'staff_task_skills',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		templateId: uuid('template_id')
+			.notNull()
+			.references(() => checkTemplates.id, { onDelete: 'cascade' }),
+		grade: integer('grade').notNull().default(0),
+		consecutiveClean: integer('consecutive_clean').notNull().default(0),
+		turnsSinceInspection: integer('turns_since_inspection').notNull().default(0),
+		totalCompletions: integer('total_completions').notNull().default(0),
+		totalInspections: integer('total_inspections').notNull().default(0),
+		lastCompletedAt: timestamp('last_completed_at'),
+		lastInspectedAt: timestamp('last_inspected_at'),
+		lastTutorialSeenAt: timestamp('last_tutorial_seen_at'),
+		lastInspectionTutorialSeenAt: timestamp('last_inspection_tutorial_seen_at'),
+		manualOverrideByUserId: text('manual_override_by_user_id').references(() => user.id, {
+			onDelete: 'set null'
+		}),
+		manualOverrideNote: text('manual_override_note').notNull().default(''),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [
+		unique('staff_task_skills_user_template_uidx').on(table.userId, table.templateId),
+		index('staff_task_skills_template_grade_idx').on(table.templateId, table.grade)
 	]
 );
 
@@ -901,7 +1000,24 @@ export const checkCompletions = pgTable(
 			.references(() => branches.id, { onDelete: 'cascade' }),
 		checkDate: date('check_date').notNull(),
 		shiftSlot: text('shift_slot').notNull().default('ANY'),
+		shiftPatternId: uuid('shift_pattern_id').references(() => shiftPatterns.id, {
+			onDelete: 'set null'
+		}),
+		assignmentId: uuid('assignment_id').references(() => taskAssignments.id, {
+			onDelete: 'set null'
+		}),
+		assignedUserId: text('assigned_user_id').references(() => user.id, {
+			onDelete: 'set null'
+		}),
 		status: text('status').notNull(),
+		workflowStatus: text('workflow_status').notNull().default('completed'),
+		inspectionRequired: boolean('inspection_required').notNull().default(false),
+		inspectionReason: text('inspection_reason').notNull().default('none'),
+		criteriaSnapshot: jsonb('criteria_snapshot')
+			.$type<InspectionPointDef[]>()
+			.notNull()
+			.default([]),
+		reworkCount: integer('rework_count').notNull().default(0),
 		numericValue: numeric('numeric_value', { precision: 8, scale: 2 }),
 		checklistResults: jsonb('checklist_results')
 			.$type<Record<string, boolean>>()
@@ -923,6 +1039,41 @@ export const checkCompletions = pgTable(
 	(table) => [
 		index('check_completions_branch_date_idx').on(table.branchId, table.checkDate.desc()),
 		index('check_completions_template_date_idx').on(table.templateId, table.checkDate.desc())
+	]
+);
+
+export const taskInspections = pgTable(
+	'task_inspections',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		completionId: uuid('completion_id')
+			.notNull()
+			.references(() => checkCompletions.id, { onDelete: 'cascade' }),
+		branchId: text('branch_id')
+			.notNull()
+			.references(() => branches.id, { onDelete: 'cascade' }),
+		templateId: uuid('template_id')
+			.notNull()
+			.references(() => checkTemplates.id, { onDelete: 'cascade' }),
+		inspectorUserId: text('inspector_user_id').references(() => user.id, {
+			onDelete: 'set null'
+		}),
+		inspectorName: text('inspector_name').notNull(),
+		verdict: text('verdict').notNull(),
+		pointResults: jsonb('point_results')
+			.$type<Record<string, boolean>>()
+			.notNull()
+			.default({}),
+		selectedPresets: jsonb('selected_presets').$type<string[]>().notNull().default([]),
+		notes: text('notes').notNull().default(''),
+		isSelfInspection: boolean('is_self_inspection').notNull().default(false),
+		gradeBefore: integer('grade_before').notNull().default(0),
+		gradeAfter: integer('grade_after').notNull().default(0),
+		inspectedAt: timestamp('inspected_at').notNull().defaultNow()
+	},
+	(table) => [
+		index('task_inspections_completion_idx').on(table.completionId, table.inspectedAt.desc()),
+		index('task_inspections_branch_idx').on(table.branchId, table.inspectedAt.desc())
 	]
 );
 
@@ -1016,7 +1167,11 @@ export type ForecastMonthRow = typeof forecastMonths.$inferSelect;
 export type ForecastScenarioRow = typeof forecastScenarios.$inferSelect;
 export type OrganisationSettingsRow = typeof organisationSettings.$inferSelect;
 export type CheckTemplateRow = typeof checkTemplates.$inferSelect;
+export type ShiftPatternRow = typeof shiftPatterns.$inferSelect;
+export type TaskAssignmentRow = typeof taskAssignments.$inferSelect;
+export type StaffTaskSkillRow = typeof staffTaskSkills.$inferSelect;
 export type CheckCompletionRow = typeof checkCompletions.$inferSelect;
+export type TaskInspectionRow = typeof taskInspections.$inferSelect;
 export type OrgSupplierRow = typeof orgSuppliers.$inferSelect;
 export type BankClassificationRuleRow = typeof bankClassificationRules.$inferSelect;
 export type AndonResolutionRow = typeof andonResolutions.$inferSelect;

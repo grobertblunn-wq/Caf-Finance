@@ -217,7 +217,9 @@ export async function getAndonBoard(
 				totalActiveTemplates: checksDashboard.summary.totalActiveTemplates,
 				completedTodayCount: checksDashboard.summary.completedTodayCount,
 				pendingVerificationCount: checksDashboard.summary.pendingVerificationCount,
-				attentionCount: checksDashboard.summary.attentionCount
+				attentionCount: checksDashboard.summary.attentionCount,
+				reworkCount: checksDashboard.summary.reworkCount,
+				awaitingInspectionCount: checksDashboard.summary.awaitingInspectionCount
 			})
 		);
 	}

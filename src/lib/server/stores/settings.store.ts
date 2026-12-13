@@ -36,6 +36,7 @@ export const FALLBACK_ORGANISATION_SETTINGS: OrganisationSettingsRow = {
 	defaultBankAccount: '',
 	defaultForecastLevers: {},
 	andonThresholds: {},
+	skillGradeConfig: {},
 	updatedAt: new Date()
 };
 
@@ -73,7 +74,8 @@ export async function getOrganisationSettings(): Promise<OrganisationSettingsRow
 					row.declarationPoints && row.declarationPoints.length > 0
 						? row.declarationPoints
 						: [...DEFAULT_DECLARATION_POINTS],
-				andonThresholds: row.andonThresholds ?? {}
+				andonThresholds: row.andonThresholds ?? {},
+				skillGradeConfig: row.skillGradeConfig ?? {}
 			};
 		}
 
@@ -93,7 +95,8 @@ export async function getOrganisationSettings(): Promise<OrganisationSettingsRow
 				certificationValidityDays: 365,
 				defaultBankAccount: '',
 				defaultForecastLevers: {},
-				andonThresholds: {}
+				andonThresholds: {},
+				skillGradeConfig: {}
 			})
 			.onConflictDoNothing()
 			.returning();

@@ -1,0 +1,617 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import { Clock, Plus, Settings2, Trash2, Users } from '@lucide/svelte';
+	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { Button } from '#lib/components/ui/button';
+	import * as Dialog from '#lib/components/ui/dialog';
+	import { Input } from '#lib/components/ui/input';
+	import { Label } from '#lib/components/ui/label';
+	import { Textarea } from '#lib/components/ui/textarea';
+	import {
+		DEFAULT_TASK_QUICK_NOTES,
+		SKILL_GRADES,
+		type AssignmentTargetType,
+		type InspectionMode,
+		type SkillGrade,
+		type SkillGradeMeta
+	} from '#lib/domain/tasks';
+	import type {
+		CheckTemplateRow,
+		ShiftPatternRow,
+		TaskAssignmentRow
+	} from '#lib/server/db';
+	import type { BranchStaffMember } from '#lib/server/stores/checks.store';
+
+	interface Props {
+		branchName: string;
+		canScopeAllBranches: boolean;
+		templates: CheckTemplateRow[];
+		shiftPatterns: ShiftPatternRow[];
+		assignments: TaskAssignmentRow[];
+		branchStaff: BranchStaffMember[];
+		gradeTable?: Record<SkillGrade, SkillGradeMeta>;
+		onOpenCreateTemplate: () => void;
+	}
+
+	let {
+		branchName,
+		canScopeAllBranches,
+		templates,
+		shiftPatterns,
+		assignments,
+		branchStaff,
+		gradeTable = SKILL_GRADES,
+		onOpenCreateTemplate
+	}: Props = $props();
+
+	let section = $state<'assignments' | 'patterns' | 'templates' | 'grades'>('assignments');
+	let assignTargetType = $state<AssignmentTargetType>('shift_pattern');
+
+	// Edit template inspection criteria dialog
+	let editOpen = $state(false);
+	let editingTemplate = $state<CheckTemplateRow | null>(null);
+	let editInspectionMode = $state<InspectionMode>('adaptive');
+	let editInspectionPointsRaw = $state('');
+	let editQuickNotesRaw = $state('');
+	let editTutorialRaw = $state('');
+
+	const templateMap = $derived(new Map(templates.map((t) => [t.id, t])));
+	const patternMap = $derived(new Map(shiftPatterns.map((p) => [p.id, p])));
+	const staffMap = $derived(new Map(branchStaff.map((s) => [s.id, s])));
+	const activeTemplates = $derived(templates.filter((t) => t.active));
+	const activePatterns = $derived(shiftPatterns.filter((p) => p.active));
+
+	const ROLE_OPTIONS = ['Manager', 'Supervisor', 'Keyholder', 'Barista', 'Server', 'Kitchen', 'Cleaner'];
+
+	function openEditTemplate(tpl: CheckTemplateRow): void {
+		editingTemplate = tpl;
+		editInspectionMode = (tpl.inspectionMode as InspectionMode) ?? 'adaptive';
+		editInspectionPointsRaw = (tpl.inspectionPoints ?? []).map((p) => p.label).join('\n');
+		editQuickNotesRaw =
+			(tpl.quickNotes ?? []).length > 0
+				? (tpl.quickNotes ?? []).join('\n')
+				: DEFAULT_TASK_QUICK_NOTES.join('\n');
+		editTutorialRaw = (tpl.tutorialSteps ?? [])
+			.map((s) => `${s.title} | ${s.body}${s.tip ? ` | ${s.tip}` : ''}`)
+			.join('\n');
+		editOpen = true;
+	}
+
+	function describeAssignment(a: TaskAssignmentRow): string {
+		const pat = a.shiftPatternId ? patternMap.get(a.shiftPatternId) : undefined;
+		const person = a.assignedUserId ? staffMap.get(a.assignedUserId) : undefined;
+		switch (a.targetType) {
+			case 'individual':
+				return `Individual: ${person?.displayName ?? 'Staff'}`;
+			case 'shift_role':
+				return `${pat?.name ?? 'Shift'} · Role: ${a.roleLabel}`;
+			case 'role':
+				return `Role: ${a.roleLabel} (any shift)`;
+			default:
+				return `Shift Pattern: ${pat ? `${pat.name} (${pat.startTime}–${pat.endTime})` : 'Any'}`;
+		}
+	}
+</script>
+
+<div class="space-y-4">
+	<!-- Sub-navigation pills -->
+	<div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-sage bg-white p-3 shadow-xs">
+		<div class="flex flex-wrap gap-1.5">
+			<button
+				type="button"
+				onclick={() => (section = 'assignments')}
+				class="min-h-10 rounded-xl px-3.5 py-2 text-xs font-semibold transition {section === 'assignments'
+					? 'bg-pine-dark text-white'
+					: 'bg-surface-subtle text-ink-muted hover:text-ink-primary'}"
+			>
+				Task Assignments ({assignments.length})
+			</button>
+			<button
+				type="button"
+				onclick={() => (section = 'patterns')}
+				class="min-h-10 rounded-xl px-3.5 py-2 text-xs font-semibold transition {section === 'patterns'
+					? 'bg-pine-dark text-white'
+					: 'bg-surface-subtle text-ink-muted hover:text-ink-primary'}"
+			>
+				Shift Patterns ({shiftPatterns.length})
+			</button>
+			<button
+				type="button"
+				onclick={() => (section = 'templates')}
+				class="min-h-10 rounded-xl px-3.5 py-2 text-xs font-semibold transition {section === 'templates'
+					? 'bg-pine-dark text-white'
+					: 'bg-surface-subtle text-ink-muted hover:text-ink-primary'}"
+			>
+				Tasks &amp; Criteria ({templates.length})
+			</button>
+			<button
+				type="button"
+				onclick={() => (section = 'grades')}
+				class="min-h-10 rounded-xl px-3.5 py-2 text-xs font-semibold transition {section === 'grades'
+					? 'bg-pine-dark text-white'
+					: 'bg-surface-subtle text-ink-muted hover:text-ink-primary'}"
+			>
+				Grade Intervals
+			</button>
+		</div>
+
+		<Button
+			type="button"
+			size="sm"
+			onclick={onOpenCreateTemplate}
+			class="h-10 rounded-xl bg-sage-accent px-4 text-xs font-semibold text-white hover:bg-sage-hover"
+		>
+			<Plus class="mr-1.5 size-4" />
+			New Task
+		</Button>
+	</div>
+
+	{#if section === 'assignments'}
+		<!-- ASSIGN TASKS TO SHIFT PATTERN / ROLE / INDIVIDUAL -->
+		<div class="grid gap-4 lg:grid-cols-5">
+			<form
+				method="POST"
+				action="?/createAssignment"
+				use:enhance
+				class="space-y-3 rounded-2xl border border-border-sage bg-white p-4 shadow-xs lg:col-span-2"
+			>
+				<h3 class="flex items-center gap-2 text-sm font-bold text-ink-primary">
+					<Users class="size-4 text-sage-accent" />
+					Assign Task to Shift, Role, or Person
+				</h3>
+
+				<div class="space-y-1.5">
+					<Label for="asg-template" class="text-xs">Task</Label>
+					<select
+						id="asg-template"
+						name="templateId"
+						required
+						class="h-10 w-full rounded-xl border border-border-mid bg-surface-subtle px-3 text-xs font-medium"
+					>
+						{#each activeTemplates as tpl (tpl.id)}
+							<option value={tpl.id}>{tpl.title}</option>
+						{/each}
+					</select>
+				</div>
+
+				<div class="space-y-1.5">
+					<Label for="asg-target" class="text-xs">Assign To</Label>
+					<select
+						id="asg-target"
+						name="targetType"
+						bind:value={assignTargetType}
+						class="h-10 w-full rounded-xl border border-border-mid bg-surface-subtle px-3 text-xs font-medium"
+					>
+						<option value="shift_pattern">Shift Pattern (e.g. Open / Close)</option>
+						<option value="shift_role">Shift Pattern + Role</option>
+						<option value="role">Role (Any Shift)</option>
+						<option value="individual">Specific Team Member</option>
+					</select>
+				</div>
+
+				{#if assignTargetType === 'shift_pattern' || assignTargetType === 'shift_role'}
+					<div class="space-y-1.5">
+						<Label for="asg-pattern" class="text-xs">Shift Pattern</Label>
+						<select
+							id="asg-pattern"
+							name="shiftPatternId"
+							class="h-10 w-full rounded-xl border border-border-mid bg-surface-subtle px-3 text-xs font-medium"
+						>
+							{#each activePatterns as pat (pat.id)}
+								<option value={pat.id}>{pat.name} ({pat.startTime}–{pat.endTime})</option>
+							{/each}
+						</select>
+					</div>
+				{/if}
+
+				{#if assignTargetType === 'role' || assignTargetType === 'shift_role'}
+					<div class="space-y-1.5">
+						<Label for="asg-role" class="text-xs">Staff Role</Label>
+						<select
+							id="asg-role"
+							name="roleLabel"
+							class="h-10 w-full rounded-xl border border-border-mid bg-surface-subtle px-3 text-xs font-medium"
+						>
+							{#each ROLE_OPTIONS as r (r)}
+								<option value={r}>{r}</option>
+							{/each}
+						</select>
+					</div>
+				{/if}
+
+				{#if assignTargetType === 'individual'}
+					<div class="space-y-1.5">
+						<Label for="asg-user" class="text-xs">Team Member</Label>
+						<select
+							id="asg-user"
+							name="assignedUserId"
+							class="h-10 w-full rounded-xl border border-border-mid bg-surface-subtle px-3 text-xs font-medium"
+						>
+							{#each branchStaff as member (member.id)}
+								<option value={member.id}>
+									{member.displayName} ({member.jobTitle || member.role})
+								</option>
+							{/each}
+						</select>
+					</div>
+				{/if}
+
+				<Button
+					type="submit"
+					class="h-10 w-full rounded-xl bg-sage-accent text-xs font-semibold text-white hover:bg-sage-hover"
+				>
+					Add Assignment
+				</Button>
+			</form>
+
+			<div class="space-y-2.5 lg:col-span-3">
+				{#each assignments as asg (asg.id)}
+					{@const tpl = templateMap.get(asg.templateId)}
+					<div class="flex items-center justify-between gap-3 rounded-2xl border border-border-sage bg-white px-4 py-3 shadow-xs">
+						<div class="min-w-0 flex-1">
+							<div class="flex items-center gap-2">
+								<p class="truncate text-sm font-bold text-ink-primary">
+									{tpl?.title ?? 'Task'}
+								</p>
+								<StatusPill
+									tone={asg.active ? 'pass' : 'neutral'}
+									label={asg.active ? 'Active' : 'Paused'}
+								/>
+							</div>
+							<p class="mt-0.5 text-xs text-ink-muted">{describeAssignment(asg)}</p>
+						</div>
+
+						<div class="flex shrink-0 items-center gap-1.5">
+							<form method="POST" action="?/toggleAssignment" use:enhance>
+								<input type="hidden" name="assignmentId" value={asg.id} />
+								<input type="hidden" name="active" value={String(!asg.active)} />
+								<Button type="submit" variant="outline" size="sm" class="h-8 text-[11px]">
+									{asg.active ? 'Pause' : 'Resume'}
+								</Button>
+							</form>
+							<form method="POST" action="?/deleteAssignment" use:enhance>
+								<input type="hidden" name="assignmentId" value={asg.id} />
+								<Button
+									type="submit"
+									variant="outline"
+									size="sm"
+									class="h-8 border-status-danger/30 text-[11px] text-status-danger hover:bg-status-danger-soft"
+								>
+									<Trash2 class="size-3.5" />
+								</Button>
+							</form>
+						</div>
+					</div>
+				{:else}
+					<div class="rounded-2xl border border-dashed border-border-mid bg-white p-6 text-center text-xs text-ink-muted">
+						No task assignments created yet for {branchName}. Assign tasks to Open, Mid, Close, roles, or individuals on the left.
+					</div>
+				{/each}
+			</div>
+		</div>
+	{:else if section === 'patterns'}
+		<!-- SHIFT PATTERNS -->
+		<div class="grid gap-4 lg:grid-cols-5">
+			<form
+				method="POST"
+				action="?/createShiftPattern"
+				use:enhance
+				class="space-y-3 rounded-2xl border border-border-sage bg-white p-4 shadow-xs lg:col-span-2"
+			>
+				<h3 class="flex items-center gap-2 text-sm font-bold text-ink-primary">
+					<Clock class="size-4 text-sage-accent" />
+					Add Shift Pattern
+				</h3>
+
+				<div class="grid grid-cols-3 gap-2">
+					<div class="space-y-1">
+						<Label for="sp-code" class="text-xs">Code</Label>
+						<Input id="sp-code" name="code" required placeholder="WKND" class="uppercase" />
+					</div>
+					<div class="col-span-2 space-y-1">
+						<Label for="sp-name" class="text-xs">Name</Label>
+						<Input id="sp-name" name="name" required placeholder="Weekend Brunch" />
+					</div>
+				</div>
+
+				<div class="grid grid-cols-2 gap-2">
+					<div class="space-y-1">
+						<Label for="sp-start" class="text-xs">Start Time</Label>
+						<Input id="sp-start" name="startTime" type="time" value="08:00" />
+					</div>
+					<div class="space-y-1">
+						<Label for="sp-end" class="text-xs">End Time</Label>
+						<Input id="sp-end" name="endTime" type="time" value="14:00" />
+					</div>
+				</div>
+
+				<div class="space-y-1">
+					<Label for="sp-scope" class="text-xs">Scope</Label>
+					<select
+						id="sp-scope"
+						name="scope"
+						class="h-10 w-full rounded-xl border border-border-mid bg-surface-subtle px-3 text-xs font-medium"
+					>
+						<option value="branch">{branchName} Only</option>
+						{#if canScopeAllBranches}
+							<option value="all">All Branches</option>
+						{/if}
+					</select>
+				</div>
+
+				<Button
+					type="submit"
+					class="h-10 w-full rounded-xl bg-sage-accent text-xs font-semibold text-white hover:bg-sage-hover"
+				>
+					Create Shift Pattern
+				</Button>
+			</form>
+
+			<div class="space-y-2.5 lg:col-span-3">
+				{#each shiftPatterns as pat (pat.id)}
+					<div class="flex items-center justify-between gap-3 rounded-2xl border border-border-sage bg-white px-4 py-3 shadow-xs">
+						<div>
+							<div class="flex items-center gap-2">
+								<span class="rounded-md bg-pine-dark px-2 py-0.5 text-[10px] font-bold text-mint-soft">
+									{pat.code}
+								</span>
+								<p class="text-sm font-bold text-ink-primary">{pat.name}</p>
+								<StatusPill
+									tone={pat.active ? 'pass' : 'neutral'}
+									label={pat.active ? 'Active' : 'Paused'}
+								/>
+							</div>
+							<p class="mt-0.5 text-xs text-ink-muted">
+								{pat.startTime} – {pat.endTime} · {pat.branchId ? branchName : 'All Branches'}
+							</p>
+						</div>
+
+						<div class="flex items-center gap-1.5">
+							<form method="POST" action="?/toggleShiftPattern" use:enhance>
+								<input type="hidden" name="patternId" value={pat.id} />
+								<input type="hidden" name="active" value={String(!pat.active)} />
+								<Button type="submit" variant="outline" size="sm" class="h-8 text-[11px]">
+									{pat.active ? 'Pause' : 'Enable'}
+								</Button>
+							</form>
+							<form method="POST" action="?/deleteShiftPattern" use:enhance>
+								<input type="hidden" name="patternId" value={pat.id} />
+								<Button
+									type="submit"
+									variant="outline"
+									size="sm"
+									class="h-8 border-status-danger/30 text-[11px] text-status-danger hover:bg-status-danger-soft"
+								>
+									<Trash2 class="size-3.5" />
+								</Button>
+							</form>
+						</div>
+					</div>
+				{/each}
+			</div>
+		</div>
+	{:else if section === 'templates'}
+		<!-- TASKS & INSPECTION CRITERIA -->
+		<div class="space-y-2.5">
+			{#each templates as tpl (tpl.id)}
+				<div class="flex flex-col gap-3 rounded-2xl border border-border-sage bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+					<div class="space-y-1">
+						<div class="flex flex-wrap items-center gap-2">
+							<h3 class="text-sm font-bold text-ink-primary">{tpl.title}</h3>
+							<StatusPill tone={tpl.active ? 'pass' : 'neutral'} label={tpl.active ? 'Active' : 'Archived'} />
+							<StatusPill
+								tone={tpl.inspectionMode === 'always' ? 'caution' : tpl.inspectionMode === 'none' ? 'neutral' : 'info'}
+								label={`Inspect: ${tpl.inspectionMode ?? 'adaptive'}`}
+							/>
+						</div>
+						<p class="text-xs text-ink-muted">
+							{tpl.category} · {tpl.frequency} · {(tpl.inspectionPoints ?? []).length} inspection points · {tpl.branchId ? branchName : 'All Branches'}
+						</p>
+					</div>
+
+					<div class="flex flex-wrap items-center gap-1.5">
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onclick={() => openEditTemplate(tpl)}
+							class="h-8 border-sage-accent/40 text-[11px] text-sage-accent hover:bg-surface-tint"
+						>
+							<Settings2 class="mr-1 size-3.5" />
+							Inspection Criteria & Guide
+						</Button>
+						<form method="POST" action="?/toggleTemplate" use:enhance>
+							<input type="hidden" name="templateId" value={tpl.id} />
+							<input type="hidden" name="active" value={String(!tpl.active)} />
+							<Button type="submit" variant="outline" size="sm" class="h-8 text-[11px]">
+								{tpl.active ? 'Archive' : 'Activate'}
+							</Button>
+						</form>
+						<form method="POST" action="?/deleteTemplate" use:enhance>
+							<input type="hidden" name="templateId" value={tpl.id} />
+							<Button
+								type="submit"
+								variant="outline"
+								size="sm"
+								class="h-8 border-status-danger/30 text-[11px] text-status-danger hover:bg-status-danger-soft"
+							>
+								<Trash2 class="size-3.5" />
+							</Button>
+						</form>
+					</div>
+				</div>
+			{/each}
+		</div>
+	{:else}
+		<!-- CONFIGURABLE SKILL GRADE INTERVALS -->
+		<form
+			method="POST"
+			action="?/saveGradeConfig"
+			use:enhance
+			class="space-y-4 rounded-2xl border border-border-sage bg-white p-5 shadow-xs"
+		>
+			<div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+				<div>
+					<h3 class="text-sm font-bold text-ink-primary">
+						Skip-Lot Inspection Intervals &amp; Promotion Rules
+					</h3>
+					<p class="text-xs text-ink-muted">
+						Set how often each grade is inspected (1 in N turns) and how many consecutive clean inspections promote to the next grade.
+					</p>
+				</div>
+			</div>
+
+			<div class="grid gap-3 sm:grid-cols-2">
+				{#each [0, 1, 2, 3] as const as g (g)}
+					{@const meta = gradeTable[g]}
+					<div class="space-y-3 rounded-xl border border-border-sage bg-surface-subtle p-4">
+						<div class="flex items-center justify-between gap-2">
+							<p class="text-xs font-bold text-pine-dark">{meta.shortLabel}</p>
+							{#if g === 3}
+								<StatusPill tone="pass" label="Can Inspect Peers" />
+							{/if}
+						</div>
+
+						<div class="grid grid-cols-2 gap-3">
+							<div class="space-y-1">
+								<Label for="cadence-{g}" class="text-[11px]">Inspect 1 in N turns</Label>
+								<Input
+									id="cadence-{g}"
+									name="cadence_{g}"
+									type="number"
+									min="1"
+									max="30"
+									value={meta.cadence}
+									class="h-10 bg-white"
+								/>
+							</div>
+
+							<div class="space-y-1">
+								{#if g < 3}
+									<Label for="promote-{g}" class="text-[11px]">Clean passes to G{g + 1}</Label>
+									<Input
+										id="promote-{g}"
+										name="promote_{g}"
+										type="number"
+										min="1"
+										max="20"
+										value={meta.cleanToPromote ?? 3}
+										class="h-10 bg-white"
+									/>
+								{:else}
+									<Label class="text-[11px]">Promotion</Label>
+									<div class="flex h-10 items-center rounded-lg border border-border-sage bg-white/70 px-3 text-[11px] font-medium text-ink-muted">
+										Max Grade
+									</div>
+								{/if}
+							</div>
+						</div>
+					</div>
+				{/each}
+			</div>
+
+			<div class="flex flex-wrap items-center justify-end gap-2 border-t border-border-sage pt-3">
+				<Button
+					type="submit"
+					name="reset"
+					value="true"
+					variant="outline"
+					class="h-10 rounded-xl text-xs"
+				>
+					Reset Defaults
+				</Button>
+				<Button
+					type="submit"
+					class="h-10 rounded-xl bg-sage-accent px-5 text-xs font-semibold text-white hover:bg-sage-hover"
+				>
+					Save Grade Table
+				</Button>
+			</div>
+		</form>
+	{/if}
+</div>
+
+<!-- EDIT TEMPLATE INSPECTION CRITERIA & TUTORIAL -->
+<Dialog.Root bind:open={editOpen}>
+	<Dialog.Content class="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+		<Dialog.Header>
+			<Dialog.Title class="text-pine-dark">
+				Edit Criteria & Guide — {editingTemplate?.title}
+			</Dialog.Title>
+			<Dialog.Description>
+				Configure adaptive inspection rules, what inspectors check, quick-note chips, and tutorial steps.
+			</Dialog.Description>
+		</Dialog.Header>
+
+		{#if editingTemplate}
+			<form
+				method="POST"
+				action="?/updateTemplate"
+				use:enhance={() => {
+					return async ({ update }) => {
+						await update();
+						editOpen = false;
+					};
+				}}
+				class="space-y-4"
+			>
+				<input type="hidden" name="templateId" value={editingTemplate.id} />
+
+				<div class="space-y-1.5">
+					<Label for="edit-mode" class="text-xs">Inspection Cadence Mode</Label>
+					<select
+						id="edit-mode"
+						name="inspectionMode"
+						bind:value={editInspectionMode}
+						class="h-10 w-full rounded-xl border border-border-mid bg-surface-subtle px-3 text-xs font-medium"
+					>
+						<option value="adaptive">Adaptive (Skills Matrix Skip-Lot: G0 1:1 → G1 1:2 → G2 1:3 → G3 1:5)</option>
+						<option value="always">Always Inspect (Mandatory every time)</option>
+						<option value="none">No Routine Inspection</option>
+					</select>
+				</div>
+
+				<div class="space-y-1.5">
+					<Label for="edit-pts" class="text-xs">Inspection Points (one per line)</Label>
+					<Textarea
+						id="edit-pts"
+						name="inspectionPointsRaw"
+						bind:value={editInspectionPointsRaw}
+						rows={4}
+						placeholder="Door seals wiped & mould-free&#10;Shelves sanitised and dry&#10;All items dated & covered"
+					/>
+				</div>
+
+				<div class="space-y-1.5">
+					<Label for="edit-notes" class="text-xs">Pre-canned Quick Notes for Staff (one per line)</Label>
+					<Textarea
+						id="edit-notes"
+						name="quickNotesRaw"
+						bind:value={editQuickNotesRaw}
+						rows={3}
+					/>
+				</div>
+
+				<div class="space-y-1.5">
+					<Label for="edit-tut" class="text-xs">
+						Tutorial Steps (optional: <code class="font-mono">Title | Body | Tip</code> per line)
+					</Label>
+					<Textarea
+						id="edit-tut"
+						name="tutorialStepsRaw"
+						bind:value={editTutorialRaw}
+						rows={3}
+						placeholder="Clear & empty shelf-by-shelf | Move dairy into backup chiller first | Never leave stock at ambient temp"
+					/>
+				</div>
+
+				<Dialog.Footer>
+					<Button type="button" variant="outline" onclick={() => (editOpen = false)}>Cancel</Button>
+					<Button type="submit" class="bg-sage-accent text-white hover:bg-sage-hover">
+						Save Criteria
+					</Button>
+				</Dialog.Footer>
+			</form>
+		{/if}
+	</Dialog.Content>
+</Dialog.Root>

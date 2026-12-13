@@ -1,5 +1,13 @@
 import { fail, isHttpError } from '@sveltejs/kit';
 import { z } from 'zod';
+import {
+	clampSkillGrade,
+	type AssignmentTargetType,
+	type InspectionMode,
+	type InspectionPointDef,
+	type InspectionVerdict,
+	type TutorialStepDef
+} from '#lib/domain/tasks';
 import { hasPermission } from '#lib/permissions';
 import { requireActiveBranch, requirePermission, toStoreActor } from '#lib/server/auth/guards';
 import { branchesStore, checksStore, fridgeStore } from '#lib/server/stores';
@@ -14,12 +22,73 @@ const createTemplateSchema = z.object({
 	frequency: z.enum(['per_shift', 'daily', 'weekly', 'monthly']),
 	checkType: z.enum(['pass_fail', 'numeric', 'checklist']),
 	scope: z.enum(['all', 'branch']),
+	inspectionMode: z.enum(['adaptive', 'always', 'none']).default('adaptive'),
 	unitLabel: z.string().trim().optional(),
 	targetMin: z.string().trim().optional(),
 	targetMax: z.string().trim().optional(),
 	checklistRaw: z.string().optional(),
+	inspectionPointsRaw: z.string().optional(),
+	quickNotesRaw: z.string().optional(),
 	requiresCorrectiveAction: z.boolean()
 });
+
+function parseInspectionPointsRaw(raw: string): InspectionPointDef[] {
+	return raw
+		.split(/\r?\n/)
+		.map((l) => l.trim())
+		.filter(Boolean)
+		.map((label, idx) => ({ id: `pt-${idx + 1}`, label, required: true }));
+}
+
+function parseLines(raw: string): string[] {
+	return raw
+		.split(/\r?\n/)
+		.map((l) => l.trim())
+		.filter(Boolean);
+}
+
+function parseTutorialStepsRaw(raw: string): TutorialStepDef[] {
+	return raw
+		.split(/\r?\n/)
+		.map((l) => l.trim())
+		.filter(Boolean)
+		.map((line) => {
+			const [title = '', body = '', tip = ''] = line.split('|').map((p) => p.trim());
+			return {
+				title,
+				body: body || title,
+				...(tip ? { tip } : {})
+			};
+		})
+		.filter((s) => s.title.length > 0);
+}
+
+function parseJsonObject(raw: string): Record<string, boolean> {
+	const out: Record<string, boolean> = {};
+	try {
+		const parsed = JSON.parse(raw) as unknown;
+		if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+			for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+				out[k] = v === true;
+			}
+		}
+	} catch {
+		return {};
+	}
+	return out;
+}
+
+function parseJsonStringArray(raw: string): string[] {
+	try {
+		const parsed = JSON.parse(raw) as unknown;
+		if (Array.isArray(parsed)) {
+			return parsed.map((v) => String(v).trim()).filter(Boolean);
+		}
+	} catch {
+		return [];
+	}
+	return [];
+}
 
 function mapActionError(action: string, err: unknown) {
 	if (isHttpError(err)) {
@@ -50,17 +119,33 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	]);
 
 	return {
+		currentUserId: ctx.user.id,
+		currentUserRole: ctx.user.role,
+		currentUserJobTitle: ctx.user.jobTitle,
 		branchId,
 		branch: branch ? { id: branch.id, name: branch.name, location: branch.location } : null,
 		checkDate,
+		gradeTable: dashboard.gradeTable,
 		templates: dashboard.templates,
 		completionsForDate: dashboard.completionsForDate,
 		recentCompletions: dashboard.recentCompletions,
+		shiftPatterns: dashboard.shiftPatterns,
+		assignments: dashboard.assignments,
+		resolvedObligations: dashboard.resolvedObligations,
+		inspectionsByCompletion: dashboard.inspectionsByCompletion,
+		mySkills: dashboard.mySkills,
+		skillsMatrix: dashboard.skillsMatrix,
+		branchStaff: dashboard.branchStaff,
+		inspectableTemplateIds: dashboard.inspectableTemplateIds,
+		canInspectAny: dashboard.canInspectAny,
+		reworkCompletions: dashboard.reworkCompletions,
+		awaitingInspectionCompletions: dashboard.awaitingInspectionCompletions,
 		summary: dashboard.summary,
 		fridgeSummary,
 		permissions: {
 			canLog: hasPermission(ctx.user, 'checks', 'log'),
 			canVerify: hasPermission(ctx.user, 'checks', 'verify'),
+			canInspect: hasPermission(ctx.user, 'checks', 'inspect'),
 			canManageTemplates: hasPermission(ctx.user, 'checks', 'manageTemplates'),
 			canFridge: hasPermission(ctx.user, 'fridge', 'read')
 		},
@@ -88,38 +173,85 @@ export const actions: Actions = {
 
 		const numRaw = String(fd.get('numericValue') ?? '').trim();
 		const numericValue = numRaw !== '' ? Number(numRaw) : null;
+		const checklistResults = parseJsonObject(String(fd.get('checklistResultsJson') ?? '{}'));
 
-		const checklistJsonRaw = String(fd.get('checklistResultsJson') ?? '{}');
-		let checklistResults: Record<string, boolean> = {};
-		try {
-			const parsed = JSON.parse(checklistJsonRaw) as unknown;
-			if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-				for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
-					checklistResults[k] = v === true;
-				}
-			}
-		} catch {
-			checklistResults = {};
-		}
+		const shiftPatternId = String(fd.get('shiftPatternId') ?? '').trim() || null;
+		const assignmentId = String(fd.get('assignmentId') ?? '').trim() || null;
+		const assignedUserId = String(fd.get('assignedUserId') ?? '').trim() || null;
+		const reworkOfCompletionId = String(fd.get('reworkOfCompletionId') ?? '').trim() || null;
 
 		try {
-			await checksStore.logCheckCompletion(actor, {
+			const saved = await checksStore.logCheckCompletion(actor, {
 				templateId,
 				branchId,
 				checkDate,
 				shiftSlot,
+				shiftPatternId,
+				assignmentId,
+				assignedUserId,
+				reworkOfCompletionId,
 				status,
 				numericValue,
 				checklistResults,
 				notes: String(fd.get('notes') ?? ''),
 				correctiveAction: String(fd.get('correctiveAction') ?? '')
 			});
+			const msg =
+				saved.workflowStatus === 'awaiting_inspection'
+					? `Task logged for ${checkDate} and queued for inspection.`
+					: `Task logged for ${checkDate} (no inspection needed at your current skill grade).`;
 			return {
 				action: 'logCheck',
-				success: `Logged compliance check for ${checkDate}.`
+				success: msg
 			};
 		} catch (err) {
 			return mapActionError('logCheck', err);
+		}
+	},
+
+	inspectCompletion: async ({ locals, request }) => {
+		const ctx = requirePermission(locals, 'checks', 'read');
+		const actor = toStoreActor(ctx.user);
+		const fd = await request.formData();
+
+		const completionId = String(fd.get('completionId') ?? '').trim();
+		const rawVerdict = String(fd.get('verdict') ?? 'clean').trim();
+		const verdict: InspectionVerdict =
+			rawVerdict === 'rework_required'
+				? 'rework_required'
+				: rawVerdict === 'notes_minor'
+					? 'notes_minor'
+					: 'clean';
+
+		if (!completionId) {
+			return fail(400, { action: 'inspectCompletion', error: 'Completion ID is required' });
+		}
+
+		try {
+			const res = await checksStore.inspectCheckCompletion(actor, {
+				completionId,
+				verdict,
+				pointResults: parseJsonObject(String(fd.get('pointResultsJson') ?? '{}')),
+				selectedPresets: parseJsonStringArray(String(fd.get('selectedPresetsJson') ?? '[]')),
+				notes: String(fd.get('notes') ?? '')
+			});
+
+			let msg =
+				verdict === 'rework_required'
+					? 'Inspection recorded: sent back for rework.'
+					: 'Inspection recorded and signed off.';
+			if (res.promoted) {
+				msg += ` Team member promoted to Grade ${res.gradeAfter}!`;
+			} else if (res.demoted) {
+				msg += ` Skill grade stepped down to Grade ${res.gradeAfter}.`;
+			}
+
+			return {
+				action: 'inspectCompletion',
+				success: msg
+			};
+		} catch (err) {
+			return mapActionError('inspectCompletion', err);
 		}
 	},
 
@@ -155,10 +287,13 @@ export const actions: Actions = {
 			frequency: String(fd.get('frequency') ?? 'daily') as CheckFrequency,
 			checkType: String(fd.get('checkType') ?? 'pass_fail') as CheckType,
 			scope: String(fd.get('scope') ?? 'branch') === 'all' ? 'all' : 'branch',
+			inspectionMode: String(fd.get('inspectionMode') ?? 'adaptive') as InspectionMode,
 			unitLabel: String(fd.get('unitLabel') ?? ''),
 			targetMin: String(fd.get('targetMin') ?? ''),
 			targetMax: String(fd.get('targetMax') ?? ''),
 			checklistRaw: String(fd.get('checklistRaw') ?? ''),
+			inspectionPointsRaw: String(fd.get('inspectionPointsRaw') ?? ''),
+			quickNotesRaw: String(fd.get('quickNotesRaw') ?? ''),
 			requiresCorrectiveAction: fd.get('requiresCorrectiveAction') === 'on'
 		});
 
@@ -180,10 +315,6 @@ export const actions: Actions = {
 			parsed.data.targetMax && parsed.data.targetMax !== ''
 				? Number(parsed.data.targetMax)
 				: null;
-		const checklistItems = (parsed.data.checklistRaw ?? '')
-			.split(/\r?\n/)
-			.map((l) => l.trim())
-			.filter(Boolean);
 
 		try {
 			const created = await checksStore.createCheckTemplate(actor, {
@@ -195,15 +326,45 @@ export const actions: Actions = {
 				unitLabel: parsed.data.unitLabel,
 				targetMin,
 				targetMax,
-				checklistItems,
+				checklistItems: parseLines(parsed.data.checklistRaw ?? ''),
+				inspectionMode: parsed.data.inspectionMode,
+				inspectionPoints: parseInspectionPointsRaw(parsed.data.inspectionPointsRaw ?? ''),
+				quickNotes: parseLines(parsed.data.quickNotesRaw ?? ''),
 				requiresCorrectiveAction: parsed.data.requiresCorrectiveAction
 			});
 			return {
 				action: 'createTemplate',
-				success: `Created recurring check "${created.title}".`
+				success: `Created task "${created.title}".`
 			};
 		} catch (err) {
 			return mapActionError('createTemplate', err);
+		}
+	},
+
+	updateTemplate: async ({ locals, request }) => {
+		const ctx = requirePermission(locals, 'checks', 'manageTemplates');
+		const actor = toStoreActor(ctx.user);
+		const fd = await request.formData();
+
+		const templateId = String(fd.get('templateId') ?? '').trim();
+		const inspectionMode = String(fd.get('inspectionMode') ?? 'adaptive') as InspectionMode;
+		const inspectionPoints = parseInspectionPointsRaw(String(fd.get('inspectionPointsRaw') ?? ''));
+		const quickNotes = parseLines(String(fd.get('quickNotesRaw') ?? ''));
+		const tutorialSteps = parseTutorialStepsRaw(String(fd.get('tutorialStepsRaw') ?? ''));
+
+		try {
+			const updated = await checksStore.updateCheckTemplate(actor, templateId, {
+				inspectionMode,
+				inspectionPoints,
+				quickNotes,
+				tutorialSteps
+			});
+			return {
+				action: 'updateTemplate',
+				success: `Updated inspection criteria & guide for "${updated.title}".`
+			};
+		} catch (err) {
+			return mapActionError('updateTemplate', err);
 		}
 	},
 
@@ -238,5 +399,187 @@ export const actions: Actions = {
 		} catch (err) {
 			return mapActionError('deleteTemplate', err);
 		}
+	},
+
+	createShiftPattern: async ({ locals, request }) => {
+		const ctx = requirePermission(locals, 'checks', 'manageTemplates');
+		const actor = toStoreActor(ctx.user);
+		const fd = await request.formData();
+		const activeBranch = requireActiveBranch(ctx);
+		const scope = String(fd.get('scope') ?? 'branch') === 'all' ? 'all' : 'branch';
+
+		try {
+			const created = await checksStore.createShiftPattern(actor, {
+				branchId: scope === 'all' ? null : activeBranch,
+				code: String(fd.get('code') ?? ''),
+				name: String(fd.get('name') ?? ''),
+				startTime: String(fd.get('startTime') ?? '07:00'),
+				endTime: String(fd.get('endTime') ?? '12:00')
+			});
+			return {
+				action: 'createShiftPattern',
+				success: `Created shift pattern "${created.name}" (${created.code}).`
+			};
+		} catch (err) {
+			return mapActionError('createShiftPattern', err);
+		}
+	},
+
+	toggleShiftPattern: async ({ locals, request }) => {
+		const ctx = requirePermission(locals, 'checks', 'manageTemplates');
+		const actor = toStoreActor(ctx.user);
+		const fd = await request.formData();
+
+		try {
+			await checksStore.toggleShiftPattern(
+				actor,
+				String(fd.get('patternId') ?? ''),
+				String(fd.get('active') ?? '') === 'true'
+			);
+			return { action: 'toggleShiftPattern', success: 'Updated shift pattern.' };
+		} catch (err) {
+			return mapActionError('toggleShiftPattern', err);
+		}
+	},
+
+	deleteShiftPattern: async ({ locals, request }) => {
+		const ctx = requirePermission(locals, 'checks', 'manageTemplates');
+		const actor = toStoreActor(ctx.user);
+		const fd = await request.formData();
+
+		try {
+			await checksStore.deleteShiftPattern(actor, String(fd.get('patternId') ?? ''));
+			return { action: 'deleteShiftPattern', success: 'Deleted shift pattern.' };
+		} catch (err) {
+			return mapActionError('deleteShiftPattern', err);
+		}
+	},
+
+	createAssignment: async ({ locals, request }) => {
+		const ctx = requirePermission(locals, 'checks', 'manageTemplates');
+		const actor = toStoreActor(ctx.user);
+		const branchId = requireActiveBranch(ctx);
+		const fd = await request.formData();
+
+		const targetType = String(fd.get('targetType') ?? 'shift_pattern') as AssignmentTargetType;
+
+		try {
+			await checksStore.createTaskAssignment(actor, {
+				branchId,
+				templateId: String(fd.get('templateId') ?? ''),
+				targetType,
+				shiftPatternId: String(fd.get('shiftPatternId') ?? '').trim() || null,
+				roleLabel: String(fd.get('roleLabel') ?? '').trim(),
+				assignedUserId: String(fd.get('assignedUserId') ?? '').trim() || null
+			});
+			return { action: 'createAssignment', success: 'Task assignment added.' };
+		} catch (err) {
+			return mapActionError('createAssignment', err);
+		}
+	},
+
+	toggleAssignment: async ({ locals, request }) => {
+		const ctx = requirePermission(locals, 'checks', 'manageTemplates');
+		const actor = toStoreActor(ctx.user);
+		const fd = await request.formData();
+
+		try {
+			await checksStore.toggleTaskAssignment(
+				actor,
+				String(fd.get('assignmentId') ?? ''),
+				String(fd.get('active') ?? '') === 'true'
+			);
+			return { action: 'toggleAssignment', success: 'Updated task assignment.' };
+		} catch (err) {
+			return mapActionError('toggleAssignment', err);
+		}
+	},
+
+	deleteAssignment: async ({ locals, request }) => {
+		const ctx = requirePermission(locals, 'checks', 'manageTemplates');
+		const actor = toStoreActor(ctx.user);
+		const fd = await request.formData();
+
+		try {
+			await checksStore.deleteTaskAssignment(actor, String(fd.get('assignmentId') ?? ''));
+			return { action: 'deleteAssignment', success: 'Removed task assignment.' };
+		} catch (err) {
+			return mapActionError('deleteAssignment', err);
+		}
+	},
+
+	setSkillGrade: async ({ locals, request }) => {
+		const ctx = requirePermission(locals, 'checks', 'manageTemplates');
+		const actor = toStoreActor(ctx.user);
+		const branchId = requireActiveBranch(ctx);
+		const fd = await request.formData();
+
+		try {
+			await checksStore.setStaffTaskSkillGrade(actor, {
+				branchId,
+				userId: String(fd.get('userId') ?? ''),
+				templateId: String(fd.get('templateId') ?? ''),
+				grade: clampSkillGrade(Number(fd.get('grade') ?? 0)),
+				note: String(fd.get('note') ?? '')
+			});
+			return { action: 'setSkillGrade', success: 'Updated team member skill grade.' };
+		} catch (err) {
+			return mapActionError('setSkillGrade', err);
+		}
+	},
+
+	saveGradeConfig: async ({ locals, request }) => {
+		const ctx = requirePermission(locals, 'checks', 'manageTemplates');
+		const actor = toStoreActor(ctx.user);
+		const fd = await request.formData();
+		const reset = String(fd.get('reset') ?? '') === 'true';
+
+		try {
+			if (reset) {
+				await checksStore.updateSkillGradeConfig(actor, {});
+				return {
+					action: 'saveGradeConfig',
+					success: 'Reset skill grade intervals to defaults.'
+				};
+			}
+
+			await checksStore.updateSkillGradeConfig(actor, {
+				'0': {
+					cadence: Number(fd.get('cadence_0') ?? 1),
+					cleanToPromote: Number(fd.get('promote_0') ?? 3)
+				},
+				'1': {
+					cadence: Number(fd.get('cadence_1') ?? 2),
+					cleanToPromote: Number(fd.get('promote_1') ?? 3)
+				},
+				'2': {
+					cadence: Number(fd.get('cadence_2') ?? 3),
+					cleanToPromote: Number(fd.get('promote_2') ?? 3)
+				},
+				'3': {
+					cadence: Number(fd.get('cadence_3') ?? 5),
+					cleanToPromote: null
+				}
+			});
+			return {
+				action: 'saveGradeConfig',
+				success: 'Saved configurable skill grade inspection intervals.'
+			};
+		} catch (err) {
+			return mapActionError('saveGradeConfig', err);
+		}
+	},
+
+	markTutorialSeen: async ({ locals, request }) => {
+		const ctx = requirePermission(locals, 'checks', 'read');
+		const actor = toStoreActor(ctx.user);
+		const fd = await request.formData();
+		const templateId = String(fd.get('templateId') ?? '').trim();
+		const mode = String(fd.get('mode') ?? 'task') === 'inspection' ? 'inspection' : 'task';
+
+		if (templateId) {
+			await checksStore.markTutorialSeen(actor, templateId, mode);
+		}
+		return { action: 'markTutorialSeen', ok: true };
 	}
 };

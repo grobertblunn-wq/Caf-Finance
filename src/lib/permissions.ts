@@ -8,7 +8,7 @@ export type BranchSlug = BranchId;
 export const statement = {
 	...defaultStatements,
 	fridge: ['read', 'log', 'verify', 'manageUnits', 'export'],
-	checks: ['read', 'log', 'verify', 'manageTemplates'],
+	checks: ['read', 'log', 'verify', 'inspect', 'manageTemplates'],
 	manual: ['read', 'takeQuiz', 'manageContent'],
 	signoff: ['read', 'submit', 'verify'],
 	rota: ['view', 'manage', 'export'],
@@ -50,7 +50,7 @@ export const ac = createAccessControl(statement);
 export const adminRole = ac.newRole({
 	...adminAc.statements,
 	fridge: ['read', 'log', 'verify', 'manageUnits', 'export'],
-	checks: ['read', 'log', 'verify', 'manageTemplates'],
+	checks: ['read', 'log', 'verify', 'inspect', 'manageTemplates'],
 	manual: ['read', 'takeQuiz', 'manageContent'],
 	signoff: ['read', 'submit', 'verify'],
 	rota: ['view', 'manage', 'export'],
@@ -89,7 +89,7 @@ export const adminRole = ac.newRole({
 
 export const managerRole = ac.newRole({
 	fridge: ['read', 'log', 'verify', 'manageUnits', 'export'],
-	checks: ['read', 'log', 'verify', 'manageTemplates'],
+	checks: ['read', 'log', 'verify', 'inspect', 'manageTemplates'],
 	manual: ['read', 'takeQuiz'],
 	signoff: ['read', 'submit', 'verify'],
 	rota: ['view', 'manage', 'export'],
@@ -238,6 +238,12 @@ export function hasPermission<R extends PermissionResource>(
 	const allowed = roleStatements?.[resource as string];
 	if (allowed && allowed.includes(action as string)) {
 		return true;
+	}
+	// Trusted staff (or managers) may be granted checks:inspect via customPermissions
+	if (resource === 'checks' && action === 'inspect' && subject.customPermissions) {
+		if (subject.customPermissions['checks:inspect'] === true) {
+			return true;
+		}
 	}
 	// Managers may be granted individual finance tabs via customPermissions by an admin
 	if (subject.role === 'manager' && resource === 'finance' && subject.customPermissions) {

@@ -1,0 +1,25 @@
+{
+	"name": "Spill The Beans — Operations & Tasks",
+	"short_name": "STB Ops",
+	"description": "Mobile-optimised café shift tasks, adaptive inspections, skills matrix, and HACCP compliance.",
+	"start_url": "/checks",
+	"scope": "/",
+	"display": "standalone",
+	"orientation": "portrait-primary",
+	"background_color": "#F2F6F4",
+	"theme_color": "#17231E",
+	"icons": [
+		{
+			"src": "/icon-192.svg",
+			"sizes": "192x192",
+			"type": "image/svg+xml",
+			"purpose": "any maskable"
+		},
+		{
+			"src": "/icon-512.svg",
+			"sizes": "512x512",
+			"type": "image/svg+xml",
+			"purpose": "any maskable"
+		}
+	]
+}

@@ -207,6 +207,8 @@ export function evaluateShiftChecksSignal(input: {
 	completedTodayCount: number;
 	pendingVerificationCount: number;
 	attentionCount: number;
+	reworkCount?: number;
+	awaitingInspectionCount?: number;
 }): AndonSignal {
 	const {
 		branchId,
@@ -216,6 +218,8 @@ export function evaluateShiftChecksSignal(input: {
 		pendingVerificationCount,
 		attentionCount
 	} = input;
+	const reworkCount = input.reworkCount ?? 0;
+	const awaitingInspectionCount = input.awaitingInspectionCount ?? 0;
 
 	let severity: AndonSeverity = 'ok';
 	let triggerSummary =
@@ -224,7 +228,11 @@ export function evaluateShiftChecksSignal(input: {
 			: 'No active check templates scheduled.';
 	let actionPlan = 'No action required.';
 
-	if (attentionCount > 0) {
+	if (reworkCount > 0) {
+		severity = 'critical';
+		triggerSummary = `${reworkCount} task${reworkCount === 1 ? ' requires' : 's require'} rework after inspection.`;
+		actionPlan = 'Review inspector notes on /checks, redo the task, and resubmit for inspection.';
+	} else if (attentionCount > 0) {
 		severity = 'critical';
 		triggerSummary = `${attentionCount} shift check${attentionCount === 1 ? '' : 's'} logged caution or fail today.`;
 		actionPlan =
@@ -234,10 +242,11 @@ export function evaluateShiftChecksSignal(input: {
 		const remaining = totalActiveTemplates - completedTodayCount;
 		triggerSummary = `${remaining} recurring check${remaining === 1 ? '' : 's'} still pending today (${completedTodayCount}/${totalActiveTemplates}).`;
 		actionPlan = 'Complete outstanding opening, mid-shift, or closing checks before shift end.';
-	} else if (pendingVerificationCount > 0) {
+	} else if (awaitingInspectionCount > 0 || pendingVerificationCount > 0) {
 		severity = 'caution';
-		triggerSummary = `${pendingVerificationCount} completed check log${pendingVerificationCount === 1 ? '' : 's'} awaiting manager sign-off.`;
-		actionPlan = 'Review completed check logs and record manager verification.';
+		const count = awaitingInspectionCount > 0 ? awaitingInspectionCount : pendingVerificationCount;
+		triggerSummary = `${count} completed task${count === 1 ? '' : 's'} awaiting inspection sign-off.`;
+		actionPlan = 'Review queued tasks on /checks (Inspections tab) and record verdict.';
 	}
 
 	return makeSignal({
@@ -253,7 +262,12 @@ export function evaluateShiftChecksSignal(input: {
 		severity,
 		triggerSummary,
 		actionPlan,
-		ownerRole: pendingVerificationCount > 0 && attentionCount === 0 ? 'Branch Manager' : 'Staff',
+		ownerRole:
+			reworkCount === 0 &&
+			attentionCount === 0 &&
+			(awaitingInspectionCount > 0 || pendingVerificationCount > 0)
+				? 'Branch Manager'
+				: 'Staff',
 		actionHref: '/checks',
 		actionLabel: 'Open Checks',
 		canAcknowledge: false
