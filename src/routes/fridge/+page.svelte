@@ -375,9 +375,6 @@
 	);
 </script>
 
-<svelte:head>
-	<title>Fridge &amp; Freezer Checks ({branchName}) — Spill The Beans</title>
-</svelte:head>
 
 <div class="space-y-6">
 	<!-- Deep Espresso-Pine Header Banner & Canonical Monday Week Selector -->

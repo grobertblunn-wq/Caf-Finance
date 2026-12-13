@@ -119,9 +119,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Debt &amp; Liabilities Tracker — Spill The Beans</title>
-</svelte:head>
 
 <div class="space-y-5">
 	{#if form?.success}

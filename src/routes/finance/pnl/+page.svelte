@@ -98,9 +98,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Money In &amp; Out (P&amp;L) — Spill The Beans</title>
-</svelte:head>
 
 <div class="space-y-5">
 	<!-- Controls Bar -->

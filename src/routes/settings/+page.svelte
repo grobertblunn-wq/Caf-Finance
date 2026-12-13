@@ -54,9 +54,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Settings &amp; Branding — {data.settings.orgName}</title>
-</svelte:head>
 
 <div class="space-y-6">
 	<!-- Header Banner -->

@@ -198,9 +198,6 @@
 	];
 </script>
 
-<svelte:head>
-	<title>Double-Entry Books (UK FRS 105) — Spill The Beans</title>
-</svelte:head>
 
 <div class="space-y-5">
 	{#if form?.success}

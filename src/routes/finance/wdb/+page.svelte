@@ -168,9 +168,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Daily Ops &amp; Rota Analytics — Spill The Beans</title>
-</svelte:head>
 
 <div class="space-y-5">
 	<!-- Filters & Export Strip -->

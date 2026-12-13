@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Spill The Beans — Google AI Studio &amp; Z-Read Scanner Setup Guide</title>
+		<style>
+			:root {
+				--pine-dark: #17231e;
+				--pine-mid: #23372f;
+				--pine-light: #2e4a3e;
+				--sage-accent: #2e6f56;
+				--sage-hover: #235844;
+				--sage-bright: #4a9477;
+				--sage-muted: #3e6b58;
+				--mint-soft: #c9e0d3;
+				--mint-light: #d7efe3;
+				--canvas: #f2f6f4;
+				--surface: #ffffff;
+				--surface-subtle: #f4f8f6;
+				--surface-tint: #eaf2ee;
+				--surface-banner: #ddece4;
+				--border-sage: #d5e2dc;
+				--border-strong: #7bb59d;
+				--ink-primary: #17221d;
+				--ink-muted: #4c6158;
+				--pass: #147852;
+				--pass-soft: #e6f5ee;
+				--warn: #b86e08;
+				--warn-soft: #fef4e2;
+				--danger: #c0322b;
+				--danger-soft: #fcebec;
+				--info: #225e8a;
+				--info-soft: #e8f2fa;
+				--cell-editable: #eef5ff;
+			}
+
+			* {
+				box-sizing: border-box;
+			}
+
+			body {
+				margin: 0;
+				padding: 24px 16px 48px;
+				background: var(--canvas);
+				color: var(--ink-primary);
+				font-family:
+					system-ui,
+					-apple-system,
+					'Segoe UI',
+					Roboto,
+					Helvetica,
+					Arial,
+					sans-serif;
+				line-height: 1.55;
+				font-size: 15px;
+			}
+
+			.container {
+				max-width: 880px;
+				margin: 0 auto;
+			}
+
+			/* Hero Header */
+			.hero {
+				background: linear-gradient(135deg, var(--pine-dark) 0%, var(--pine-mid) 55%, var(--pine-light) 100%);
+				color: #ffffff;
+				border-radius: 18px;
+				padding: 28px 30px;
+				border: 1px solid var(--pine-light);
+				box-shadow: 0 8px 24px rgba(23, 35, 30, 0.14);
+			}
+
+			.eyebrow {
+				display: inline-block;
+				font-size: 11px;
+				font-weight: 700;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: var(--mint-soft);
+				border: 1px solid var(--sage-bright);
+				background: rgba(74, 148, 119, 0.16);
+				padding: 4px 10px;
+				border-radius: 999px;
+			}
+
+			.hero h1 {
+				margin: 12px 0 8px;
+				font-size: 26px;
+				line-height: 1.2;
+				letter-spacing: -0.01em;
+			}
+
+			.hero p {
+				margin: 0;
+				color: var(--mint-light);
+				font-size: 14.5px;
+				max-width: 68ch;
+			}
+
+			.meta-strip {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+				margin-top: 18px;
+			}
+
+			.meta-pill {
+				background: rgba(255, 255, 255, 0.09);
+				border: 1px solid rgba(201, 224, 211, 0.25);
+				color: #ffffff;
+				border-radius: 10px;
+				padding: 6px 12px;
+				font-size: 12.5px;
+				font-weight: 600;
+			}
+
+			/* Cards & Sections */
+			.card {
+				background: var(--surface);
+				border: 1px solid var(--border-sage);
+				border-radius: 16px;
+				padding: 22px 24px;
+				margin-top: 18px;
+				box-shadow: 0 2px 6px rgba(23, 35, 30, 0.04);
+			}
+
+			.step-header {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				margin-bottom: 12px;
+				padding-bottom: 10px;
+				border-bottom: 1px solid var(--border-sage);
+			}
+
+			.step-badge {
+				flex-shrink: 0;
+				width: 32px;
+				height: 32px;
+				border-radius: 10px;
+				background: var(--pine-dark);
+				color: var(--mint-light);
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				font-weight: 800;
+				font-size: 14px;
+			}
+
+			.step-title {
+				margin: 0;
+				font-size: 18px;
+				color: var(--pine-dark);
+			}
+
+			.step-kicker {
+				display: block;
+				font-size: 11px;
+				font-weight: 700;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+				color: var(--sage-accent);
+			}
+
+			h3 {
+				margin: 16px 0 6px;
+				font-size: 15px;
+				color: var(--pine-dark);
+			}
+
+			p {
+				margin: 0 0 10px;
+			}
+
+			ol,
+			ul {
+				margin: 8px 0 12px;
+				padding-left: 22px;
+			}
+
+			li {
+				margin-bottom: 7px;
+			}
+
+			a {
+				color: var(--sage-accent);
+				font-weight: 600;
+				text-decoration: underline;
+			}
+
+			code {
+				font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+				font-size: 13px;
+				background: var(--surface-tint);
+				color: var(--pine-dark);
+				padding: 2px 6px;
+				border-radius: 6px;
+				border: 1px solid var(--border-sage);
+			}
+
+			pre {
+				margin: 10px 0 14px;
+				padding: 14px 16px;
+				background: var(--pine-dark);
+				color: var(--mint-light);
+				border-radius: 12px;
+				overflow-x: auto;
+				font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+				font-size: 13px;
+				line-height: 1.5;
+				border: 1px solid var(--pine-light);
+			}
+
+			/* Callouts */
+			.callout {
+				border-radius: 12px;
+				padding: 13px 15px;
+				margin: 14px 0;
+				border: 1px solid var(--border-sage);
+				background: var(--surface-tint);
+				font-size: 13.5px;
+			}
+
+			.callout strong.title {
+				display: block;
+				margin-bottom: 4px;
+				font-size: 13.5px;
+			}
+
+			.callout-pass {
+				background: var(--pass-soft);
+				border-color: rgba(20, 120, 82, 0.35);
+			}
+
+			.callout-pass strong.title {
+				color: var(--pass);
+			}
+
+			.callout-warn {
+				background: var(--warn-soft);
+				border-color: rgba(184, 110, 8, 0.4);
+			}
+
+			.callout-warn strong.title {
+				color: var(--warn);
+			}
+
+			.callout-danger {
+				background: var(--danger-soft);
+				border-color: rgba(192, 50, 43, 0.4);
+			}
+
+			.callout-danger strong.title {
+				color: var(--danger);
+			}
+
+			/* Tables */
+			table {
+				width: 100%;
+				border-collapse: collapse;
+				margin: 12px 0;
+				font-size: 13.5px;
+			}
+
+			th {
+				background: #1c2b25;
+				color: #ffffff;
+				text-align: left;
+				padding: 9px 12px;
+				font-weight: 700;
+			}
+
+			th:first-child {
+				border-top-left-radius: 8px;
+			}
+
+			th:last-child {
+				border-top-right-radius: 8px;
+			}
+
+			td {
+				padding: 9px 12px;
+				border-bottom: 1px solid var(--border-sage);
+				vertical-align: top;
+			}
+
+			tr:nth-child(even) td {
+				background: var(--surface-subtle);
+			}
+
+			.pill {
+				display: inline-block;
+				font-size: 11.5px;
+				font-weight: 700;
+				padding: 2px 8px;
+				border-radius: 999px;
+			}
+
+			.pill-req {
+				background: var(--pass-soft);
+				color: var(--pass);
+				border: 1px solid rgba(20, 120, 82, 0.35);
+			}
+
+			.pill-opt {
+				background: var(--info-soft);
+				color: var(--info);
+				border: 1px solid rgba(34, 94, 138, 0.3);
+			}
+
+			.two-col {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+				gap: 14px;
+				margin-top: 10px;
+			}
+
+			.mini-box {
+				background: var(--surface-subtle);
+				border: 1px solid var(--border-sage);
+				border-radius: 12px;
+				padding: 14px;
+			}
+
+			.mini-box h4 {
+				margin: 0 0 6px;
+				font-size: 14px;
+				color: var(--pine-dark);
+			}
+
+			.footer {
+				margin-top: 22px;
+				text-align: center;
+				font-size: 12.5px;
+				color: var(--ink-muted);
+			}
+
+			@media print {
+				body {
+					background: #ffffff;
+					padding: 0;
+				}
+				.card,
+				.hero {
+					box-shadow: none;
+					break-inside: avoid;
+				}
+				a {
+					text-decoration: none;
+					color: var(--ink-primary);
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main class="container">
+			<!-- Hero -->
+			<header class="hero">
+				<span class="eyebrow">Spill The Beans · Close Day Reference Guide</span>
+				<h1>Setting Up the Till Z-Read Scanner (Google AI Studio)</h1>
+				<p>
+					A step-by-step walkthrough to create your own Google AI Studio API key, set safe spending
+					limits, and plug the environment variables into Netlify or local development so staff can
+					scan end-of-day Z-reads with line-by-line verification.
+				</p>
+				<div class="meta-strip">
+					<span class="meta-pill">Time needed: ~10 minutes</span>
+					<span class="meta-pill">Typical cost: Under £1 / month</span>
+					<span class="meta-pill">Works on: Phone camera, webcam, or PDF</span>
+				</div>
+			</header>
+
+			<!-- Overview -->
+			<section class="card">
+				<div class="step-header">
+					<span class="step-badge">0</span>
+					<div>
+						<span class="step-kicker">Before You Start</span>
+						<h2 class="step-title">What You Need &amp; How It Works</h2>
+					</div>
+				</div>
+				<p>
+					When a shift manager clicks <strong>Scan Till Z-Read</strong> on the
+					<strong>Close Day</strong> tab, the photo is compressed on the device and sent securely to
+					our own server endpoint (<code>/api/wdb/scan-zread</code>). The server sends it to Google
+					Gemini Vision, extracts the 6 Z-read figures, and displays them in a checklist where every
+					single line must be checked and ticked before it can populate the Close Day form.
+				</p>
+				<div class="two-col">
+					<div class="mini-box">
+						<h4>What you’ll need</h4>
+						<ul>
+							<li>A Google account (ideally the business/accounts Google login)</li>
+							<li>Access to your Netlify site dashboard (for live hosting)</li>
+							<li>Optional: a debit/credit card if enabling Pay-As-You-Go billing</li>
+						</ul>
+					</div>
+					<div class="mini-box">
+						<h4>What stays manual on purpose</h4>
+						<ul>
+							<li><strong>Actual Cash Counted / Banked</strong> is never auto-filled from the Z-read.</li>
+							<li>Staff still count physical cash so Till Variance stays genuine.</li>
+							<li>Figures are never saved to the database until you click <strong>Save Till &amp; Cash</strong>.</li>
+						</ul>
+					</div>
+				</div>
+			</section>
+
+			<!-- Step 1 -->
+			<section class="card">
+				<div class="step-header">
+					<span class="step-badge">1</span>
+					<div>
+						<span class="step-kicker">Google AI Studio</span>
+						<h2 class="step-title">Create a Dedicated Gemini API Key</h2>
+					</div>
+				</div>
+				<ol>
+					<li>
+						Open <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Google AI Studio</a>
+						and sign in with the Google account that should own your café’s API usage.
+					</li>
+					<li>
+						In the left navigation menu, click <strong>Get API key</strong> (or <strong>API keys</strong>).
+					</li>
+					<li>Click <strong>Create API key</strong>.</li>
+					<li>
+						Choose <strong>Create API key in new project</strong> (give the Google Cloud project a clear
+						name such as <code>spill-the-beans-finance</code> rather than sharing a key with another app).
+					</li>
+					<li>
+						Copy the generated key (newer keys start with <code>AQ.</code>, older ones with <code>AIza...</code>)
+						and save it immediately in your password manager.
+					</li>
+				</ol>
+				<div class="callout callout-pass">
+					<strong class="title">If Google asks you to bind a Service Account</strong>
+					Google now binds new <strong>Gemini API</strong> keys to a service account (an
+					“authorisation key”). If you see a <strong>Service account · Required</strong> prompt when
+					creating or restricting the key:
+					<ol style="margin-bottom: 0;">
+						<li>Click <strong>+ Select a service account → Create service account</strong>.</li>
+						<li>Enter a name such as <code>caf-finance-scanner</code> and click <strong>Create and continue</strong>.</li>
+						<li>Leave <strong>Permissions</strong> and <strong>Principals with access</strong> blank (no IAM roles are needed) and click <strong>Create and close</strong>.</li>
+						<li>Select that service account on the API key screen and finish creating the key.</li>
+					</ol>
+				</div>
+				<div class="callout callout-danger">
+					<strong class="title">Keep this key strictly private</strong>
+					Never paste your API key into WhatsApp/email threads, commit it into GitHub, or put it in
+					any variable starting with <code>PUBLIC_</code> or <code>VITE_</code>. Anyone with the key can
+					run AI requests on your account.
+				</div>
+			</section>
+
+			<!-- Step 2 -->
+			<section class="card">
+				<div class="step-header">
+					<span class="step-badge">2</span>
+					<div>
+						<span class="step-kicker">Billing &amp; Data Privacy</span>
+						<h2 class="step-title">Free Tier vs. Pay-As-You-Go + Budget Alert</h2>
+					</div>
+				</div>
+				<p>
+					You can test the scanner on the <strong>Free Tier</strong>, or link a billing account for
+					<strong>Pay-As-You-Go</strong>. For real business till slips, Pay-As-You-Go is strongly
+					recommended:
+				</p>
+				<table>
+					<thead>
+						<tr>
+							<th>Option</th>
+							<th>Data Privacy</th>
+							<th>Reliability &amp; Cost</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><strong>Free Tier</strong><br />(No card linked)</td>
+							<td>Under Google’s free-tier terms, Google may use submitted images/prompts to improve products.</td>
+							<td>£0, but strict rate limits (15 req/min) and occasional <code>503</code> busy errors at peak times. Best for initial dummy tests only.</td>
+						</tr>
+						<tr>
+							<td><strong>Pay-As-You-Go</strong><br />(Billing linked)</td>
+							<td>Covered by Google Paid Services terms — Google does <strong>not</strong> use your receipts to train models.</td>
+							<td>Higher rate limits and negligible cost (~60–180 till slips/month on Gemini Flash typically costs well under £1/month).</td>
+						</tr>
+					</tbody>
+				</table>
+				<h3>Set a £5 Monthly Safety Budget Alert</h3>
+				<ol>
+					<li>In Google AI Studio’s API key screen, click <strong>Set up billing</strong> (or open <a href="https://console.cloud.google.com/billing" target="_blank" rel="noopener noreferrer">Google Cloud Billing</a>).</li>
+					<li>Once linked, go to <strong>Billing → Budgets &amp; alerts → Create budget</strong>.</li>
+					<li>Select your project, set a target amount of <strong>£5.00 / month</strong>, and keep alerts at 50%, 90%, and 100%.</li>
+				</ol>
+			</section>
+
+			<!-- Step 3 -->
+			<section class="card">
+				<div class="step-header">
+					<span class="step-badge">3</span>
+					<div>
+						<span class="step-kicker">Recommended Hardening</span>
+						<h2 class="step-title">Restrict the API Key to Gemini Only</h2>
+					</div>
+				</div>
+				<p>Limit what the key is allowed to call in case it is ever accidentally exposed:</p>
+				<ol>
+					<li>Open <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Google Cloud Console → APIs &amp; Services → Credentials</a>.</li>
+					<li>Make sure your new project (e.g. <code>spill-the-beans-finance</code>) is selected in the top bar.</li>
+					<li>Click your new API key to edit it.</li>
+					<li>Under <strong>API restrictions</strong>, choose <strong>Restrict key</strong>.</li>
+					<li>Select <strong>Gemini API</strong> (or <strong>Generative Language API</strong> if shown on older projects), bind your service account if prompted (no extra IAM roles needed), and click <strong>Save</strong>.</li>
+				</ol>
+				<div class="callout callout-warn">
+					<strong class="title">Do NOT add HTTP Referrer (website) restrictions</strong>
+					Our scanner calls Google from the Netlify server function, not from the user’s browser.
+					Adding an HTTP referrer restriction will block server requests with a <code>403</code> error.
+				</div>
+			</section>
+
+			<!-- Step 4 -->
+			<section class="card">
+				<div class="step-header">
+					<span class="step-badge">4</span>
+					<div>
+						<span class="step-kicker">Environment Variable</span>
+						<h2 class="step-title">Add the Variable to Netlify (Live Site)</h2>
+					</div>
+				</div>
+				<p>
+					You only need <strong>one</strong> environment variable. The scanner automatically uses
+					Google’s rolling <code>gemini-flash-latest</code> alias (with automatic fallback to
+					<code>gemini-flash-lite-latest</code>), so you never have to update model names manually
+					when Google releases newer Flash models.
+				</p>
+				<table>
+					<thead>
+						<tr>
+							<th>Variable Name</th>
+							<th>Status</th>
+							<th>Value to Enter</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>GEMINI_SCANNER_API_KEY</code></td>
+							<td><span class="pill pill-req">Required</span></td>
+							<td>Your real key from Step 1 (keep secret!)</td>
+						</tr>
+					</tbody>
+				</table>
+				<ol>
+					<li>Log in to <a href="https://app.netlify.com/" target="_blank" rel="noopener noreferrer">Netlify</a> and open your site.</li>
+					<li>Go to <strong>Site configuration → Environment variables</strong>.</li>
+					<li>Click <strong>Add a variable → Add a single variable</strong>.</li>
+					<li>Set Key to <code>GEMINI_SCANNER_API_KEY</code>, paste your key into Value, tick <strong>Contains secret values</strong>, and keep Functions/Runtime scope enabled.</li>
+					<li>Go to <strong>Deploys → Trigger deploy → Deploy site</strong> so the live server picks up the new variable.</li>
+				</ol>
+			</section>
+
+			<!-- Step 5 -->
+			<section class="card">
+				<div class="step-header">
+					<span class="step-badge">5</span>
+					<div>
+						<span class="step-kicker">Local Development</span>
+						<h2 class="step-title">Add the Variable to Local <code>.env</code> (Optional)</h2>
+					</div>
+				</div>
+				<p>If you are running the app locally on your laptop, open your gitignored <code>.env</code> file and add:</p>
+				<pre># Google AI Studio (Gemini Vision) — server-only
+GEMINI_SCANNER_API_KEY="paste-your-real-key-here"</pre>
+				<p>Restart your local dev server (<code>npm run dev</code>) after editing <code>.env</code>.</p>
+			</section>
+
+			<!-- Step 6 -->
+			<section class="card">
+				<div class="step-header">
+					<span class="step-badge">6</span>
+					<div>
+						<span class="step-kicker">Verify &amp; Troubleshoot</span>
+						<h2 class="step-title">Test the Close Day Scanner</h2>
+					</div>
+				</div>
+				<ol>
+					<li>Sign in to the app and open <strong>Weekly Day Book → Close Day</strong>.</li>
+					<li>Click <strong>Scan Till Z-Read</strong> next to the Save button.</li>
+					<li>Upload a photo or PDF of a till Z-read slip (or take a photo with your camera).</li>
+					<li>Confirm each extracted line item against the slip image and tick every <strong>Verified</strong> checkbox on the right.</li>
+					<li>Click <strong>Apply Verified Figures</strong>, enter your physical <strong>Actual Cash Counted / Banked</strong>, verify the variance, and click <strong>Save Till &amp; Cash</strong>.</li>
+				</ol>
+
+				<h3>Quick Troubleshooting</h3>
+				<table>
+					<thead>
+						<tr>
+							<th>Message / Symptom</th>
+							<th>Cause</th>
+							<th>Fix</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>Z-read scanner is not configured yet</code></td>
+							<td><code>GEMINI_SCANNER_API_KEY</code> is missing or the site wasn’t redeployed after adding it.</td>
+							<td>Check Netlify Environment Variables, ensure <code>GEMINI_SCANNER_API_KEY</code> is present, and trigger a new deploy.</td>
+						</tr>
+						<tr>
+							<td><code>Gemini API key was rejected</code></td>
+							<td>Key was revoked, mistyped, or restricted by HTTP referrer.</td>
+							<td>Verify the key in Google AI Studio and ensure API restrictions allow <em>Gemini API</em> (or <em>Generative Language API</em>) with no HTTP referrer lock.</td>
+						</tr>
+						<tr>
+							<td><code>rate limit reached</code> / <code>temporarily busy</code></td>
+							<td>Free-tier 15 RPM limit or temporary Google demand spike.</td>
+							<td>Wait 30 seconds and retry, or link Pay-As-You-Go billing in Google AI Studio.</td>
+						</tr>
+						<tr>
+							<td><strong>Apply Verified Figures</strong> stays disabled</td>
+							<td>One or more checkboxes are unticked (editing a number also resets its tick).</td>
+							<td>Review each row and tick all 6 <strong>Verified</strong> checkboxes on the right.</td>
+						</tr>
+					</tbody>
+				</table>
+
+				<div class="callout callout-pass">
+					<strong class="title">If a key is ever accidentally exposed</strong>
+					Go straight to Google AI Studio → <strong>API keys</strong>, delete/revoke the exposed key, create a
+					replacement key, update <code>GEMINI_SCANNER_API_KEY</code> in Netlify, and redeploy.
+				</div>
+			</section>
+
+			<footer class="footer">
+				Spill The Beans Finance Portal · Keep API keys out of Git, screenshots, and chat messages.
+			</footer>
+		</main>
+	</body>
+</html>

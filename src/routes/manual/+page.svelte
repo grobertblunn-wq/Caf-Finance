@@ -161,9 +161,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>H&amp;S Manual &amp; Quizzes ({branchName}) — Spill The Beans</title>
-</svelte:head>
 
 <div class="space-y-6">
 	<!-- Deep Espresso-Pine Header & Overall Quiz Progress Banner -->

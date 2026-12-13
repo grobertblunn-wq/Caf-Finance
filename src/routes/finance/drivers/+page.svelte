@@ -114,9 +114,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Key Cost Drivers &amp; Benchmarks — Spill The Beans</title>
-</svelte:head>
 
 <div class="space-y-5">
 	<!-- ANDON Prime Cost Control -->

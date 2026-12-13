@@ -35,9 +35,6 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Task Audit Report — {data.branch?.name ?? data.branchId}</title>
-</svelte:head>
 
 <div class="min-h-screen bg-canvas p-4 text-ink-primary sm:p-8 print:bg-white print:p-0">
 	<div class="mx-auto max-w-6xl space-y-5">

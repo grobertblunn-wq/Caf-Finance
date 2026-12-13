@@ -38,9 +38,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>EHO Cold Storage Record — WC {data.weekCommencing} ({branchName})</title>
-</svelte:head>
 
 <div
 	class="print-landscape min-h-screen bg-canvas p-4 text-ink-primary sm:p-6 print:bg-white print:p-0"

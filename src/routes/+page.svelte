@@ -254,9 +254,6 @@
 	];
 </script>
 
-<svelte:head>
-	<title>{isStaff ? 'Shift Hub' : 'Overview'} ({branchName}) — {data.org.orgName}</title>
-</svelte:head>
 
 <div class="space-y-6">
 {#if isStaff}

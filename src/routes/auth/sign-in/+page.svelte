@@ -18,9 +18,6 @@
 	);
 </script>
 
-<svelte:head>
-	<title>Sign In — {data.org.orgName}</title>
-</svelte:head>
 
 <div class="grid min-h-screen bg-canvas lg:grid-cols-12">
 	<!-- Brand Panel -->

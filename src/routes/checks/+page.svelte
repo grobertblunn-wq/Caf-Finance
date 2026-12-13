@@ -344,9 +344,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Shift Tasks ({branchName}) — {data.org.orgName}</title>
-</svelte:head>
 
 <div class="mx-auto max-w-5xl space-y-4 pb-24 lg:pb-8">
 	<!-- Calm Compact Top Bar -->

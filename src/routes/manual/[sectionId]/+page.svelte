@@ -108,10 +108,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{data.section.code}: {data.section.title} — Spill The Beans H&amp;S Manual</title>
-</svelte:head>
-
 <div class="print-portrait space-y-6">
 	<!-- Top Back & Print Toolbar -->
 	<div class="no-print flex flex-wrap items-center justify-between gap-3">

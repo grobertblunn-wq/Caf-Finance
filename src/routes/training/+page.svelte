@@ -124,9 +124,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Training &amp; Compliance ({branchName}) — {data.orgSettings.orgName}</title>
-</svelte:head>
 
 <div class="space-y-6">
 	<!-- Header Banner -->

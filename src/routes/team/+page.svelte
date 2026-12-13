@@ -258,9 +258,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Team &amp; Roles — Spill The Beans</title>
-</svelte:head>
 
 <div class="space-y-6">
 	<!-- Header Banner -->

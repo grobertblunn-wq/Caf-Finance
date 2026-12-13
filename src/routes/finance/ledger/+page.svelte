@@ -58,9 +58,6 @@
 	);
 </script>
 
-<svelte:head>
-	<title>Reconciled Bank Ledger — Spill The Beans</title>
-</svelte:head>
 
 <div class="space-y-5">
 	<!-- Quiet Filtered Slice Context -->

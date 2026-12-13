@@ -74,9 +74,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Supplier &amp; Price Creep Tracker — Spill The Beans</title>
-</svelte:head>
 
 <div class="space-y-5">
 	<!-- ANDON Supplier Price Creep Control -->

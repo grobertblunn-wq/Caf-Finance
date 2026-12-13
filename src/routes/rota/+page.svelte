@@ -214,9 +214,6 @@
 	);
 </script>
 
-<svelte:head>
-	<title>Staff Rota (W/E {data.weekEnding}) · Spill The Beans</title>
-</svelte:head>
 
 <div class="print-landscape space-y-5">
 	<!-- Hidden Forms for Manager/Admin Mutations -->

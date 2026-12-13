@@ -69,9 +69,6 @@
 	const isOnlyBranch = $derived(data.branches.length <= 1);
 </script>
 
-<svelte:head>
-	<title>Branch Management — Spill The Beans</title>
-</svelte:head>
 
 <div class="space-y-6">
 	<!-- Header Banner -->

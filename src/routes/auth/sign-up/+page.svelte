@@ -20,9 +20,6 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Create Account — {data.org.orgName}</title>
-</svelte:head>
 
 <div class="grid min-h-screen bg-canvas lg:grid-cols-12">
 	<!-- Brand Panel -->

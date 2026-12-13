@@ -108,9 +108,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Payroll &amp; Workforce — Spill The Beans</title>
-</svelte:head>
 
 <div class="space-y-5">
 	<!-- Controls Bar -->

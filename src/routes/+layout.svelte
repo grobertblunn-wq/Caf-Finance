@@ -25,7 +25,7 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<title>{data.org.orgName} — {data.org.tagline}</title>
+	<title>{data.org.orgName}</title>
 </svelte:head>
 
 {#if showShell && data.user}

@@ -287,9 +287,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Trading &amp; Cash-Up (W/E {data.weekEnding}) · {data.org.orgName}</title>
-</svelte:head>
 
 <div class="print-landscape space-y-5">
 	<!-- Hidden Forms for Matrix Saves -->

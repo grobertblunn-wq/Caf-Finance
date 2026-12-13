@@ -44,9 +44,6 @@
 	const auditSignals = $derived(data.andon.signals.filter((s) => s.id === 'books_integrity'));
 </script>
 
-<svelte:head>
-	<title>Reconciliation Audit &amp; CSV Import — {data.org.orgName}</title>
-</svelte:head>
 
 <div class="space-y-5">
 	{#if form?.success}

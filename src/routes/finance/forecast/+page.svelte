@@ -221,9 +221,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>12-Month Cashflow Forecast — Spill The Beans</title>
-</svelte:head>
 
 <div class="space-y-5">
 	{#if form?.success}

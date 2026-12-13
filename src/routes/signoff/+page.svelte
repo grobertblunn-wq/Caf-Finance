@@ -76,9 +76,6 @@
 	);
 </script>
 
-<svelte:head>
-	<title>Regulatory Training &amp; Compliance ({branchName}) — {data.orgSettings.orgName}</title>
-</svelte:head>
 
 <div class="print-portrait space-y-6">
 	<!-- Print-Only EHO Compliance Register Header -->

@@ -22,5 +22,9 @@ export const variables = defineEnvVars({
 	DEPLOY_PRIME_URL: {
 		schema: optionalString,
 		description: 'Netlify deploy preview URL'
+	},
+	GEMINI_SCANNER_API_KEY: {
+		schema: optionalString,
+		description: 'Google AI Studio API key for Close Day Z-read vision scanning (server-only)'
 	}
 });
