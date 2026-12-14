@@ -95,7 +95,7 @@ export const managerRole = ac.newRole({
 	rota: ['view', 'manage', 'export'],
 	wdb: ['read', 'edit', 'reset', 'export'],
 	finance: ['wdbAnalytics', 'export'],
-	team: [],
+	team: ['read', 'createStaff', 'editStaff'],
 	branches: ['read'],
 	settings: ['read'],
 	auditLog: [],
@@ -228,34 +228,161 @@ export function normalizeBranchId(
 	return !v || v === 'all' ? fallback : v;
 }
 
+export function hasDefaultRolePermission<R extends PermissionResource>(
+	role: AppRole,
+	resource: R,
+	action: PermissionAction<R>
+): boolean {
+	const roleStatements = ROLE_STATEMENTS[role];
+	const allowed = roleStatements?.[resource as string];
+	return Boolean(allowed && allowed.includes(action as string));
+}
+
+export interface ConfigurablePermissionItem<R extends PermissionResource = PermissionResource> {
+	resource: R;
+	action: PermissionAction<R>;
+	label: string;
+}
+
+export interface ConfigurablePermissionGroup {
+	id: string;
+	label: string;
+	items: readonly ConfigurablePermissionItem[];
+}
+
+export const CONFIGURABLE_PERMISSION_GROUPS: readonly ConfigurablePermissionGroup[] = [
+	{
+		id: 'fridge',
+		label: 'Fridge & Freezer',
+		items: [
+			{ resource: 'fridge', action: 'read', label: 'View Fridge & Freezer' },
+			{ resource: 'fridge', action: 'log', label: 'Log Temps' },
+			{ resource: 'fridge', action: 'verify', label: 'Weekly EHO Verify' },
+			{ resource: 'fridge', action: 'manageUnits', label: 'Manage Units' },
+			{ resource: 'fridge', action: 'export', label: 'Export Logs' }
+		]
+	},
+	{
+		id: 'checks',
+		label: 'Daily Checks',
+		items: [
+			{ resource: 'checks', action: 'read', label: 'View Daily Checks' },
+			{ resource: 'checks', action: 'log', label: 'Log Checks' },
+			{ resource: 'checks', action: 'verify', label: 'Verify Checks' },
+			{ resource: 'checks', action: 'inspect', label: 'Inspect / Audit' },
+			{ resource: 'checks', action: 'manageTemplates', label: 'Manage Templates' }
+		]
+	},
+	{
+		id: 'training',
+		label: 'Training & Compliance',
+		items: [
+			{ resource: 'manual', action: 'read', label: 'Read H&S Manual' },
+			{ resource: 'manual', action: 'takeQuiz', label: 'Take Quizzes' },
+			{ resource: 'manual', action: 'manageContent', label: 'Manage Manual Content' },
+			{ resource: 'signoff', action: 'read', label: 'View Sign-Offs' },
+			{ resource: 'signoff', action: 'submit', label: 'Submit Sign-Off' },
+			{ resource: 'signoff', action: 'verify', label: 'Verify Sign-Offs' }
+		]
+	},
+	{
+		id: 'rota',
+		label: 'Rota & Scheduling',
+		items: [
+			{ resource: 'rota', action: 'view', label: 'View Rota' },
+			{ resource: 'rota', action: 'manage', label: 'Manage Rota' },
+			{ resource: 'rota', action: 'export', label: 'Export Rota' }
+		]
+	},
+	{
+		id: 'wdb',
+		label: 'Weekly Daily Book (WDB)',
+		items: [
+			{ resource: 'wdb', action: 'read', label: 'View WDB' },
+			{ resource: 'wdb', action: 'edit', label: 'Edit WDB' },
+			{ resource: 'wdb', action: 'reset', label: 'Reset WDB' },
+			{ resource: 'wdb', action: 'export', label: 'Export WDB' }
+		]
+	},
+	{
+		id: 'finance',
+		label: 'Business & Finance',
+		items: [
+			{ resource: 'finance', action: 'wdbAnalytics', label: 'Ops / WDB Analytics' },
+			{ resource: 'finance', action: 'pnl', label: 'P&L' },
+			{ resource: 'finance', action: 'menu', label: 'Menu Engineering' },
+			{ resource: 'finance', action: 'forecast', label: 'Forecast' },
+			{ resource: 'finance', action: 'hypothetical', label: 'Hypothetical' },
+			{ resource: 'finance', action: 'debt', label: 'Debt' },
+			{ resource: 'finance', action: 'drivers', label: 'Drivers' },
+			{ resource: 'finance', action: 'payroll', label: 'Payroll' },
+			{ resource: 'finance', action: 'suppliers', label: 'Suppliers' },
+			{ resource: 'finance', action: 'ledger', label: 'Ledger' },
+			{ resource: 'finance', action: 'bookkeeping', label: 'Bookkeeping' },
+			{ resource: 'finance', action: 'audit', label: 'Finance Audit' },
+			{ resource: 'finance', action: 'export', label: 'Export Finance' }
+		]
+	},
+	{
+		id: 'ops',
+		label: 'Issues & Operations',
+		items: [
+			{ resource: 'andon', action: 'read', label: 'View Issues Inbox' },
+			{ resource: 'andon', action: 'resolve', label: 'Resolve Issues' }
+		]
+	},
+	{
+		id: 'admin',
+		label: 'Team & Branches',
+		items: [
+			{ resource: 'team', action: 'read', label: 'View Team & Roles' },
+			{ resource: 'team', action: 'createStaff', label: 'Create Staff' },
+			{ resource: 'team', action: 'editStaff', label: 'Edit Staff' },
+			{ resource: 'branches', action: 'read', label: 'View Branches' }
+		]
+	}
+] as const;
+
 export function hasPermission<R extends PermissionResource>(
 	subject: PermissionSubject | null | undefined,
 	resource: R,
 	action: PermissionAction<R>
 ): boolean {
 	if (!subject || subject.active === false) return false;
-	const roleStatements = ROLE_STATEMENTS[subject.role];
-	const allowed = roleStatements?.[resource as string];
-	if (allowed && allowed.includes(action as string)) {
-		return true;
-	}
-	// Trusted staff (or managers) may be granted checks:inspect via customPermissions
-	if (resource === 'checks' && action === 'inspect' && subject.customPermissions) {
-		if (subject.customPermissions['checks:inspect'] === true) {
+	const compositeKey = `${resource as string}:${action as string}`;
+	const custom = subject.customPermissions;
+
+	if (custom) {
+		if (custom[compositeKey] === false) {
+			return false;
+		}
+		if (custom[compositeKey] === true) {
+			if (
+				subject.role !== 'admin' &&
+				resource === 'finance' &&
+				(action === 'bookkeepingPost' || action === 'importBankCsv')
+			) {
+				return false;
+			}
 			return true;
 		}
 	}
-	// Managers may be granted individual finance tabs via customPermissions by an admin
-	if (subject.role === 'manager' && resource === 'finance' && subject.customPermissions) {
+
+	if (hasDefaultRolePermission(subject.role, resource, action)) {
+		return true;
+	}
+
+	// Managers may be granted individual finance tabs via legacy actionKey in customPermissions
+	if (subject.role === 'manager' && resource === 'finance' && custom) {
 		const actionKey = action as string;
 		if (actionKey === 'bookkeepingPost' || actionKey === 'importBankCsv') {
 			return false;
 		}
-		if (subject.customPermissions[actionKey] === true) {
+		if (custom[actionKey] === true) {
 			return true;
 		}
 		// Allow alias `wdb` -> `wdbAnalytics`
-		if (actionKey === 'wdbAnalytics' && subject.customPermissions.wdb === true) {
+		if (actionKey === 'wdbAnalytics' && custom.wdb === true) {
 			return true;
 		}
 	}

@@ -6,25 +6,15 @@ import {
 	type StaffContractProfile
 } from '#lib/domain/rota-ai';
 import { DAY_KEYS, type AppRole, type AuditSeverity, type BranchScope, type DayKey } from '#lib/domain/types';
-import { FINANCE_TAB_PERMISSION, hasPermission, type FinanceTabKey } from '#lib/permissions';
+import {
+	CONFIGURABLE_PERMISSION_GROUPS,
+	hasDefaultRolePermission,
+	hasPermission,
+	type PermissionSubject
+} from '#lib/permissions';
 import { requirePermission, requireRole, toStoreActor } from '#lib/server/auth/guards';
 import { branchesStore, teamStore } from '#lib/server/stores';
 import type { Actions, PageServerLoad } from './$types';
-
-const ASSIGNABLE_FINANCE_TABS: readonly FinanceTabKey[] = [
-	'pnl',
-	'wdb',
-	'menu',
-	'forecast',
-	'hypothetical',
-	'debt',
-	'drivers',
-	'payroll',
-	'suppliers',
-	'ledger',
-	'bookkeeping',
-	'audit'
-];
 
 const createUserSchema = z.object({
 	name: z.string().trim().min(2, 'Full name is required'),
@@ -52,12 +42,32 @@ const resetPasswordSchema = z.object({
 	newPassword: z.string().min(8, 'New password must be at least 8 characters')
 });
 
-function extractCustomFinancePermissions(formData: FormData): Record<string, boolean> {
-	const perms: Record<string, boolean> = {};
-	for (const tab of ASSIGNABLE_FINANCE_TABS) {
-		const actionKey = FINANCE_TAB_PERMISSION[tab];
-		if (formData.get(`perm_${actionKey}`) === 'on') {
-			perms[actionKey] = true;
+function extractCustomPermissions(
+	formData: FormData,
+	actorSubject: PermissionSubject,
+	targetRole: AppRole,
+	existingCustomPermissions?: Record<string, boolean> | null
+): Record<string, boolean> {
+	const perms: Record<string, boolean> = { ...(existingCustomPermissions ?? {}) };
+	if (formData.get('hasPermissionEditor') !== '1') {
+		return perms;
+	}
+	for (const group of CONFIGURABLE_PERMISSION_GROUPS) {
+		for (const item of group.items) {
+			if (!hasPermission(actorSubject, item.resource, item.action)) {
+				continue;
+			}
+			const compositeKey = `${item.resource}:${item.action}`;
+			const fieldName = `perm_${item.resource}_${item.action}`;
+			const isChecked = formData.get(fieldName) === 'on';
+			const isDefault = hasDefaultRolePermission(targetRole, item.resource, item.action);
+			if (isChecked && !isDefault) {
+				perms[compositeKey] = true;
+			} else if (!isChecked && isDefault) {
+				perms[compositeKey] = false;
+			} else {
+				delete perms[compositeKey];
+			}
 		}
 	}
 	return perms;
@@ -174,10 +184,11 @@ export const actions: Actions = {
 		}
 
 		try {
-			const customPermissions =
-				ctx.user.role === 'admin' && parsed.data.role === 'manager'
-					? extractCustomFinancePermissions(formData)
-					: {};
+			const customPermissions = extractCustomPermissions(
+				formData,
+				ctx.user,
+				parsed.data.role
+			);
 
 			const schedulingProfile = extractSchedulingProfile(formData);
 
@@ -219,12 +230,13 @@ export const actions: Actions = {
 		}
 
 		try {
-			const customPermissions =
-				ctx.user.role === 'admin'
-					? parsed.data.role === 'manager'
-						? extractCustomFinancePermissions(formData)
-						: {}
-					: undefined;
+			const existingTarget = await teamStore.getUserById(actor, parsed.data.targetUserId);
+			const customPermissions = extractCustomPermissions(
+				formData,
+				ctx.user,
+				parsed.data.role,
+				existingTarget?.customPermissions
+			);
 
 			const schedulingProfile = extractSchedulingProfile(formData);
 

@@ -35,6 +35,7 @@
 	import { ROTA_ROLE_PRESETS } from '../rota/_components/rota-helpers';
 	import { formatUKDate } from '#lib/format';
 	import { canManageTargetUser } from '#lib/permissions';
+	import PermissionEditor from './_components/PermissionEditor.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -961,26 +962,7 @@
 				</div>
 			</div>
 
-			{#if isAdmin && createRole === 'manager'}
-				<div class="rounded-xl border border-border-sage bg-surface-subtle p-3.5">
-					<p class="mb-2 text-xs font-semibold text-pine-dark">
-						Optional Extra Finance Tabs for Manager
-					</p>
-					<div class="grid grid-cols-2 gap-2">
-						{#each financePermOptions as opt (opt.key)}
-							<label class="flex items-center gap-2 text-xs text-ink-primary">
-								<input
-									type="checkbox"
-									name={`perm_${opt.key}`}
-									checked={opt.key === 'wdbAnalytics'}
-									class="accent-sage-accent"
-								/>
-								<span>{opt.label}</span>
-							</label>
-						{/each}
-					</div>
-				</div>
-			{/if}
+			<PermissionEditor {currentUser} targetRole={createRole} />
 
 			<Dialog.Footer>
 				<Button type="button" variant="outline" onclick={() => (createOpen = false)}>Cancel</Button>
@@ -1190,27 +1172,11 @@
 					</div>
 				</div>
 
-				{#if isAdmin && editRole === 'manager'}
-					<div class="rounded-xl border border-border-sage bg-surface-subtle p-3.5">
-						<p class="mb-2 text-xs font-semibold text-pine-dark">
-							Granular Finance Tab Access (Manager)
-						</p>
-						<div class="grid grid-cols-2 gap-2">
-							{#each financePermOptions as opt (opt.key)}
-								<label class="flex items-center gap-2 text-xs text-ink-primary">
-									<input
-										type="checkbox"
-										name={`perm_${opt.key}`}
-										checked={opt.key === 'wdbAnalytics' ||
-											Boolean(editTarget.customPermissions[opt.key])}
-										class="accent-sage-accent"
-									/>
-									<span>{opt.label}</span>
-								</label>
-							{/each}
-						</div>
-					</div>
-				{/if}
+				<PermissionEditor
+					{currentUser}
+					targetRole={editRole}
+					customPermissions={editTarget.customPermissions}
+				/>
 
 				<Dialog.Footer>
 					<Button type="button" variant="outline" onclick={() => (editTarget = null)}>
