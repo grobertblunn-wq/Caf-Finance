@@ -1,9 +1,4 @@
-import {
-	BETTER_AUTH_SECRET,
-	BETTER_AUTH_URL,
-	DEPLOY_PRIME_URL,
-	URL as NETLIFY_URL
-} from '$app/env/private';
+import { env } from '$env/dynamic/private';
 import { getRequestEvent } from '$app/server';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
@@ -13,13 +8,13 @@ import { ac, roles } from '#lib/permissions';
 import { db, schema } from '#lib/server/db';
 
 const baseURL =
-	BETTER_AUTH_URL ??
+	env.BETTER_AUTH_URL ??
 	process.env.BETTER_AUTH_URL ??
-	NETLIFY_URL ??
+	env.URL ??
 	process.env.URL ??
 	'http://localhost:5173';
 
-const secret = BETTER_AUTH_SECRET ?? process.env.BETTER_AUTH_SECRET;
+const secret = env.BETTER_AUTH_SECRET ?? process.env.BETTER_AUTH_SECRET;
 
 function buildTrustedOrigins(): string[] {
 	const origins = new Set<string>([
@@ -30,11 +25,11 @@ function buildTrustedOrigins(): string[] {
 		'https://*.netlify.app'
 	]);
 	for (const candidate of [
-		BETTER_AUTH_URL,
+		env.BETTER_AUTH_URL,
 		process.env.BETTER_AUTH_URL,
-		NETLIFY_URL,
+		env.URL,
 		process.env.URL,
-		DEPLOY_PRIME_URL,
+		env.DEPLOY_PRIME_URL,
 		process.env.DEPLOY_PRIME_URL
 	]) {
 		if (candidate && candidate.trim()) {

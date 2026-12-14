@@ -1,4 +1,4 @@
-import { GEMINI_SCANNER_API_KEY } from '$app/env/private';
+import { env } from '$env/dynamic/private';
 import { parseZReadGeminiJson, type ZReadScanResult } from '#lib/domain/zread-scanner';
 
 export const ZREAD_EXTRACTION_PROMPT = `
@@ -132,7 +132,7 @@ export async function scanZReadWithGemini(
 	imageBase64: string,
 	mimeType: string
 ): Promise<ZReadScanResult> {
-	const apiKey = (GEMINI_SCANNER_API_KEY ?? process.env.GEMINI_SCANNER_API_KEY)?.trim();
+	const apiKey = (env.GEMINI_SCANNER_API_KEY ?? process.env.GEMINI_SCANNER_API_KEY)?.trim();
 	if (!apiKey) {
 		throw new ZReadScannerError(
 			'Z-read scanner is not configured yet. Ask an administrator to add GEMINI_SCANNER_API_KEY.',

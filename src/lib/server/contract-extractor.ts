@@ -1,4 +1,4 @@
-import { GEMINI_SCANNER_API_KEY } from '$app/env/private';
+import { env } from '$env/dynamic/private';
 import { and, asc, eq, lte } from 'drizzle-orm';
 import {
 	computeNextRetryDelayMs,
@@ -69,7 +69,7 @@ export async function extractContractWithGemini(
 	fileDataBase64: string,
 	mimeType: string
 ): Promise<{ terms: ExtractedContractTerms; model: string }> {
-	const apiKey = (GEMINI_SCANNER_API_KEY ?? process.env.GEMINI_SCANNER_API_KEY)?.trim();
+	const apiKey = (env.GEMINI_SCANNER_API_KEY ?? process.env.GEMINI_SCANNER_API_KEY)?.trim();
 	if (!apiKey) {
 		throw new ContractExtractionError(
 			'GEMINI_SCANNER_API_KEY is not configured.',

@@ -1,4 +1,4 @@
-import { GEMINI_SCANNER_API_KEY } from '$app/env/private';
+import { env } from '$env/dynamic/private';
 import {
 	isOfxOrQfxContent,
 	isQifContent,
@@ -141,7 +141,7 @@ async function parseBankStatementPdfWithGemini(
 	stmtLabelOverride: string,
 	rules?: readonly BankClassifierRule[]
 ): Promise<UnifiedBankImportPreview> {
-	const apiKey = GEMINI_SCANNER_API_KEY?.trim();
+	const apiKey = (env.GEMINI_SCANNER_API_KEY ?? process.env.GEMINI_SCANNER_API_KEY)?.trim();
 	if (!apiKey) {
 		throw new Error(
 			'PDF bank statement scanning requires GEMINI_SCANNER_API_KEY to be configured. Upload a CSV, OFX, or QIF export instead.'

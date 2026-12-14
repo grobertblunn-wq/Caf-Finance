@@ -1,4 +1,4 @@
-import { GEMINI_SCANNER_API_KEY } from '$app/env/private';
+import { env } from '$env/dynamic/private';
 
 const SCANNER_MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest'] as const;
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
@@ -18,7 +18,7 @@ export async function extractStructuredDocument<T>(input: {
 	fileBase64: string;
 	mimeType: string;
 }): Promise<T> {
-	const apiKey = GEMINI_SCANNER_API_KEY?.trim();
+	const apiKey = (env.GEMINI_SCANNER_API_KEY ?? process.env.GEMINI_SCANNER_API_KEY)?.trim();
 	if (!apiKey) {
 		throw new DocumentScannerError(
 			'GEMINI_SCANNER_API_KEY is not configured. Add it to .env to enable AI document scanning.',

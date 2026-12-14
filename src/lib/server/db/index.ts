@@ -1,10 +1,10 @@
-import { DATABASE_URL } from '$app/env/private';
+import { env } from '$env/dynamic/private';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from './schema';
 import { resolvePostgresSsl } from './ssl';
 
-const databaseUrl = DATABASE_URL ?? process.env.DATABASE_URL;
+const databaseUrl = env.DATABASE_URL ?? process.env.DATABASE_URL;
 
 if (!databaseUrl) {
 	console.warn(

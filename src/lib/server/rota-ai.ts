@@ -1,4 +1,4 @@
-import { GEMINI_SCANNER_API_KEY } from '$app/env/private';
+import { env } from '$env/dynamic/private';
 import {
 	parseRotaDraftGeminiJson,
 	type RotaDraftRequest,
@@ -173,7 +173,7 @@ async function callGeminiRotaModel(
 }
 
 export async function draftRotaWithGemini(req: RotaDraftRequest): Promise<RotaDraftResponse> {
-	const apiKey = (GEMINI_SCANNER_API_KEY ?? process.env.GEMINI_SCANNER_API_KEY)?.trim();
+	const apiKey = (env.GEMINI_SCANNER_API_KEY ?? process.env.GEMINI_SCANNER_API_KEY)?.trim();
 	if (!apiKey) {
 		throw new RotaAiError(
 			'Gemini API key is not configured yet. Ask an administrator to set GEMINI_SCANNER_API_KEY.',
