@@ -741,7 +741,7 @@
 							type="button"
 							variant="outline"
 							size="sm"
-							onclick={() => (activeTab = 'directory')}
+							onclick={() => (activeTab = 'members')}
 							class="border-sage-accent/40 text-sage-accent hover:bg-sage-soft"
 						>
 							Edit User Access
