@@ -48,6 +48,30 @@ export const accountTypeEnum = pgEnum('account_type', [
 	'Expense'
 ]);
 export const normalBalanceEnum = pgEnum('normal_balance', ['DR', 'CR']);
+export const competencyTierEnum = pgEnum('competency_tier', [
+	'onboarding',
+	'independent',
+	'mentor'
+]);
+export const dutyRequirementLevelEnum = pgEnum('duty_requirement_level', [
+	'guidance',
+	'operational',
+	'statutory'
+]);
+export const commitmentCategoryEnum = pgEnum('commitment_category', [
+	'lease',
+	'utility',
+	'insurance',
+	'equipment_finance',
+	'software',
+	'other'
+]);
+export const priceObservationSourceEnum = pgEnum('price_observation_source', [
+	'supplier_invoice',
+	'competitor_scrape',
+	'market_benchmark',
+	'manual'
+]);
 
 // ============================================================================
 // 2. Better Auth Core Tables + Custom RBAC Fields
@@ -61,6 +85,7 @@ export const user = pgTable('user', {
 	emailVerified: boolean('email_verified').notNull().default(false),
 	image: text('image'),
 	role: userRoleEnum('role').notNull().default('staff'),
+	competencyTier: competencyTierEnum('competency_tier').notNull().default('independent'),
 	branchAccess: text('branch_access').notNull().default(''),
 	jobTitle: text('job_title').notNull().default('Server / Barista'),
 	phone: text('phone').notNull().default(''),
@@ -895,6 +920,12 @@ export const checkTemplates = pgTable(
 			.default([]),
 		quickNotes: jsonb('quick_notes').$type<string[]>().notNull().default([]),
 		tutorialSteps: jsonb('tutorial_steps').$type<TutorialStepDef[]>().notNull().default([]),
+		requirementLevel: dutyRequirementLevelEnum('requirement_level')
+			.notNull()
+			.default('operational'),
+		authoredByUserId: text('authored_by_user_id').references(() => user.id, {
+			onDelete: 'set null'
+		}),
 		active: boolean('active').notNull().default(true),
 		sortOrder: integer('sort_order').notNull().default(0),
 		createdAt: timestamp('created_at').notNull().defaultNow(),
@@ -1255,3 +1286,116 @@ export const staffDocuments = pgTable(
 
 export type AndonResolutionRow = typeof andonResolutions.$inferSelect;
 export type StaffDocumentRow = typeof staffDocuments.$inferSelect;
+
+// ============================================================================
+// 9. Phase 1 Generic Domain Tables (Earned Autonomy, Inventory, Commitments, Market Intel)
+// ============================================================================
+
+export const dutyFeedback = pgTable(
+	'duty_feedback',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		branchId: text('branch_id')
+			.notNull()
+			.references(() => branches.id, { onDelete: 'cascade' }),
+		templateId: uuid('template_id')
+			.notNull()
+			.references(() => checkTemplates.id, { onDelete: 'cascade' }),
+		authorUserId: text('author_user_id').references(() => user.id, { onDelete: 'set null' }),
+		authorName: text('author_name').notNull(),
+		feedbackType: text('feedback_type').notNull().default('suggestion'),
+		message: text('message').notNull(),
+		status: text('status').notNull().default('open'),
+		resolvedByUserId: text('resolved_by_user_id').references(() => user.id, {
+			onDelete: 'set null'
+		}),
+		resolutionNote: text('resolution_note').notNull().default(''),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		resolvedAt: timestamp('resolved_at')
+	},
+	(table) => [
+		index('duty_feedback_branch_status_idx').on(table.branchId, table.status, table.createdAt.desc()),
+		index('duty_feedback_template_idx').on(table.templateId)
+	]
+);
+
+export const inventoryItems = pgTable(
+	'inventory_items',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		branchId: text('branch_id')
+			.notNull()
+			.references(() => branches.id, { onDelete: 'cascade' }),
+		supplierId: uuid('supplier_id').references(() => orgSuppliers.id, { onDelete: 'set null' }),
+		sku: text('sku').notNull().default(''),
+		name: text('name').notNull(),
+		category: text('category').notNull().default('General'),
+		unitOfMeasure: text('unit_of_measure').notNull().default('unit'),
+		currentQty: numeric('current_qty', { precision: 10, scale: 2 }).notNull().default('0'),
+		parLevel: numeric('par_level', { precision: 10, scale: 2 }).notNull().default('0'),
+		reorderPoint: numeric('reorder_point', { precision: 10, scale: 2 }).notNull().default('0'),
+		unitCostGbp: numeric('unit_cost_gbp', { precision: 10, scale: 2 }),
+		lastCountedAt: timestamp('last_counted_at'),
+		active: boolean('active').notNull().default(true),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [
+		unique('inventory_items_branch_name_uidx').on(table.branchId, table.name),
+		index('inventory_items_branch_active_idx').on(table.branchId, table.active),
+		index('inventory_items_supplier_idx').on(table.supplierId)
+	]
+);
+
+export const businessCommitments = pgTable(
+	'business_commitments',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		branchId: text('branch_id').references(() => branches.id, { onDelete: 'cascade' }),
+		category: commitmentCategoryEnum('category').notNull().default('other'),
+		title: text('title').notNull(),
+		counterparty: text('counterparty').notNull(),
+		monthlyCostGbp: numeric('monthly_cost_gbp', { precision: 12, scale: 2 }).notNull().default('0'),
+		startDate: date('start_date'),
+		renewalDate: date('renewal_date'),
+		breakClauseDate: date('break_clause_date'),
+		noticeDays: integer('notice_days').notNull().default(30),
+		autoRenews: boolean('auto_renews').notNull().default(false),
+		notes: text('notes').notNull().default(''),
+		active: boolean('active').notNull().default(true),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [
+		index('business_commitments_branch_active_idx').on(table.branchId, table.active),
+		index('business_commitments_renewal_idx').on(table.renewalDate)
+	]
+);
+
+export const priceObservations = pgTable(
+	'price_observations',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		source: priceObservationSourceEnum('source').notNull(),
+		inventoryItemId: uuid('inventory_item_id').references(() => inventoryItems.id, {
+			onDelete: 'set null'
+		}),
+		menuItemId: uuid('menu_item_id').references(() => menuItems.id, { onDelete: 'set null' }),
+		supplierId: uuid('supplier_id').references(() => orgSuppliers.id, { onDelete: 'set null' }),
+		entityName: text('entity_name').notNull(),
+		itemLabel: text('item_label').notNull(),
+		observedPriceGbp: numeric('observed_price_gbp', { precision: 10, scale: 2 }).notNull(),
+		unitLabel: text('unit_label').notNull().default('unit'),
+		sourceUrl: text('source_url').notNull().default(''),
+		observedAt: timestamp('observed_at').notNull().defaultNow()
+	},
+	(table) => [
+		index('price_observations_source_date_idx').on(table.source, table.observedAt.desc()),
+		index('price_observations_item_idx').on(table.inventoryItemId, table.observedAt.desc())
+	]
+);
+
+export type DutyFeedbackRow = typeof dutyFeedback.$inferSelect;
+export type InventoryItemRow = typeof inventoryItems.$inferSelect;
+export type BusinessCommitmentRow = typeof businessCommitments.$inferSelect;
+export type PriceObservationRow = typeof priceObservations.$inferSelect;

@@ -42,7 +42,10 @@ export const statement = {
 	branches: ['read', 'manage'],
 	settings: ['read', 'manage'],
 	auditLog: ['read', 'export'],
-	andon: ['read', 'resolve']
+	andon: ['read', 'resolve'],
+	inventory: ['readQty', 'count', 'managePar', 'readCost', 'manageSuppliers'],
+	commitments: ['read', 'manage'],
+	marketIntel: ['read', 'manage']
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -84,7 +87,10 @@ export const adminRole = ac.newRole({
 	branches: ['read', 'manage'],
 	settings: ['read', 'manage'],
 	auditLog: ['read', 'export'],
-	andon: ['read', 'resolve']
+	andon: ['read', 'resolve'],
+	inventory: ['readQty', 'count', 'managePar', 'readCost', 'manageSuppliers'],
+	commitments: ['read', 'manage'],
+	marketIntel: ['read', 'manage']
 });
 
 export const managerRole = ac.newRole({
@@ -99,7 +105,10 @@ export const managerRole = ac.newRole({
 	branches: ['read'],
 	settings: ['read'],
 	auditLog: [],
-	andon: ['read', 'resolve']
+	andon: ['read', 'resolve'],
+	inventory: ['readQty', 'count', 'managePar'],
+	commitments: [],
+	marketIntel: []
 });
 
 export const staffRole = ac.newRole({
@@ -114,7 +123,10 @@ export const staffRole = ac.newRole({
 	branches: ['read'],
 	settings: ['read'],
 	auditLog: [],
-	andon: ['read']
+	andon: ['read'],
+	inventory: [],
+	commitments: [],
+	marketIntel: []
 });
 
 export const roles = {
