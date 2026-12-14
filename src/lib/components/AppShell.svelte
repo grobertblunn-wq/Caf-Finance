@@ -94,7 +94,7 @@
 	const canSeeIssuesInbox = $derived(user.role === 'admin' || user.role === 'manager');
 	const branchNamesById = $derived(new Map(branches.map((b) => [b.id, b.name])));
 
-	type NavSection = 'Overview' | 'Operations' | 'Compliance' | 'Finance' | 'Administration';
+	type NavSection = 'My Shift' | 'Run the Floor' | 'Command' | 'Administration';
 
 	interface NavItem {
 		id: string;
@@ -119,127 +119,195 @@
 		};
 	}
 
-	const navItems = $derived<NavItem[]>([
-		{
-			id: 'overview',
-			section: 'Overview',
-			label: user.role === 'staff' ? 'Shift Hub' : 'Overview',
-			shortLabel: user.role === 'staff' ? 'Shift' : 'Home',
-			href: '/',
-			icon: Home,
-			visible: true,
-			mobilePriority: true
-		},
-		{
-			id: 'import',
-			section: 'Overview',
-			label: 'Load Data',
-			shortLabel: 'Import',
-			href: '/import',
-			matchPrefixes: ['/import'],
-			icon: Upload,
-			visible: navPermissions.canWdb || navPermissions.canFinance,
-			mobilePriority: false
-		},
-		{
-			id: 'checks',
-			section: 'Operations',
-			label: 'Checks & Tasks',
-			shortLabel: 'Checks',
-			href: '/checks',
-			matchPrefixes: ['/checks', '/fridge'],
-			icon: ClipboardCheck,
-			visible: navPermissions.canChecks || navPermissions.canFridge,
-			...(andonNavCounts
-				? sectionBadge('checks')
-				: fridgeAlertCount > 0
-					? { badge: fridgeAlertCount, badgeTone: 'critical' as const }
-					: {}),
-			mobilePriority: true
-		},
-		{
-			id: 'wdb',
-			section: 'Operations',
-			label: 'Trading & Cash-Up',
-			shortLabel: 'Trading',
-			href: '/wdb',
-			icon: FileSpreadsheet,
-			visible: navPermissions.canWdb,
-			...sectionBadge('wdb'),
-			mobilePriority: true
-		},
-		{
-			id: 'rota',
-			section: 'Operations',
-			label: 'Rota & Shifts',
-			shortLabel: 'Rota',
-			href: '/rota',
-			icon: CalendarDays,
-			visible: navPermissions.canRota,
-			...sectionBadge('rota'),
-			mobilePriority: true
-		},
-		{
-			id: 'training',
-			section: 'Compliance',
-			label: 'Training & Compliance',
-			shortLabel: 'Training',
-			href: '/training',
-			matchPrefixes: ['/training', '/manual', '/signoff'],
-			icon: Award,
-			visible: navPermissions.canTraining,
-			...sectionBadge('training'),
-			mobilePriority: true
-		},
-		{
-			id: 'finance',
-			section: 'Finance',
-			label:
-				user.role === 'manager' && !navPermissions.canFinancePnl
-					? 'Ops Analytics'
-					: 'Business & Finance',
-			shortLabel:
-				user.role === 'manager' && !navPermissions.canFinancePnl ? 'Analytics' : 'Finance',
-			href:
-				user.role === 'manager' && !navPermissions.canFinancePnl ? '/finance/wdb' : '/finance',
-			matchPrefixes: ['/finance'],
-			icon: Landmark,
-			visible: navPermissions.canFinance,
-			...sectionBadge('finance'),
-			mobilePriority: true
-		},
-		{
-			id: 'team',
-			section: 'Administration',
-			label: 'Team & Roles',
-			shortLabel: 'Team',
-			href: '/team',
-			icon: Users,
-			visible: navPermissions.canTeam
-		},
-		{
-			id: 'branches',
-			section: 'Administration',
-			label: 'Branches',
-			shortLabel: 'Branches',
-			href: '/branches',
-			icon: Building2,
-			visible: navPermissions.canManageBranches
-		},
-		{
-			id: 'settings',
-			section: 'Administration',
-			label: 'Settings & Branding',
-			shortLabel: 'Settings',
-			href: '/settings',
-			icon: Settings,
-			visible: navPermissions.canSettings
+	const navItems = $derived.by<NavItem[]>(() => {
+		// 1. Staff ("My Shift") — 3 narrow, high-trust items
+		if (user.role === 'staff') {
+			return [
+				{
+					id: 'today',
+					section: 'My Shift',
+					label: 'Today',
+					shortLabel: 'Today',
+					href: '/',
+					matchPrefixes: ['/checks', '/fridge'],
+					icon: Home,
+					visible: true,
+					...(andonNavCounts ? sectionBadge('checks') : {}),
+					mobilePriority: true
+				},
+				{
+					id: 'rota',
+					section: 'My Shift',
+					label: 'My Rota',
+					shortLabel: 'Rota',
+					href: '/rota',
+					icon: CalendarDays,
+					visible: navPermissions.canRota,
+					...sectionBadge('rota'),
+					mobilePriority: true
+				},
+				{
+					id: 'training',
+					section: 'My Shift',
+					label: 'My Training',
+					shortLabel: 'Training',
+					href: '/training',
+					matchPrefixes: ['/training', '/manual', '/signoff'],
+					icon: Award,
+					visible: navPermissions.canTraining,
+					...sectionBadge('training'),
+					mobilePriority: true
+				}
+			];
 		}
-	]);
+
+		// 2. Manager ("Run the Floor") — 4 operational items, zero financial/supplier noise
+		if (user.role === 'manager') {
+			return [
+				{
+					id: 'focus',
+					section: 'Run the Floor',
+					label: 'Focus',
+					shortLabel: 'Focus',
+					href: '/',
+					icon: Home,
+					visible: true,
+					mobilePriority: true
+				},
+				{
+					id: 'people_rota',
+					section: 'Run the Floor',
+					label: 'People & Rota',
+					shortLabel: 'Rota',
+					href: '/rota',
+					matchPrefixes: ['/rota', '/team', '/training', '/manual', '/signoff'],
+					icon: CalendarDays,
+					visible: navPermissions.canRota,
+					...sectionBadge('rota'),
+					mobilePriority: true
+				},
+				{
+					id: 'floor_checks',
+					section: 'Run the Floor',
+					label: 'Floor & Stock',
+					shortLabel: 'Floor',
+					href: '/resources',
+					matchPrefixes: ['/resources', '/checks', '/fridge'],
+					icon: ClipboardCheck,
+					visible: navPermissions.canChecks || navPermissions.canFridge,
+					...(andonNavCounts
+						? sectionBadge('checks')
+						: fridgeAlertCount > 0
+							? { badge: fridgeAlertCount, badgeTone: 'critical' as const }
+							: {}),
+					mobilePriority: true
+				},
+				{
+					id: 'daily_trading',
+					section: 'Run the Floor',
+					label: 'Daily Trading',
+					shortLabel: 'Trading',
+					href: '/wdb',
+					matchPrefixes: ['/wdb', '/import', '/finance/wdb'],
+					icon: FileSpreadsheet,
+					visible: navPermissions.canWdb,
+					...sectionBadge('wdb'),
+					mobilePriority: true
+				}
+			];
+		}
+
+		// 3. Owner / Admin ("Command & Drill") — 4 narrow top-level pillars + compact Admin tools
+		return [
+			{
+				id: 'command',
+				section: 'Command',
+				label: 'Command',
+				shortLabel: 'Command',
+				href: '/',
+				icon: Home,
+				visible: true,
+				mobilePriority: true
+			},
+			{
+				id: 'finance',
+				section: 'Command',
+				label: 'Finance',
+				shortLabel: 'Finance',
+				href: '/finance',
+				matchPrefixes: ['/finance'],
+				icon: Landmark,
+				visible: navPermissions.canFinance,
+				...sectionBadge('finance'),
+				mobilePriority: true
+			},
+			{
+				id: 'people_ops',
+				section: 'Command',
+				label: 'People & Ops',
+				shortLabel: 'People',
+				href: '/rota',
+				matchPrefixes: ['/rota', '/checks', '/fridge', '/training', '/manual', '/signoff'],
+				icon: CalendarDays,
+				visible: navPermissions.canRota || navPermissions.canChecks,
+				...sectionBadge('checks'),
+				mobilePriority: true
+			},
+			{
+				id: 'trading_resources',
+				section: 'Command',
+				label: 'Resources & Stock',
+				shortLabel: 'Resources',
+				href: '/resources',
+				matchPrefixes: ['/resources', '/wdb'],
+				icon: FileSpreadsheet,
+				visible: navPermissions.canWdb,
+				...sectionBadge('wdb'),
+				mobilePriority: true
+			},
+			{
+				id: 'team',
+				section: 'Administration',
+				label: 'Team & Roles',
+				shortLabel: 'Team',
+				href: '/team',
+				icon: Users,
+				visible: navPermissions.canTeam
+			},
+			{
+				id: 'import',
+				section: 'Administration',
+				label: 'Load Data',
+				shortLabel: 'Import',
+				href: '/import',
+				matchPrefixes: ['/import'],
+				icon: Upload,
+				visible: navPermissions.canWdb || navPermissions.canFinance
+			},
+			{
+				id: 'branches',
+				section: 'Administration',
+				label: 'Branches',
+				shortLabel: 'Branches',
+				href: '/branches',
+				icon: Building2,
+				visible: navPermissions.canManageBranches
+			},
+			{
+				id: 'settings',
+				section: 'Administration',
+				label: 'Settings',
+				shortLabel: 'Settings',
+				href: '/settings',
+				icon: Settings,
+				visible: navPermissions.canSettings
+			}
+		];
+	});
 
 	const visibleNavItems = $derived(navItems.filter((item) => item.visible));
 	const navSections = $derived.by(() => {
-		const order: NavSection[] = ['Overview', 'Operations', 'Compliance', 'Finance', 'Administration'];
+		const order: NavSection[] = ['My Shift', 'Run the Floor', 'Command', 'Administration'];
 		return order
 			.map((section) => ({
 				section,
