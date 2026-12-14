@@ -352,33 +352,31 @@ export async function resetUserPassword(
 
 	const passwordHash = await hashPassword(newPassword);
 
-	await db.transaction(async (tx) => {
-		const [existingAcc] = await tx
-			.select({ id: schema.account.id })
-			.from(schema.account)
-			.where(
-				and(eq(schema.account.userId, targetUserId), eq(schema.account.providerId, 'credential'))
-			)
-			.limit(1);
+	const [existingAcc] = await db
+		.select({ id: schema.account.id })
+		.from(schema.account)
+		.where(
+			and(eq(schema.account.userId, targetUserId), eq(schema.account.providerId, 'credential'))
+		)
+		.limit(1);
 
-		if (existingAcc) {
-			await tx
-				.update(schema.account)
-				.set({ password: passwordHash, updatedAt: new Date() })
-				.where(eq(schema.account.id, existingAcc.id));
-		} else {
-			await tx.insert(schema.account).values({
-				id: randomUUID(),
-				accountId: targetUserId,
-				providerId: 'credential',
-				userId: targetUserId,
-				password: passwordHash
-			});
-		}
+	if (existingAcc) {
+		await db
+			.update(schema.account)
+			.set({ password: passwordHash, updatedAt: new Date() })
+			.where(eq(schema.account.id, existingAcc.id));
+	} else {
+		await db.insert(schema.account).values({
+			id: randomUUID(),
+			accountId: targetUserId,
+			providerId: 'credential',
+			userId: targetUserId,
+			password: passwordHash
+		});
+	}
 
-		// Revoke existing sessions on password reset for security
-		await tx.delete(schema.session).where(eq(schema.session.userId, targetUserId));
-	});
+	// Revoke existing sessions on password reset for security
+	await db.delete(schema.session).where(eq(schema.session.userId, targetUserId));
 
 	await writeAuditLog({
 		actor,
