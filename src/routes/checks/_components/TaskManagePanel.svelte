@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Clock, Plus, Settings2, Trash2, Users } from '@lucide/svelte';
+	import { Clock, Plus, Search, Settings2, Trash2, Users, X } from '@lucide/svelte';
 	import StatusPill from '#lib/components/StatusPill.svelte';
 	import { Button } from '#lib/components/ui/button';
 	import * as Dialog from '#lib/components/ui/dialog';
@@ -72,6 +72,47 @@
 	const staffMap = $derived(new Map(branchStaff.map((s) => [s.id, s])));
 	const activeTemplates = $derived(templates.filter((t) => t.active));
 	const activePatterns = $derived(shiftPatterns.filter((p) => p.active));
+
+	// Task list search & filters
+	let taskSearch = $state('');
+	let filterFrequency = $state<'all' | 'per_shift' | 'daily' | 'weekly' | 'monthly'>('all');
+	let filterCategory = $state<string>('all');
+	let filterStatus = $state<'all' | 'active' | 'archived'>('all');
+
+	const templateCategories = $derived(
+		Array.from(new Set(templates.map((t) => t.category).filter(Boolean))).sort((a, b) =>
+			a.localeCompare(b)
+		)
+	);
+
+	const filteredTemplates = $derived(
+		templates.filter((tpl) => {
+			if (filterFrequency !== 'all' && tpl.frequency !== filterFrequency) return false;
+			if (filterCategory !== 'all' && tpl.category !== filterCategory) return false;
+			if (filterStatus === 'active' && !tpl.active) return false;
+			if (filterStatus === 'archived' && tpl.active) return false;
+			const q = taskSearch.trim().toLowerCase();
+			if (q) {
+				const haystack = `${tpl.title} ${tpl.category} ${tpl.frequency}`.toLowerCase();
+				if (!haystack.includes(q)) return false;
+			}
+			return true;
+		})
+	);
+
+	const hasActiveTaskFilters = $derived(
+		Boolean(taskSearch.trim()) ||
+			filterFrequency !== 'all' ||
+			filterCategory !== 'all' ||
+			filterStatus !== 'all'
+	);
+
+	function resetTaskFilters(): void {
+		taskSearch = '';
+		filterFrequency = 'all';
+		filterCategory = 'all';
+		filterStatus = 'all';
+	}
 
 	const ROLE_OPTIONS = ['Manager', 'Supervisor', 'Keyholder', 'Barista', 'Server', 'Kitchen', 'Cleaner'];
 
@@ -413,8 +454,93 @@
 		</div>
 	{:else if section === 'templates'}
 		<!-- TASKS & INSPECTION CRITERIA -->
-		<div class="space-y-2.5">
-			{#each templates as tpl (tpl.id)}
+		<div class="space-y-3">
+			<!-- Search & Filter Bar -->
+			<div class="flex flex-col gap-2.5 rounded-2xl border border-border-sage bg-white p-3 shadow-xs sm:flex-row sm:flex-wrap sm:items-center">
+				<div class="relative min-w-0 flex-1 sm:min-w-52">
+					<Search class="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-ink-light" />
+					<input
+						type="search"
+						bind:value={taskSearch}
+						placeholder="Search tasks by title, category, or frequency..."
+						class="h-9 w-full rounded-xl border border-border-sage bg-surface-subtle pr-3 pl-8.5 text-xs text-ink-primary placeholder:text-ink-light focus:border-sage-accent focus:bg-white focus:outline-none"
+					/>
+				</div>
+
+				<div class="flex flex-wrap items-center gap-2">
+					<select
+						bind:value={filterFrequency}
+						aria-label="Filter by frequency"
+						class="h-9 rounded-xl border border-border-sage bg-surface-subtle px-3 text-xs font-medium text-ink-primary focus:border-sage-accent focus:bg-white focus:outline-none"
+					>
+						<option value="all">All frequencies</option>
+						<option value="per_shift">Per shift</option>
+						<option value="daily">Daily</option>
+						<option value="weekly">Weekly</option>
+						<option value="monthly">Monthly</option>
+					</select>
+
+					<select
+						bind:value={filterCategory}
+						aria-label="Filter by category"
+						class="h-9 rounded-xl border border-border-sage bg-surface-subtle px-3 text-xs font-medium text-ink-primary focus:border-sage-accent focus:bg-white focus:outline-none"
+					>
+						<option value="all">All categories</option>
+						{#each templateCategories as cat (cat)}
+							<option value={cat}>{cat}</option>
+						{/each}
+					</select>
+
+					<select
+						bind:value={filterStatus}
+						aria-label="Filter by status"
+						class="h-9 rounded-xl border border-border-sage bg-surface-subtle px-3 text-xs font-medium text-ink-primary focus:border-sage-accent focus:bg-white focus:outline-none"
+					>
+						<option value="all">All statuses</option>
+						<option value="active">Active only</option>
+						<option value="archived">Archived only</option>
+					</select>
+
+					{#if hasActiveTaskFilters}
+						<button
+							type="button"
+							onclick={resetTaskFilters}
+							class="inline-flex h-9 items-center gap-1 rounded-xl border border-border-sage bg-white px-2.5 text-xs font-semibold text-ink-muted transition hover:bg-surface-subtle hover:text-ink-primary"
+						>
+							<X class="size-3.5" />
+							Clear
+						</button>
+					{/if}
+				</div>
+			</div>
+
+			{#if hasActiveTaskFilters}
+				<p class="px-1 text-xs text-ink-muted">
+					Showing <strong class="text-ink-primary">{filteredTemplates.length}</strong> of {templates.length} tasks
+				</p>
+			{/if}
+
+			{#if filteredTemplates.length === 0}
+				<div class="rounded-2xl border border-dashed border-border-sage bg-white p-8 text-center">
+					<p class="text-sm font-semibold text-ink-primary">No tasks match your filters</p>
+					<p class="mt-1 text-xs text-ink-muted">
+						Try clearing your search or switching frequency/category filters.
+					</p>
+					{#if hasActiveTaskFilters}
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onclick={resetTaskFilters}
+							class="mt-3 h-8 text-xs"
+						>
+							Reset filters
+						</Button>
+					{/if}
+				</div>
+			{:else}
+				<div class="space-y-2.5">
+					{#each filteredTemplates as tpl (tpl.id)}
 				<div class="flex flex-col gap-3 rounded-2xl border border-border-sage bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
 					<div class="space-y-1">
 						<div class="flex flex-wrap items-center gap-2">
@@ -461,7 +587,9 @@
 						</form>
 					</div>
 				</div>
-			{/each}
+					{/each}
+				</div>
+			{/if}
 		</div>
 	{:else if section === 'team_skills'}
 		<SkillsMatrixPanel

@@ -103,6 +103,12 @@ const TEMPLATE_ENRICHMENTS: TemplateEnrichment[] = [
 				icon: 'sparkles'
 			},
 			{
+				title: 'Cash up till & scan Z-read receipt',
+				body: 'Print the end-of-day Z-read slip from the till and use the Scan Z-Read Receipt button in this task to auto-fill today’s closing figures in the Weekly Day Book.',
+				tip: 'Double-check card takings, cash banked, and any petty cash slips before saving.',
+				icon: 'checklist'
+			},
+			{
 				title: 'Empty waste & final lock-up sweep',
 				body: 'Bag and remove all kitchen and FOH rubbish, sweep and mop floors, turn off non-essential equipment, and double-check back doors.',
 				tip: 'Leave fridges and freezers powered on and verify PM temperatures are logged.',
@@ -313,6 +319,132 @@ const TEMPLATE_ENRICHMENTS: TemplateEnrichment[] = [
 				title: 'Flag any warm unit immediately',
 				body: 'If any unit stays above 5°C, transfer high-risk stock to a working unit and log the issue so the manager is notified.',
 				tip: 'Your closing reading protects overnight food safety.',
+				icon: 'clock'
+			}
+		]
+	},
+	{
+		title: 'Weekly Trading & Invoices Sign-Off',
+		category: 'Finance & Admin',
+		frequency: 'weekly',
+		checkType: 'checklist',
+		inspectionMode: 'adaptive',
+		checklistItems: [
+			'All 7 daily Z-read closing figures entered in Weekly Day Book',
+			'All petty cash receipts scanned and logged in WDB Expenses',
+			'All supplier delivery notes & invoices scanned into Goods Received',
+			'Weekly cash-up variance checked and explained'
+		],
+		quickNotes: ['All receipts & invoices logged', 'Missing supplier invoice chased'],
+		inspectionPoints: [
+			{
+				id: 'pt-1',
+				label: 'Physical receipt folder matches WDB Petty Cash and Goods Received entries',
+				required: true
+			}
+		],
+		tutorialSteps: [
+			{
+				title: 'Scan any remaining petty cash receipts',
+				body: 'Use the Receipt & Invoice Scanner in Load Data to snap any paper receipts from the till drawer.',
+				tip: 'Scanning as you go prevents end-of-month shoebox backlogs.',
+				icon: 'clock'
+			},
+			{
+				title: 'Log supplier delivery notes & invoices',
+				body: 'Upload or photograph weekly supplier invoices (dairy, bakery, coffee, wholesale) so cost of goods stays accurate.',
+				tip: 'Check the gross total against the printed invoice before saving.',
+				icon: 'shield'
+			}
+		]
+	},
+	{
+		title: 'Monthly Bank Statement Import & Reconciliation',
+		category: 'Finance & Admin',
+		frequency: 'monthly',
+		checkType: 'checklist',
+		inspectionMode: 'adaptive',
+		checklistItems: [
+			'Export latest monthly bank statement (CSV, OFX, QIF, or PDF) from RBS / business banking',
+			'Upload in Load Data → Bank Statements and verify 0p balance reconciliation',
+			'Commit new transactions and review any uncategorised items in Bank Ledger',
+			'Add classification rules in Settings for any new recurring suppliers'
+		],
+		quickNotes: ['Reconciled to 0p', 'New supplier rule added'],
+		inspectionPoints: [
+			{
+				id: 'pt-1',
+				label: 'Opening balance + paid in − withdrawn reconciles to 0p against closing balance',
+				required: true
+			}
+		],
+		tutorialSteps: [
+			{
+				title: 'Download the monthly statement export',
+				body: 'Download the CSV, OFX, or PDF statement from your business bank covering the full statement period.',
+				tip: 'CSV or OFX exports reconcile fastest with zero OCR ambiguity.',
+				icon: 'clock'
+			},
+			{
+				title: 'Preview, verify 0p reconciliation & commit',
+				body: 'Upload the file in Load Data → Bank Statements, check the green 0p reconciliation badge, and click Commit.',
+				tip: 'Duplicate transactions are skipped automatically if periods overlap.',
+				icon: 'shield'
+			}
+		]
+	},
+	{
+		title: 'Monthly Payroll Summary Upload',
+		category: 'Finance & Admin',
+		frequency: 'monthly',
+		checkType: 'checklist',
+		inspectionMode: 'adaptive',
+		checklistItems: [
+			'Obtain monthly payroll summary PDF from accountant / payroll software',
+			'Scan summary in Load Data → Payroll Summary and verify gross, NI, pension & net totals',
+			'Confirm staff lines and holiday accrual balances in Finance → Payroll'
+		],
+		quickNotes: ['Payroll verified & logged', 'Awaiting accountant summary'],
+		inspectionPoints: [
+			{
+				id: 'pt-1',
+				label: 'Net pay + HMRC PAYE/NI + pension totals reconcile to bank payments',
+				required: true
+			}
+		],
+		tutorialSteps: [
+			{
+				title: 'Upload the payroll summary PDF',
+				body: 'Open Load Data → Payroll Summary and upload the monthly BrightPay, Sage, or Xero summary PDF.',
+				tip: 'Double-check employer NI and employer pension figures.',
+				icon: 'clock'
+			}
+		]
+	},
+	{
+		title: 'Monthly Menu Costing & Margin Check',
+		category: 'Finance & Admin',
+		frequency: 'monthly',
+		checkType: 'checklist',
+		inspectionMode: 'adaptive',
+		checklistItems: [
+			'Review supplier price creep alerts in Finance → Suppliers',
+			'Update changed ingredient costs or sell prices via Load Data → Menu Costings',
+			'Check gross profit (GP%) targets across coffee, food, and bakery categories'
+		],
+		quickNotes: ['Margins on target', 'Menu prices updated'],
+		inspectionPoints: [
+			{
+				id: 'pt-1',
+				label: 'Any item below target GP% has a repricing or portion action',
+				required: true
+			}
+		],
+		tutorialSteps: [
+			{
+				title: 'Paste updated prices from spreadsheet',
+				body: 'Copy your updated rows from Excel or Google Sheets and paste straight into Load Data → Menu Costings to bulk-upsert.',
+				tip: 'Existing items match automatically by Category + Item + Variant.',
 				icon: 'clock'
 			}
 		]

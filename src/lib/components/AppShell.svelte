@@ -16,6 +16,7 @@
 		MapPin,
 		Menu,
 		Settings,
+		Upload,
 		Users,
 		X
 	} from '@lucide/svelte';
@@ -128,6 +129,17 @@
 			icon: Home,
 			visible: true,
 			mobilePriority: true
+		},
+		{
+			id: 'import',
+			section: 'Overview',
+			label: 'Load Data',
+			shortLabel: 'Import',
+			href: '/import',
+			matchPrefixes: ['/import'],
+			icon: Upload,
+			visible: navPermissions.canWdb || navPermissions.canFinance,
+			mobilePriority: false
 		},
 		{
 			id: 'checks',

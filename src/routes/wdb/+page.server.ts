@@ -140,7 +140,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		settingsStore.listOrgSuppliers(true)
 	]);
 
-	const weekParam = url.searchParams.get('week');
+	const dateParamRaw = url.searchParams.get('date') ?? '';
+	const initialDate = /^\d{4}-\d{2}-\d{2}$/.test(dateParamRaw) ? dateParamRaw : null;
+	const weekParam = url.searchParams.get('week') ?? initialDate;
 	const latestWithSales = savedWeekRows.find((w) => w.hasSales);
 	const selectedWeekEnding = weekParam
 		? snapToSundayISO(weekParam)
@@ -150,6 +152,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	const tabParam = url.searchParams.get('tab');
 	const initialTab: WdbTabId = isValidWdbTab(tabParam) ? tabParam : 'summary';
+	const scanParam = url.searchParams.get('scan');
+	const autoOpenScan = scanParam === '1' || scanParam === 'true';
 
 	const savedWeeksMap = new Map(
 		savedWeekRows.map((w) => [
@@ -202,6 +206,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		weekStart: getWeekStartFromEndingISO(detail.week.weekEnding),
 		currentSunday,
 		initialTab,
+		initialDate,
+		autoOpenScan,
 		permissions: {
 			canEdit: hasPermission(ctx.user, 'wdb', 'edit'),
 			canReset: hasPermission(ctx.user, 'wdb', 'reset'),

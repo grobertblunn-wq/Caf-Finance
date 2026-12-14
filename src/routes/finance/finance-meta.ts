@@ -544,7 +544,7 @@ export interface BankClassifierRule {
 	costBehavior: string;
 }
 
-function autoClassifyBankRow(
+export function autoClassifyBankRow(
 	desc: string,
 	paidIn: number,
 	withdrawn: number,

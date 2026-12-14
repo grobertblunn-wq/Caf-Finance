@@ -72,6 +72,7 @@
 
 	let fileInputEl = $state<HTMLInputElement | null>(null);
 	let cameraInputEl = $state<HTMLInputElement | null>(null);
+	let isDragOver = $state(false);
 
 	// Desktop camera stream state
 	let cameraActive = $state(false);
@@ -226,11 +227,8 @@
 		}
 	}
 
-	async function handleFileSelected(event: Event) {
+	async function processFile(file: File) {
 		stopCamera();
-		const input = event.currentTarget as HTMLInputElement;
-		const file = input.files?.[0];
-		if (!file) return;
 
 		const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
 		const isImage = file.type.startsWith('image/');
@@ -238,14 +236,12 @@
 		if (!isPdf && !isImage) {
 			status = 'error';
 			errorMessage = 'Unsupported file type. Upload a JPEG, PNG, WebP photo or PDF.';
-			input.value = '';
 			return;
 		}
 
 		if (isPdf && file.size > MAX_PDF_BYTES) {
 			status = 'error';
 			errorMessage = 'PDF file exceeds the 5 MB limit. Please upload a smaller PDF or photo.';
-			input.value = '';
 			return;
 		}
 
@@ -259,8 +255,6 @@
 			reader.readAsDataURL(file);
 		});
 
-		input.value = '';
-
 		if (isPdf) {
 			previewUrl = rawDataUrl;
 			previewMimeType = 'application/pdf';
@@ -271,6 +265,37 @@
 			previewMimeType = 'image/jpeg';
 			await runScan(compressed, 'image/jpeg');
 		}
+	}
+
+	async function handleFileSelected(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		input.value = '';
+		if (!file) return;
+		await processFile(file);
+	}
+
+	function handleDragOver(event: DragEvent) {
+		event.preventDefault();
+		if (event.dataTransfer) {
+			event.dataTransfer.dropEffect = 'copy';
+		}
+		isDragOver = true;
+	}
+
+	function handleDragLeave(event: DragEvent) {
+		const current = event.currentTarget as HTMLElement | null;
+		const related = event.relatedTarget as Node | null;
+		if (current && related && current.contains(related)) return;
+		isDragOver = false;
+	}
+
+	async function handleDrop(event: DragEvent) {
+		event.preventDefault();
+		isDragOver = false;
+		const file = event.dataTransfer?.files?.[0];
+		if (!file) return;
+		await processFile(file);
 	}
 
 	async function startCamera() {
@@ -399,15 +424,25 @@
 					<button
 						type="button"
 						onclick={() => fileInputEl?.click()}
-						class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-strong bg-surface-subtle px-5 py-8 text-center transition hover:border-sage-accent hover:bg-surface-tint"
+						ondragenter={handleDragOver}
+						ondragover={handleDragOver}
+						ondragleave={handleDragLeave}
+						ondrop={handleDrop}
+						class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-5 py-8 text-center transition {isDragOver
+							? 'border-sage-accent bg-surface-tint ring-2 ring-sage-accent/25'
+							: 'border-border-strong bg-surface-subtle hover:border-sage-accent hover:bg-surface-tint'}"
 					>
 						<div
 							class="flex size-11 items-center justify-center rounded-xl bg-pine-dark text-mint-light"
 						>
 							<Upload class="size-5" />
 						</div>
-						<span class="text-sm font-bold text-ink-primary">Upload Z-Read Photo or PDF</span>
-						<span class="text-xs text-ink-muted">JPEG, PNG, WebP, or PDF up to 5 MB</span>
+						<span class="text-sm font-bold text-ink-primary">
+							{isDragOver ? 'Drop Z-Read to Scan' : 'Upload Z-Read Photo or PDF'}
+						</span>
+						<span class="text-xs text-ink-muted">
+							Drag &amp; drop or click · JPEG, PNG, WebP, or PDF up to 5 MB
+						</span>
 					</button>
 
 					<button

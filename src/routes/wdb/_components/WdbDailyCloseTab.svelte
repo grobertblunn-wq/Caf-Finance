@@ -30,6 +30,8 @@
 
 	interface Props {
 		weekEnding: string;
+		initialDate?: string | null;
+		autoOpenScan?: boolean;
 		dayDates: Record<DayKey, string>;
 		dailyFigures: WdbDailyFigures;
 		computed: WdbComputedTotals;
@@ -47,6 +49,8 @@
 
 	let {
 		weekEnding,
+		initialDate = null,
+		autoOpenScan = false,
 		dayDates,
 		dailyFigures,
 		computed,
@@ -65,6 +69,7 @@
 	let selectedDay = $state<DayKey>('Mon');
 	let lastInitializedWeek = $state('');
 	let zreadDialogOpen = $state(false);
+	let didAutoOpenScan = $state(false);
 
 	// Quick petty cash inline form state
 	let pcDescription = $state('');
@@ -74,18 +79,19 @@
 	let pcSubmitting = $state(false);
 
 	$effect(() => {
-		if (weekEnding === lastInitializedWeek) return;
-		lastInitializedWeek = weekEnding;
+		const initKey = `${weekEnding}|${initialDate ?? ''}`;
+		if (initKey === lastInitializedWeek) return;
+		lastInitializedWeek = initKey;
 
-		// Default to today if today falls inside this Mon-Sun week; else latest day with sales, or Mon
+		// Default to initialDate (or today) if it falls inside this Mon-Sun week; else latest day with sales, or Mon
 		const weekStart = getWeekStartFromEndingISO(weekEnding);
-		const todayIso = new Date().toISOString().slice(0, 10);
-		if (todayIso >= weekStart && todayIso <= weekEnding) {
+		const targetIso = initialDate || new Date().toISOString().slice(0, 10);
+		if (targetIso >= weekStart && targetIso <= weekEnding) {
 			const [y, m, d] = weekStart.split('-').map(Number);
 			const startMs = Date.UTC(y, (m || 1) - 1, d || 1);
-			const [ty, tm, td] = todayIso.split('-').map(Number);
-			const todayMs = Date.UTC(ty, (tm || 1) - 1, td || 1);
-			const idx = Math.max(0, Math.min(6, Math.round((todayMs - startMs) / 86_400_000)));
+			const [ty, tm, td] = targetIso.split('-').map(Number);
+			const targetMs = Date.UTC(ty, (tm || 1) - 1, td || 1);
+			const idx = Math.max(0, Math.min(6, Math.round((targetMs - startMs) / 86_400_000)));
 			selectedDay = DAY_KEYS[idx] ?? 'Mon';
 			return;
 		}
@@ -97,6 +103,13 @@
 			}
 		}
 		selectedDay = latestWithSales ?? 'Mon';
+	});
+
+	$effect(() => {
+		if (autoOpenScan && canEdit && !didAutoOpenScan) {
+			didAutoOpenScan = true;
+			zreadDialogOpen = true;
+		}
 	});
 
 	function parseInput(event: Event): number {

@@ -161,7 +161,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			canVerify: hasPermission(ctx.user, 'checks', 'verify'),
 			canInspect: hasPermission(ctx.user, 'checks', 'inspect'),
 			canManageTemplates: hasPermission(ctx.user, 'checks', 'manageTemplates'),
-			canFridge
+			canFridge,
+			canWdb: hasPermission(ctx.user, 'wdb', 'read')
 		},
 		canScopeAllBranches: ctx.user.branchAccess === 'all'
 	};

@@ -658,6 +658,8 @@
 	{:else if activeTab === 'close'}
 		<WdbDailyCloseTab
 			weekEnding={data.weekEnding}
+			initialDate={data.initialDate}
+			autoOpenScan={data.autoOpenScan}
 			{dayDates}
 			{dailyFigures}
 			{computed}

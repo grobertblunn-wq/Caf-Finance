@@ -6,7 +6,9 @@
 		AlertCircle,
 		AlertTriangle,
 		ArrowLeft,
+		ArrowRight,
 		Award,
+		Camera,
 		CheckCircle2,
 		ChevronDown,
 		ClipboardCheck,
@@ -200,6 +202,74 @@
 		}
 		return false;
 	});
+
+	interface TaskLoaderAction {
+		title: string;
+		description: string;
+		ctaLabel: string;
+		href: string;
+		secondaryLabel?: string;
+		secondaryHref?: string;
+	}
+
+	function getTaskLoaderAction(tpl: CheckTemplate): TaskLoaderAction | null {
+		const t = tpl.title.toLowerCase();
+		if (
+			data.permissions.canWdb &&
+			t.includes('closing') &&
+			(t.includes('lock-up') || t.includes('lockup') || t.includes('till') || t.includes('sanitise'))
+		) {
+			return {
+				title: 'End-of-Day Till Z-Read & Receipts',
+				description:
+					"Scan the till Z-read receipt to auto-fill today's closing figures, or snap any petty cash receipts.",
+				ctaLabel: 'Scan Z-Read Receipt',
+				href: `/wdb?tab=close&date=${data.checkDate}&scan=1`,
+				secondaryLabel: 'Receipts & Invoices',
+				secondaryHref: '/import?tab=daily'
+			};
+		}
+		if (
+			data.permissions.canWdb &&
+			(t.includes('invoice') || t.includes('petty cash') || t.includes('trading'))
+		) {
+			return {
+				title: 'Receipts & Supplier Invoices',
+				description:
+					'Snap photos or upload PDFs of petty cash receipts and supplier delivery notes to extract figures automatically.',
+				ctaLabel: 'Open Receipt & Invoice Scanner',
+				href: '/import?tab=daily'
+			};
+		}
+		if (t.includes('bank statement') || (t.includes('bank') && t.includes('reconcil'))) {
+			return {
+				title: 'Multi-Format Bank Statement Importer',
+				description:
+					'Upload RBS, Starling, TSB, or generic UK bank exports (CSV, OFX, QIF, or PDF) for automatic classification and 0p reconciliation.',
+				ctaLabel: 'Import Bank Statement',
+				href: '/import?tab=bank'
+			};
+		}
+		if (t.includes('payroll')) {
+			return {
+				title: 'Payroll Summary Scanner',
+				description:
+					'Upload your monthly BrightPay, Sage, or Xero payroll summary PDF to extract gross pay, employer NI, pension, and staff lines.',
+				ctaLabel: 'Scan Payroll Summary',
+				href: '/import?tab=payroll'
+			};
+		}
+		if (t.includes('menu') && (t.includes('cost') || t.includes('margin') || t.includes('price'))) {
+			return {
+				title: 'Bulk Menu & Costings Importer',
+				description:
+					'Paste updated supplier prices from Excel/Google Sheets or upload a CSV to bulk-update menu margins.',
+				ctaLabel: 'Bulk Update Menu Costings',
+				href: '/import?tab=menu'
+			};
+		}
+		return null;
+	}
 
 	function openTutorial(template: CheckTemplate, mode: 'task' | 'inspection'): void {
 		const skill = mySkillByTemplate.get(template.id);
@@ -650,6 +720,40 @@
 										How to do this
 									</button>
 								</div>
+								{#if getTaskLoaderAction(tpl)}
+									{@const loaderAction = getTaskLoaderAction(tpl)!}
+									<div class="mb-4 flex flex-col gap-3 rounded-xl border border-sage-accent/35 bg-surface-tint p-3.5 sm:flex-row sm:items-center sm:justify-between">
+										<div class="flex items-start gap-2.5">
+											<span class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-pine-dark text-mint-soft">
+												<Camera class="size-4" />
+											</span>
+											<div class="min-w-0">
+												<p class="text-xs font-bold text-pine-dark">{loaderAction.title}</p>
+												<p class="mt-0.5 text-[11px] text-ink-muted">
+													{loaderAction.description}
+												</p>
+											</div>
+										</div>
+										<div class="flex flex-wrap items-center gap-2">
+											{#if loaderAction.secondaryHref && loaderAction.secondaryLabel}
+												<a
+													href={loaderAction.secondaryHref}
+													class="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-sage-accent/40 bg-white px-3 py-2 text-xs font-semibold text-pine-dark transition hover:bg-surface-subtle"
+												>
+													<span>{loaderAction.secondaryLabel}</span>
+												</a>
+											{/if}
+											<a
+												href={loaderAction.href}
+												class="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-sage-accent px-3.5 py-2 text-xs font-bold text-white transition hover:bg-sage-hover"
+											>
+												<Camera class="size-3.5" />
+												<span>{loaderAction.ctaLabel}</span>
+												<ArrowRight class="size-3.5" />
+											</a>
+										</div>
+									</div>
+								{/if}
 								{#if !data.permissions.canLog}
 									<p class="text-xs text-ink-muted">Read-only view of task criteria.</p>
 								{:else if tpl.checkType === 'cold_storage'}
