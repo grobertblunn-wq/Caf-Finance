@@ -256,55 +256,6 @@
 
 
 <div class="space-y-6">
-{#if data.focusQueue && data.focusQueue.length > 0}
-	<section
-		aria-label="Prioritized Focus Queue"
-		class="rounded-2xl border border-[#7BB59D] bg-[#EAF2EE] p-4 shadow-xs"
-	>
-		<div class="flex flex-wrap items-center justify-between gap-2">
-			<div>
-				<p class="text-xs font-bold tracking-wider text-[#2E6F56] uppercase">
-					Focus Queue · Resolve In Order
-				</p>
-				<p class="text-xs text-[#4C6158]">
-					{data.focusQueue.length} item{data.focusQueue.length === 1 ? '' : 's'} ranked by impact for your role
-				</p>
-			</div>
-			<a
-				href="/resources"
-				class="text-xs font-semibold text-[#2E6F56] underline-offset-2 hover:underline"
-			>
-				Open Resources →
-			</a>
-		</div>
-		<ul class="mt-3 space-y-2">
-			{#each data.focusQueue.slice(0, 4) as item (item.signal.id)}
-				<li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D5E2DC] bg-white px-3.5 py-2.5">
-					<div class="min-w-0 flex-1">
-						<div class="flex flex-wrap items-center gap-2">
-							<span
-								class="rounded-full px-2 py-0.5 text-[11px] font-bold {item.signal.effectiveSeverity === 'critical'
-									? 'bg-[#FCEBEC] text-[#C0322B]'
-									: 'bg-[#FEF4E2] text-[#B86E08]'}"
-							>
-								{item.priorityRankLabel}
-							</span>
-							<span class="text-sm font-semibold text-[#17221D]">{item.signal.title}</span>
-							<span class="text-xs font-medium text-[#4C6158]">· {item.signal.metricValue}</span>
-						</div>
-						<p class="mt-0.5 text-xs text-[#4C6158]">{item.signal.triggerSummary}</p>
-					</div>
-					<a
-						href={item.signal.actionHref}
-						class="shrink-0 rounded-lg bg-[#2E6F56] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#235844]"
-					>
-						{item.signal.actionLabel}
-					</a>
-				</li>
-			{/each}
-		</ul>
-	</section>
-{/if}
 {#if isStaff}
 	<!-- ================================================================== -->
 	<!-- STAFF MOBILE-FIRST SHIFT VIEW                                      -->
@@ -477,37 +428,77 @@
 					{companyName || data.org.orgName} · Live operational &amp; financial checks for {branchName}.
 				</p>
 			</div>
-
-			<div class="flex flex-wrap items-center gap-2">
-				{#if data.navPermissions.canChecks}
-					<a
-						href="/checks"
-						class="inline-flex items-center gap-2 rounded-xl bg-sage-accent px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-sage-hover"
-					>
-						<ClipboardCheck class="size-4" />
-						<span>Checks &amp; Tasks</span>
-					</a>
-				{/if}
-				{#if data.navPermissions.canWdb}
-					<a
-						href="/wdb"
-						class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20"
-					>
-						<FileSpreadsheet class="size-4" />
-						<span>Trading &amp; Cash-Up</span>
-					</a>
-				{/if}
-				{#if data.navPermissions.canSettings}
-					<a
-						href="/settings?tab=thresholds"
-						class="inline-flex items-center gap-2 rounded-xl border border-sage-bright/50 bg-pine-dark/70 px-3.5 py-2 text-xs font-semibold text-mint-light transition-colors hover:bg-pine-dark"
-					>
-						<span>Alert Thresholds</span>
-					</a>
-				{/if}
-			</div>
 		</div>
 	</section>
+
+	<!-- PRIORITIZED FOCUS QUEUE (NARROW SURFACE) -->
+	{#if data.focusQueue && data.focusQueue.length > 0}
+		<section
+			aria-label="Prioritized Focus Queue"
+			class="rounded-2xl border border-[#7BB59D] bg-[#EAF2EE] p-5 shadow-xs"
+		>
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<div>
+					<p class="text-xs font-bold tracking-wider text-[#2E6F56] uppercase">
+						Focus Queue · Resolve In Order
+					</p>
+					<p class="text-xs text-[#4C6158]">
+						{data.focusQueue.length} item{data.focusQueue.length === 1 ? '' : 's'} ranked by impact for your role
+					</p>
+				</div>
+				<a
+					href="/resources"
+					class="text-xs font-semibold text-[#2E6F56] underline-offset-2 hover:underline"
+				>
+					Open Resources →
+				</a>
+			</div>
+			<ul class="mt-3 space-y-2">
+				{#each data.focusQueue.slice(0, 5) as item (item.signal.id)}
+					<li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D5E2DC] bg-white px-4 py-3">
+						<div class="min-w-0 flex-1">
+							<div class="flex flex-wrap items-center gap-2">
+								<span
+									class="rounded-full px-2 py-0.5 text-[11px] font-bold {item.signal.effectiveSeverity === 'critical'
+										? 'bg-[#FCEBEC] text-[#C0322B]'
+										: 'bg-[#FEF4E2] text-[#B86E08]'}"
+								>
+									{item.priorityRankLabel}
+								</span>
+								<span class="text-sm font-semibold text-[#17221D]">{item.signal.title}</span>
+								<span class="text-xs font-medium text-[#4C6158]">· {item.signal.metricValue}</span>
+							</div>
+							<p class="mt-0.5 text-xs text-[#4C6158]">{item.signal.triggerSummary}</p>
+						</div>
+						<a
+							href={item.signal.actionHref}
+							class="shrink-0 rounded-lg bg-[#2E6F56] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#235844]"
+						>
+							{item.signal.actionLabel}
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{:else}
+		<section class="flex items-center justify-between rounded-2xl border border-[#D5E2DC] bg-[#E6F5EE] px-5 py-4">
+			<div class="flex items-center gap-3">
+				<CheckCircle2 class="size-5 text-[#147852]" />
+				<div>
+					<p class="text-sm font-semibold text-[#17221D]">All clear — nothing needs your attention right now</p>
+					<p class="text-xs text-[#4C6158]">All monitored signals for your role are within target.</p>
+				</div>
+			</div>
+		</section>
+	{/if}
+
+	<!-- DEEP DRILL-DOWN (HIDDEN BY DEFAULT TO KEEP SURFACE CLEAN) -->
+	<details class="group rounded-2xl border border-[#D5E2DC] bg-white shadow-xs">
+		<summary class="flex cursor-pointer list-none items-center justify-between px-5 py-3.5 text-sm font-semibold text-[#17221D] hover:bg-[#F4F8F6]">
+			<span>Full operational &amp; signal breakdown ({activeSignals.length} active · {inControlSignals.length} in control)</span>
+			<ChevronDown class="size-4 text-[#4C6158] transition-transform group-open:rotate-180" />
+		</summary>
+		<div class="space-y-6 border-t border-[#D5E2DC] p-5">
 
 	<!-- ACTION BOARD -->
 	<section class="space-y-3.5" aria-label="Action board">
@@ -646,6 +637,8 @@
 			{/each}
 		</div>
 	</section>
+		</div>
+	</details>
 {/if}
 
 	<!-- Collapsible Static Reference Strip (CookSafe Thresholds & Emergency Contacts) -->

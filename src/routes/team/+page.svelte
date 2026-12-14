@@ -288,14 +288,6 @@
 			</div>
 
 			<div class="flex flex-wrap items-center gap-2.5">
-				<a
-					href="/api/export/team?format=csv"
-					class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20"
-				>
-					<Download class="size-3.5" />
-					<span>Export Team CSV</span>
-				</a>
-
 				<Button
 					type="button"
 					onclick={() => {
@@ -307,6 +299,23 @@
 					<UserPlus class="size-4" />
 					<span>Add Team Member</span>
 				</Button>
+
+				<details class="relative">
+					<summary
+						class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+					>
+						<span>More ▾</span>
+					</summary>
+					<div class="absolute right-0 z-20 mt-2 w-48 rounded-xl border border-[#D5E2DC] bg-white p-1.5 shadow-lg">
+						<a
+							href="/api/export/team?format=csv"
+							class="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[#17221D] hover:bg-[#EAF2EE]"
+						>
+							<Download class="size-3.5 text-[#2E6F56]" />
+							<span>Export Team CSV</span>
+						</a>
+					</div>
+				</details>
 			</div>
 		</div>
 	</section>

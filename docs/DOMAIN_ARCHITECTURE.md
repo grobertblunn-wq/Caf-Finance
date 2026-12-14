@@ -42,7 +42,7 @@ Each role receives a **narrow, purpose-built sidebar (3–4 items)** designed ar
 | :--- | :--- | :--- | :--- |
 | **Staff** (*My Shift*) | 1. Today (Shift & Duties)<br>2. My Rota<br>3. My Training | Own shifts, assigned duties (at their `competency_tier` density), SOPs, blocker reporting | Other staff pay/contracts, stock costs, suppliers, leases, trading figures, P&L |
 | **Manager** (*Run the Floor*) | 1. Focus (Today's Exceptions)<br>2. People & Rota<br>3. Floor & Stock<br>4. Daily Trading | Rota, team onboarding/competency, duties/inspections, stock **quantities & par levels**, daily trading input | **Supplier unit costs**, **Commitments/Leases**, **P&L**, **Bank Ledger**, **Payroll totals**, **Tax/Debt** |
-| **Owner** (*Command & Drill*) | 1. Command (Pulse + Escalated Focus)<br>2. Finance<br>3. Resources<br>4. People | Full 3-pillar executive overview + infinite drill-down to any shift, asset, supplier, or journal line | Nothing hidden—details are **drilled into on demand**, never dumped on the landing screen |
+| **Owner** (*Dashboard & Drill*) | 1. Dashboard (Pulse + Escalated Focus)<br>2. Finance<br>3. Resources<br>4. People | Full 3-pillar executive overview + infinite drill-down to any shift, asset, supplier, or journal line | Nothing hidden—details are **drilled into on demand**, never dumped on the landing screen |
 
 ---
 

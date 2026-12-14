@@ -57,22 +57,25 @@
 			</div>
 		</div>
 
-		<!-- Scrollable Grouped Finance Sub-Navigation Strip -->
+		<!-- Narrow Primary Finance Navigation + More Analysis Dropdown -->
+		{@const primaryKeys = new Set(['pnl', 'forecast', 'payroll', 'ledger'])}
+		{@const primaryTabs = visibleTabs.filter(
+			(t) =>
+				primaryKeys.has(t.key) ||
+				page.url.pathname === t.href ||
+				page.url.pathname.startsWith(`${t.href}/`)
+		)}
+		{@const secondaryTabs = visibleTabs.filter((t) => !primaryTabs.includes(t))}
 		<nav
 			aria-label="Finance dashboard sections"
-			class="flex items-center gap-1.5 overflow-x-auto border-t border-white/10 bg-pine-dark/55 px-4 py-2.5"
+			class="flex flex-wrap items-center gap-1.5 border-t border-white/10 bg-pine-dark/55 px-4 py-2.5"
 		>
-			{#each visibleTabs as tab, i (tab.key)}
+			{#each primaryTabs as tab (tab.key)}
 				{@const isActive =
 					page.url.pathname === tab.href || page.url.pathname.startsWith(`${tab.href}/`)}
-				{@const prevGroup = i > 0 ? visibleTabs[i - 1].group : tab.group}
-				{#if i > 0 && tab.group !== prevGroup}
-					<span class="mx-1 h-4 w-px shrink-0 bg-white/15" aria-hidden="true"></span>
-				{/if}
 				<a
 					href={tab.href}
 					aria-current={isActive ? 'page' : undefined}
-					title={tab.group === 'accounting' ? 'Accounting & Cash' : tab.group === 'planning' ? 'Planning & Scenarios' : 'Operational Analytics'}
 					class={cn(
 						'shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors',
 						isActive
@@ -83,6 +86,26 @@
 					{tab.shortLabel}
 				</a>
 			{/each}
+
+			{#if secondaryTabs.length > 0}
+				<details class="relative ml-auto">
+					<summary
+						class="inline-flex cursor-pointer list-none items-center gap-1 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-mint-light hover:bg-white/20"
+					>
+						<span>More Analysis ({secondaryTabs.length}) ▾</span>
+					</summary>
+					<div class="absolute right-0 z-30 mt-2 w-52 space-y-0.5 rounded-xl border border-[#D5E2DC] bg-white p-1.5 shadow-lg">
+						{#each secondaryTabs as tab (tab.key)}
+							<a
+								href={tab.href}
+								class="block rounded-lg px-3 py-2 text-xs font-medium text-[#17221D] hover:bg-[#EAF2EE]"
+							>
+								{tab.label}
+							</a>
+						{/each}
+					</div>
+				</details>
+			{/if}
 		</nav>
 	</section>
 

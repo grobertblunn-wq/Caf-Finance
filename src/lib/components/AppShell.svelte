@@ -94,7 +94,7 @@
 	const canSeeIssuesInbox = $derived(user.role === 'admin' || user.role === 'manager');
 	const branchNamesById = $derived(new Map(branches.map((b) => [b.id, b.name])));
 
-	type NavSection = 'My Shift' | 'Run the Floor' | 'Command' | 'Administration';
+	type NavSection = 'My Shift' | 'Run the Floor' | 'Overview' | 'Administration';
 
 	interface NavItem {
 		id: string;
@@ -217,13 +217,13 @@
 			];
 		}
 
-		// 3. Owner / Admin ("Command & Drill") — 4 narrow top-level pillars + compact Admin tools
+		// 3. Owner / Admin ("Dashboard & Drill") — 4 narrow top-level pillars + compact Admin tools
 		return [
 			{
-				id: 'command',
-				section: 'Command',
-				label: 'Command',
-				shortLabel: 'Command',
+				id: 'dashboard',
+				section: 'Overview',
+				label: 'Dashboard',
+				shortLabel: 'Dashboard',
 				href: '/',
 				icon: Home,
 				visible: true,
@@ -231,7 +231,7 @@
 			},
 			{
 				id: 'finance',
-				section: 'Command',
+				section: 'Overview',
 				label: 'Finance',
 				shortLabel: 'Finance',
 				href: '/finance',
@@ -243,7 +243,7 @@
 			},
 			{
 				id: 'people_ops',
-				section: 'Command',
+				section: 'Overview',
 				label: 'People & Ops',
 				shortLabel: 'People',
 				href: '/rota',
@@ -255,7 +255,7 @@
 			},
 			{
 				id: 'trading_resources',
-				section: 'Command',
+				section: 'Overview',
 				label: 'Resources & Stock',
 				shortLabel: 'Resources',
 				href: '/resources',
@@ -307,7 +307,7 @@
 
 	const visibleNavItems = $derived(navItems.filter((item) => item.visible));
 	const navSections = $derived.by(() => {
-		const order: NavSection[] = ['My Shift', 'Run the Floor', 'Command', 'Administration'];
+		const order: NavSection[] = ['My Shift', 'Run the Floor', 'Overview', 'Administration'];
 		return order
 			.map((section) => ({
 				section,

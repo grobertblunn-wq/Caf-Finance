@@ -1258,21 +1258,29 @@
 					{/each}
 				</select>
 
-				<a
-					href={`/checks/print${historyTaskFilter ? `?templateId=${encodeURIComponent(historyTaskFilter)}` : ''}`}
-					class="inline-flex h-9 items-center gap-1.5 rounded-xl bg-pine-dark px-3.5 text-xs font-semibold text-white hover:bg-pine-mid"
-				>
-					<Printer class="size-3.5" />
-					Print Audit Report
-				</a>
-
-				<a
-					href={`/api/export/checks?branch=${encodeURIComponent(data.branchId)}${historyTaskFilter ? `&templateId=${encodeURIComponent(historyTaskFilter)}` : ''}`}
-					class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-sage-accent/50 bg-white px-3 text-xs font-semibold text-ink-primary hover:bg-surface-tint"
-				>
-					<Download class="size-3.5" />
-					CSV
-				</a>
+				<details class="relative">
+					<summary
+						class="inline-flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-xl border border-sage-accent/50 bg-white px-3 text-xs font-semibold text-ink-primary hover:bg-surface-tint"
+					>
+						<span>Export / Print ▾</span>
+					</summary>
+					<div class="absolute right-0 z-20 mt-2 w-48 space-y-1 rounded-xl border border-[#D5E2DC] bg-white p-1.5 shadow-lg">
+						<a
+							href={`/checks/print${historyTaskFilter ? `?templateId=${encodeURIComponent(historyTaskFilter)}` : ''}`}
+							class="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[#17221D] hover:bg-[#EAF2EE]"
+						>
+							<Printer class="size-3.5 text-[#2E6F56]" />
+							<span>Print Audit Report</span>
+						</a>
+						<a
+							href={`/api/export/checks?branch=${encodeURIComponent(data.branchId)}${historyTaskFilter ? `&templateId=${encodeURIComponent(historyTaskFilter)}` : ''}`}
+							class="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[#17221D] hover:bg-[#EAF2EE]"
+						>
+							<Download class="size-3.5 text-[#2E6F56]" />
+							<span>Export CSV</span>
+						</a>
+					</div>
+				</details>
 			</div>
 		</div>
 
