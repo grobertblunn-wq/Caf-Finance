@@ -4,7 +4,6 @@
 	import {
 		AlertCircle,
 		Calendar,
-		CalendarDays,
 		CheckCircle2,
 		ChevronLeft,
 		ChevronRight,
@@ -305,12 +304,9 @@
 		<div class="flex flex-wrap items-start justify-between gap-4">
 			<div>
 				<div class="flex flex-wrap items-center gap-2">
-					<span
-						class="inline-flex items-center gap-1.5 rounded-full border border-sage-bright/40 bg-white/10 px-3 py-0.5 text-[11px] font-bold tracking-wider text-mint-light uppercase"
-					>
-						<CalendarDays class="size-3.5" />
-						{data.branch.name} Branch · Staff Rota
-					</span>
+					<h1 class="text-2xl font-bold tracking-tight">
+						Rota · Week Ending {formatUKDate(data.weekEnding)}
+					</h1>
 					{#if !data.permissions.canManage}
 						<span
 							class="inline-flex items-center gap-1 rounded-full border border-mint-soft/30 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-mint-soft"
@@ -327,12 +323,9 @@
 						</span>
 					{/if}
 				</div>
-				<h1 class="mt-2 text-2xl font-bold tracking-tight">
-					Rota · Week Ending {formatUKDate(data.weekEnding)}
-				</h1>
 				<p class="mt-1 text-xs text-mint-soft">
-					{data.branch.companyName} · Mon {formatUKDate(data.weekStart)} – Sun
-					{formatUKDate(data.weekEnding)} (synced with Weekly Day Book)
+					{data.branch.name} · Mon {formatUKDate(data.weekStart)} – Sun
+					{formatUKDate(data.weekEnding)}
 				</p>
 			</div>
 
@@ -347,7 +340,7 @@
 						class="inline-flex items-center gap-1.5 rounded-xl border border-sage-bright/60 bg-sage-accent px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-sage-hover"
 					>
 						<Sparkles class="size-3.5" />
-						Draft with AI
+						Auto-Draft
 					</button>
 				{/if}
 
@@ -452,7 +445,7 @@
 			>
 				{#each data.savedWeeks as w (w.weekEnding)}
 					<option value={w.weekEnding}>
-						W/E {w.weekEnding} · {w.rotaActualHrs > 0
+						Week ending {w.weekEnding} · {w.rotaActualHrs > 0
 							? `${formatNumber(w.rotaActualHrs, 1)} hrs`
 							: 'Unscheduled'}
 					</option>
@@ -479,33 +472,33 @@
 	{/if}
 
 	<!-- Live Rota & Labour Productivity ANDON -->
-	<AndonPageStrip signals={rotaSignal} canResolve={data.andon.canResolve} title="Rota & Labour Controls" />
+	<AndonPageStrip signals={rotaSignal} canResolve={data.andon.canResolve} title="Rota & Labour Alerts" />
 
 	<!-- Quiet Context Strip -->
 	<ContextStatBar
 		items={[
 			{
-				label: 'Total Forecast Hrs',
+				label: 'Planned Hours',
 				value: `${formatNumber(summary.totalForecastHrs, 1)} hrs`,
 				subtext: `${rows.length} staff member${rows.length === 1 ? '' : 's'} on rota`
 			},
 			{
-				label: 'Total Actual Hrs',
+				label: 'Worked Hours',
 				value: `${formatNumber(summary.totalActualHrs, 1)} hrs`,
-				subtext: `Variance vs Forecast: ${hrsVariance > 0 ? '+' : ''}${formatNumber(hrsVariance, 1)} hrs`
+				subtext: `Difference vs Planned: ${hrsVariance > 0 ? '+' : ''}${formatNumber(hrsVariance, 1)} hrs`
 			},
 			{
-				label: 'Operational Hrs',
+				label: 'Service Hours',
 				value: `${formatNumber(summary.totalOperationalHrs, 1)} hrs`,
 				subtext: `Excludes ${formatNumber(summary.totalCleaningHrs, 1)}h cleaning · ${formatNumber(summary.totalTrainingHrs, 1)}h training`
 			},
 			{
-				label: 'Linked WDB Sales / Man-Hr',
+				label: 'Sales per Service Hour',
 				value: summary.weeklySalesPerManHr > 0 ? formatGBP(summary.weeklySalesPerManHr) : '—',
 				subtext:
 					summary.totalGrossSales > 0
-						? `Linked Gross Sales ${formatGBP(summary.totalGrossSales)}`
-						: 'No linked WDB sales entered for this week',
+						? `Gross Sales ${formatGBP(summary.totalGrossSales)}`
+						: 'No weekly sales entered for this week',
 				href: data.permissions.canWdb
 					? `/wdb?week=${encodeURIComponent(data.weekEnding)}`
 					: undefined
@@ -560,9 +553,9 @@
 
 	<!-- Print Metadata Footer -->
 	<div class="print-only mt-4 border-t border-border-sage pt-2 text-[10px] text-ink-muted">
-		Spill The Beans ({data.branch.companyName}) · Staff Rota W/E {data.weekEnding} · Forecast
-		{formatNumber(summary.totalForecastHrs, 1)}h · Actual {formatNumber(summary.totalActualHrs, 1)}h
-		· Operational {formatNumber(summary.totalOperationalHrs, 1)}h
+		Spill The Beans ({data.branch.companyName}) · Staff Rota Week ending {data.weekEnding} · Planned
+		{formatNumber(summary.totalForecastHrs, 1)}h · Worked {formatNumber(summary.totalActualHrs, 1)}h
+		· Service {formatNumber(summary.totalOperationalHrs, 1)}h
 	</div>
 </div>
 
@@ -575,7 +568,7 @@
 				<Dialog.Description class="text-xs text-ink-muted">
 					This copies staff rows, scheduled shifts, and hours from the most recent earlier week for
 					<strong>{data.branch.name}</strong> into
-					<strong>W/E {formatUKDate(data.weekEnding)}</strong>. Existing entries for matching staff
+					<strong>Week ending {formatUKDate(data.weekEnding)}</strong>. Existing entries for matching staff
 					names in this week will be updated.
 				</Dialog.Description>
 			</Dialog.Header>
@@ -606,8 +599,8 @@
 				<Dialog.Title class="text-ink-primary">Reset Staff Rota?</Dialog.Title>
 				<Dialog.Description class="text-xs text-ink-muted">
 					This clears all staff rows, shifts, and logged hours for
-					<strong>{data.branch.name} W/E {formatUKDate(data.weekEnding)}</strong> and recalculates linked
-					WDB labour rollups. WDB sales and cash figures are not affected.
+					<strong>{data.branch.name} Week ending {formatUKDate(data.weekEnding)}</strong> and recalculates linked
+					Weekly Day Book labour totals. Weekly sales and cash figures are not affected.
 				</Dialog.Description>
 			</Dialog.Header>
 			<Dialog.Footer class="gap-2">

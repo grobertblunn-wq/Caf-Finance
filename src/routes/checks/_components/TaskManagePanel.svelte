@@ -65,7 +65,14 @@
 	let editInspectionMode = $state<InspectionMode>('adaptive');
 	let editInspectionPointsRaw = $state('');
 	let editQuickNotesRaw = $state('');
-	let editTutorialRaw = $state('');
+	let editTutorialSteps = $state<Array<{ title: string; body: string; tip: string }>>([]);
+
+	const serializedTutorialSteps = $derived(
+		editTutorialSteps
+			.filter((s) => s.title.trim() || s.body.trim())
+			.map((s) => `${s.title.trim()} | ${s.body.trim()}${s.tip.trim() ? ` | ${s.tip.trim()}` : ''}`)
+			.join('\n')
+	);
 
 	const templateMap = $derived(new Map(templates.map((t) => [t.id, t])));
 	const patternMap = $derived(new Map(shiftPatterns.map((p) => [p.id, p])));
@@ -124,10 +131,20 @@
 			(tpl.quickNotes ?? []).length > 0
 				? (tpl.quickNotes ?? []).join('\n')
 				: DEFAULT_TASK_QUICK_NOTES.join('\n');
-		editTutorialRaw = (tpl.tutorialSteps ?? [])
-			.map((s) => `${s.title} | ${s.body}${s.tip ? ` | ${s.tip}` : ''}`)
-			.join('\n');
+		editTutorialSteps = (tpl.tutorialSteps ?? []).map((s) => ({
+			title: s.title,
+			body: s.body,
+			tip: s.tip ?? ''
+		}));
 		editOpen = true;
+	}
+
+	function addTutorialStep(): void {
+		editTutorialSteps = [...editTutorialSteps, { title: '', body: '', tip: '' }];
+	}
+
+	function removeTutorialStep(index: number): void {
+		editTutorialSteps = editTutorialSteps.filter((_, i) => i !== index);
 	}
 
 	function describeAssignment(a: TaskAssignmentRow): string {
@@ -141,7 +158,7 @@
 			case 'role':
 				return `Role: ${a.roleLabel} (any shift)`;
 			default:
-				return `Shift Pattern: ${pat ? `${pat.name} (${pat.startTime}–${pat.endTime})` : 'Any'}`;
+				return `Shift: ${pat ? `${pat.name} (${pat.startTime}–${pat.endTime})` : 'Any'}`;
 		}
 	}
 </script>
@@ -244,8 +261,8 @@
 						bind:value={assignTargetType}
 						class="h-10 w-full rounded-xl border border-border-mid bg-surface-subtle px-3 text-xs font-medium"
 					>
-						<option value="shift_pattern">Shift Pattern (e.g. Open / Close)</option>
-						<option value="shift_role">Shift Pattern + Role</option>
+						<option value="shift_pattern">Shift (e.g. Open / Close)</option>
+						<option value="shift_role">Shift + Role</option>
 						<option value="role">Role (Any Shift)</option>
 						<option value="individual">Specific Team Member</option>
 					</select>
@@ -253,7 +270,7 @@
 
 				{#if assignTargetType === 'shift_pattern' || assignTargetType === 'shift_role'}
 					<div class="space-y-1.5">
-						<Label for="asg-pattern" class="text-xs">Shift Pattern</Label>
+						<Label for="asg-pattern" class="text-xs">Shift</Label>
 						<select
 							id="asg-pattern"
 							name="shiftPatternId"
@@ -362,7 +379,7 @@
 			>
 				<h3 class="flex items-center gap-2 text-sm font-bold text-ink-primary">
 					<Clock class="size-4 text-sage-accent" />
-					Add Shift Pattern
+					Add Shift
 				</h3>
 
 				<div class="grid grid-cols-3 gap-2">
@@ -405,7 +422,7 @@
 					type="submit"
 					class="h-10 w-full rounded-xl bg-sage-accent text-xs font-semibold text-white hover:bg-sage-hover"
 				>
-					Create Shift Pattern
+					Create Shift
 				</Button>
 			</form>
 
@@ -627,7 +644,7 @@
 
 						<div class="grid grid-cols-2 gap-3">
 							<div class="space-y-1">
-								<Label for="cadence-{g}" class="text-[11px]">Inspect every (runs)</Label>
+								<Label for="cadence-{g}" class="text-[11px]">Inspect every (times)</Label>
 								<Input
 									id="cadence-{g}"
 									name="cadence_{g}"
@@ -641,7 +658,7 @@
 
 							<div class="space-y-1">
 								{#if g < 3}
-									<Label for="promote-{g}" class="text-[11px]">Clean passes to level up</Label>
+									<Label for="promote-{g}" class="text-[11px]">Passes to level up</Label>
 									<Input
 										id="promote-{g}"
 										name="promote_{g}"
@@ -742,17 +759,59 @@
 					/>
 				</div>
 
-				<div class="space-y-1.5">
-					<Label for="edit-tut" class="text-xs">
-						Step-by-step guide (optional: <code class="font-mono">Title | Step | Tip</code> per line)
-					</Label>
-					<Textarea
-						id="edit-tut"
-						name="tutorialStepsRaw"
-						bind:value={editTutorialRaw}
-						rows={3}
-						placeholder="Clear & empty shelf-by-shelf | Move dairy into backup chiller first | Never leave stock at ambient temp"
-					/>
+				<div class="space-y-2">
+					<div class="flex items-center justify-between gap-2">
+						<Label class="text-xs">Step-by-step guide (optional)</Label>
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onclick={addTutorialStep}
+							class="h-7 rounded-lg px-2.5 text-[11px]"
+						>
+							<Plus class="mr-1 size-3" />
+							Add Step
+						</Button>
+					</div>
+					<input type="hidden" name="tutorialStepsRaw" value={serializedTutorialSteps} />
+					{#if editTutorialSteps.length === 0}
+						<p class="rounded-xl border border-dashed border-border-mid bg-surface-subtle px-3 py-2.5 text-xs text-ink-muted">
+							No custom steps yet. Click Add Step to build a guide.
+						</p>
+					{:else}
+						<div class="space-y-2">
+							{#each editTutorialSteps as step, idx (idx)}
+								<div class="space-y-2 rounded-xl border border-border-sage bg-surface-subtle p-3">
+									<div class="flex items-center justify-between gap-2">
+										<span class="text-[11px] font-bold text-pine-dark">Step {idx + 1}</span>
+										<button
+											type="button"
+											onclick={() => removeTutorialStep(idx)}
+											aria-label={`Remove step ${idx + 1}`}
+											class="text-ink-muted transition hover:text-status-danger"
+										>
+											<X class="size-3.5" />
+										</button>
+									</div>
+									<Input
+										bind:value={step.title}
+										placeholder="Step title (e.g. Clear & empty shelf-by-shelf)"
+										class="h-9 bg-white text-xs"
+									/>
+									<Input
+										bind:value={step.body}
+										placeholder="What to do (e.g. Move dairy into backup chiller first)"
+										class="h-9 bg-white text-xs"
+									/>
+									<Input
+										bind:value={step.tip}
+										placeholder="Tip (optional, e.g. Never leave stock at room temp)"
+										class="h-9 bg-white text-xs"
+									/>
+								</div>
+							{/each}
+						</div>
+					{/if}
 				</div>
 
 				<Dialog.Footer>

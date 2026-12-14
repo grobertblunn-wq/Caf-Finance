@@ -70,13 +70,13 @@
 			};
 
 			if (!res.ok || !payload.ok || !payload.draft) {
-				errorMessage = payload.error ?? 'Failed to generate AI rota draft.';
+				errorMessage = payload.error ?? 'Failed to generate rota draft.';
 				return;
 			}
 
 			draft = payload.draft;
 		} catch {
-			errorMessage = 'Network error while contacting Gemini. Please try again.';
+			errorMessage = 'Network error while generating draft. Please try again.';
 		} finally {
 			loading = false;
 		}
@@ -94,33 +94,17 @@
 		<Dialog.Header>
 			<Dialog.Title class="flex items-center gap-2 text-pine-dark">
 				<Sparkles class="size-5 text-sage-accent" />
-				<span>Auto-Draft Rota with Gemini</span>
+				<span>Auto-Draft Rota</span>
 			</Dialog.Title>
 			<Dialog.Description>
-				Generates a draft rota for <strong>{branchName}</strong> (W/E {formatUKDate(weekEnding)})
-				automatically using your live data — you can review and tweak it before saving.
+				Generates a draft rota for <strong>{branchName}</strong> (Week ending {formatUKDate(weekEnding)})
+				— review and tweak it before saving.
 			</Dialog.Description>
 		</Dialog.Header>
 
 		<div class="space-y-4">
-			<!-- Auto-fed Context Banner + Optional Notes -->
+			<!-- Optional Notes -->
 			<div class="space-y-3 rounded-xl border border-border-sage bg-surface-subtle p-4">
-				<div class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-pine-dark">
-					<span class="font-semibold text-sage-muted uppercase">Auto-loaded:</span>
-					<span class="rounded-full border border-border-sage bg-white px-2.5 py-0.5">
-						Team contracts &amp; keyholders
-					</span>
-					<span class="rounded-full border border-border-sage bg-white px-2.5 py-0.5">
-						Unavailable days
-					</span>
-					<span class="rounded-full border border-border-sage bg-white px-2.5 py-0.5">
-						Branch shift patterns
-					</span>
-					<span class="rounded-full border border-border-sage bg-white px-2.5 py-0.5">
-						Recent WDB sales &amp; labour history
-					</span>
-				</div>
-
 				<div class="flex flex-col gap-3 sm:flex-row sm:items-end">
 					<div class="flex-1 space-y-1">
 						<Label for="ai-rota-notes" class="text-xs text-ink-muted">
@@ -181,13 +165,12 @@
 								{formatNumber(draft.summary.totalForecastHrs, 1)}h total
 							</span>
 						</div>
-						<span class="text-[11px] text-ink-muted">Model: {draft.model}</span>
 					</div>
 
 					{#if draft.warnings.length > 0}
 						<div class="space-y-1.5 rounded-xl border border-status-warn/50 bg-status-warn-soft p-3">
 							<p class="text-xs font-bold text-ink-primary">
-								Constraint &amp; Coverage Alerts ({draft.warnings.length})
+								Coverage Warnings ({draft.warnings.length})
 							</p>
 							<ul class="space-y-1 text-xs text-ink-primary">
 								{#each draft.warnings as w, idx (idx)}
@@ -212,7 +195,7 @@
 
 					{#if draft.summary.rationale.length > 0}
 						<div class="rounded-xl border border-border-sage bg-surface-tint p-3">
-							<p class="mb-1 text-xs font-bold text-pine-dark">How Gemini built this rota</p>
+							<p class="mb-1 text-xs font-bold text-pine-dark">How this draft was built</p>
 							<ul class="list-disc space-y-0.5 pl-4 text-xs text-ink-primary">
 								{#each draft.summary.rationale as point, idx (idx)}
 									<li>{point}</li>
@@ -281,7 +264,7 @@
 					onclick={handleApplyDraft}
 					class="bg-pine-dark text-white hover:bg-pine-mid"
 				>
-					Load into Editor (Unsaved)
+					Use This Draft
 				</Button>
 			{/if}
 		</Dialog.Footer>

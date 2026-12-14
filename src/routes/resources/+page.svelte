@@ -12,18 +12,15 @@
 
 <div class="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
 	<header class="rounded-2xl bg-gradient-to-r from-[#17231E] via-[#23372F] to-[#2E4A3E] p-6 text-white shadow-sm">
-		<p class="text-xs font-semibold tracking-widest text-[#C9E0D3] uppercase">
-			Pillar 2 · Resources &amp; Offerings
-		</p>
-		<div class="mt-1 flex flex-wrap items-end justify-between gap-4">
+		<div class="flex flex-wrap items-end justify-between gap-4">
 			<div>
 				<h1 class="text-2xl font-bold tracking-tight">
-					{data.canCost ? 'Resources, Stock & Commitments' : 'Floor Stock & Par Levels'}
+					{data.canCost ? 'Stock, Contracts & Pricing' : 'Floor Stock & Target Levels'}
 				</h1>
 				<p class="mt-1 text-sm text-[#D7EFE3]">
 					{data.canCost
 						? 'Holdings, supplier unit costs, leases & contracts, and competitor price intelligence.'
-						: 'Track stock quantities against par levels and flag low items for replenishment.'}
+						: 'Track stock quantities against target levels and flag low items for replenishment.'}
 				</p>
 			</div>
 			<div class="flex gap-3 text-sm">
@@ -86,7 +83,7 @@
 							<th class="px-4 py-3">Item</th>
 							<th class="px-4 py-3">Category</th>
 							<th class="px-4 py-3">Current Qty</th>
-							<th class="px-4 py-3">Par / Reorder</th>
+							<th class="px-4 py-3">Target / Reorder</th>
 							{#if data.canCost}
 								<th class="px-4 py-3">Unit Cost</th>
 							{/if}
@@ -117,7 +114,7 @@
 										{item.currentQty} {item.unitOfMeasure}
 									</td>
 									<td class="px-4 py-3 text-[#4C6158]">
-										Par {item.parLevel} · Reorder {item.reorderPoint}
+										Target {item.parLevel} · Reorder {item.reorderPoint}
 									</td>
 									{#if data.canCost}
 										<td class="px-4 py-3 font-medium text-[#17221D]">
@@ -160,7 +157,7 @@
 			>
 				<input name="name" required placeholder="Item name (e.g. Whole Milk 2L)" class="rounded-lg border border-[#BACDC4] bg-white px-3 py-2 text-sm sm:col-span-2" />
 				<input name="category" placeholder="Category" value="General" class="rounded-lg border border-[#BACDC4] bg-white px-3 py-2 text-sm" />
-				<input name="parLevel" type="number" step="0.5" placeholder="Par level" class="rounded-lg border border-[#BACDC4] bg-white px-3 py-2 text-sm" />
+				<input name="parLevel" type="number" step="0.5" placeholder="Target level" class="rounded-lg border border-[#BACDC4] bg-white px-3 py-2 text-sm" />
 				<input name="reorderPoint" type="number" step="0.5" placeholder="Reorder pt" class="rounded-lg border border-[#BACDC4] bg-white px-3 py-2 text-sm" />
 				{#if data.canCost}
 					<input name="unitCostGbp" type="number" step="0.01" placeholder="Unit £" class="rounded-lg border border-[#BACDC4] bg-white px-3 py-2 text-sm" />
@@ -179,7 +176,7 @@
 					<thead class="bg-[#1C2B25] text-xs tracking-wider text-[#C9E0D3] uppercase">
 						<tr>
 							<th class="px-4 py-3">Commitment</th>
-							<th class="px-4 py-3">Counterparty</th>
+							<th class="px-4 py-3">Supplier / Landlord</th>
 							<th class="px-4 py-3">Category</th>
 							<th class="px-4 py-3">Monthly Cost</th>
 							<th class="px-4 py-3">Renewal / Break</th>

@@ -64,7 +64,7 @@
 
 <div class="space-y-5">
 	<!-- Wastage ANDON -->
-	<AndonPageStrip signals={wastageSignal} {canResolve} title="Wastage Rate Control" />
+	<AndonPageStrip signals={wastageSignal} {canResolve} title="Wastage Alerts" />
 
 	<!-- Quiet Context Strip -->
 	<ContextStatBar
@@ -75,7 +75,7 @@
 				subtext: `${items.length} log entr${items.length === 1 ? 'y' : 'ies'} this week`
 			},
 			{
-				label: 'Wastage Ops Cost',
+				label: 'Ingredient Cost',
 				value: formatGBP(computed.wastageOpsCost),
 				subtext: 'Estimated direct ingredient cost lost'
 			},
@@ -127,16 +127,16 @@
 			</div>
 
 			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
-				<div class="lg:col-span-2">
+				<div class="lg:col-span-1">
 					<label for="waste-day" class="mb-1 block text-xs font-semibold text-ink-muted">Day</label>
 					<select
 						id="waste-day"
 						name="dayKey"
 						bind:value={newDay}
-						class="h-9 w-full rounded-md border border-border-mid bg-cell-editable px-2.5 text-xs font-medium text-ink-primary focus:border-sage-accent focus:outline-none"
+						class="h-9 w-full rounded-md border border-border-mid bg-cell-editable px-2 text-xs font-medium text-ink-primary focus:border-sage-accent focus:outline-none"
 					>
 						{#each WDB_DAYS as day (day.key)}
-							<option value={day.key}>{day.full}</option>
+							<option value={day.key}>{day.key}</option>
 						{/each}
 					</select>
 				</div>
@@ -202,28 +202,33 @@
 					/>
 				</div>
 
-				<div class="lg:col-span-2">
+				<div class="lg:col-span-1">
 					<label for="waste-cost" class="mb-1 block text-xs font-semibold text-ink-muted">
-						Unit Cost / Retail (£)
+						Unit Cost (£)
+					</label>
+					<input
+						id="waste-cost"
+						type="number"
+						step="0.01"
+						min="0"
+						placeholder="0.00"
+						bind:value={newUnitCost}
+						class="h-9 w-full rounded-md border border-border-mid bg-cell-editable px-2 text-right text-xs tabular-nums focus:border-sage-accent focus:outline-none"
+					/>
+				</div>
+
+				<div class="lg:col-span-2">
+					<label for="waste-retail" class="mb-1 block text-xs font-semibold text-ink-muted">
+						Retail Value (£)
 					</label>
 					<div class="flex gap-1.5">
 						<input
-							id="waste-cost"
+							id="waste-retail"
 							type="number"
 							step="0.01"
 							min="0"
-							placeholder="Unit £"
-							bind:value={newUnitCost}
-							title="Unit cost in GBP"
-							class="h-9 w-full rounded-md border border-border-mid bg-cell-editable px-2 text-right text-xs tabular-nums focus:border-sage-accent focus:outline-none"
-						/>
-						<input
-							type="number"
-							step="0.01"
-							min="0"
-							placeholder="Retail £"
+							placeholder="Optional"
 							bind:value={newSalesValue}
-							title="Total retail sales value (optional)"
 							class="h-9 w-full rounded-md border border-border-mid bg-cell-editable px-2 text-right text-xs tabular-nums focus:border-sage-accent focus:outline-none"
 						/>
 						<Button
@@ -266,7 +271,7 @@
 							<th class="px-3 py-2.5 text-left font-semibold">Reason</th>
 							<th class="px-3 py-2.5 text-right font-semibold">Qty</th>
 							<th class="px-3 py-2.5 text-right font-semibold">Unit Cost</th>
-							<th class="px-3 py-2.5 text-right font-semibold">Ops Cost</th>
+							<th class="px-3 py-2.5 text-right font-semibold">Ingredient Cost</th>
 							<th class="px-3.5 py-2.5 text-right font-semibold">Retail Value</th>
 							{#if canEdit}
 								<th class="no-print px-3 py-2.5 text-right font-semibold">Delete</th>

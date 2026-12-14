@@ -361,7 +361,7 @@
 						<span
 							class="rounded-full border border-mint-soft/30 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-mint-soft"
 						>
-							Historical ({data.weekMeta.source.toUpperCase()})
+							Imported
 						</span>
 					{/if}
 					{#if hasUnsavedMatrixChanges}
@@ -376,8 +376,8 @@
 					Week Ending {formatUKDate(data.weekEnding)}
 				</h1>
 				<p class="mt-1 text-xs text-mint-soft">
-					{data.branch.companyName} · Trading week Mon {formatUKDate(data.weekStart)} – Sun
-					{formatUKDate(data.weekEnding)} (snapped strictly to Sunday)
+					{data.branch.companyName} · Mon {formatUKDate(data.weekStart)} – Sun
+					{formatUKDate(data.weekEnding)}
 				</p>
 			</div>
 
@@ -522,8 +522,7 @@
 			>
 				{#each data.savedWeeks as w (w.weekEnding)}
 					<option value={w.weekEnding}>
-						W/E {w.weekEnding} · {w.hasSales ? formatGBP(w.grossSales) : 'Empty'}
-						{w.source !== 'app' ? ` (${w.source.toUpperCase()})` : ''}
+						Week ending {w.weekEnding} · {w.hasSales ? formatGBP(w.grossSales) : 'Empty'}
 					</option>
 				{/each}
 			</select>
@@ -753,8 +752,8 @@
 
 	<!-- Print Metadata Footer -->
 	<div class="print-only mt-4 border-t border-border-sage pt-2 text-[10px] text-ink-muted">
-		Spill The Beans ({data.branch.companyName}) · WDB W/E {data.weekEnding} · Completed By:
-		{completedBy || '—'} · Gross Sales {formatGBP(computed.grossSales)} · True Food GP
+		Spill The Beans ({data.branch.companyName}) · Weekly Day Book · Week ending {data.weekEnding} · Completed By:
+		{completedBy || '—'} · Gross Sales {formatGBP(computed.grossSales)} · Food Margin
 		{computed.foodGpPct.toFixed(1)}%
 	</div>
 </div>
@@ -767,7 +766,7 @@
 			<Dialog.Description class="text-xs text-ink-muted">
 				This clears all daily sales, cash reconciliation, category/hourly breakdowns, petty cash
 				receipts, wastage, refunds, and goods received for
-				<strong>{data.branch.name} W/E {formatUKDate(data.weekEnding)}</strong>. Staff Rota entries
+				<strong>{data.branch.name} · Week ending {formatUKDate(data.weekEnding)}</strong>. Staff Rota entries
 				are preserved. This action is logged in the audit trail.
 			</Dialog.Description>
 		</Dialog.Header>

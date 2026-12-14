@@ -26,18 +26,18 @@
 
 	const benchmarks = $derived([
 		{
-			name: 'Prime Cost (COGS + Labour)',
+			name: 'Food + Staff Cost',
 			actualPct: primeCostPct,
 			bandLabel: `≤ ${data.andon.thresholds.primeCostCautionPct}%`,
 			high: data.andon.thresholds.primeCostCautionPct,
-			action: 'Reprice low-GP menu items & trim shoulder-hour rota shifts'
+			action: 'Reprice low-margin menu items & trim quiet-hour rota shifts'
 		},
 		{
-			name: 'Food, Drink & Packaging COGS',
+			name: 'Food, Drink & Packaging',
 			actualPct: cogsShare,
 			bandLabel: `≤ ${data.andon.thresholds.cogsMaxPct}%`,
 			high: data.andon.thresholds.cogsMaxPct,
-			action: 'Check supplier price creep & food wastage'
+			action: 'Check supplier price increases & food wastage'
 		},
 		{
 			name: 'Staff Labour & Payroll',
@@ -71,19 +71,19 @@
 	const trendLabels = $derived(data.monthlyTrend.map((m) => formatMonthShort(m.month)));
 	const trendSeries = $derived([
 		{
-			name: 'COGS & Pkg % Rev',
+			name: 'Food & Pkg (% of sales)',
 			values: data.monthlyTrend.map((m) => m.cogsPct),
 			color: '#2E6F56',
 			kind: 'line' as const
 		},
 		{
-			name: 'Labour % Rev',
+			name: 'Staff (% of sales)',
 			values: data.monthlyTrend.map((m) => m.labourPct),
 			color: '#17231E',
 			kind: 'line' as const
 		},
 		{
-			name: 'Rent + Utilities % Rev',
+			name: 'Rent + Utilities (% of sales)',
 			values: data.monthlyTrend.map((m) => m.rentUtilPct),
 			color: '#B86E08',
 			kind: 'line' as const
@@ -122,10 +122,10 @@
 	<!-- Quiet Context Strip -->
 	<ContextStatBar
 		items={[
-			{ label: 'Prime Cost (COGS + Labour)', value: formatPct(primeCostPct), subtext: `Target ≤ ${data.andon.thresholds.primeCostCautionPct}%` },
-			{ label: 'COGS & Packaging', value: formatPct(cogsShare), subtext: `Band ≤ ${data.andon.thresholds.cogsMaxPct}%` },
-			{ label: 'Staff Labour', value: formatPct(labourShare), subtext: `Band ≤ ${data.andon.thresholds.labourMaxPct}%` },
-			{ label: 'TTM Revenue', value: formatGBP(data.totalRevenue), subtext: `Outflows ${formatGBP(data.totalOpOutflows)}` }
+			{ label: 'Food + Staff Cost', value: formatPct(primeCostPct), subtext: `Target ≤ ${data.andon.thresholds.primeCostCautionPct}%` },
+			{ label: 'Food & Packaging', value: formatPct(cogsShare), subtext: `Target ≤ ${data.andon.thresholds.cogsMaxPct}%` },
+			{ label: 'Staff Cost', value: formatPct(labourShare), subtext: `Target ≤ ${data.andon.thresholds.labourMaxPct}%` },
+			{ label: '12-Month Revenue', value: formatGBP(data.totalRevenue), subtext: `Costs ${formatGBP(data.totalOpOutflows)}` }
 		]}
 	/>
 
@@ -133,7 +133,7 @@
 	<section class="overflow-hidden rounded-2xl border border-border-sage bg-white shadow-xs">
 		<div class="border-b border-border-sage px-5 py-3.5">
 			<h2 class="text-sm font-bold text-ink-primary">Hospitality Cost Health Thresholds</h2>
-			<p class="text-xs text-ink-muted">Trailing 12-month share vs target limits and recommended next steps</p>
+			<p class="text-xs text-ink-muted">Last 12 months vs target limits</p>
 		</div>
 		<div class="overflow-x-auto">
 			<table class="w-full border-collapse text-left text-xs">
@@ -157,8 +157,8 @@
 								<StatusPill
 									{tone}
 									label={b.actualPct <= b.high
-										? 'Within Band'
-										: `+${(b.actualPct - b.high).toFixed(1)}pp Above`}
+										? 'Within Target'
+										: `+${(b.actualPct - b.high).toFixed(1)}% Over Target`}
 								/>
 							</td>
 							<td class="px-4 py-2.5 text-ink-muted">
@@ -180,11 +180,10 @@
 						Monthly Cost Drivers (% of Trading Revenue)
 					</h2>
 					<p class="text-xs text-ink-muted">
-						Complete TTM months (Nov 2025 – Oct 2026) · Watch quarterly rent spikes in
-						Dec/Mar/Jun/Sep
+						Last 12 full months · Watch quarterly rent spikes in Dec/Mar/Jun/Sep
 					</p>
 				</div>
-				<StatusPill tone="info" label="TTM Basis" />
+				<StatusPill tone="info" label="Last 12 Months" />
 			</div>
 			<SimpleSvgChart
 				type="line"
@@ -213,7 +212,7 @@
 						</p>
 					</div>
 					<div class="rounded-xl border border-border-sage bg-surface-subtle p-3">
-						<span class="text-ink-muted">Loaded Cost / Worked Hr</span>
+						<span class="text-ink-muted">Hourly Staff Cost</span>
 						<p class="mt-1 text-lg font-bold text-sage-accent tabular-nums">
 							{formatGBP(loadedCostPerHr)}/hr
 						</p>
@@ -283,10 +282,10 @@
 				<PieChart class="size-4 text-sage-accent" />
 				<div>
 					<h2 class="text-base font-bold text-ink-primary">
-						Ranked Operating Outflow Categories (TTM)
+						Spending by Category (Last 12 Months)
 					</h2>
 					<p class="text-xs text-ink-muted">
-						TTM Revenue {formatGBP(data.totalRevenue)} · Operating Outflows {formatGBP(
+						12-Month Revenue {formatGBP(data.totalRevenue)} · Operating Costs {formatGBP(
 							data.totalOpOutflows
 						)}
 					</p>
@@ -309,8 +308,8 @@
 						<th class="px-4 py-3 font-semibold">#</th>
 						<th class="px-4 py-3 font-semibold">Cost Category</th>
 						<th class="px-4 py-3 font-semibold">Cost Behavior</th>
-						<th class="px-4 py-3 text-right font-semibold">Txns</th>
-						<th class="px-4 py-3 text-right font-semibold">TTM Spend</th>
+						<th class="px-4 py-3 text-right font-semibold">Transactions</th>
+						<th class="px-4 py-3 text-right font-semibold">12-Month Spend</th>
 						<th class="px-4 py-3 text-right font-semibold">% of Revenue</th>
 						<th class="px-4 py-3 text-right font-semibold">% of Outflows</th>
 						<th class="px-4 py-3 font-semibold">Share Visual</th>
@@ -363,7 +362,7 @@
 	>
 		<Zap class="mt-0.5 size-4 shrink-0 text-sage-accent" />
 		<p>
-			<strong>UK Independent Café Prime Cost Rule:</strong> Combined COGS + Labour should remain
+			<strong>UK Independent Café Rule:</strong> Combined Food + Staff Cost should remain
 			below <strong>{data.andon.thresholds.primeCostCautionPct}% of net revenue</strong> to comfortably fund commercial rent, utilities, HMRC liabilities,
 			debt service, and director drawings.
 		</p>

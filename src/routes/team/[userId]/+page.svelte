@@ -149,7 +149,7 @@
 				</div>
 
 				<div class="rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs">
-					<div class="text-[10px] tracking-wider text-mint-soft uppercase">17-Wk WTR Avg</div>
+					<div class="text-[10px] tracking-wider text-mint-soft uppercase">17-Week Avg Hours</div>
 					<div
 						class="mt-0.5 font-semibold {hm.wtrOver48Risk ? 'text-status-warn-soft' : 'text-white'}"
 					>
@@ -240,7 +240,7 @@
 				</div>
 
 				<div class="rounded-2xl border border-border-sage bg-white p-4 shadow-xs">
-					<p class="text-xs font-semibold text-ink-muted">Contractual Drift</p>
+					<p class="text-xs font-semibold text-ink-muted">Hours vs Contract</p>
 					<p class="mt-1 text-2xl font-bold text-pine-dark">
 						{hm.avgWeeklyVarianceVsContract >= 0 ? '+' : ''}{formatNumber(
 							hm.avgWeeklyVarianceVsContract,
@@ -291,8 +291,8 @@
 							<h2 class="text-sm font-bold text-pine-dark">Upload Contract or HR Document</h2>
 						</div>
 						<p class="mt-1 text-xs text-ink-muted">
-							Files are stored privately with version history. Contracts are automatically queued
-							for Gemini term extraction with automatic retry if Gemini is busy.
+							Files are stored privately with version history. Contract details are read
+							automatically after upload.
 						</p>
 
 						<form
@@ -351,7 +351,7 @@
 
 							<Button type="submit" class="bg-sage-accent text-white hover:bg-sage-hover">
 								<Upload class="size-4" />
-								Upload &amp; Queue Extraction
+								Upload Document
 							</Button>
 						</form>
 					</div>
@@ -361,7 +361,7 @@
 				<div class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
 					<h2 class="text-sm font-bold text-pine-dark">Contractual &amp; Rota Obligations</h2>
 					<p class="mt-1 text-xs text-ink-muted">
-						Used automatically by the Gemini Rota Drafter and WTR compliance checks.
+						Used automatically for rota drafts and 48-hour limit checks.
 					</p>
 
 					<form method="POST" action="?/updateContractProfile" use:enhance class="mt-4 space-y-3">
@@ -480,7 +480,7 @@
 								name="schedulingNotes"
 								disabled={!data.canEdit}
 								value={sp.schedulingNotes}
-								placeholder="e.g. No clopens, prefers AM shifts"
+								placeholder="e.g. No close-to-open shifts, prefers AM shifts"
 								class="h-9 text-xs"
 							/>
 						</div>
@@ -494,14 +494,11 @@
 				</div>
 			</div>
 
-			<!-- Stored Documents & Live Extraction Queue -->
+			<!-- Stored Documents -->
 			<div class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
 				<div class="flex flex-wrap items-center justify-between gap-2">
 					<div>
-						<h2 class="text-sm font-bold text-pine-dark">Stored Documents &amp; Extraction Queue</h2>
-						<p class="text-xs text-ink-muted">
-							All downloads are audit-logged. Queued documents retry automatically with backoff.
-						</p>
+						<h2 class="text-sm font-bold text-pine-dark">Stored Documents</h2>
 					</div>
 					{#if hasActiveQueueJobs}
 						<Button
@@ -514,10 +511,10 @@
 						>
 							{#if pollingQueue}
 								<Loader2 class="size-3.5 animate-spin" />
-								Checking queue…
+								Checking…
 							{:else}
 								<RefreshCw class="size-3.5" />
-								Process Queue Now
+								Check Now
 							{/if}
 						</Button>
 					{/if}
@@ -538,18 +535,18 @@
 												label={`${STAFF_DOCUMENT_TYPE_LABELS[doc.documentType]} v${doc.version}`}
 											/>
 											{#if doc.extractionStatus === 'completed'}
-												<StatusPill tone="pass" label="AI Extracted" />
+												<StatusPill tone="pass" label="Details Read" />
 											{:else if doc.extractionStatus === 'processing'}
-												<StatusPill tone="info" label="Extracting…" />
+												<StatusPill tone="info" label="Reading…" />
 											{:else if doc.extractionStatus === 'pending'}
 												<StatusPill
 													tone="caution"
 													label={doc.extractionAttempts > 0
 														? `Retrying ${formatRetryEta(doc.nextRetryAt)} (${doc.extractionAttempts}/${doc.maxAttempts})`
-														: 'Queued for AI'}
+														: 'Pending'}
 												/>
 											{:else if doc.extractionStatus === 'failed'}
-												<StatusPill tone="critical" label="Extraction Failed" />
+												<StatusPill tone="critical" label="Could Not Read" />
 											{/if}
 										</div>
 										<p class="mt-1 text-xs text-ink-muted">
@@ -592,7 +589,7 @@
 										<div class="flex flex-wrap items-center justify-between gap-2">
 											<span class="flex items-center gap-1.5 text-xs font-bold text-pine-dark">
 												<Sparkles class="size-3.5 text-sage-accent" />
-												Extracted Contract Terms
+												Contract Details
 												{#if doc.termsAppliedAt}
 													<span class="font-normal text-status-pass">(Applied)</span>
 												{/if}
@@ -689,7 +686,7 @@
 						<h2 class="text-sm font-bold text-pine-dark">Skills Matrix &amp; Inspections</h2>
 					</div>
 					{#if dossier.training.skills.length === 0}
-						<p class="mt-2 text-xs text-ink-muted">No task skill grades recorded yet.</p>
+						<p class="mt-2 text-xs text-ink-muted">No task skill levels recorded yet.</p>
 					{:else}
 						<div class="mt-3 divide-y divide-border-sage text-xs">
 							{#each dossier.training.skills as sk (sk.id)}
@@ -699,8 +696,8 @@
 										<span class="ml-1.5 text-ink-muted">({sk.category})</span>
 									</div>
 									<div class="flex items-center gap-2">
-										<span class="text-ink-muted">{sk.totalCompletions} runs</span>
-										<StatusPill tone={sk.grade >= 3 ? 'pass' : 'info'} label={`Grade ${sk.grade}`} />
+										<span class="text-ink-muted">{sk.totalCompletions} times</span>
+										<StatusPill tone={sk.grade >= 3 ? 'pass' : 'info'} label={`Level ${sk.grade}`} />
 									</div>
 								</div>
 							{/each}
@@ -724,7 +721,7 @@
 								{#each DAY_KEYS as d (d)}
 									<th class="px-2 py-3 text-center">{d}</th>
 								{/each}
-								<th class="px-4 py-3 text-right">Actual / Forecast</th>
+								<th class="px-4 py-3 text-right">Worked / Planned</th>
 							</tr>
 						</thead>
 						<tbody class="divide-y divide-border-sage">

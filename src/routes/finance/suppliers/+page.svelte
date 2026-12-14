@@ -88,7 +88,7 @@
 				subtext: `Bank (${data.counts.bankEvents}) · Goods (${data.counts.goodsEvents}) · Petty Cash (${data.counts.pettyEvents})`
 			},
 			{
-				label: 'Filtered Cumulative Spend',
+				label: 'Total Spend',
 				value: formatGBP(summary.totalSpend),
 				subtext: `Across ${filteredSuppliers.length} matching suppliers`
 			},
@@ -98,7 +98,7 @@
 				subtext: summary.topSupplier ? summary.topSupplier.supplier : 'No supplier data'
 			},
 			{
-				label: `Creep Triggers (≥ +${thresholds.supplierCreepCautionPct}%)`,
+				label: `Price Increases (≥ +${thresholds.supplierCreepCautionPct}%)`,
 				value: String(summary.creepAlerts),
 				subtext: `Min ${thresholds.supplierCreepMinInvoices} orders · Recent 3 vs prior avg`
 			}
@@ -126,13 +126,13 @@
 				class="rounded-xl border border-border-mid bg-white px-3 py-1.5 text-xs font-semibold"
 			>
 				<option value="all">All Sources</option>
-				<option value="Bank">Bank Ledger</option>
-				<option value="WDB Goods">WDB Goods Received</option>
-				<option value="Petty Cash">WDB Petty Cash</option>
+				<option value="Bank">Bank Transactions</option>
+				<option value="WDB Goods">Weekly Deliveries</option>
+				<option value="Petty Cash">Petty Cash</option>
 			</select>
 			<label class="inline-flex items-center gap-2 text-xs font-semibold text-ink-primary">
 				<input type="checkbox" bind:checked={onlyCreepAlerts} class="size-4 accent-[#B86E08]" />
-				<span>Show Creep ≥ +{thresholds.supplierCreepCautionPct}% Only</span>
+				<span>Show Price Increases ≥ +{thresholds.supplierCreepCautionPct}% Only</span>
 			</label>
 		</div>
 
@@ -218,14 +218,14 @@
 			<table class="w-full border-collapse text-left text-xs">
 				<thead class="sticky top-0 bg-table-head text-white">
 					<tr>
-						<th class="px-4 py-3 font-semibold">Supplier (Click for Timeline)</th>
+						<th class="px-4 py-3 font-semibold">Supplier</th>
 						<th class="px-4 py-3 font-semibold">Source</th>
 						<th class="px-4 py-3 font-semibold">Category</th>
 						<th class="px-4 py-3 text-right font-semibold">Orders</th>
 						<th class="px-4 py-3 text-right font-semibold">Total Spend</th>
 						<th class="px-4 py-3 text-right font-semibold">Avg Order</th>
 						<th class="px-4 py-3 text-right font-semibold">Latest Order</th>
-						<th class="px-4 py-3 text-right font-semibold">Price Creep</th>
+						<th class="px-4 py-3 text-right font-semibold">Price Change</th>
 						<th class="px-4 py-3 font-semibold">Last Seen</th>
 					</tr>
 				</thead>

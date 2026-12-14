@@ -8,7 +8,6 @@
 		FileText,
 		Loader2,
 		RotateCcw,
-		Sparkles,
 		Upload,
 		X
 	} from '@lucide/svelte';
@@ -198,7 +197,7 @@
 			if (!response.ok || !payload?.scan) {
 				status = 'error';
 				errorMessage =
-					payload?.error || 'Could not extract figures from this Z-read. Please try again.';
+					payload?.error || 'Could not extract figures from this till report. Please try again.';
 				return;
 			}
 
@@ -223,7 +222,7 @@
 			status = 'done';
 		} catch {
 			status = 'error';
-			errorMessage = 'Network error while scanning the Z-read. Please check your connection.';
+			errorMessage = 'Network error while scanning the till report. Please check your connection.';
 		}
 	}
 
@@ -404,14 +403,13 @@
 			<div class="flex items-start justify-between gap-4 pr-6">
 				<div>
 					<p class="text-[11px] font-bold tracking-wider text-mint-soft uppercase">
-						Till Z-Read Import · {selectedDayLabel} ({selectedDayDate})
+						Till Report Import · {selectedDayLabel} ({selectedDayDate})
 					</p>
 					<Dialog.Title class="mt-0.5 text-lg font-bold text-white">
-						Scan &amp; Verify Till Z-Read
+						Scan &amp; Verify Till Report
 					</Dialog.Title>
 					<Dialog.Description class="mt-0.5 text-xs text-mint-light">
-						Upload or photograph the end-of-day Z-read slip, then check each line item one by one
-						before applying it to Close Day.
+						Upload or photograph the end-of-day till slip, then check each line item before applying.
 					</Dialog.Description>
 				</div>
 			</div>
@@ -438,7 +436,7 @@
 							<Upload class="size-5" />
 						</div>
 						<span class="text-sm font-bold text-ink-primary">
-							{isDragOver ? 'Drop Z-Read to Scan' : 'Upload Z-Read Photo or PDF'}
+							{isDragOver ? 'Drop Till Report to Scan' : 'Upload Till Report Photo or PDF'}
 						</span>
 						<span class="text-xs text-ink-muted">
 							Drag &amp; drop or click · JPEG, PNG, WebP, or PDF up to 5 MB
@@ -495,7 +493,7 @@
 								class="bg-sage-accent text-white hover:bg-sage-hover"
 							>
 								<Check class="size-4" />
-								Capture Z-Read
+								Capture Till Report
 							</Button>
 						</div>
 					</div>
@@ -535,10 +533,9 @@
 							<Loader2 class="size-5 animate-spin" />
 						</div>
 						<div>
-							<h3 class="text-sm font-bold text-ink-primary">Reading Till Z-Read…</h3>
+							<h3 class="text-sm font-bold text-ink-primary">Reading Till Report…</h3>
 							<p class="mt-0.5 text-xs text-ink-primary">
-								Extracting VAT sales, non-VAT sales, vouchers, discounts, and card takings for
-								line-by-line verification.
+								Extracting sales, vouchers, discounts, and card payments for verification.
 							</p>
 						</div>
 					</div>
@@ -551,7 +548,7 @@
 					<div class="space-y-3 lg:col-span-5">
 						<div class="rounded-xl border border-border-sage bg-surface-subtle p-3">
 							<div class="mb-2 flex items-center justify-between gap-2">
-								<span class="text-xs font-bold text-ink-primary">Captured Z-Read</span>
+								<span class="text-xs font-bold text-ink-primary">Captured Till Report</span>
 								<button
 									type="button"
 									onclick={resetScanState}
@@ -573,7 +570,7 @@
 									</div>
 									<div class="min-w-0">
 										<p class="truncate text-xs font-bold text-ink-primary">
-											{previewFileName || 'Z-Read PDF'}
+											{previewFileName || 'Till Report PDF'}
 										</p>
 										<p class="text-[11px] text-ink-muted">PDF document scanned</p>
 									</div>
@@ -594,10 +591,6 @@
 								{#if scanResult.branchHint}
 									<StatusPill tone="neutral" label={scanResult.branchHint} />
 								{/if}
-								<span class="ml-auto inline-flex items-center gap-1 text-[11px] text-ink-muted">
-									<Sparkles class="size-3 text-sage-accent" />
-									{scanResult.modelUsed}
-								</span>
 							</div>
 						</div>
 
@@ -698,7 +691,7 @@
 												{#if extraction.found && extraction.rawLabel}
 													Detected from “{extraction.rawLabel}”
 												{:else if extraction.found}
-													Detected on Z-read slip
+													Detected on till slip
 												{:else}
 													Not shown on slip — defaulted to £0.00
 												{/if}
@@ -737,16 +730,6 @@
 									</li>
 								{/each}
 							</ul>
-						</div>
-
-						<div
-							class="flex items-start gap-2 rounded-xl border border-border-sage bg-surface-tint px-3.5 py-2.5 text-[11px] text-ink-primary"
-						>
-							<CheckCircle2 class="mt-0.5 size-3.5 shrink-0 text-sage-accent" />
-							<span>
-								<strong>Actual Cash Counted / Banked</strong> is intentionally kept manual so cash variance
-								reflects your physical till count.
-							</span>
 						</div>
 					</div>
 				</div>

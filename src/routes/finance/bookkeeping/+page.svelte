@@ -190,11 +190,11 @@
 	);
 
 	const SUB_TABS: readonly { id: SubTabId; label: string }[] = [
-		{ id: 'verification', label: '1. 12-Point Audit Matrix' },
-		{ id: 'tb', label: '2. Trial Balance' },
-		{ id: 'statements', label: '3. Balance Sheet & GL P&L' },
-		{ id: 'journal', label: '4. Journal & T-Accounts' },
-		{ id: 'manual', label: '5. Manual JE & Chart of Accounts' }
+		{ id: 'verification', label: 'Audit Checks' },
+		{ id: 'tb', label: 'Trial Balance' },
+		{ id: 'statements', label: 'Balance Sheet & P&L' },
+		{ id: 'journal', label: 'Journal & T-Accounts' },
+		{ id: 'manual', label: 'Manual Entry & Accounts' }
 	];
 </script>
 
@@ -302,8 +302,7 @@
 						12-Point Automated Double-Entry Verification Matrix (CHK-01 – CHK-12)
 					</h2>
 					<p class="text-xs text-ink-muted">
-						Cross-checks Bank Statements, P&amp;L, Trial Balance, Payroll &amp; WDB internal
-						identities
+						Cross-checks Bank Statements, P&amp;L, Trial Balance, Payroll &amp; Weekly Day Book
 					</p>
 				</div>
 				<a
@@ -324,7 +323,7 @@
 							<th class="px-4 py-3 font-semibold">Status</th>
 							<th class="px-4 py-3 text-right font-semibold">Expected</th>
 							<th class="px-4 py-3 text-right font-semibold">Actual</th>
-							<th class="px-4 py-3 text-right font-semibold">Variance</th>
+							<th class="px-4 py-3 text-right font-semibold">Diff</th>
 						</tr>
 					</thead>
 					<tbody class="divide-y divide-border-sage/70">
@@ -382,7 +381,7 @@
 					<StatusPill
 						tone={tbBalanced ? 'pass' : 'critical'}
 						dot
-						label={tbBalanced ? 'DR === CR Balanced' : 'Unbalanced'}
+						label={tbBalanced ? 'Balanced' : 'Unbalanced'}
 					/>
 				</div>
 				<a

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { AlertCircle, Coffee, Eye, EyeOff, Lock, Mail, ShieldCheck } from '@lucide/svelte';
+	import { AlertCircle, Coffee, Eye, EyeOff, Lock, Mail } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button';
 	import { Input } from '#lib/components/ui/input';
 	import { Label } from '#lib/components/ui/label';
@@ -44,12 +44,6 @@
 			</div>
 
 			<div class="mt-16 max-w-md space-y-4">
-				<span
-					class="inline-flex items-center gap-1.5 rounded-full border border-sage-bright/40 bg-sage-accent/25 px-3 py-1 text-xs font-semibold text-mint-light"
-				>
-					<ShieldCheck class="size-3.5" />
-					Unified Operations &amp; Finance Portal
-				</span>
 				<h1 class="text-4xl leading-tight font-bold tracking-tight text-white">
 					Daily compliance, scheduling, and financial clarity in one workspace.
 				</h1>
@@ -88,13 +82,9 @@
 
 			<div class="rounded-2xl border border-border-sage bg-white p-6 shadow-sm sm:p-8">
 				<div class="mb-6">
-					<p class="text-xs font-semibold tracking-wider text-sage-accent uppercase">Team Access</p>
-					<h2 class="mt-1 text-2xl font-bold tracking-tight text-ink-primary">
+					<h2 class="text-2xl font-bold tracking-tight text-ink-primary">
 						Sign in to your account
 					</h2>
-					<p class="mt-1 text-sm text-ink-muted">
-						Enter your email address and password to continue.
-					</p>
 				</div>
 
 				{#if inactiveBanner}

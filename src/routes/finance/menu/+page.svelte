@@ -254,19 +254,19 @@
 
 	const QUADRANT_BADGE: Record<MatrixQuadrant, { label: string; cls: string }> = {
 		stars: {
-			label: '★ Star',
+			label: '★ High Profit',
 			cls: 'bg-status-pass-soft text-status-pass border-status-pass/30'
 		},
 		cash_cows: {
-			label: '● Cash Cow',
+			label: '● High Margin',
 			cls: 'bg-surface-tint text-sage-accent border-border-strong'
 		},
 		margin_squeeze: {
-			label: '▲ Squeeze',
+			label: '▲ Low Margin (Reprice)',
 			cls: 'bg-status-danger-soft text-status-danger border-status-danger/30'
 		},
 		watchlist: {
-			label: '◆ Watchlist',
+			label: '◆ Low Margin (Low Price)',
 			cls: 'bg-status-warn-soft text-status-warn border-status-warn/30'
 		}
 	};
@@ -291,6 +291,105 @@
 
 	<!-- ANDON Menu Margin Control -->
 	<AndonPageStrip signals={liveMenuSignal} canResolve={data.andon.canResolve} title="Menu Margin Controls" />
+
+	<!-- Quiet Context Strip -->
+	<ContextStatBar
+		items={[
+			{
+				label: 'Menu Items Priced',
+				value: `${filteredItems.length} / ${data.items.length}`,
+				subtext: `${data.categories.length} menu categories`
+			},
+			{
+				label: 'Avg Menu Margin',
+				value: formatPct(summary.avgSimGp),
+				subtext: `Base Margin: ${formatPct(summary.avgBaseGp)} (${includeVat ? 'Net of 20% VAT' : 'VAT-Free Basis'})`
+			},
+			{
+				label: 'Avg Cash Profit / Item',
+				value: formatGBP(summary.avgCashMargin),
+				subtext: `Price Change ${formatPct(priceDeltaPct, 1, true)} · Cost Change ${formatPct(costInflationPct, 1, true)}`
+			},
+			{
+				label: 'Top Profit Item',
+				value: summary.topHero ? summary.topHero.item : '—',
+				subtext: summary.topHero
+					? `${formatGBP(summary.topHero.sim.gpAmount)} profit/item (${formatPct(summary.topHero.sim.gpPct)} margin)`
+					: 'No items'
+			},
+			{
+				label: `Below ${targetGpPct}% Target`,
+				value: String(summary.belowTarget),
+				subtext: 'Use Suggested Price column to reprice'
+			}
+		]}
+	/>
+
+	<!-- Actionable Take-aways derived from the Matrix -->
+	<MenuActionableTakeaways
+		points={matrixPoints}
+		{targetGpPct}
+		{priceDeltaPct}
+		{costInflationPct}
+		baseBelowTargetCount={summary.allBaseBelowTarget}
+		baseAvgCashMargin={summary.allBaseAvgCash}
+		simAvgCashMargin={summary.allSimAvgCash}
+		onFilterQuadrant={(q) => {
+			selectedQuadrant = q;
+			selectedCategory = 'all';
+			search = '';
+		}}
+		onFilterCategory={(cat) => {
+			selectedCategory = cat;
+			selectedQuadrant = 'all';
+			search = '';
+		}}
+		onFilterSupplier={(sup) => {
+			search = sup;
+			selectedCategory = 'all';
+			selectedQuadrant = 'all';
+		}}
+		onEditItem={openEditById}
+	/>
+
+	<!-- Category GP% vs Menu Engineering Matrix (2-column) -->
+	<div class="grid gap-5 lg:grid-cols-2">
+		<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
+			<div class="mb-3 flex items-center justify-between gap-2">
+				<div>
+					<h2 class="text-sm font-bold text-ink-primary">
+						Category Margin (%) vs. Target
+					</h2>
+					<p class="text-xs text-ink-muted">Average margin per menu section after VAT &amp; ingredient cost</p>
+				</div>
+				<StatusPill tone="pass" label={`Target ${targetGpPct}%`} />
+			</div>
+			<SimpleSvgChart
+				type="horizontal-bar"
+				labels={categoryChart.labels}
+				series={[{ name: 'Avg Margin %', values: categoryChart.values, color: '#2E6F56' }]}
+				valueFormat="pct"
+			/>
+		</section>
+
+		<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
+			<div class="mb-3 flex items-center justify-between gap-2">
+				<div>
+					<h2 class="text-sm font-bold text-ink-primary">
+						Menu Margin Matrix (Net Price vs. Margin %)
+					</h2>
+				</div>
+			</div>
+			<MenuEngineeringMatrix
+				points={matrixPoints}
+				{targetGpPct}
+				pricePivot={netPricePivot}
+				activeQuadrant={selectedQuadrant}
+				onSelectQuadrant={(q) => (selectedQuadrant = q)}
+				onSelectItem={openEditById}
+			/>
+		</section>
+	</div>
 
 	<!-- Interactive Menu Repricing & Supplier Inflation Simulator -->
 	<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
@@ -383,7 +482,7 @@
 
 			<label class="block space-y-1.5">
 				<div class="flex justify-between text-xs font-semibold">
-					<span class="text-ink-primary">Target Cafe GP% Benchmark</span>
+					<span class="text-ink-primary">Target Margin (%)</span>
 					<span class="text-pine-dark tabular-nums">{targetGpPct}%</span>
 				</div>
 				<input
@@ -404,109 +503,6 @@
 			</label>
 		</div>
 	</section>
-
-	<!-- Quiet Context Strip -->
-	<ContextStatBar
-		items={[
-			{
-				label: 'Menu Items Priced',
-				value: `${filteredItems.length} / ${data.items.length}`,
-				subtext: `${data.categories.length} menu categories`
-			},
-			{
-				label: 'Avg Menu Gross Margin',
-				value: formatPct(summary.avgSimGp),
-				subtext: `Base GP%: ${formatPct(summary.avgBaseGp)} (${includeVat ? 'Net of 20% VAT' : 'VAT-Free Basis'})`
-			},
-			{
-				label: 'Avg Cash Profit / Item',
-				value: formatGBP(summary.avgCashMargin),
-				subtext: `Price Δ ${formatPct(priceDeltaPct, 1, true)} · Cost Δ ${formatPct(costInflationPct, 1, true)}`
-			},
-			{
-				label: 'Top Cash-Margin Hero',
-				value: summary.topHero ? summary.topHero.item : '—',
-				subtext: summary.topHero
-					? `${formatGBP(summary.topHero.sim.gpAmount)} profit/item (${formatPct(summary.topHero.sim.gpPct)} GP)`
-					: 'No items'
-			},
-			{
-				label: `Below ${targetGpPct}% Target Watchlist`,
-				value: String(summary.belowTarget),
-				subtext: 'Use Suggested Inc-VAT column to reprice'
-			}
-		]}
-	/>
-
-	<!-- Category GP% vs Menu Engineering Matrix (2-column) -->
-	<div class="grid gap-5 lg:grid-cols-2">
-		<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
-			<div class="mb-3 flex items-center justify-between gap-2">
-				<div>
-					<h2 class="text-sm font-bold text-ink-primary">
-						Category Gross Margin (GP%) vs. Target
-					</h2>
-					<p class="text-xs text-ink-muted">Average GP% per menu section after VAT &amp; ingredient cost</p>
-				</div>
-				<StatusPill tone="pass" label={`Target ${targetGpPct}%`} />
-			</div>
-			<SimpleSvgChart
-				type="horizontal-bar"
-				labels={categoryChart.labels}
-				series={[{ name: 'Avg GP%', values: categoryChart.values, color: '#2E6F56' }]}
-				valueFormat="pct"
-			/>
-		</section>
-
-		<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
-			<div class="mb-3 flex items-center justify-between gap-2">
-				<div>
-					<h2 class="text-sm font-bold text-ink-primary">
-						Menu Engineering Matrix (Net Price vs. Gross Margin %)
-					</h2>
-					<p class="text-xs text-ink-muted">
-						Spots High-Value Stars (top-right), Everyday Cash Cows (top-left), and Margin Squeeze
-						items (bottom-right)
-					</p>
-				</div>
-			</div>
-			<MenuEngineeringMatrix
-				points={matrixPoints}
-				{targetGpPct}
-				pricePivot={netPricePivot}
-				activeQuadrant={selectedQuadrant}
-				onSelectQuadrant={(q) => (selectedQuadrant = q)}
-				onSelectItem={openEditById}
-			/>
-		</section>
-	</div>
-
-	<!-- Actionable Take-aways derived from the Matrix -->
-	<MenuActionableTakeaways
-		points={matrixPoints}
-		{targetGpPct}
-		{priceDeltaPct}
-		{costInflationPct}
-		baseBelowTargetCount={summary.allBaseBelowTarget}
-		baseAvgCashMargin={summary.allBaseAvgCash}
-		simAvgCashMargin={summary.allSimAvgCash}
-		onFilterQuadrant={(q) => {
-			selectedQuadrant = q;
-			selectedCategory = 'all';
-			search = '';
-		}}
-		onFilterCategory={(cat) => {
-			selectedCategory = cat;
-			selectedQuadrant = 'all';
-			search = '';
-		}}
-		onFilterSupplier={(sup) => {
-			search = sup;
-			selectedCategory = 'all';
-			selectedQuadrant = 'all';
-		}}
-		onEditItem={openEditById}
-	/>
 
 	<!-- Filter & Action Toolbar -->
 	<div
@@ -537,18 +533,18 @@
 				bind:value={selectedQuadrant}
 				class="rounded-xl border border-border-mid bg-white px-3 py-1.5 text-xs font-semibold text-ink-primary"
 			>
-				<option value="all">All Matrix Quadrants</option>
-				<option value="margin_squeeze">▲ Margin Squeeze</option>
-				<option value="watchlist">◆ Low-Margin Watchlist</option>
-				<option value="stars">★ Stars</option>
-				<option value="cash_cows">● Cash Cows</option>
+				<option value="all">All Quadrants</option>
+				<option value="margin_squeeze">▲ Low Margin (Reprice)</option>
+				<option value="watchlist">◆ Low Margin (Low Price)</option>
+				<option value="stars">★ High Profit</option>
+				<option value="cash_cows">● High Margin</option>
 			</select>
 			<select
 				bind:value={sortBy}
 				class="rounded-xl border border-border-mid bg-white px-3 py-1.5 text-xs font-semibold text-ink-primary"
 			>
-				<option value="gp_asc">Sort: Margin GP% (Low → High Watchlist)</option>
-				<option value="gp_desc">Sort: Margin GP% (High → Low)</option>
+				<option value="gp_asc">Sort: Margin % (Low → High)</option>
+				<option value="gp_desc">Sort: Margin % (High → Low)</option>
 				<option value="cash_desc">Sort: Cash Profit (High → Low)</option>
 				<option value="price_desc">Sort: Menu Price (High → Low)</option>
 				<option value="category">Sort: Category (A–Z)</option>
@@ -710,8 +706,8 @@
 						<th class="px-3.5 py-3 text-right font-semibold">Price (Inc)</th>
 						<th class="px-3.5 py-3 text-right font-semibold">Net Price</th>
 						<th class="px-3.5 py-3 text-right font-semibold">Est Cost</th>
-						<th class="px-3.5 py-3 text-right font-semibold">Cash GP</th>
-						<th class="px-3.5 py-3 text-right font-semibold">Sim GP%</th>
+						<th class="px-3.5 py-3 text-right font-semibold">Profit</th>
+						<th class="px-3.5 py-3 text-right font-semibold">Margin %</th>
 						<th class="px-3.5 py-3 text-right font-semibold">Suggest @{targetGpPct}%</th>
 						<th class="px-3.5 py-3 font-semibold">Supplier</th>
 						<th class="px-3.5 py-3 text-right font-semibold">Actions</th>

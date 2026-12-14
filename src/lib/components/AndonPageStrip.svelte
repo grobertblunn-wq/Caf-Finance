@@ -42,7 +42,7 @@
 						<span class="inline-flex items-center gap-2">
 							<CheckCircle2 class="size-3.5 text-sage-accent" />
 							<span>
-								{ok.length} in control{acknowledged.length > 0
+								{ok.length} OK{acknowledged.length > 0
 									? ` · ${acknowledged.length} acknowledged`
 									: ''}
 							</span>
@@ -68,14 +68,14 @@
 				<span class="inline-flex items-center gap-2 font-semibold">
 					<CheckCircle2 class="size-4 text-status-pass" />
 					<span>
-						{title}: All {signals.length} control{signals.length === 1 ? '' : 's'} in range
+						{title}: All {signals.length} check{signals.length === 1 ? '' : 's'} OK
 					</span>
 					{#if acknowledged.length > 0}
 						<StatusPill tone="info" label={`${acknowledged.length} acknowledged`} />
 					{/if}
 				</span>
 				<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-primary">
-					<span>View thresholds</span>
+					<span>View details</span>
 					<ChevronDown class="size-3.5 text-sage-accent" />
 				</span>
 			</summary>

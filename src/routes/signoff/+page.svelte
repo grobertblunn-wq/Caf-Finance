@@ -102,7 +102,7 @@
 						class="inline-flex items-center gap-1.5 rounded-full border border-sage-bright/50 bg-sage-accent/30 px-3 py-1 text-xs font-semibold text-mint-light"
 					>
 						<ClipboardCheck class="size-3.5" />
-						EHO Training Compliance · {branchName}
+						Training Sign-Off · {branchName}
 					</span>
 					<span class="text-xs font-medium text-mint-soft">
 						{data.orgSettings.handbookVersion} · Digital Audit Trail
@@ -110,7 +110,7 @@
 				</div>
 
 				<h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-					Regulatory Training &amp; Certification Register
+					Training Sign-Off Register
 				</h1>
 				<p class="max-w-2xl text-sm text-mint-soft">
 					Complete your {data.orgSettings.complianceFramework} compliance declaration for
@@ -180,7 +180,7 @@
 				{
 					label: 'Manager Verified',
 					value: String(verifiedCount),
-					subtext: 'Countersigned & EHO inspection ready'
+					subtext: 'Countersigned & inspection ready'
 				},
 				{
 					label: 'Pending Verification',
@@ -213,7 +213,7 @@
 					</div>
 					<div>
 						<h2 class="text-base font-bold text-ink-primary">
-							Digital Regulatory Compliance Declaration
+							Sign Off Your Training
 						</h2>
 						<p class="mt-0.5 text-xs text-ink-muted">
 							Submitting creates a permanent, timestamped compliance record for the {branchName}
@@ -341,7 +341,7 @@
 						class="rounded-xl bg-sage-accent px-5 text-white hover:bg-sage-hover"
 					>
 						<ClipboardCheck class="size-4" />
-						{submitting ? 'Submitting Sign-Off...' : 'Submit Digital Sign-Off'}
+						{submitting ? 'Submitting Sign-Off...' : 'Submit Sign-Off'}
 					</Button>
 				</div>
 			</form>
@@ -418,7 +418,7 @@
 							<th class="px-4 py-3 font-semibold">Role</th>
 							<th class="px-4 py-3 font-semibold">Quizzes Passed</th>
 							<th class="px-4 py-3 font-semibold">Handbook</th>
-							<th class="px-4 py-3 font-semibold">Signed Timestamp</th>
+							<th class="px-4 py-3 font-semibold">Date Signed</th>
 							<th class="px-4 py-3 font-semibold">Verification Status</th>
 							{#if data.permissions.canVerify}
 								<th class="no-print px-4 py-3 text-right font-semibold">Manager Action</th>

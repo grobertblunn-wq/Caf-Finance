@@ -83,8 +83,8 @@
 				subtext: 'Non-operating / duplicate accounts excluded'
 			},
 			{
-				label: 'WDB & Payroll Workbooks',
-				value: data.wdbAudit ? `${data.wdbAudit.totalWeeks} WDB Wks` : 'Audited',
+				label: 'Weekly Day Books & Payroll',
+				value: data.wdbAudit ? `${data.wdbAudit.totalWeeks} Weeks` : 'Audited',
 				subtext: data.payrollAudit
 					? `${data.payrollAudit.verifiedRuns} verified / ${data.payrollAudit.totalRuns} total payroll runs`
 					: 'Verified'
@@ -102,7 +102,7 @@
 					Bank Statement Penny-Reconciliation Register
 				</h2>
 				<p class="text-xs text-ink-muted">
-					Every statement verifies Opening + Paid In − Withdrawn === Closing Balance and chains to
+					Every statement verifies Opening + Paid In − Withdrawn = Closing Balance and chains to
 					the prior statement
 				</p>
 			</div>
@@ -121,7 +121,7 @@
 					<tr>
 						<th class="px-4 py-3 font-semibold">Period</th>
 						<th class="px-4 py-3 font-semibold">Statement File</th>
-						<th class="px-4 py-3 text-right font-semibold">Txns</th>
+						<th class="px-4 py-3 text-right font-semibold">Transactions</th>
 						<th class="px-4 py-3 text-right font-semibold">Opening</th>
 						<th class="px-4 py-3 text-right font-semibold">Money In</th>
 						<th class="px-4 py-3 text-right font-semibold">Money Out</th>
@@ -181,7 +181,7 @@
 							{formatGBP(totals.finalClose)}
 						</td>
 						<td class="px-4 py-3 text-center">
-							<StatusPill tone="pass" label="£0.00 Drift" />
+							<StatusPill tone="pass" label="Exact Match" />
 						</td>
 					</tr>
 				</tfoot>
@@ -294,7 +294,7 @@
 					<Upload class="size-4 text-sage-accent" />
 					<div>
 						<h2 class="text-base font-bold text-ink-primary">
-							Bank CSV Statement Quick-Import (Idempotent)
+							Bank CSV Statement Quick-Import
 						</h2>
 						<p class="text-xs text-ink-muted">
 							Upload or paste a bank CSV export (`Date, Description, Value, Balance` or `PaidIn,
@@ -379,7 +379,7 @@
 				<div class="flex items-center justify-between gap-3">
 					<span class="inline-flex items-center gap-1.5 text-xs text-ink-muted">
 						<CheckCircle2 class="size-3.5 text-sage-accent" />
-						Deduplicated on `externalTxnId` with full audit log trail
+						Duplicate transactions are skipped automatically
 					</span>
 					<button
 						type="submit"

@@ -66,7 +66,7 @@
 
 <div class="space-y-5">
 	<!-- Refund ANDON -->
-	<AndonPageStrip signals={refundSignal} {canResolve} title="Refunds Rate Control" />
+	<AndonPageStrip signals={refundSignal} {canResolve} title="Refunds Alerts" />
 
 	<!-- Quiet Context Strip -->
 	<ContextStatBar
@@ -84,7 +84,7 @@
 			{
 				label: 'Average Refund',
 				value: computed.refundCount > 0 ? formatGBP(avgRefund) : '—',
-				subtext: 'Mean value per refund'
+				subtext: 'Average per refund'
 			},
 			{
 				label: 'Refunds % of Gross Sales',

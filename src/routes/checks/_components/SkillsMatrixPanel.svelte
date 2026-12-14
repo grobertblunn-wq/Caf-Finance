@@ -142,7 +142,7 @@
 						<div class="flex items-center justify-between text-[11px]">
 							{#if target !== null}
 								<span class="font-medium text-ink-primary">
-									{streak} / {target} clean passes to Grade {grade + 1}
+									{streak} / {target} passes to Level {grade + 1}
 								</span>
 							{:else}
 								<span class="inline-flex items-center gap-1 font-semibold text-status-pass">
@@ -151,7 +151,7 @@
 								</span>
 							{/if}
 							<span class="text-ink-muted tabular-nums">
-								{row?.totalCompletions ?? 0} runs
+								{row?.totalCompletions ?? 0} times
 							</span>
 						</div>
 						<div class="h-2 w-full overflow-hidden rounded-full bg-surface-tint">
@@ -216,10 +216,10 @@
 											class="flex w-full items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-left transition hover:border-sage-accent {gradeBadgeClass(grade)}"
 										>
 											<div>
-												<p class="text-[11px] font-bold">G{grade} · {meta.label.split(' ')[0]}</p>
+												<p class="text-[11px] font-bold">Level {grade} · {meta.label.split(' ')[0]}</p>
 												<p class="text-[10px] opacity-80">
 													{#if meta.cleanToPromote !== null}
-														{cell?.consecutiveClean ?? 0}/{meta.cleanToPromote} clean
+														{cell?.consecutiveClean ?? 0}/{meta.cleanToPromote} passes
 													{:else}
 														Inspector
 													{/if}
@@ -241,10 +241,10 @@
 <Dialog.Root bind:open={overrideOpen}>
 	<Dialog.Content class="sm:max-w-md">
 		<Dialog.Header>
-			<Dialog.Title class="text-pine-dark">Adjust Skill Grade</Dialog.Title>
+			<Dialog.Title class="text-pine-dark">Adjust Skill Level</Dialog.Title>
 			<Dialog.Description>
 				{#if overrideStaff && overrideTemplate}
-					Set {overrideStaff.displayName}’s grade for <strong>{overrideTemplate.title}</strong>.
+					Set {overrideStaff.displayName}’s level for <strong>{overrideTemplate.title}</strong>.
 				{/if}
 			</Dialog.Description>
 		</Dialog.Header>
@@ -301,7 +301,7 @@
 						Cancel
 					</Button>
 					<Button type="submit" class="bg-sage-accent text-white hover:bg-sage-hover">
-						Save Grade
+						Save Level
 					</Button>
 				</Dialog.Footer>
 			</form>

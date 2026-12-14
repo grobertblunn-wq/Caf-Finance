@@ -82,7 +82,7 @@
 				class="h-8 bg-pine-dark text-xs font-semibold text-white hover:bg-pine-mid"
 			>
 				<Sparkles class="size-3.5 text-mint-light" />
-				Draft with AI
+				Auto-Draft
 			</Button>
 
 			<Button
@@ -125,7 +125,7 @@
 					href={`/wdb?week=${encodeURIComponent(weekEnding)}`}
 					class="inline-flex h-8 items-center rounded-md border border-border-sage bg-surface-subtle px-3 text-xs font-semibold text-ink-primary hover:bg-surface-tint"
 				>
-					Open Linked WDB
+					Open Weekly Day Book
 				</a>
 			{/if}
 			<Button
@@ -147,15 +147,7 @@
 			class="flex flex-wrap items-center justify-between gap-2 border-b border-border-sage bg-surface-subtle px-5 py-3"
 		>
 			<div>
-				<h2 class="text-sm font-bold text-ink-primary">Edit Shifts, Forecast &amp; Actual Hours</h2>
-				<p class="text-xs text-ink-muted">
-					Type shifts like <code class="rounded-sm bg-surface-tint px-1">08:00-16:00</code> or
-					<code class="rounded-sm bg-surface-tint px-1">9-3</code> to auto-fill hours; use
-					<code class="rounded-sm bg-surface-tint px-1">OFF</code>,
-					<code class="rounded-sm bg-surface-tint px-1">HOL</code>, or
-					<code class="rounded-sm bg-surface-tint px-1">SICK</code> for non-working days. Roles containing
-					"Clean" or "Train" are excluded from Operational Hours.
-				</p>
+				<h2 class="text-sm font-bold text-ink-primary">Edit Shifts, Planned &amp; Worked Hours</h2>
 			</div>
 		</div>
 
@@ -270,9 +262,9 @@
 								</td>
 							</tr>
 
-							<!-- Row 2 of 3: Forecast Hrs -->
+							<!-- Row 2 of 3: Planned Hours -->
 							<tr class="bg-surface-subtle/30">
-								<td class="px-2 py-1 text-[11px] text-ink-muted">Forecast Hrs</td>
+								<td class="px-2 py-1 text-[11px] text-ink-muted">Planned Hours</td>
 								{#each DAY_KEYS as d (d)}
 									<td class="p-1">
 										<input
@@ -292,9 +284,9 @@
 								</td>
 							</tr>
 
-							<!-- Row 3 of 3: Actual Hrs -->
+							<!-- Row 3 of 3: Worked Hours -->
 							<tr class="bg-white">
-								<td class="px-2 py-1 text-[11px] font-semibold text-sage-accent">Actual Hrs</td>
+								<td class="px-2 py-1 text-[11px] font-semibold text-sage-accent">Worked Hours</td>
 								{#each DAY_KEYS as d (d)}
 									<td class="p-1">
 										<input
@@ -323,7 +315,7 @@
 				<tfoot class="divide-y divide-border-sage border-t-2 border-pine-mid">
 					<tr class="bg-surface-subtle">
 						<td colspan={2} class="px-3 py-2 font-semibold text-ink-primary">
-							1. Total Forecast Hours
+							1. Total Planned Hours
 						</td>
 						{#each DAY_KEYS as d (d)}
 							<td class="px-2 py-2 text-right font-semibold tabular-nums">
@@ -337,7 +329,7 @@
 
 					<tr class="bg-white">
 						<td colspan={2} class="px-3 py-2 font-bold text-ink-primary">
-							2. Total Actual Hours
+							2. Total Worked Hours
 						</td>
 						{#each DAY_KEYS as d (d)}
 							<td class="px-2 py-2 text-right font-bold tabular-nums">
@@ -376,7 +368,7 @@
 					</tr>
 
 					<tr class="bg-surface-tint font-bold text-pine-dark">
-						<td colspan={2} class="px-3 py-2">5. Operational Labour Hours (Net)</td>
+						<td colspan={2} class="px-3 py-2">5. Service Hours (Net)</td>
 						{#each DAY_KEYS as d (d)}
 							<td class="px-2 py-2 text-right tabular-nums">
 								{formatNumber(summary.operationalByDay[d], 1)}h
@@ -389,7 +381,7 @@
 
 					<tr class="bg-white">
 						<td colspan={2} class="px-3 py-2 font-medium text-ink-muted">
-							6. Daily Gross Sales (Linked WDB)
+							6. Daily Gross Sales (Weekly Day Book)
 						</td>
 						{#each DAY_KEYS as d (d)}
 							<td class="px-2 py-2 text-right text-ink-muted tabular-nums">
@@ -402,7 +394,7 @@
 					</tr>
 
 					<tr class="bg-surface-banner font-bold text-pine-dark">
-						<td colspan={2} class="px-3 py-2.5">7. Sales / Operational Man-Hr</td>
+						<td colspan={2} class="px-3 py-2.5">7. Sales per Service Hour</td>
 						{#each DAY_KEYS as d (d)}
 							<td class="px-2 py-2.5 text-right tabular-nums">
 								{summary.salesPerManHrByDay[d] > 0 ? formatGBP(summary.salesPerManHrByDay[d]) : '—'}

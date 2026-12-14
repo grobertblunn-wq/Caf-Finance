@@ -177,7 +177,7 @@
 						FSS CookSafe &amp; UK H&amp;S Handbook v3.0
 					</span>
 					<span class="text-xs font-medium text-mint-soft">
-						{totalSections} Compliance Sections · 180-Question Randomized Bank
+						{totalSections} Sections · 6-question quiz (pass mark: 80%)
 					</span>
 				</div>
 
@@ -337,16 +337,15 @@
 									</span>
 									<span class="inline-flex items-center gap-1 font-medium">
 										<Award class="size-3.5 text-sage-accent" />
-										{sec.questionCount}-Q bank (6 random · {sec.passMark}% pass)
+										6-question quiz (pass mark: {sec.passMark}%)
 									</span>
 								</div>
 
-								<p class="mt-2 text-[11px] text-ink-muted">
-									Standard: {sec.standard} · {sec.version}
-									{#if sec.lastAttemptAt}
-										· Last quiz {formatUKDate(sec.lastAttemptAt)}
-									{/if}
-								</p>
+								{#if sec.lastAttemptAt}
+									<p class="mt-2 text-[11px] text-ink-muted">
+										Last quiz {formatUKDate(sec.lastAttemptAt)}
+									</p>
+								{/if}
 							</div>
 
 							<div
@@ -398,7 +397,7 @@
 							</p>
 						</div>
 					</div>
-					<StatusPill tone="info" label="CCP-04 / CCP-06" />
+					<StatusPill tone="info" label="Safe Temps" />
 				</div>
 
 				<div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -424,10 +423,10 @@
 									label={item.tone === 'danger'
 										? 'Danger Zone'
 										: item.tone === 'warn'
-											? 'Hot Hold Min'
+											? 'Hot Holding'
 											: item.tone === 'pass'
-												? 'Kill Step'
-												: 'Cold Chain'}
+												? 'Cooking'
+												: 'Chilled & Frozen'}
 								/>
 							</div>
 						</div>
@@ -546,7 +545,7 @@
 								class="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-sage-muted uppercase"
 							>
 								<Phone class="size-3.5" />
-								Local EHO &amp; Nearest A&amp;E
+								Environmental Health &amp; Nearest A&amp;E
 							</p>
 							<p class="mt-1 text-sm font-medium text-ink-primary">{data.branch.localEho}</p>
 							<p class="mt-1 text-xs text-ink-muted">Nearest A&amp;E: {data.branch.nearestAe}</p>

@@ -323,8 +323,8 @@
 						Knowledge Check Quiz — {data.section.code}
 					</h2>
 					<p class="mt-0.5 text-xs text-ink-muted">
-						6 randomized questions drawn server-side from the full 18-question bank · Pass mark:
-						<strong class="text-ink-primary">{data.section.passMark}%</strong>
+						6-question quiz (pass mark:
+						<strong class="text-ink-primary">{data.section.passMark}%</strong>)
 					</p>
 				</div>
 			</div>
@@ -544,7 +544,7 @@
 							class="rounded-xl bg-sage-accent text-white hover:bg-sage-hover"
 						>
 							<Award class="size-4" />
-							{submitting ? 'Grading Quiz...' : 'Submit Quiz for Grading'}
+							{submitting ? 'Checking Answers...' : 'Submit Answers'}
 						</Button>
 					</div>
 				</div>

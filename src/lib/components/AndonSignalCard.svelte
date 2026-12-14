@@ -68,7 +68,7 @@
 			}
 			return { tone: 'info' as const, label: 'ACKNOWLEDGED' };
 		}
-		return { tone: 'pass' as const, label: 'IN CONTROL' };
+		return { tone: 'pass' as const, label: 'OK' };
 	});
 
 	const borderClass = $derived(
@@ -226,7 +226,7 @@
 				>
 					<div>
 						{#if isEscalated}
-							<span class="font-bold">Escalated to Critical since log: </span>
+							<span class="font-bold">Worsened to urgent since last note: </span>
 						{:else}
 							<span class="font-semibold text-pine-dark">
 								{signal.resolution.loggedByName}:
@@ -283,7 +283,7 @@
 						}}
 						class="inline-flex items-center gap-1 rounded-xl border border-border-strong bg-white px-3 py-1.5 text-xs font-semibold text-pine-dark transition-colors hover:bg-surface-tint"
 					>
-						<span>{showAckForm ? 'Cancel' : 'Log Action / Snooze'}</span>
+						<span>{showAckForm ? 'Cancel' : 'Add Note / Snooze'}</span>
 					</button>
 				{/if}
 			</div>

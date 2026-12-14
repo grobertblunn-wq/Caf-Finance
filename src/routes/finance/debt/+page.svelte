@@ -172,25 +172,26 @@
 	<div class="grid gap-5 lg:grid-cols-12">
 		<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs lg:col-span-4">
 			<h2 class="text-sm font-bold text-ink-primary">60-Month Payoff Simulator</h2>
-			<p class="mt-0.5 text-xs text-ink-muted">
-				Compare Avalanche (highest APR), Snowball (smallest balance) &amp; Priority ordering
-			</p>
 
 			<div class="mt-4 space-y-4">
 				<div class="space-y-1.5">
 					<span class="text-xs font-semibold text-ink-muted">Repayment Strategy</span>
 					<div class="grid grid-cols-3 gap-1.5">
-						{#each ['avalanche', 'snowball', 'priority'] as const as strat (strat)}
+						{#each [
+							{ id: 'avalanche', label: 'Highest Interest' },
+							{ id: 'snowball', label: 'Smallest Balance' },
+							{ id: 'priority', label: 'By Priority' }
+						] as const as strat (strat.id)}
 							<button
 								type="button"
-								onclick={() => (strategy = strat)}
-								class={`rounded-xl border py-2 text-xs font-semibold capitalize transition-colors ${
-									strategy === strat
+								onclick={() => (strategy = strat.id)}
+								class={`rounded-xl border px-1.5 py-2 text-xs font-semibold transition-colors ${
+									strategy === strat.id
 										? 'border-pine-dark bg-pine-dark text-white'
 										: 'border-border-sage bg-surface-subtle text-ink-primary hover:bg-surface-tint'
 								}`}
 							>
-								{strat}
+								{strat.label}
 							</button>
 						{/each}
 					</div>
@@ -240,7 +241,11 @@
 			<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 				<div>
 					<h2 class="text-base font-bold text-ink-primary">
-						60-Month Debt Payoff Trajectory ({strategy})
+						60-Month Debt Payoff Trajectory ({strategy === 'avalanche'
+							? 'Highest Interest'
+							: strategy === 'snowball'
+								? 'Smallest Balance'
+								: 'By Priority'})
 					</h2>
 					<p class="text-xs text-ink-muted">
 						Rollover payments cascade automatically as each debt clears

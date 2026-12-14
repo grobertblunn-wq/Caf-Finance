@@ -173,11 +173,10 @@
 				<h2 class="text-sm font-bold text-ink-primary">
 					Daily Till Close · {selectedDayMeta.full} ({dayDates[selectedDay]})
 				</h2>
-				<StatusPill tone="info" label="Z-Read Scan Available" />
+				<StatusPill tone="info" label="Till Report Scan" />
 			</div>
 			<p class="text-xs text-ink-primary">
-				Enter today’s till Z-read and cash count below. Full 7-day grids and hourly/category splits
-				remain safely preserved in Full Weekly Sheet.
+				Enter today’s till report and cash count below.
 			</p>
 		</div>
 
@@ -230,7 +229,7 @@
 		>
 			<div>
 				<p class="text-[11px] font-bold tracking-wider text-sage-accent uppercase">
-					Step 1 · Till Z-Read &amp; Banking
+					Step 1 · Till Report &amp; Banking
 				</p>
 				<h3 class="text-base font-bold text-ink-primary">
 					{selectedDayMeta.full} Sales &amp; Cash Count
@@ -247,7 +246,7 @@
 						class="border-border-strong bg-white text-ink-primary hover:bg-surface-tint"
 					>
 						<Camera class="size-4 text-sage-accent" />
-						Scan Till Z-Read
+						Scan Till Report
 					</Button>
 					<Button
 						type="button"
@@ -271,7 +270,7 @@
 			<!-- Card A: Sales (Z-Read) -->
 			<div class="space-y-3.5 rounded-xl border border-border-sage bg-surface-subtle p-4">
 				<h4 class="text-xs font-bold tracking-wider text-pine-dark uppercase">
-					Sales Totals (from Till Z-Read)
+					Sales Totals
 				</h4>
 
 				<div class="grid gap-3 sm:grid-cols-2">
@@ -372,13 +371,13 @@
 			<!-- Card B: Tender & Cash Count -->
 			<div class="space-y-3.5 rounded-xl border border-border-sage bg-surface-subtle p-4">
 				<h4 class="text-xs font-bold tracking-wider text-pine-dark uppercase">
-					Tender Split &amp; Cash Count
+					Card &amp; Cash Count
 				</h4>
 
 				<div class="grid gap-3 sm:grid-cols-2">
 					<div>
 						<label for="close-card" class="mb-1 block text-xs font-semibold text-ink-primary">
-							Card Takings / PDQ (£)
+							Card Payments (£)
 						</label>
 						<input
 							id="close-card"
@@ -444,7 +443,7 @@
 						</p>
 					</div>
 					<div>
-						<p class="text-[11px] font-medium text-ink-muted">Cash Variance</p>
+						<p class="text-[11px] font-medium text-ink-muted">Cash Over / Short</p>
 						<div class="mt-0.5">
 							<StatusPill
 								tone={dayVarianceTone}
@@ -494,7 +493,7 @@
 							{computed.expensesMissingClassification} older receipt{computed.expensesMissingClassification ===
 							1
 								? ''
-								: 's'} missing Food Stock (Yes/No) tag.
+								: 's'} missing a Food &amp; Drink / Non-Food type.
 						</span>
 						<button
 							type="button"
@@ -515,8 +514,14 @@
 								<div class="min-w-0">
 									<p class="truncate font-semibold text-ink-primary">{item.description}</p>
 									<p class="text-[11px] text-ink-muted">
-										{item.category || 'Uncategorised'} · Food Stock:
-										<strong class="text-ink-primary">{item.foodStock || 'Unset'}</strong>
+										{item.category || 'Uncategorised'} · Type:
+										<strong class="text-ink-primary">
+											{item.foodStock === 'Yes'
+												? 'Food & Drink'
+												: item.foodStock === 'No'
+													? 'Non-Food'
+													: 'Unset'}
+										</strong>
 									</p>
 								</div>
 								<span class="shrink-0 font-bold text-ink-primary tabular-nums">
@@ -580,15 +585,15 @@
 						</select>
 					</div>
 					<div class="sm:col-span-2">
-						<label for="close-pc-food" class="sr-only">Food Stock</label>
+						<label for="close-pc-food" class="sr-only">Type</label>
 						<select
 							id="close-pc-food"
 							name="foodStock"
 							bind:value={pcFoodStock}
 							class="h-9 w-full rounded-lg border border-border-mid bg-white px-2 text-xs font-semibold text-ink-primary focus:border-sage-accent focus:outline-none"
 						>
-							<option value="Yes">Food: Yes</option>
-							<option value="No">Food: No</option>
+							<option value="Yes">Food &amp; Drink</option>
+							<option value="No">Non-Food</option>
 						</select>
 					</div>
 					<div class="flex gap-1.5 sm:col-span-3">
@@ -702,7 +707,7 @@
 			>
 				<CheckCircle2 class="size-3.5 shrink-0 text-status-pass" />
 				<span>
-					Weekly True Food GP%: <strong class="tabular-nums">
+					Weekly Food Margin: <strong class="tabular-nums">
 						{computed.foodGpPct.toFixed(1)}%
 					</strong>
 				</span>

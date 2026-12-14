@@ -124,12 +124,12 @@
 	<ContextStatBar
 		items={[
 			{
-				label: 'True Food & Drink GP%',
+				label: 'Food & Drink Margin (%)',
 				value: formatPct(computed.foodGpPct, 1),
-				subtext: `Target ≥ ${thresholds.foodGpCautionPct.toFixed(1)}% · GP ${formatGBP(computed.foodGpAmount)} on Net ${formatGBP(computed.netSales)}`
+				subtext: `Target ≥ ${thresholds.foodGpCautionPct.toFixed(1)}% · Margin ${formatGBP(computed.foodGpAmount)} on Net ${formatGBP(computed.netSales)}`
 			},
 			{
-				label: 'Food Usage (COGS)',
+				label: 'Food & Drink Cost',
 				value: formatGBP(computed.foodUsage),
 				subtext: `Open ${formatGBP(foodTotals.opening)} + Purch ${formatGBP(computed.foodPurchases)} + Trf ${formatGBP(foodTotals.transfers)} − Close ${formatGBP(foodTotals.closing)}`
 			},
@@ -152,12 +152,8 @@
 	>
 		<div>
 			<h2 class="text-sm font-bold text-ink-primary">
-				Goods Received &amp; Weekly Stock Valuation
+				Deliveries &amp; Weekly Stock Valuation
 			</h2>
-			<p class="text-xs text-ink-muted">
-				Formula: Food Usage = Opening + (Deliveries + Food Petty Cash) + Transfers − Closing. True
-				GP% = (Net Sales − Food Usage) ÷ Net Sales.
-			</p>
 		</div>
 		{#if canEdit}
 			<Button
@@ -312,7 +308,7 @@
 					<!-- Petty Cash Food Auto Row -->
 					<tr class="bg-surface-subtle/80 text-ink-muted">
 						<td class="px-3 py-2 font-semibold text-sage-accent">
-							+ Petty Cash (Food Stock = Yes)
+							+ Petty Cash (Food &amp; Drink)
 						</td>
 						<td class="px-2 py-2 text-right">—</td>
 						{#each DAY_KEYS as d (d)}
@@ -486,7 +482,7 @@
 
 					<tr class="bg-surface-subtle/80 text-ink-muted">
 						<td class="px-3 py-2 font-semibold text-status-info">
-							+ Petty Cash (Food Stock = No)
+							+ Petty Cash (Non-Food)
 						</td>
 						<td class="px-2 py-2 text-right">—</td>
 						{#each DAY_KEYS as d (d)}

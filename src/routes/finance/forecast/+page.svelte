@@ -319,7 +319,7 @@
 				subtext: `12M net movement: ${formatGBP(summary.totalNetMove, { signed: true })}`
 			},
 			{
-				label: 'Lowest Cash Trough',
+				label: 'Lowest Bank Balance',
 				value: formatGBP(Number.isFinite(summary.minCash) ? summary.minCash : 0),
 				subtext:
 					summary.negativeMonths > 0
@@ -374,7 +374,7 @@
 				/>
 			</label>
 			<label class="space-y-1 text-xs">
-				<span class="font-semibold text-ink-muted">COGS &amp; Pkg (% Rev)</span>
+				<span class="font-semibold text-ink-muted">Food &amp; Packaging (% of sales)</span>
 				<input
 					type="number"
 					step="0.5"
@@ -388,12 +388,12 @@
 					bind:value={levers.payrollBasis}
 					class="w-full rounded-xl border border-border-mid bg-white px-3 py-1.5 text-xs font-semibold"
 				>
-					<option value="ttm">TTM Historical (100%)</option>
+					<option value="ttm">Last 12 Months (100%)</option>
 					<option value="roster">Current Roster (92%)</option>
 				</select>
 			</label>
 			<label class="space-y-1 text-xs">
-				<span class="font-semibold text-ink-muted">Payroll Delta (%)</span>
+				<span class="font-semibold text-ink-muted">Payroll Change (%)</span>
 				<input
 					type="number"
 					step="0.5"
@@ -517,11 +517,8 @@
 		>
 			<div>
 				<h2 class="text-base font-bold text-ink-primary">
-					12-Month Cashflow Matrix (Inline Cell Overrides)
+					12-Month Cashflow Matrix
 				</h2>
-				<p class="text-xs text-ink-muted">
-					Blue-tinted Revenue, Payroll &amp; Rent cells accept manual per-month overrides
-				</p>
 			</div>
 			<StatusPill
 				tone="info"
@@ -534,10 +531,10 @@
 					<tr>
 						<th class="px-3 py-2.5 font-semibold">Month</th>
 						<th class="px-3 py-2.5 text-right font-semibold">Opening</th>
-						<th class="px-3 py-2.5 text-right font-semibold">Revenue (Edit)</th>
-						<th class="px-3 py-2.5 text-right font-semibold">COGS</th>
-						<th class="px-3 py-2.5 text-right font-semibold">Payroll (Edit)</th>
-						<th class="px-3 py-2.5 text-right font-semibold">Rent (Edit)</th>
+						<th class="px-3 py-2.5 text-right font-semibold">Revenue</th>
+						<th class="px-3 py-2.5 text-right font-semibold">Food &amp; Pkg</th>
+						<th class="px-3 py-2.5 text-right font-semibold">Payroll</th>
+						<th class="px-3 py-2.5 text-right font-semibold">Rent</th>
 						<th class="px-3 py-2.5 text-right font-semibold">Utilities</th>
 						<th class="px-3 py-2.5 text-right font-semibold">HMRC/VAT</th>
 						<th class="px-3 py-2.5 text-right font-semibold">Fees+Debt</th>

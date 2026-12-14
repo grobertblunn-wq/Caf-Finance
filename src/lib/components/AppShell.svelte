@@ -94,7 +94,14 @@
 	const canSeeIssuesInbox = $derived(user.role === 'admin' || user.role === 'manager');
 	const branchNamesById = $derived(new Map(branches.map((b) => [b.id, b.name])));
 
-	type NavSection = 'My Shift' | 'Run the Floor' | 'Overview' | 'Administration';
+	type NavSection = 'My Shift' | 'Daily Operations' | 'Overview' | 'Administration';
+
+	interface SubNavItem {
+		label: string;
+		href: string;
+		matchPrefixes?: string[];
+		visible: boolean;
+	}
 
 	interface NavItem {
 		id: string;
@@ -103,6 +110,7 @@
 		shortLabel: string;
 		href: string;
 		matchPrefixes?: string[];
+		subNav?: SubNavItem[];
 		icon: Component<{ class?: string }>;
 		visible: boolean;
 		badge?: number;
@@ -161,12 +169,12 @@
 			];
 		}
 
-		// 2. Manager ("Run the Floor") — 4 operational items, zero financial/supplier noise
+		// 2. Manager ("Daily Operations") — 4 operational items, zero financial/supplier noise
 		if (user.role === 'manager') {
 			return [
 				{
 					id: 'focus',
-					section: 'Run the Floor',
+					section: 'Daily Operations',
 					label: 'Focus',
 					shortLabel: 'Focus',
 					href: '/',
@@ -176,7 +184,7 @@
 				},
 				{
 					id: 'people_rota',
-					section: 'Run the Floor',
+					section: 'Daily Operations',
 					label: 'People & Rota',
 					shortLabel: 'Rota',
 					href: '/rota',
@@ -188,9 +196,9 @@
 				},
 				{
 					id: 'floor_checks',
-					section: 'Run the Floor',
-					label: 'Floor & Stock',
-					shortLabel: 'Floor',
+					section: 'Daily Operations',
+					label: 'Checks & Stock',
+					shortLabel: 'Checks',
 					href: '/resources',
 					matchPrefixes: ['/resources', '/checks', '/fridge'],
 					icon: ClipboardCheck,
@@ -204,7 +212,7 @@
 				},
 				{
 					id: 'daily_trading',
-					section: 'Run the Floor',
+					section: 'Daily Operations',
 					label: 'Daily Trading',
 					shortLabel: 'Trading',
 					href: '/wdb',
@@ -244,10 +252,21 @@
 			{
 				id: 'people_ops',
 				section: 'Overview',
-				label: 'People & Ops',
-				shortLabel: 'People',
+				label: 'Team & Shifts',
+				shortLabel: 'Team',
 				href: '/rota',
 				matchPrefixes: ['/rota', '/checks', '/fridge', '/training', '/manual', '/signoff'],
+				subNav: [
+					{ label: 'Staff Rota', href: '/rota', visible: navPermissions.canRota },
+					{ label: 'Tasks & Checks', href: '/checks', visible: navPermissions.canChecks },
+					{ label: 'Fridge Temps', href: '/fridge', visible: navPermissions.canFridge },
+					{
+						label: 'Training & Manual',
+						href: '/training',
+						matchPrefixes: ['/training', '/manual', '/signoff'],
+						visible: navPermissions.canTraining
+					}
+				],
 				icon: CalendarDays,
 				visible: navPermissions.canRota || navPermissions.canChecks,
 				...sectionBadge('checks'),
@@ -260,6 +279,10 @@
 				shortLabel: 'Resources',
 				href: '/resources',
 				matchPrefixes: ['/resources', '/wdb'],
+				subNav: [
+					{ label: 'Stock & Contracts', href: '/resources', visible: navPermissions.canWdb },
+					{ label: 'Weekly Day Book', href: '/wdb', visible: navPermissions.canWdb }
+				],
 				icon: FileSpreadsheet,
 				visible: navPermissions.canWdb,
 				...sectionBadge('wdb'),
@@ -277,7 +300,7 @@
 			{
 				id: 'import',
 				section: 'Administration',
-				label: 'Load Data',
+				label: 'Import Data',
 				shortLabel: 'Import',
 				href: '/import',
 				matchPrefixes: ['/import'],
@@ -307,7 +330,7 @@
 
 	const visibleNavItems = $derived(navItems.filter((item) => item.visible));
 	const navSections = $derived.by(() => {
-		const order: NavSection[] = ['My Shift', 'Run the Floor', 'Overview', 'Administration'];
+		const order: NavSection[] = ['My Shift', 'Overview', 'Daily Operations', 'Administration'];
 		return order
 			.map((section) => ({
 				section,
@@ -364,6 +387,26 @@
 		return prefixes.some((p) => path === p || path.startsWith(`${p}/`));
 	}
 
+	const activePillar = $derived.by(() => {
+		const activeItem = visibleNavItems.find((item) => isActiveRoute(item));
+		if (!activeItem?.subNav) return null;
+		const visible = activeItem.subNav.filter((s) => s.visible);
+		if (visible.length <= 1) return null;
+		const activeSub = visible.find((s) => isActiveSubNav(s)) ?? visible[0];
+		return {
+			label: activeItem.label,
+			icon: activeItem.icon,
+			subNav: visible,
+			activeSub
+		};
+	});
+
+	function isActiveSubNav(sub: SubNavItem): boolean {
+		const path = page.url.pathname;
+		const prefixes = sub.matchPrefixes ?? [sub.href];
+		return prefixes.some((p) => path === p || path.startsWith(`${p}/`));
+	}
+
 	async function switchBranch(target: BranchId): Promise<void> {
 		if (switchingBranch || target === activeBranch || user.branchAccess !== 'all') return;
 		switchingBranch = true;
@@ -398,9 +441,6 @@
 				/>
 				<div class="min-w-0">
 					<p class="truncate text-base font-bold tracking-tight text-white">{org.orgName}</p>
-					<p class="truncate text-[11px] font-medium tracking-wider text-mint-soft uppercase">
-						{org.tagline}
-					</p>
 				</div>
 			</div>
 
@@ -423,24 +463,23 @@
 
 		<!-- Branch Switcher -->
 		<div class="border-b border-white/10 px-4 py-3.5">
-			<div class="mb-2 flex items-center justify-between">
-				<span class="text-[11px] font-semibold tracking-wider text-mint-soft uppercase">
-					Active Branch
-				</span>
-				{#if user.branchAccess !== 'all'}
+			{#if user.branchAccess !== 'all'}
+				<div class="mb-2 flex items-center justify-end">
 					<span class="inline-flex items-center gap-1 text-[11px] text-mint-soft">
 						<Lock class="size-3" />
 						Locked
 					</span>
-				{:else if navPermissions.canManageBranches}
+				</div>
+			{:else if navPermissions.canManageBranches}
+				<div class="mb-2 flex items-center justify-end">
 					<a
 						href="/branches"
 						class="text-[11px] font-semibold text-mint-mid transition-colors hover:text-white"
 					>
 						Manage
 					</a>
-				{/if}
-			</div>
+				</div>
+			{/if}
 
 			{#if user.branchAccess === 'all'}
 				<div
@@ -746,6 +785,54 @@
 		<!-- Page Workspace -->
 		<main class="flex-1 px-4 py-5 pb-24 sm:px-6 md:pb-8 lg:px-8">
 			<div class="mx-auto w-full max-w-7xl">
+				{#if activePillar}
+					{@const PillarIcon = activePillar.icon}
+					<section
+						class="no-print mb-5 rounded-3xl border border-pine-light bg-linear-to-br from-pine-dark via-pine-mid to-pine-light text-white shadow-md"
+					>
+						<div class="flex flex-col gap-3 px-5 pt-5 pb-4 sm:flex-row sm:items-center sm:justify-between">
+							<div class="flex items-center gap-3">
+								<div
+									class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-sage-bright/40 bg-pine-dark/70 text-mint-light"
+								>
+									<PillarIcon class="size-5" />
+								</div>
+								<div class="min-w-0">
+									<span class="text-[11px] font-semibold tracking-wider text-mint-soft uppercase">
+										{activePillar.label}
+									</span>
+									<h1 class="mt-0.5 text-xl font-bold tracking-tight text-white sm:text-2xl">
+										{activePillar.activeSub.label}
+									</h1>
+								</div>
+							</div>
+						</div>
+
+						<nav
+							aria-label={`${activePillar.label} sections`}
+							class="flex flex-nowrap items-center gap-1 overflow-x-auto rounded-b-3xl border-t border-white/10 bg-pine-dark/55 px-3 py-2"
+						>
+							{#each activePillar.subNav as sub, i (sub.href)}
+								{@const active = isActiveSubNav(sub)}
+								{#if i > 0}
+									<span aria-hidden="true" class="shrink-0 text-[10px] text-white/20 select-none">|</span>
+								{/if}
+								<a
+									href={sub.href}
+									aria-current={active ? 'page' : undefined}
+									class={cn(
+										'shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap transition-colors',
+										active
+											? 'bg-sage-accent text-white shadow-xs ring-1 ring-mint-mid/50'
+											: 'text-mint-soft hover:bg-white/10 hover:text-white'
+									)}
+								>
+									{sub.label}
+								</a>
+							{/each}
+						</nav>
+					</section>
+				{/if}
 				{@render children()}
 			</div>
 		</main>

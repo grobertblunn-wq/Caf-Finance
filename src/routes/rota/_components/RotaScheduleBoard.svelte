@@ -106,7 +106,7 @@
 					class="h-8 border-border-sage bg-surface-subtle text-xs font-semibold text-ink-primary hover:bg-surface-tint"
 				>
 					<Download class="size-3.5 text-sage-accent" />
-					Export Board CSV
+					Export CSV
 				</Button>
 			{/if}
 
@@ -129,7 +129,7 @@
 					class="h-8 bg-pine-dark text-xs font-semibold text-white hover:bg-pine-mid"
 				>
 					<Sparkles class="size-3.5 text-mint-light" />
-					Draft with AI
+					Auto-Draft
 				</Button>
 
 				<Button
@@ -164,7 +164,7 @@
 		{#if rows.length === 0}
 			<div class="px-6 py-14 text-center">
 				<p class="text-sm font-semibold text-ink-primary">
-					No shifts published for W/E {weekEnding} yet.
+					No shifts published for week ending {weekEnding} yet.
 				</p>
 				<p class="mt-1 text-xs text-ink-muted">
 					{#if canManage}
@@ -261,7 +261,7 @@
 					</tbody>
 					<tfoot>
 						<tr class="border-t-2 border-border-strong bg-surface-tint font-bold text-pine-dark">
-							<td colspan={2} class="px-3.5 py-2.5">Scheduled Staff On Shift (Headcount)</td>
+							<td colspan={2} class="px-3.5 py-2.5">Staff on Shift</td>
 							{#each DAY_KEYS as d (d)}
 								<td class="px-2 py-2.5 text-center tabular-nums">
 									{summary.headcountByDay[d]} staff

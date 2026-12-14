@@ -118,7 +118,7 @@
 
 	const paymentChartSeries = $derived<ChartSeries[]>([
 		{
-			name: 'Card Takings',
+			name: 'Card Payments',
 			values: DAY_KEYS.map((d) => dailyFigures.cardTakings[d]),
 			color: '#225E8A',
 			kind: 'bar'
@@ -158,7 +158,7 @@
 				subtext: `Card ${formatPct(cardSharePct, 1)} · Cash Banked ${formatGBP(computed.actualCashBanked)}`
 			},
 			{
-				label: 'Operational Labour',
+				label: 'Service Hours',
 				value: `${formatNumber(computed.rotaOperationalHrs, 1)} hrs`,
 				subtext:
 					computed.salesPerManHr > 0
@@ -198,8 +198,8 @@
 		<div class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
 			<div class="mb-3 flex items-center justify-between gap-2">
 				<div>
-					<h2 class="text-sm font-bold text-ink-primary">Card Takings vs Cash Banked</h2>
-					<p class="text-xs text-ink-muted">Daily tender split &amp; banking mix</p>
+					<h2 class="text-sm font-bold text-ink-primary">Card Payments vs Cash Banked</h2>
+					<p class="text-xs text-ink-muted">Daily card &amp; cash breakdown</p>
 				</div>
 				{#if canRota}
 					<a
@@ -268,7 +268,7 @@
 						</td>
 					</tr>
 					<tr>
-						<td class="px-3.5 py-2 text-ink-muted">UK 20% VAT (Sales VAT ÷ 6)</td>
+						<td class="px-3.5 py-2 text-ink-muted">UK 20% VAT</td>
 						{#each DAY_KEYS as d (d)}
 							<td class="px-2.5 py-2 text-right text-ink-muted tabular-nums">
 								{formatGBP(computed.daily.vatAmount[d])}
@@ -292,7 +292,7 @@
 						</td>
 					</tr>
 					<tr>
-						<td class="px-3.5 py-2 text-ink-muted">Card Takings (PDQ)</td>
+						<td class="px-3.5 py-2 text-ink-muted">Card Payments</td>
 						{#each DAY_KEYS as d (d)}
 							<td class="px-2.5 py-2 text-right text-ink-muted tabular-nums">
 								{formatGBP(dailyFigures.cardTakings[d])}
@@ -336,7 +336,7 @@
 						</td>
 					</tr>
 					<tr class="bg-surface-subtle/60">
-						<td class="px-3.5 py-2 font-bold text-ink-primary">Cash Variance</td>
+						<td class="px-3.5 py-2 font-bold text-ink-primary">Cash Over / Short</td>
 						{#each DAY_KEYS as d (d)}
 							{@const v = computed.daily.cashVariance[d]}
 							<td
@@ -352,7 +352,7 @@
 						</td>
 					</tr>
 					<tr>
-						<td class="px-3.5 py-2 text-ink-muted">Operational Labour Hours (Rota)</td>
+						<td class="px-3.5 py-2 text-ink-muted">Service Hours (Rota)</td>
 						{#each DAY_KEYS as d (d)}
 							<td class="px-2.5 py-2 text-right text-ink-muted tabular-nums">
 								{formatNumber(dailyOpHrs[d], 1)}h
@@ -363,7 +363,7 @@
 						</td>
 					</tr>
 					<tr>
-						<td class="px-3.5 py-2 font-semibold text-sage-accent">Sales / Operational Man-Hr</td>
+						<td class="px-3.5 py-2 font-semibold text-sage-accent">Sales per Service Hour</td>
 						{#each DAY_KEYS as d (d)}
 							{@const sm = dailyOpHrs[d] > 0 ? computed.daily.grossSales[d] / dailyOpHrs[d] : 0}
 							<td class="px-2.5 py-2 text-right font-medium text-sage-accent tabular-nums">

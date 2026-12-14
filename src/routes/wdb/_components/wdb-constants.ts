@@ -30,10 +30,10 @@ export const WDB_TABS: readonly { id: WdbTabId; label: string; shortLabel: strin
 	{ id: 'close', label: 'Close Day', shortLabel: 'Close Day' },
 	{ id: 'wbd', label: 'Sales & Cash Sheet', shortLabel: 'Sales & Cash' },
 	{ id: 'expenses', label: 'Petty Cash', shortLabel: 'Petty Cash' },
-	{ id: 'goods', label: 'Goods & GP%', shortLabel: 'Goods & GP%' },
+	{ id: 'goods', label: 'Deliveries & Stock', shortLabel: 'Deliveries' },
 	{ id: 'wastage', label: 'Wastage', shortLabel: 'Wastage' },
 	{ id: 'refunds', label: 'Refunds', shortLabel: 'Refunds' },
-	{ id: 'hourly', label: 'Hourly Breakdown (Advanced)', shortLabel: 'Hourly' }
+	{ id: 'hourly', label: 'Hourly Sales', shortLabel: 'Hourly' }
 ];
 
 export const WDB_SHEET_TAB_IDS: readonly WdbTabId[] = [
@@ -68,8 +68,8 @@ export const WDB_CATEGORIES: readonly WdbCategoryDef[] = [
 	{ id: 'soft_drinks', label: 'Soft / Cold Drinks', group: 'Drink' },
 	{ id: 'blended_drinks', label: 'Blended / Iced Drinks', group: 'Drink' },
 	{ id: 'kids_drinks', label: 'Kids Drinks', group: 'Drink' },
-	{ id: 'open_drink_vat', label: 'Open Drink (VAT)', group: 'Drink' },
-	{ id: 'open_drink_nonvat', label: 'Open Drink (Non-VAT)', group: 'Drink' },
+	{ id: 'open_drink_vat', label: 'Other Drinks (20% VAT)', group: 'Drink' },
+	{ id: 'open_drink_nonvat', label: 'Other Drinks (Non-VAT)', group: 'Drink' },
 	{ id: 'breakfast', label: 'Breakfast', group: 'Food' },
 	{ id: 'hot_food', label: 'Hot Food', group: 'Food' },
 	{ id: 'sandwiches_sitin', label: 'Sandwiches & Toasties (Sit-In)', group: 'Food' },
@@ -81,8 +81,8 @@ export const WDB_CATEGORIES: readonly WdbCategoryDef[] = [
 	{ id: 'kids_food', label: 'Kids Food', group: 'Food' },
 	{ id: 'fruit', label: 'Fruit', group: 'Food' },
 	{ id: 'deals', label: 'Deals / Meal Bundles', group: 'Food' },
-	{ id: 'open_food_vat', label: 'Open Food (VAT)', group: 'Food' },
-	{ id: 'open_food_nonvat', label: 'Open Food (Non-VAT)', group: 'Food' },
+	{ id: 'open_food_vat', label: 'Other Food (20% VAT)', group: 'Food' },
+	{ id: 'open_food_nonvat', label: 'Other Food (Non-VAT)', group: 'Food' },
 	{ id: 'vouchers_sold', label: 'Vouchers Sold', group: 'Other' },
 	{ id: 'retail_other', label: 'Retail / Newspapers / Other', group: 'Other' }
 ];

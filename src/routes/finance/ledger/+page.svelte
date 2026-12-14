@@ -71,15 +71,15 @@
 			{
 				label: 'Filtered Paid In',
 				value: formatGBP(data.totalPaidIn),
-				subtext: 'Total credits in current filter slice'
+				subtext: 'Total paid in for current filter'
 			},
 			{
 				label: 'Filtered Withdrawn',
 				value: formatGBP(data.totalWithdrawn),
-				subtext: 'Total debits in current filter slice'
+				subtext: 'Total withdrawn for current filter'
 			},
 			{
-				label: 'Net Slice Movement',
+				label: 'Net Change',
 				value: formatGBP(netSlice, { signed: true }),
 				subtext: 'Paid In minus Withdrawn for filtered view'
 			}

@@ -21,7 +21,6 @@
 	import { Button } from '#lib/components/ui/button';
 	import { Input } from '#lib/components/ui/input';
 	import { Label } from '#lib/components/ui/label';
-	import { Progress } from '#lib/components/ui/progress';
 	import * as Tabs from '#lib/components/ui/tabs';
 	import { formatUKDate } from '#lib/format';
 	import type { PageProps } from './$types';
@@ -136,12 +135,8 @@
 					{data.orgSettings.complianceFramework} · {branchName}
 				</p>
 				<h1 class="mt-1 text-2xl font-bold tracking-tight text-white">
-					Training &amp; Regulatory Compliance
+					Training &amp; Safety
 				</h1>
-				<p class="mt-1 text-sm text-mint-soft">
-					Complete policy handbooks and knowledge quizzes, maintain statutory staff certifications
-					with renewal tracking, and access branch safety quick-reference guides.
-				</p>
 			</div>
 
 			<div class="flex flex-wrap items-center gap-2">
@@ -257,14 +252,6 @@
 					</div>
 				</div>
 
-				<div class="rounded-2xl border border-border-sage bg-white p-4 shadow-xs">
-					<div class="mb-2 flex items-center justify-between text-xs font-semibold text-ink-muted">
-						<span>Overall Handbook Completion</span>
-						<span>{progressPct}%</span>
-					</div>
-					<Progress value={progressPct} class="h-2.5" />
-				</div>
-
 				<div class="grid gap-4 md:grid-cols-2">
 					{#each filteredModules as sec (sec.id)}
 						<a
@@ -318,7 +305,7 @@
 						<div class="flex flex-wrap items-center justify-between gap-2">
 							<div>
 								<h2 class="text-lg font-bold text-ink-primary">
-									Submit Regulatory Compliance Declaration
+									Sign Off Your Training
 								</h2>
 								<p class="text-xs text-ink-muted">
 									Valid for {data.orgSettings.certificationValidityDays} days from submission
@@ -375,7 +362,7 @@
 								class="bg-sage-accent text-white hover:bg-sage-hover"
 							>
 								<UserCheck class="size-4" />
-								<span>{submitting ? 'Submitting…' : 'Record Certification'}</span>
+								<span>{submitting ? 'Submitting…' : 'Submit Sign-Off'}</span>
 							</Button>
 						</div>
 					</form>
@@ -412,7 +399,7 @@
 									<tr class="bg-table-head text-[11px] font-semibold tracking-wider text-mint-light uppercase">
 										<th class="px-4 py-3">Staff Member</th>
 										<th class="px-4 py-3">Role / Version</th>
-										<th class="px-4 py-3">Declared</th>
+										<th class="px-4 py-3">Signed</th>
 										<th class="px-4 py-3">Renews / Expires</th>
 										<th class="px-4 py-3">Status</th>
 										<th class="px-4 py-3 text-right">Action</th>
@@ -500,7 +487,7 @@
 						</div>
 						<div class="rounded-xl border border-border-sage bg-surface-subtle p-3.5 text-xs">
 							<p class="flex items-center gap-1.5 font-semibold text-ink-muted">
-								<Phone class="size-3.5 text-sage-accent" /> Local EHO &amp; Nearest A&amp;E
+								<Phone class="size-3.5 text-sage-accent" /> Environmental Health &amp; Nearest A&amp;E
 							</p>
 							<p class="mt-1 font-medium text-ink-primary">
 								{data.branch.localEho} · {data.branch.nearestAe}

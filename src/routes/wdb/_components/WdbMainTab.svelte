@@ -93,10 +93,6 @@
 				<h2 class="text-sm font-bold text-ink-primary">
 					Main Sales &amp; Daily Cash Reconciliation
 				</h2>
-				<p class="text-xs text-ink-muted">
-					Blue-tinted cells are editable. UK 20% VAT (Sales VAT ÷ 6), Net Sales &amp; Cash Variance
-					update live.
-				</p>
 			</div>
 			{#if canEdit}
 				<Button
@@ -107,7 +103,7 @@
 					class="no-print bg-sage-accent text-white hover:bg-sage-hover"
 				>
 					<Save class="size-4" />
-					{saving ? 'Saving…' : 'Save WBD Sheet'}
+					{saving ? 'Saving…' : 'Save Weekly Sheet'}
 				</Button>
 			{/if}
 		</div>
@@ -210,7 +206,7 @@
 					</tr>
 
 					<tr>
-						<td class="px-3.5 py-2 text-ink-muted">UK 20% VAT (Sales VAT ÷ 6)</td>
+						<td class="px-3.5 py-2 text-ink-muted">UK 20% VAT</td>
 						{#each DAY_KEYS as d (d)}
 							<td class="px-2 py-2 text-right text-ink-muted tabular-nums">
 								{formatGBP(computed.daily.vatAmount[d])}
@@ -280,7 +276,7 @@
 					</tr>
 
 					<tr>
-						<td class="px-3.5 py-2 font-medium text-ink-primary">Card Takings (PDQ)</td>
+						<td class="px-3.5 py-2 font-medium text-ink-primary">Card Payments</td>
 						{#each DAY_KEYS as d (d)}
 							<td class="p-1">
 								<input
@@ -364,7 +360,7 @@
 					</tr>
 
 					<tr class="bg-surface-tint font-bold">
-						<td class="px-3.5 py-2.5 text-pine-dark">Cash Variance (Actual − Expected)</td>
+						<td class="px-3.5 py-2.5 text-pine-dark">Cash Over / Short</td>
 						{#each DAY_KEYS as d (d)}
 							{@const v = computed.daily.cashVariance[d]}
 							<td
@@ -405,10 +401,10 @@
 				{/if}
 				<div>
 					<h3 class="text-sm font-bold text-ink-primary">
-						21 Sales Categories Breakdown (Z-Read Cross-Check)
+						21 Sales Categories Breakdown
 					</h3>
 					<p class="text-xs text-ink-muted">
-						Category Sum: {formatGBP(totalCategorySum)} · Delta vs Gross Sales:
+						Category Sum: {formatGBP(totalCategorySum)} · Diff vs Gross Sales:
 						{formatGBP(totalCategoryCheck, { signed: true })}
 					</p>
 				</div>
@@ -423,7 +419,7 @@
 					? 'MATCHED £0.00'
 					: totalCategorySum === 0
 						? 'Not Entered'
-						: `Δ ${formatGBP(totalCategoryCheck, { signed: true })}`}
+						: `Diff ${formatGBP(totalCategoryCheck, { signed: true })}`}
 			/>
 		</button>
 
@@ -481,7 +477,7 @@
 							</td>
 						</tr>
 						<tr class="bg-surface-tint font-bold">
-							<td class="px-3.5 py-2 text-pine-dark">Category Check (Sum − Gross Sales)</td>
+							<td class="px-3.5 py-2 text-pine-dark">Category Diff</td>
 							{#each DAY_KEYS as d (d)}
 								{@const delta = computed.daily.categoryCheck[d]}
 								<td
@@ -526,7 +522,7 @@
 					<p class="text-xs text-ink-muted">
 						No-Sales: {formatNumber(sumDayNumbers(dailyFigures.noSalesCount))} · Staff Drinks: {formatNumber(
 							sumDayNumbers(dailyFigures.staffDrinksCount)
-						)} · Comp Drinks: {formatNumber(sumDayNumbers(dailyFigures.complimentaryDrinks))}
+						)} · Free / Loyalty Drinks: {formatNumber(sumDayNumbers(dailyFigures.complimentaryDrinks))}
 					</p>
 				</div>
 			</div>

@@ -62,10 +62,7 @@
 	>
 		<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 			<div>
-				<p class="text-xs font-semibold tracking-wider text-mint-soft uppercase">
-					Organisation &amp; Workspace Settings
-				</p>
-				<h1 class="mt-1 text-2xl font-bold tracking-tight text-white">Settings &amp; Branding</h1>
+				<h1 class="text-2xl font-bold tracking-tight text-white">Settings &amp; Branding</h1>
 				<p class="mt-1 text-sm text-mint-soft">
 					Configure workspace identity, regulatory compliance declarations, master suppliers,
 					finance classification rules, and inspect the security audit trail.
@@ -395,8 +392,8 @@
 							name="direction"
 							class="h-9 w-full rounded-lg border border-border-mid bg-white px-2.5 text-xs font-medium"
 						>
-							<option value="outflow">Outflow</option>
-							<option value="inflow">Inflow</option>
+							<option value="outflow">Money Out</option>
+							<option value="inflow">Money In</option>
 						</select>
 					</div>
 					<div class="space-y-1">
@@ -441,7 +438,7 @@
 									<td class="py-2.5 pr-3">
 										<StatusPill
 											tone={rule.direction === 'inflow' ? 'pass' : 'neutral'}
-											label={rule.direction}
+											label={rule.direction === 'inflow' ? 'Money In' : 'Money Out'}
 										/>
 									</td>
 									<td class="py-2.5 pr-3 text-ink-primary">{rule.category}</td>
@@ -485,7 +482,7 @@
 
 				<div class="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
 					<div class="space-y-1">
-						<Label for="cogsPct" class="text-xs">COGS %</Label>
+						<Label for="cogsPct" class="text-xs">Food &amp; Drink Cost %</Label>
 						<Input
 							id="cogsPct"
 							name="cogsPct"
@@ -579,11 +576,11 @@
 					</h3>
 					<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 						<div class="space-y-1">
-							<Label for="foodGpCautionPct" class="text-xs">Food GP% Caution (&lt;)</Label>
+							<Label for="foodGpCautionPct" class="text-xs">Food Margin Warning (below %)</Label>
 							<Input id="foodGpCautionPct" name="foodGpCautionPct" type="number" step="0.5" value={String(data.andonThresholds.foodGpCautionPct)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="foodGpCriticalPct" class="text-xs">Food GP% Critical (&lt;)</Label>
+							<Label for="foodGpCriticalPct" class="text-xs">Food Margin Urgent (below %)</Label>
 							<Input id="foodGpCriticalPct" name="foodGpCriticalPct" type="number" step="0.5" value={String(data.andonThresholds.foodGpCriticalPct)} />
 						</div>
 						<div class="space-y-1">
@@ -620,11 +617,11 @@
 					</h3>
 					<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 						<div class="space-y-1">
-							<Label for="salesPerManHrCautionGbp" class="text-xs">Sales / Op Hr Caution (£ &lt;)</Label>
+							<Label for="salesPerManHrCautionGbp" class="text-xs">Sales / Service Hr Warning (£ &lt;)</Label>
 							<Input id="salesPerManHrCautionGbp" name="salesPerManHrCautionGbp" type="number" step="1" value={String(data.andonThresholds.salesPerManHrCautionGbp)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="salesPerManHrCriticalGbp" class="text-xs">Sales / Op Hr Critical (£ &lt;)</Label>
+							<Label for="salesPerManHrCriticalGbp" class="text-xs">Sales / Service Hr Urgent (£ &lt;)</Label>
 							<Input id="salesPerManHrCriticalGbp" name="salesPerManHrCriticalGbp" type="number" step="1" value={String(data.andonThresholds.salesPerManHrCriticalGbp)} />
 						</div>
 						<div class="space-y-1">
@@ -645,15 +642,15 @@
 					</h3>
 					<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 						<div class="space-y-1">
-							<Label for="primeCostCautionPct" class="text-xs">Prime Cost % Caution (&gt;)</Label>
+							<Label for="primeCostCautionPct" class="text-xs">Food + Staff Cost Warning (&gt; %)</Label>
 							<Input id="primeCostCautionPct" name="primeCostCautionPct" type="number" step="0.5" value={String(data.andonThresholds.primeCostCautionPct)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="primeCostCriticalPct" class="text-xs">Prime Cost % Critical (&gt;)</Label>
+							<Label for="primeCostCriticalPct" class="text-xs">Food + Staff Cost Urgent (&gt; %)</Label>
 							<Input id="primeCostCriticalPct" name="primeCostCriticalPct" type="number" step="0.5" value={String(data.andonThresholds.primeCostCriticalPct)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="menuTargetGpPct" class="text-xs">Menu Target GP%</Label>
+							<Label for="menuTargetGpPct" class="text-xs">Menu Target Margin (%)</Label>
 							<Input id="menuTargetGpPct" name="menuTargetGpPct" type="number" step="0.5" value={String(data.andonThresholds.menuTargetGpPct)} />
 						</div>
 						<div class="space-y-1">
@@ -665,19 +662,19 @@
 							<Input id="criticalCashBufferGbp" name="criticalCashBufferGbp" type="number" step="100" value={String(data.andonThresholds.criticalCashBufferGbp)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="supplierCreepCautionPct" class="text-xs">Supplier Creep Caution (%)</Label>
+							<Label for="supplierCreepCautionPct" class="text-xs">Supplier Price Rise Warning (%)</Label>
 							<Input id="supplierCreepCautionPct" name="supplierCreepCautionPct" type="number" step="1" value={String(data.andonThresholds.supplierCreepCautionPct)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="supplierCreepCriticalPct" class="text-xs">Supplier Creep Critical (%)</Label>
+							<Label for="supplierCreepCriticalPct" class="text-xs">Supplier Price Rise Urgent (%)</Label>
 							<Input id="supplierCreepCriticalPct" name="supplierCreepCriticalPct" type="number" step="1" value={String(data.andonThresholds.supplierCreepCriticalPct)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="supplierCreepMinInvoices" class="text-xs">Creep Min Orders</Label>
+							<Label for="supplierCreepMinInvoices" class="text-xs">Price Rise Min Orders</Label>
 							<Input id="supplierCreepMinInvoices" name="supplierCreepMinInvoices" type="number" step="1" min="2" value={String(data.andonThresholds.supplierCreepMinInvoices)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="cogsMaxPct" class="text-xs">COGS Max Band (%)</Label>
+							<Label for="cogsMaxPct" class="text-xs">Food &amp; Drink Cost Max (%)</Label>
 							<Input id="cogsMaxPct" name="cogsMaxPct" type="number" step="0.5" value={String(data.andonThresholds.cogsMaxPct)} />
 						</div>
 						<div class="space-y-1">
@@ -739,7 +736,7 @@
 								id="audit-q"
 								name="q"
 								value={data.auditFilters.q}
-								placeholder="Actor, event type, detail..."
+								placeholder="User, event type, detail..."
 								class="h-9 bg-surface-subtle"
 							/>
 						</div>
@@ -796,7 +793,7 @@
 									<th class="px-4 py-3">Timestamp</th>
 									<th class="px-4 py-3">Severity</th>
 									<th class="px-4 py-3">Event</th>
-									<th class="px-4 py-3">Actor</th>
+									<th class="px-4 py-3">User</th>
 									<th class="px-4 py-3">Branch</th>
 									<th class="px-4 py-3">Detail</th>
 								</tr>

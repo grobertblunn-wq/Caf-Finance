@@ -251,12 +251,9 @@
 	>
 		<div class="flex flex-wrap items-center justify-between gap-4">
 			<div>
-				<p class="text-xs font-semibold uppercase tracking-widest text-[#B4DEC9]">
-					Central Data Ingestion
-				</p>
-				<h1 class="mt-1 text-2xl font-bold tracking-tight">Load Data Hub</h1>
+				<h1 class="text-2xl font-bold tracking-tight">Import Data</h1>
 				<p class="mt-1 text-sm text-[#D7EFE3]">
-					One place to scan receipts, import bank statements (CSV, OFX, QIF, PDF), parse payroll
+					Scan receipts, import bank statements (CSV, OFX, QIF, PDF), parse payroll
 					summaries, and bulk-load menu costings.
 				</p>
 			</div>
@@ -266,7 +263,7 @@
 					class="inline-flex items-center gap-2 rounded-xl bg-[#4A9477] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3d7e64]"
 				>
 					<Camera class="h-4 w-4" />
-					<span>Scan Z-Read Receipt</span>
+					<span>Scan Till Report</span>
 				</a>
 			{/if}
 		</div>
@@ -402,7 +399,7 @@
 					class="inline-flex items-center gap-2 rounded-xl bg-[#2E6F56] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#235844] disabled:opacity-50"
 				>
 					<Upload class="h-3.5 w-3.5" />
-					<span>{bankLoading ? 'Parsing…' : 'Preview & Reconcile'}</span>
+					<span>{bankLoading ? 'Reading…' : 'Preview Import'}</span>
 				</button>
 
 				{#if bankPreview}
@@ -429,7 +426,7 @@
 						</div>
 						{#if bankPreview.reconciledExact === true}
 							<span class="rounded-full bg-[#E6F5EE] px-2.5 py-0.5 font-semibold text-[#147852]">
-								Reconciled to 0p
+								Balances match
 							</span>
 						{:else if bankPreview.reconciledExact === false}
 							<span class="rounded-full bg-[#FEF4E2] px-2.5 py-0.5 font-semibold text-[#B86E08]">
@@ -508,7 +505,7 @@
 				</label>
 
 				{#if receiptLoading}
-					<p class="text-xs font-medium text-[#3E6B58]">Scanning receipt with Gemini…</p>
+					<p class="text-xs font-medium text-[#3E6B58]">Reading receipt…</p>
 				{/if}
 				{#if receiptError}
 					<p class="rounded-lg bg-[#FCEBEC] px-3 py-2 text-xs text-[#C0322B]">{receiptError}</p>
@@ -524,7 +521,7 @@
 							<div class="col-span-2"><span class="text-[#748A80]">Description:</span> {receiptResult.description ?? '—'}</div>
 						</div>
 						<a href="/wdb?tab=expenses" class="inline-block pt-1 font-semibold text-[#2E6F56] hover:underline">
-							Open WDB Expenses Tab →
+							Open Weekly Sales Expenses →
 						</a>
 					</div>
 				{/if}
@@ -556,7 +553,7 @@
 				</label>
 
 				{#if invoiceLoading}
-					<p class="text-xs font-medium text-[#3E6B58]">Scanning invoice with Gemini…</p>
+					<p class="text-xs font-medium text-[#3E6B58]">Reading invoice…</p>
 				{/if}
 				{#if invoiceError}
 					<p class="rounded-lg bg-[#FCEBEC] px-3 py-2 text-xs text-[#C0322B]">{invoiceError}</p>
@@ -573,7 +570,7 @@
 							<div class="col-span-2"><span class="text-[#748A80]">Summary:</span> {invoiceResult.summary ?? '—'}</div>
 						</div>
 						<a href="/wdb?tab=goods" class="inline-block pt-1 font-semibold text-[#2E6F56] hover:underline">
-							Open WDB Goods Received Tab →
+							Open Deliveries &amp; Stock →
 						</a>
 					</div>
 				{/if}
@@ -721,7 +718,7 @@
 						class="inline-flex items-center gap-2 rounded-xl bg-[#17231E] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#23372F] disabled:opacity-50"
 					>
 						<CheckCircle2 class="h-3.5 w-3.5" />
-						<span>Upsert {menuPreview.totalRows} Menu Items</span>
+						<span>Save {menuPreview.totalRows} Menu Items</span>
 					</button>
 				{/if}
 			</div>

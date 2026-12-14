@@ -47,7 +47,7 @@
 		<div class="mb-2.5 flex items-center justify-between gap-2">
 			<div>
 				<p class="text-xs font-semibold tracking-wide text-[#17221D] uppercase">
-					Functionality Access
+					Page Access
 				</p>
 				<p class="text-[11px] text-[#4C6158]">
 					Toggle which areas this {targetRole} account can see and use.
@@ -79,7 +79,7 @@
 									<span
 										class="rounded bg-[#EAF2EE] px-1.5 py-0.5 text-[10px] font-medium text-[#2E6F56]"
 									>
-										{checked ? 'Granted' : 'Hidden'}
+										{checked ? 'Allowed' : 'Blocked'}
 									</span>
 								{/if}
 							</label>

@@ -55,7 +55,7 @@
 			yAxis: 'left' as const
 		},
 		{
-			name: 'Operating Outflows',
+			name: 'Operating Costs',
 			values: visibleMonths.map((m) => m.operatingOut),
 			color: '#C0322B',
 			kind: 'bar' as const,
@@ -116,7 +116,7 @@
 							: 'text-ink-muted hover:text-ink-primary'
 					}`}
 				>
-					TTM (12 Complete: Nov 2025–Oct 2026)
+					Last 12 Full Months
 				</button>
 				<button
 					type="button"
@@ -127,7 +127,7 @@
 							: 'text-ink-muted hover:text-ink-primary'
 					}`}
 				>
-					All {data.monthly.length} Months (incl. Partial)
+					All {data.monthly.length} Months
 				</button>
 			</div>
 
@@ -155,12 +155,12 @@
 	<ContextStatBar
 		items={[
 			{
-				label: periodMode === 'ttm' ? 'TTM Trading Money In' : 'All-Period Trading In',
+				label: periodMode === 'ttm' ? '12-Month Trading Money In' : 'All-Period Trading In',
 				value: formatGBP(totals.operatingIn),
 				subtext: `Avg ${formatGBP(visibleMonths.length > 0 ? totals.operatingIn / visibleMonths.length : 0)}/mo across ${visibleMonths.length} months`
 			},
 			{
-				label: periodMode === 'ttm' ? 'TTM Operating Outflows' : 'All-Period Op Outflows',
+				label: periodMode === 'ttm' ? '12-Month Operating Costs' : 'All-Period Operating Costs',
 				value: formatGBP(totals.operatingOut),
 				subtext: `Non-op outflows: ${formatGBP(totals.nonOperatingOut)} (drawings & transfers)`
 			},
@@ -185,11 +185,8 @@
 		<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
 			<div>
 				<h2 class="text-base font-bold text-ink-primary">
-					Monthly Money In vs Operating Outflows &amp; Closing Balance
+					Monthly Money In vs Operating Costs &amp; Closing Balance
 				</h2>
-				<p class="text-xs text-ink-muted">
-					Botanical Sage inflows, red operating outflows, and Deep Pine closing bank balance line
-				</p>
 			</div>
 			<StatusPill tone="info" label={`${visibleMonths.length} months charted`} />
 		</div>
@@ -226,7 +223,7 @@
 						<th class="px-4 py-3 text-right font-semibold">Non-Op Out</th>
 						<th class="px-4 py-3 text-right font-semibold">Op Profit</th>
 						<th class="px-4 py-3 text-right font-semibold">Net Cash</th>
-						<th class="px-4 py-3 text-right font-semibold">Closing Bal</th>
+						<th class="px-4 py-3 text-right font-semibold">Closing Balance</th>
 					</tr>
 				</thead>
 				<tbody class="divide-y divide-border-sage/70">
@@ -306,7 +303,7 @@
 		<!-- Income Categories -->
 		<section class="overflow-hidden rounded-2xl border border-border-sage bg-white shadow-xs">
 			<div class="border-b border-border-sage bg-surface-tint/60 px-5 py-3.5">
-				<h3 class="text-sm font-bold text-pine-dark">Inflows by Category (Drill to Ledger)</h3>
+				<h3 class="text-sm font-bold text-pine-dark">Inflows by Category</h3>
 			</div>
 			<div class="overflow-x-auto">
 				<table class="w-full border-collapse text-left text-xs">
@@ -354,7 +351,7 @@
 		<!-- Expense Categories -->
 		<section class="overflow-hidden rounded-2xl border border-border-sage bg-white shadow-xs">
 			<div class="border-b border-border-sage bg-surface-tint/60 px-5 py-3.5">
-				<h3 class="text-sm font-bold text-pine-dark">Outflows by Category (Drill to Ledger)</h3>
+				<h3 class="text-sm font-bold text-pine-dark">Outflows by Category</h3>
 			</div>
 			<div class="overflow-x-auto">
 				<table class="w-full border-collapse text-left text-xs">

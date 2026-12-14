@@ -77,10 +77,7 @@
 	>
 		<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 			<div>
-				<p class="text-xs font-semibold tracking-wider text-mint-soft uppercase">
-					Multi-Site Organisation Configuration
-				</p>
-				<h1 class="mt-1 text-2xl font-bold tracking-tight text-white">Branches</h1>
+				<h1 class="text-2xl font-bold tracking-tight text-white">Branches</h1>
 				<p class="mt-1 text-sm text-mint-soft">
 					Add, configure, or remove café sites dynamically. Every branch maintains its own Weekly Day
 					Books, rotas, CookSafe fridge units, and staff sign-offs.
@@ -134,7 +131,7 @@
 			{
 				label: 'Operational Records',
 				value: totalOperationalRecords.toLocaleString('en-GB'),
-				subtext: 'WDB weeks, rotas, cold units, readings & sign-offs'
+				subtext: 'Weekly sales, rotas, fridges & freezers, readings & sign-offs'
 			}
 		]}
 	/>
@@ -205,13 +202,13 @@
 							</p>
 						</div>
 						<div class="rounded-xl border border-border-sage bg-surface-subtle px-3 py-2">
-							<p class="text-[11px] font-medium text-ink-muted">WDB Weeks</p>
+							<p class="text-[11px] font-medium text-ink-muted">Weekly Sales</p>
 							<p class="mt-0.5 text-sm font-bold text-ink-primary tabular-nums">
 								{branch.recordCounts.wdbWeeks}
 							</p>
 						</div>
 						<div class="rounded-xl border border-border-sage bg-surface-subtle px-3 py-2">
-							<p class="text-[11px] font-medium text-ink-muted">Cold Units</p>
+							<p class="text-[11px] font-medium text-ink-muted">Fridges &amp; Freezers</p>
 							<p class="mt-0.5 text-sm font-bold text-ink-primary tabular-nums">
 								{branch.recordCounts.coldUnits}
 							</p>
@@ -245,7 +242,7 @@
 							<dd class="inline text-ink-primary">{branch.fireAssembly}</dd>
 						</div>
 						<div class="truncate">
-							<dt class="inline font-semibold text-ink-muted">Local EHO: </dt>
+							<dt class="inline font-semibold text-ink-muted">Environmental Health: </dt>
 							<dd class="inline text-ink-primary">{branch.localEho}</dd>
 						</div>
 					</dl>
@@ -291,7 +288,7 @@
 					/>
 				</div>
 				<div class="space-y-1.5">
-					<Label for="create-branch-slug">Branch Code (lowercase)</Label>
+					<Label for="create-branch-slug">Short ID</Label>
 					<Input
 						id="create-branch-slug"
 						name="id"
@@ -358,7 +355,7 @@
 							<Input id="create-shutoffs" name="shutoffs" placeholder="Water / Gas / Electric" />
 						</div>
 						<div class="space-y-1.5">
-							<Label for="create-eho">Local EHO</Label>
+							<Label for="create-eho">Environmental Health</Label>
 							<Input id="create-eho" name="localEho" placeholder="Environmental Health Office" />
 						</div>
 						<div class="space-y-1.5">
@@ -444,7 +441,7 @@
 							<Input id="edit-shutoffs" name="shutoffs" value={editTarget.shutoffs} />
 						</div>
 						<div class="space-y-1.5">
-							<Label for="edit-eho">Local EHO</Label>
+							<Label for="edit-eho">Environmental Health</Label>
 							<Input id="edit-eho" name="localEho" value={editTarget.localEho} />
 						</div>
 						<div class="space-y-1.5">

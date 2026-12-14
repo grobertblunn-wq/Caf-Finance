@@ -80,21 +80,21 @@
 				subtext: `${items.length} receipt${items.length === 1 ? '' : 's'} logged this week`
 			},
 			{
-				label: 'Food Stock (Yes)',
+				label: 'Food & Drink',
 				value: formatGBP(computed.pettyCashFood),
-				subtext: 'Flows into Food Purchases & True Food GP%'
+				subtext: 'Included in Food Margin'
 			},
 			{
-				label: 'Non-Food (No)',
+				label: 'Non-Food',
 				value: formatGBP(computed.pettyCashNonFood),
-				subtext: 'Flows into Non-Food Usage %'
+				subtext: 'Included in Non-Food Usage %'
 			},
 			{
 				label: 'Unclassified Receipts',
 				value: String(computed.expensesMissingClassification),
 				subtext:
 					computed.expensesMissingClassification > 0
-						? 'Classify below to include in GP%'
+						? 'Set type below to include in Margin'
 						: 'All receipts tagged'
 			}
 		]}
@@ -154,7 +154,7 @@
 					/>
 				</div>
 
-				<div class="lg:col-span-3">
+				<div class="lg:col-span-2">
 					<label for="pc-desc" class="mb-1 block text-xs font-semibold text-ink-muted">
 						Description *
 					</label>
@@ -185,9 +185,9 @@
 					</select>
 				</div>
 
-				<div class="lg:col-span-1">
+				<div class="lg:col-span-2">
 					<label for="pc-food" class="mb-1 block text-xs font-semibold text-ink-muted">
-						Food Stock
+						Type
 					</label>
 					<select
 						id="pc-food"
@@ -195,8 +195,8 @@
 						bind:value={newFoodStock}
 						class="h-9 w-full rounded-md border border-border-mid bg-cell-editable px-2 text-xs font-semibold text-ink-primary focus:border-sage-accent focus:outline-none"
 					>
-						<option value="Yes">Yes</option>
-						<option value="No">No</option>
+						<option value="Yes">Food &amp; Drink</option>
+						<option value="No">Non-Food</option>
 					</select>
 				</div>
 
@@ -254,7 +254,7 @@
 							<th class="px-3 py-2.5 text-left font-semibold">Receipt #</th>
 							<th class="px-3 py-2.5 text-left font-semibold">Description</th>
 							<th class="px-3 py-2.5 text-left font-semibold">Category</th>
-							<th class="px-3 py-2.5 text-center font-semibold">Food Stock?</th>
+							<th class="px-3 py-2.5 text-center font-semibold">Type</th>
 							<th class="px-3.5 py-2.5 text-right font-semibold">Cost (£)</th>
 							{#if canEdit}
 								<th class="no-print px-3 py-2.5 text-right font-semibold">Actions</th>
@@ -324,8 +324,8 @@
 													bind:value={editFoodStock}
 													class="h-8 w-full rounded-sm border border-border-mid bg-white px-1.5 text-xs"
 												>
-													<option value="Yes">Yes</option>
-													<option value="No">No</option>
+													<option value="Yes">Food &amp; Drink</option>
+													<option value="No">Non-Food</option>
 												</select>
 											</div>
 											<div class="sm:col-span-1">
@@ -390,13 +390,17 @@
 																	: 'border-status-info bg-status-info text-white'
 																: 'border-border-sage bg-white text-ink-muted hover:bg-surface-tint hover:text-ink-primary'}"
 														>
-															{flag}
+															{flag === 'Yes' ? 'Food & Drink' : 'Non-Food'}
 														</button>
 													</form>
 												{/each}
 											</div>
 											<span class="print-only">
-												{item.foodStock || 'Unclassified'}
+												{item.foodStock === 'Yes'
+													? 'Food & Drink'
+													: item.foodStock === 'No'
+														? 'Non-Food'
+														: 'Unclassified'}
 											</span>
 										{:else}
 											<StatusPill
@@ -405,7 +409,11 @@
 													: item.foodStock === 'No'
 														? 'info'
 														: 'caution'}
-												label={item.foodStock || 'Unclassified'}
+												label={item.foodStock === 'Yes'
+													? 'Food & Drink'
+													: item.foodStock === 'No'
+														? 'Non-Food'
+														: 'Unclassified'}
 											/>
 										{/if}
 									</td>

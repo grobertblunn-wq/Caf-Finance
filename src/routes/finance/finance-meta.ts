@@ -18,109 +18,109 @@ export const FINANCE_TABS: readonly FinanceTabMeta[] = [
 		key: 'pnl',
 		num: 1,
 		group: 'accounting',
-		label: 'Money In & Out (P&L)',
-		shortLabel: '1. P&L',
+		label: 'Profit & Loss',
+		shortLabel: 'Profit & Loss',
 		href: '/finance/pnl',
-		subtitle: 'Monthly cash-basis P&L matrix, TTM vs All Months, and drill-to-ledger'
+		subtitle: 'Monthly profit and loss summary'
 	},
 	{
 		key: 'wdb',
 		num: 2,
 		group: 'operations',
-		label: 'Daily Ops & Rota',
-		shortLabel: '2. Ops & Rota',
+		label: 'Weekly Trading',
+		shortLabel: 'Trading',
 		href: '/finance/wdb',
-		subtitle: 'Historical trading weeks, hourly sales heatmap, goods, petty cash & bank recon'
+		subtitle: 'Historical trading weeks and hourly sales'
 	},
 	{
 		key: 'menu',
 		num: 3,
 		group: 'operations',
-		label: 'Menu & Margins',
-		shortLabel: '3. Menu',
+		label: 'Menu Margins',
+		shortLabel: 'Menu',
 		href: '/finance/menu',
-		subtitle: 'Menu item costing, net-of-VAT GP%, repricing & cost inflation simulator'
+		subtitle: 'Menu item costing and margin simulator'
 	},
 	{
 		key: 'forecast',
 		num: 4,
 		group: 'planning',
-		label: '12M Forecast',
-		shortLabel: '4. Forecast',
+		label: '12-Month Forecast',
+		shortLabel: 'Forecast',
 		href: '/finance/forecast',
-		subtitle: '12-month cashflow levers, presets & inline cell overrides'
+		subtitle: '12-month cashflow forecast'
 	},
 	{
 		key: 'hypothetical',
 		num: 5,
 		group: 'planning',
-		label: 'Scenario Lab',
-		shortLabel: '5. Scenarios',
+		label: 'Scenarios',
+		shortLabel: 'Scenarios',
 		href: '/finance/hypothetical',
-		subtitle: 'Stress/turnaround presets & opening-hours profitability analyzer'
+		subtitle: 'What-if scenarios and opening-hours profitability'
 	},
 	{
 		key: 'debt',
 		num: 6,
 		group: 'planning',
-		label: 'Debt & Liabilities',
-		shortLabel: '6. Debt',
+		label: 'Debt & Loans',
+		shortLabel: 'Debt',
 		href: '/finance/debt',
-		subtitle: 'Creditor schedule, debt editor & 60-month repayment simulator'
+		subtitle: 'Creditors and repayment planner'
 	},
 	{
 		key: 'drivers',
 		num: 7,
 		group: 'operations',
-		label: 'Cost Drivers',
-		shortLabel: '7. Drivers',
+		label: 'Cost Breakdown',
+		shortLabel: 'Costs',
 		href: '/finance/drivers',
-		subtitle: 'Ranked outflow categories vs hospitality cost health benchmarks'
+		subtitle: 'Spending categories vs hospitality targets'
 	},
 	{
 		key: 'payroll',
 		num: 8,
 		group: 'operations',
-		label: 'Payroll & Workforce',
-		shortLabel: '8. Payroll',
+		label: 'Payroll',
+		shortLabel: 'Payroll',
 		href: '/finance/payroll',
-		subtitle: 'Payroll runs, accrued holiday liability & employee timeline'
+		subtitle: 'Payroll runs and holiday pay'
 	},
 	{
 		key: 'suppliers',
 		num: 9,
 		group: 'operations',
-		label: 'Suppliers & Creep',
-		shortLabel: '9. Suppliers',
+		label: 'Suppliers',
+		shortLabel: 'Suppliers',
 		href: '/finance/suppliers',
-		subtitle: 'Supplier spend scorecard, price creep alerts & invoice history'
+		subtitle: 'Supplier spend and price increases'
 	},
 	{
 		key: 'ledger',
 		num: 10,
 		group: 'accounting',
-		label: 'Bank Ledger',
-		shortLabel: '10. Ledger',
+		label: 'Bank Transactions',
+		shortLabel: 'Bank',
 		href: '/finance/ledger',
-		subtitle: 'Reconciled bank transactions with search & category filters'
+		subtitle: 'Reconciled bank transactions'
 	},
 	{
 		key: 'bookkeeping',
 		num: 11,
 		group: 'accounting',
-		label: 'Double-Entry Books',
-		shortLabel: '11. Books',
+		label: 'Accounting Books',
+		shortLabel: 'Books',
 		href: '/finance/bookkeeping',
-		subtitle: 'General Ledger, verification checks, Trial Balance, BS/P&L, T-accounts & manual JEs'
+		subtitle: 'General ledger, trial balance and journal entries'
 	},
 	{
 		key: 'audit',
 		num: 12,
 		group: 'accounting',
 		label: 'Audit & Import',
-		shortLabel: '12. Audit',
+		shortLabel: 'Audit',
 		href: '/finance/audit',
-		subtitle: 'Bank statement penny reconciliation, excluded files log & CSV quick-import'
+		subtitle: 'Bank statement reconciliation and CSV import'
 	}
 ];
 

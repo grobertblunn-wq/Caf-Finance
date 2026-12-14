@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { AlertCircle, Coffee, Lock, Mail, MapPin, ShieldCheck, User } from '@lucide/svelte';
+	import { AlertCircle, Coffee, Lock, Mail, MapPin, User } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button';
 	import { Input } from '#lib/components/ui/input';
 	import { Label } from '#lib/components/ui/label';
@@ -40,18 +40,11 @@
 			</div>
 
 			<div class="mt-16 max-w-md space-y-4">
-				<span
-					class="inline-flex items-center gap-1.5 rounded-full border border-sage-bright/40 bg-sage-accent/25 px-3 py-1 text-xs font-semibold text-mint-light"
-				>
-					<ShieldCheck class="size-3.5" />
-					Role-Protected Registration
-				</span>
 				<h1 class="text-4xl leading-tight font-bold tracking-tight text-white">
 					Join your branch team workspace.
 				</h1>
 				<p class="text-sm leading-relaxed text-mint-soft">
-					Self-registered accounts automatically start with branch-scoped Staff permissions (Recurring
-					Checks, Training &amp; Compliance, and Read-Only Rota).
+					New accounts start with Staff access for your branch.
 				</p>
 			</div>
 		</div>
@@ -79,10 +72,7 @@
 
 			<div class="rounded-2xl border border-border-sage bg-white p-6 shadow-sm sm:p-8">
 				<div class="mb-6">
-					<p class="text-xs font-semibold tracking-wider text-sage-accent uppercase">
-						Staff Registration
-					</p>
-					<h2 class="mt-1 text-2xl font-bold tracking-tight text-ink-primary">
+					<h2 class="text-2xl font-bold tracking-tight text-ink-primary">
 						Create your team account
 					</h2>
 					<p class="mt-1 text-sm text-ink-muted">

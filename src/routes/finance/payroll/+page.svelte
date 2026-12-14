@@ -106,6 +106,12 @@
 		if (status === 'SUPERSEDED_DRAFT') return 'caution';
 		return 'critical';
 	}
+
+	function formatRunStatus(status: string): string {
+		if (status === 'VERIFIED') return 'Verified';
+		if (status === 'SUPERSEDED_DRAFT') return 'Draft (Replaced)';
+		return status.replace(/_/g, ' ');
+	}
 </script>
 
 
@@ -183,28 +189,6 @@
 		]}
 	/>
 
-	<!-- Fortnightly Employer Payroll Cost Chart -->
-	<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
-		<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-			<div>
-				<h2 class="text-base font-bold text-ink-primary">
-					Fortnightly Employer Payroll Cost Trend
-				</h2>
-				<p class="text-xs text-ink-muted">
-					Net staff pay + HMRC/Employer NI &amp; pension across chronological pay dates
-				</p>
-			</div>
-			<StatusPill tone="info" label={`${runsAsc.length} pay runs`} />
-		</div>
-		<SimpleSvgChart
-			type="combo"
-			labels={chartLabels}
-			series={chartSeries}
-			height={270}
-			valueFormat="gbp"
-		/>
-	</section>
-
 	<!-- Employee Payroll Timeline Inspector (Interactive Drawer Card) -->
 	{#if selectedEmployee}
 		<section class="rounded-2xl border-2 border-sage-accent bg-white p-5 shadow-md">
@@ -239,7 +223,7 @@
 							<th class="px-3 py-2 text-right font-semibold">Worked Hrs</th>
 							<th class="px-3 py-2 text-right font-semibold">Gross</th>
 							<th class="px-3 py-2 text-right font-semibold">Tax</th>
-							<th class="px-3 py-2 text-right font-semibold">EE NI</th>
+							<th class="px-3 py-2 text-right font-semibold">Employee NI</th>
 							<th class="px-3 py-2 text-right font-semibold">Pension</th>
 							<th class="px-3 py-2 text-right font-semibold">Net Pay</th>
 							<th class="px-3 py-2 text-right font-semibold">Employer Cost</th>
@@ -285,7 +269,7 @@
 		<section class="overflow-hidden rounded-2xl border border-border-sage bg-white shadow-xs">
 			<div class="border-b border-border-sage px-5 py-3.5">
 				<h3 class="text-sm font-bold text-ink-primary">
-					Staff Payroll Summary (Click Employee for Run-by-Run Timeline)
+					Staff Payroll Summary
 				</h3>
 			</div>
 			<div class="max-h-80 overflow-auto">
@@ -374,6 +358,28 @@
 		</section>
 	</div>
 
+	<!-- Fortnightly Employer Payroll Cost Chart -->
+	<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
+		<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+			<div>
+				<h2 class="text-base font-bold text-ink-primary">
+					Fortnightly Employer Payroll Cost Trend
+				</h2>
+				<p class="text-xs text-ink-muted">
+					Net staff pay + HMRC/Employer NI &amp; pension across chronological pay dates
+				</p>
+			</div>
+			<StatusPill tone="info" label={`${runsAsc.length} pay runs`} />
+		</div>
+		<SimpleSvgChart
+			type="combo"
+			labels={chartLabels}
+			series={chartSeries}
+			height={270}
+			valueFormat="gbp"
+		/>
+	</section>
+
 	<!-- Payroll Runs Table -->
 	<section class="overflow-hidden rounded-2xl border border-border-sage bg-white shadow-xs">
 		<div class="flex items-center justify-between border-b border-border-sage px-5 py-4">
@@ -407,7 +413,7 @@
 							<td class="px-3.5 py-2 text-ink-muted">{r.taxYear}</td>
 							<td class="px-3.5 py-2 font-medium text-ink-primary">{r.period}</td>
 							<td class="px-3.5 py-2">
-								<StatusPill tone={statusTone(r.status)} label={r.status} />
+								<StatusPill tone={statusTone(r.status)} label={formatRunStatus(r.status)} />
 							</td>
 							<td class="px-3.5 py-2 text-right tabular-nums">{r.staffCount}</td>
 							<td class="px-3.5 py-2 text-right tabular-nums">{formatNumber(r.workedHours, 1)}</td>

@@ -388,7 +388,7 @@
 						class="inline-flex items-center gap-1.5 rounded-full border border-sage-bright/50 bg-sage-accent/30 px-3 py-1 text-xs font-semibold text-mint-light"
 					>
 						<Thermometer class="size-3.5" />
-						FSS CookSafe CCP-04 · {branchName}
+						Safe Temps · {branchName}
 					</span>
 					{#if data.verification}
 						<span
@@ -410,12 +410,10 @@
 					Fridge &amp; Freezer Temperature Checks
 				</h1>
 				<p class="max-w-2xl text-sm text-mint-soft">
-					Week Commencing <strong class="font-semibold text-white">
+					Week of <strong class="font-semibold text-white">
 						{formatUKDate(data.weekCommencing)}
 					</strong>
-					(Mon {formatUKDate(data.weekCommencing)} – Sun {formatUKDate(weekEndSunday)}) ·
-					Twice-daily AM/PM cold chain monitoring with mandatory HACCP Principle 5 corrective
-					actions.
+					(Mon {formatUKDate(data.weekCommencing)} – Sun {formatUKDate(weekEndSunday)})
 				</p>
 			</div>
 
@@ -487,23 +485,23 @@
 	{/if}
 
 	<!-- Cold Storage ANDON Control -->
-	<AndonPageStrip signals={fridgeSignals} canResolve={false} title="Cold Storage HACCP Control" />
+	<AndonPageStrip signals={fridgeSignals} canResolve={false} title="Fridge & Freezer Alerts" />
 
 	<!-- Quiet Weekly Context Strip -->
 	<ContextStatBar
 		items={[
 			{
-				label: 'Weekly Slots Logged',
+				label: 'Checks Logged',
 				value: `${loggedCount} / ${totalWeeklySlots}`,
 				subtext: `${completionPct}% of Mon–Sun AM/PM checks recorded`
 			},
 			{
 				label: 'In-Range Readings',
 				value: String(passCount),
-				subtext: 'Compliant with CookSafe CCP-04 targets'
+				subtext: 'Within safe temperature targets'
 			},
 			{
-				label: 'HACCP Deviations',
+				label: 'Out-of-Range Temps',
 				value: String(alertCount),
 				subtext: `${criticalCount} critical · ${cautionCount} caution (${data.correctiveActions.length} actions logged)`
 			},
@@ -512,7 +510,7 @@
 				value: data.verification ? 'Verified' : 'Pending',
 				subtext: data.verification
 					? `${data.verification.managerName} · ${formatUKDate(data.verification.signedAt, { includeTime: true })}`
-					: 'HACCP Principle 6 sign-off open'
+					: 'Weekly sign-off pending'
 			}
 		]}
 	/>
@@ -533,7 +531,7 @@
 					value="sheet"
 					class="flex-1 rounded-xl px-4 py-2 text-xs font-semibold text-ink-muted transition-all data-[state=active]:bg-pine-dark data-[state=active]:text-white sm:flex-none"
 				>
-					Weekly Sheet (EHO)
+					Weekly Sheet
 				</Tabs.Trigger>
 				<Tabs.Trigger
 					value="actions"
@@ -566,7 +564,7 @@
 						class="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[#17221D] hover:bg-[#EAF2EE]"
 					>
 						<Printer class="size-3.5 text-[#2E6F56]" />
-						<span>A4 EHO Print Sheet</span>
+						<span>Print A4 Sheet</span>
 					</a>
 					{#if data.permissions.canExport}
 						<a
@@ -763,11 +761,8 @@
 				>
 					<div>
 						<h2 class="text-sm font-bold text-ink-primary">
-							Weekly Cold Storage Matrix — WC {formatUKDate(data.weekCommencing)}
+							Weekly Temperature Sheet — Week of {formatUKDate(data.weekCommencing)}
 						</h2>
-						<p class="text-xs text-ink-muted">
-							Click any cell to log or update that exact Day / Shift / Unit reading.
-						</p>
 					</div>
 					<div class="flex flex-wrap items-center gap-2 text-xs">
 						<StatusPill tone="pass" dot label="Pass" />
@@ -881,11 +876,11 @@
 						</div>
 						<div>
 							<h2 class="text-base font-bold text-ink-primary">
-								HACCP Principle 6 — Weekly Manager Verification
+								Weekly Manager Sign-Off
 							</h2>
 							<p class="text-xs text-ink-muted">
-								Weekly audit sign-off for WC {formatUKDate(data.weekCommencing)} ({branchName}
-								branch), including digital probe calibration verification (0°C ice / 100°C boiling ±1°C).
+								Weekly sign-off for week of {formatUKDate(data.weekCommencing)} ({branchName}
+								branch), including digital probe calibration check (0°C ice / 100°C boiling ±1°C).
 							</p>
 						</div>
 					</div>
@@ -989,8 +984,8 @@
 							{/if}
 						{:else}
 							<p class="text-ink-muted">
-								This week has not been signed off yet. Only a Manager or Admin can complete HACCP
-								Principle 6 weekly verification.
+								This week has not been signed off yet. Only a Manager or Admin can complete the
+								weekly sign-off.
 							</p>
 						{/if}
 					</div>
@@ -1008,10 +1003,10 @@
 				>
 					<div>
 						<h2 class="text-sm font-bold text-ink-primary">
-							HACCP Principle 5 — Corrective Actions Ledger
+							Corrective Actions
 						</h2>
 						<p class="text-xs text-ink-muted">
-							Mandatory audit trail of all out-of-range temperature readings for WC {formatUKDate(
+							Out-of-range temperature readings for week of {formatUKDate(
 								data.weekCommencing
 							)}.
 						</p>
@@ -1033,8 +1028,8 @@
 							No Corrective Actions Logged This Week
 						</h3>
 						<p class="mt-1 max-w-md text-xs text-ink-muted">
-							All recorded cold storage temperatures for WC {formatUKDate(data.weekCommencing)} are within
-							FSS CookSafe CCP-04 target ranges.
+							All recorded fridge and freezer temperatures for week of {formatUKDate(data.weekCommencing)} are within
+							safe target ranges.
 						</p>
 					</div>
 				{:else}
@@ -1166,7 +1161,7 @@
 								size="md"
 								dot
 								label={liveModalStatus === 'pass'
-									? 'HACCP Pass (In Range)'
+									? 'In Range'
 									: liveModalStatus === 'caution'
 										? 'Caution — Action Required'
 										: 'Critical Limit Breached'}
@@ -1268,7 +1263,7 @@
 							/>
 							<div>
 								<p class="text-xs font-bold text-ink-primary">
-									Mandatory HACCP Principle 5 — Corrective Action Required
+									Corrective Action Required
 								</p>
 								<p class="mt-0.5 text-[11px] text-ink-muted">
 									This reading is outside target limits. You cannot save this entry without
@@ -1443,7 +1438,7 @@
 							</div>
 
 							<div class="sm:col-span-3 sm:text-right">
-								<span class="text-[10px] font-semibold text-ink-muted uppercase">HACCP Limit</span>
+								<span class="text-[10px] font-semibold text-ink-muted uppercase">Target</span>
 								<p class="mt-1 text-xs font-semibold text-pine-dark tabular-nums">
 									{draft.type === 'freezer'
 										? `≤ ${draft.targetMax}°C`

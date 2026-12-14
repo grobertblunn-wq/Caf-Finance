@@ -264,7 +264,7 @@
 			{
 				label: 'Lab Operating Profit',
 				value: formatGBP(customOpProfit, { signed: true }),
-				subtext: `Target Food GP ${formatPct(levers.foodGpPct)} · Labour ${formatPct(levers.labourDeltaPct, 1, true)}`
+				subtext: `Target Food Margin ${formatPct(levers.foodGpPct)} · Staff ${formatPct(levers.labourDeltaPct, 1, true)}`
 			},
 			{
 				label: 'Lab Closing Cash (Nov 27)',
@@ -276,10 +276,98 @@
 				value: scheduleComparisons.reduce((best, s) =>
 					s.annualContrib > best.annualContrib ? s : best
 				).name,
-				subtext: `Based on ${data.weeksWithHourly} historical WDB hourly weeks`
+				subtext: `Based on ${data.weeksWithHourly} weeks of hourly sales`
 			}
 		]}
 	/>
+
+	<!-- 7am–8pm Opening-Hours Profitability Analyzer -->
+	<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
+		<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+			<div>
+				<h2 class="text-base font-bold text-ink-primary">
+					7am–8pm Hour-by-Hour Profitability &amp; Opening-Hours Schedule Comparison
+				</h2>
+				<p class="text-xs text-ink-muted">
+					Hourly gross margin (net of VAT at {formatPct(levers.foodGpPct)} GP) minus direct staffing &amp;
+					power overhead
+				</p>
+			</div>
+			<div class="flex flex-wrap items-center gap-3 text-xs">
+				<label class="flex items-center gap-1.5 font-semibold text-ink-muted">
+					<span>Staff/hr:</span>
+					<input
+						type="number"
+						step="0.2"
+						min="1"
+						max="6"
+						bind:value={staffPerHour}
+						class="w-16 rounded-lg border border-border-mid bg-cell-editable px-2 py-1 text-right font-semibold tabular-nums"
+					/>
+				</label>
+				<label class="flex items-center gap-1.5 font-semibold text-ink-muted">
+					<span>Hourly Staff Cost (£/hr):</span>
+					<input
+						type="number"
+						step="0.5"
+						min="10"
+						max="25"
+						bind:value={loadedHourlyWage}
+						class="w-16 rounded-lg border border-border-mid bg-cell-editable px-2 py-1 text-right font-semibold tabular-nums"
+					/>
+				</label>
+				<label class="flex items-center gap-1.5 font-semibold text-ink-muted">
+					<span>Power (£/hr):</span>
+					<input
+						type="number"
+						step="0.5"
+						min="0"
+						max="20"
+						bind:value={hourlyPowerCost}
+						class="w-16 rounded-lg border border-border-mid bg-cell-editable px-2 py-1 text-right font-semibold tabular-nums"
+					/>
+				</label>
+			</div>
+		</div>
+
+		<!-- 4 Schedule Comparison Cards -->
+		<div class="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+			{#each scheduleComparisons as sched (sched.name)}
+				<div class="rounded-xl border border-border-sage bg-surface-subtle p-3.5">
+					<div class="flex items-center justify-between gap-2">
+						<span class="text-xs font-bold text-pine-dark">{sched.name}</span>
+						<StatusPill
+							tone={sched.weeklyContrib >= 0 ? 'pass' : 'critical'}
+							label={formatGBP(sched.weeklyContrib, { decimals: 0, signed: true }) + '/wk'}
+						/>
+					</div>
+					<p class="mt-1 text-[11px] text-ink-muted">{sched.hoursLabel}</p>
+					<div class="mt-2 flex items-baseline justify-between text-xs">
+						<span class="text-ink-muted">
+							Daily sales: {formatGBP(sched.dailySales, { decimals: 0 })}
+						</span>
+						<span class="font-bold text-ink-primary tabular-nums">
+							{formatGBP(sched.annualContrib, { compact: true })}/yr
+						</span>
+					</div>
+				</div>
+			{/each}
+		</div>
+
+		<SimpleSvgChart
+			type="bar"
+			labels={hourlyContribution.map((h) => h.slot.replace(':00', ''))}
+			series={[
+				{
+					name: 'Hourly Profit / Loss (£/day)',
+					values: hourlyContribution.map((h) => h.hourlyNet),
+					color: '#2E6F56'
+				}
+			]}
+			height={230}
+			valueFormat="gbp"
+		/>
+	</section>
 
 	<!-- Multi-Lever Sliders + Multi-Scenario Trajectory Chart -->
 	<div class="grid gap-5 lg:grid-cols-12">
@@ -345,7 +433,7 @@
 
 				<label class="block space-y-1">
 					<div class="flex justify-between font-semibold">
-						<span>Food &amp; Drink GP%</span>
+						<span>Food &amp; Drink Margin (%)</span>
 						<span class="text-pine-dark tabular-nums">{formatPct(levers.foodGpPct)}</span>
 					</div>
 					<input
@@ -360,7 +448,7 @@
 
 				<label class="block space-y-1">
 					<div class="flex justify-between font-semibold">
-						<span>Rota / Labour Cost Delta</span>
+						<span>Rota / Staff Cost Change</span>
 						<span class="text-status-info tabular-nums">
 							{formatPct(levers.labourDeltaPct, 1, true)}
 						</span>
@@ -436,92 +524,4 @@
 			/>
 		</section>
 	</div>
-
-	<!-- 7am–8pm Opening-Hours Profitability Analyzer -->
-	<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
-		<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-			<div>
-				<h2 class="text-base font-bold text-ink-primary">
-					7am–8pm Hour-by-Hour Profitability &amp; Opening-Hours Schedule Comparison
-				</h2>
-				<p class="text-xs text-ink-muted">
-					Hourly gross margin (net of VAT at {formatPct(levers.foodGpPct)} GP) minus direct staffing &amp;
-					power overhead
-				</p>
-			</div>
-			<div class="flex flex-wrap items-center gap-3 text-xs">
-				<label class="flex items-center gap-1.5 font-semibold text-ink-muted">
-					<span>Staff/hr:</span>
-					<input
-						type="number"
-						step="0.2"
-						min="1"
-						max="6"
-						bind:value={staffPerHour}
-						class="w-16 rounded-lg border border-border-mid bg-cell-editable px-2 py-1 text-right font-semibold tabular-nums"
-					/>
-				</label>
-				<label class="flex items-center gap-1.5 font-semibold text-ink-muted">
-					<span>Loaded Wage (£/hr):</span>
-					<input
-						type="number"
-						step="0.5"
-						min="10"
-						max="25"
-						bind:value={loadedHourlyWage}
-						class="w-16 rounded-lg border border-border-mid bg-cell-editable px-2 py-1 text-right font-semibold tabular-nums"
-					/>
-				</label>
-				<label class="flex items-center gap-1.5 font-semibold text-ink-muted">
-					<span>Power (£/hr):</span>
-					<input
-						type="number"
-						step="0.5"
-						min="0"
-						max="20"
-						bind:value={hourlyPowerCost}
-						class="w-16 rounded-lg border border-border-mid bg-cell-editable px-2 py-1 text-right font-semibold tabular-nums"
-					/>
-				</label>
-			</div>
-		</div>
-
-		<!-- 4 Schedule Comparison Cards -->
-		<div class="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-			{#each scheduleComparisons as sched (sched.name)}
-				<div class="rounded-xl border border-border-sage bg-surface-subtle p-3.5">
-					<div class="flex items-center justify-between gap-2">
-						<span class="text-xs font-bold text-pine-dark">{sched.name}</span>
-						<StatusPill
-							tone={sched.weeklyContrib >= 0 ? 'pass' : 'critical'}
-							label={formatGBP(sched.weeklyContrib, { decimals: 0, signed: true }) + '/wk'}
-						/>
-					</div>
-					<p class="mt-1 text-[11px] text-ink-muted">{sched.hoursLabel}</p>
-					<div class="mt-2 flex items-baseline justify-between text-xs">
-						<span class="text-ink-muted">
-							Daily sales: {formatGBP(sched.dailySales, { decimals: 0 })}
-						</span>
-						<span class="font-bold text-ink-primary tabular-nums">
-							{formatGBP(sched.annualContrib, { compact: true })}/yr
-						</span>
-					</div>
-				</div>
-			{/each}
-		</div>
-
-		<SimpleSvgChart
-			type="bar"
-			labels={hourlyContribution.map((h) => h.slot.replace(':00', ''))}
-			series={[
-				{
-					name: 'Hourly Net Contribution (£/day)',
-					values: hourlyContribution.map((h) => h.hourlyNet),
-					color: '#2E6F56'
-				}
-			]}
-			height={230}
-			valueFormat="gbp"
-		/>
-	</section>
 </div>

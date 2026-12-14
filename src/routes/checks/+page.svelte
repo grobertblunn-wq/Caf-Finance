@@ -549,7 +549,7 @@
 					<AlertTriangle class="mt-0.5 size-5 shrink-0 text-status-danger" />
 					<div class="min-w-0 flex-1 space-y-2">
 						<p class="text-sm font-bold text-ink-primary">
-							{data.reworkCompletions.length} task{data.reworkCompletions.length === 1 ? '' : 's'} sent back for rework
+							{data.reworkCompletions.length} task{data.reworkCompletions.length === 1 ? '' : 's'} sent back to redo
 						</p>
 						{#each data.reworkCompletions as rw (rw.id)}
 							{@const rwTpl = templateById.get(rw.templateId)}
@@ -561,7 +561,7 @@
 									</p>
 									{#if latestInsp}
 										<p class="mt-0.5 font-medium text-ink-primary">
-											{latestInsp.inspectorName}: {[...latestInsp.selectedPresets, latestInsp.notes].filter(Boolean).join(' · ') || 'Rework required'}
+											{latestInsp.inspectorName}: {[...latestInsp.selectedPresets, latestInsp.notes].filter(Boolean).join(' · ') || 'Redo required'}
 										</p>
 									{/if}
 								</div>
@@ -673,7 +673,7 @@
 										{#if latest.workflowStatus === 'awaiting_inspection'}
 											· <span class="font-medium text-ink-primary">Awaiting inspection</span>
 										{:else if latest.workflowStatus === 'rework_required'}
-											· <span class="font-semibold text-status-danger">Needs rework</span>
+											· <span class="font-semibold text-status-danger">Needs redo</span>
 										{:else if latest.verifiedByName}
 											· <span class="text-status-pass">Inspected by {latest.verifiedByName}</span>
 										{:else}
@@ -692,7 +692,7 @@
 												? 'caution'
 												: statusTone(latest.status)}
 										label={latest.workflowStatus === 'rework_required'
-											? 'Rework'
+											? 'Redo'
 											: latest.workflowStatus === 'awaiting_inspection'
 												? 'Inspect'
 												: latest.status.toUpperCase()}
@@ -905,7 +905,7 @@
 										{#if reworkCompletionId}
 											<input type="hidden" name="reworkOfCompletionId" value={reworkCompletionId} />
 											<div class="rounded-xl border border-status-danger/50 bg-status-danger-soft px-3 py-2 text-xs font-semibold text-ink-primary">
-												Resubmitting rework — routes straight back to inspection.
+												Resubmitting — routes straight back to inspection.
 											</div>
 										{/if}
 										<input
@@ -997,15 +997,14 @@
 											</div>
 
 											{#if !checklistAllChecked && !logIssueMode}
-												<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-sage bg-white px-3.5 py-2.5 text-xs">
-													<span class="text-ink-muted">Tick all steps to pass, or report an issue.</span>
+												<div class="flex items-center justify-end">
 													<button
 														type="button"
 														onclick={() => {
 															logIssueMode = true;
 															logStatus = 'caution';
 														}}
-														class="font-semibold text-ink-primary underline decoration-status-warn decoration-2 underline-offset-2 hover:text-pine-dark"
+														class="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-status-warn/60 bg-status-warn-soft px-3 py-1.5 text-xs font-semibold text-ink-primary transition hover:border-status-warn"
 													>
 														Report an issue
 													</button>
@@ -1152,11 +1151,11 @@
 												class="h-11 rounded-xl bg-sage-accent px-5 text-xs font-bold text-white hover:bg-sage-hover disabled:opacity-50"
 											>
 												{reworkCompletionId
-													? 'Resubmit Rework'
+													? 'Resubmit Task'
 													: logIssueMode || logStatus !== 'pass'
 														? 'Submit & Report Issue'
 														: latest
-															? 'Log Another Run'
+															? 'Log Again'
 															: 'Complete Task'}
 											</Button>
 										</div>
@@ -1294,7 +1293,7 @@
 							<th class="px-4 py-3">Outcome</th>
 							<th class="px-4 py-3">Completed By</th>
 							<th class="px-4 py-3">Notes / Inspection</th>
-							<th class="px-4 py-3 text-right">Workflow</th>
+							<th class="px-4 py-3 text-right">Status</th>
 						</tr>
 					</thead>
 					<tbody class="divide-y divide-border-sage">
@@ -1342,7 +1341,7 @@
 								</td>
 								<td class="px-4 py-3 text-right">
 									{#if row.workflowStatus === 'rework_required'}
-										<StatusPill tone="critical" label="Rework Required" />
+										<StatusPill tone="critical" label="Needs Redo" />
 									{:else if row.workflowStatus === 'awaiting_inspection'}
 										<StatusPill tone="caution" label="Awaiting Inspection" />
 									{:else if row.verifiedAt}
@@ -1428,9 +1427,9 @@
 						class="h-10 w-full rounded-xl border border-border-mid bg-surface-subtle px-3 text-xs font-medium"
 					>
 						<option value="pass_fail">Pass / Fail</option>
-						<option value="numeric">Numeric Threshold</option>
-						<option value="checklist">Multi-Item Checklist</option>
-						<option value="cold_storage">Cold Storage Temps</option>
+						<option value="numeric">Number reading</option>
+						<option value="checklist">Checklist</option>
+						<option value="cold_storage">Fridge &amp; Freezer Temps</option>
 					</select>
 				</div>
 				<div class="space-y-1.5">
@@ -1483,7 +1482,7 @@
 						id="tpl-items"
 						name="checklistRaw"
 						rows={3}
-						placeholder="Remove food safely&#10;Sanitise shelves & gaskets&#10;Restock & check dates"
+						placeholder="Remove food safely&#10;Sanitise shelves & seals&#10;Restock & check dates"
 					/>
 				</div>
 			{/if}
@@ -1494,7 +1493,7 @@
 					id="tpl-points"
 					name="inspectionPointsRaw"
 					rows={3}
-					placeholder="Door gaskets clean & mould-free&#10;Shelves dry with zero spills&#10;All items covered and date-labelled"
+					placeholder="Door seals clean & mould-free&#10;Shelves dry with zero spills&#10;All items covered and date-labelled"
 				/>
 			</div>
 

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
 	import {
-		ArrowRight,
 		BookOpen,
 		Building2,
 		CalendarDays,
@@ -29,7 +28,6 @@
 	let { data }: PageProps = $props();
 
 	const branchName = $derived(data.branch?.name ?? data.activeBranch);
-	const companyName = $derived(data.branch?.companyName ?? '');
 
 	const todayFormatted = $derived(
 		new Intl.DateTimeFormat('en-GB', {
@@ -48,7 +46,6 @@
 	const fridgeAlerts = $derived(data.fridgeSummary?.alertCount ?? 0);
 
 	const isStaff = $derived(data.user?.role === 'staff');
-	const isManager = $derived(data.user?.role === 'manager');
 	const checksDone = $derived(data.checksSummary?.completedTodayCount ?? 0);
 	const checksTotal = $derived(data.checksSummary?.totalActiveTemplates ?? 0);
 	const checksPendingVerif = $derived(data.checksSummary?.pendingVerificationCount ?? 0);
@@ -82,17 +79,17 @@
 			{
 				label: `Cold Storage (${branchName})`,
 				value: `AM ${fridgeAm}/${fridgeTotalUnits} · PM ${fridgePm}/${fridgeTotalUnits}`,
-				subtext: data.fridgeWeekVerified ? 'Weekly sheet verified' : 'Weekly EHO verify open',
+				subtext: data.fridgeWeekVerified ? 'Weekly sheet verified' : 'Weekly sign-off pending',
 				href: '/fridge'
 			}
 		];
 
 		if (data.navPermissions.canWdb) {
 			items.push({
-				label: `Latest WDB (${branchName})`,
-				value: data.latestWdb ? formatGBP(data.latestWdb.grossSales) : 'No WDB Yet',
+				label: `Weekly Sales (${branchName})`,
+				value: data.latestWdb ? formatGBP(data.latestWdb.grossSales) : 'No Sales Yet',
 				subtext: data.latestWdb
-					? `WE ${formatUKDate(data.latestWdb.weekEnding)} · GP ${formatPct(data.latestWdb.foodGpPct)}`
+					? `Week ending ${formatUKDate(data.latestWdb.weekEnding)} · Food Margin ${formatPct(data.latestWdb.foodGpPct)}`
 					: `No weekly workbook yet for ${branchName}`,
 				href: '/wdb'
 			});
@@ -155,10 +152,10 @@
 			id: 'wdb',
 			title: 'Trading & Cash-Up',
 			description:
-				'Weekly Day Book: daily sales, till reconciliation, hourly trading, petty cash, wastage, refunds & stock GP%.',
+				'Weekly Day Book: daily sales, till reconciliation, hourly trading, petty cash, wastage, refunds & food margin.',
 			href: '/wdb',
 			icon: FileSpreadsheet,
-			meta: data.latestWdb ? `WE ${formatUKDate(data.latestWdb.weekEnding)}` : branchName,
+			meta: data.latestWdb ? `Week ending ${formatUKDate(data.latestWdb.weekEnding)}` : branchName,
 			alertCount: data.andon.navCounts.wdb.total,
 			hasCritical: data.andon.navCounts.wdb.critical > 0,
 			visible: data.navPermissions.canWdb
@@ -277,7 +274,7 @@
 			Hi {greetingName}, ready for shift
 		</h1>
 		<p class="mt-1 text-xs text-mint-soft sm:text-sm">
-			Action any open safety signals first, then complete your shift checks and temperature logs.
+			Action any open safety alerts first, then complete your shift checks and temperature logs.
 		</p>
 	</section>
 
@@ -415,18 +412,12 @@
 						<MapPin class="size-3.5" />
 						{branchName} Branch
 					</span>
-					<span class="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-mint-light">
-						{isManager ? 'Branch Manager View' : 'Owner / Admin View'}
-					</span>
 					<span class="text-xs font-medium text-mint-soft">{todayFormatted}</span>
 				</div>
 
 				<h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">
 					Welcome back, {greetingName}
 				</h1>
-				<p class="max-w-2xl text-sm text-mint-soft">
-					{companyName || data.org.orgName} · Live operational &amp; financial checks for {branchName}.
-				</p>
 			</div>
 		</div>
 	</section>
@@ -438,20 +429,9 @@
 			class="rounded-2xl border border-[#7BB59D] bg-[#EAF2EE] p-5 shadow-xs"
 		>
 			<div class="flex flex-wrap items-center justify-between gap-2">
-				<div>
-					<p class="text-xs font-bold tracking-wider text-[#2E6F56] uppercase">
-						Focus Queue · Resolve In Order
-					</p>
-					<p class="text-xs text-[#4C6158]">
-						{data.focusQueue.length} item{data.focusQueue.length === 1 ? '' : 's'} ranked by impact for your role
-					</p>
-				</div>
-				<a
-					href="/resources"
-					class="text-xs font-semibold text-[#2E6F56] underline-offset-2 hover:underline"
-				>
-					Open Resources →
-				</a>
+				<p class="text-xs font-bold tracking-wider text-[#2E6F56] uppercase">
+					Needs Attention
+				</p>
 			</div>
 			<ul class="mt-3 space-y-2">
 				{#each data.focusQueue.slice(0, 5) as item (item.signal.id)}
@@ -486,7 +466,7 @@
 				<CheckCircle2 class="size-5 text-[#147852]" />
 				<div>
 					<p class="text-sm font-semibold text-[#17221D]">All clear — nothing needs your attention right now</p>
-					<p class="text-xs text-[#4C6158]">All monitored signals for your role are within target.</p>
+					<p class="text-xs text-[#4C6158]">All checks are within target.</p>
 				</div>
 			</div>
 		</section>
@@ -495,7 +475,7 @@
 	<!-- DEEP DRILL-DOWN (HIDDEN BY DEFAULT TO KEEP SURFACE CLEAN) -->
 	<details class="group rounded-2xl border border-[#D5E2DC] bg-white shadow-xs">
 		<summary class="flex cursor-pointer list-none items-center justify-between px-5 py-3.5 text-sm font-semibold text-[#17221D] hover:bg-[#F4F8F6]">
-			<span>Full operational &amp; signal breakdown ({activeSignals.length} active · {inControlSignals.length} in control)</span>
+			<span>All checks &amp; metrics ({activeSignals.length} active · {inControlSignals.length} OK)</span>
 			<ChevronDown class="size-4 text-[#4C6158] transition-transform group-open:rotate-180" />
 		</summary>
 		<div class="space-y-6 border-t border-[#D5E2DC] p-5">
@@ -534,7 +514,7 @@
 				{#if acknowledgedSignals.length > 0}
 					<span>{acknowledgedSignals.length} acknowledged</span>
 				{/if}
-				<span>{inControlSignals.length} in control</span>
+				<span>{inControlSignals.length} OK</span>
 			</div>
 		</div>
 
@@ -561,9 +541,9 @@
 			<details class="rounded-2xl border border-border-sage bg-white px-5 py-3 shadow-xs">
 				<summary class="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-ink-muted hover:text-ink-primary">
 					<span>
-						Show {inControlSignals.length} in-control{acknowledgedSignals.length > 0
+						Show {inControlSignals.length} OK{acknowledgedSignals.length > 0
 							? ` & ${acknowledgedSignals.length} acknowledged/snoozed`
-							: ''} signals
+							: ''} checks
 					</span>
 					<ChevronDown class="size-4" />
 				</summary>
@@ -589,12 +569,7 @@
 
 	<!-- Permitted Modules Grid -->
 	<section class="space-y-3.5">
-		<div>
-			<h2 class="text-lg font-bold tracking-tight text-ink-primary">Workspace Modules</h2>
-			<p class="text-xs text-ink-muted">
-				Showing modules authorised for {isManager ? 'Branch Manager' : 'Owner / Admin'}.
-			</p>
-		</div>
+		<h2 class="text-lg font-bold tracking-tight text-ink-primary">Workspace Modules</h2>
 
 		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 			{#each visibleModules as mod (mod.id)}
@@ -626,13 +601,6 @@
 						</h3>
 						<p class="mt-1.5 text-xs leading-relaxed text-ink-muted">{mod.description}</p>
 					</div>
-
-					<div
-						class="mt-4 flex items-center gap-1.5 border-t border-border-sage/70 pt-3 text-xs font-semibold text-sage-accent"
-					>
-						<span>Open module</span>
-						<ArrowRight class="size-3.5 transition-transform group-hover:translate-x-1" />
-					</div>
 				</a>
 			{/each}
 		</div>
@@ -653,7 +621,7 @@
 						Reference: CookSafe Critical Temperatures &amp; {data.branch?.name ?? branchName} Site Contacts
 					</h2>
 					<p class="text-xs text-ink-muted">
-						Mandatory FSS CCP-04 / CCP-06 limits, emergency shut-offs &amp; EHO contacts
+						Safe food temperatures, emergency shut-offs &amp; Environmental Health contacts
 					</p>
 				</div>
 			</div>
@@ -727,7 +695,7 @@
 						<div class="rounded-xl border border-border-sage/80 bg-surface-subtle p-3.5">
 							<p class="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-sage-muted uppercase">
 								<Phone class="size-3.5" />
-								Local EHO &amp; Nearest A&amp;E
+								Environmental Health &amp; Nearest A&amp;E
 							</p>
 							<p class="mt-1 text-sm font-medium text-ink-primary">{data.branch.localEho}</p>
 							<p class="mt-0.5 text-xs text-ink-muted">A&amp;E: {data.branch.nearestAe}</p>

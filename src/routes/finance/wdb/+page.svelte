@@ -48,7 +48,7 @@
 	const chartLabels = $derived(chartWeeks.map((w) => w.weekEnding.slice(5)));
 	const chartSeries = $derived([
 		{
-			name: 'Card Takings',
+			name: 'Card Payments',
 			values: chartWeeks.map((w) => w.cardTakings),
 			color: '#2E6F56',
 			kind: 'bar' as const,
@@ -62,7 +62,7 @@
 			yAxis: 'left' as const
 		},
 		{
-			name: 'Food GP %',
+			name: 'Food Margin %',
 			values: chartWeeks.map((w) => w.foodGpPct),
 			color: '#17231E',
 			kind: 'line' as const,
@@ -238,45 +238,22 @@
 				subtext: `Avg ${formatGBP(kpis.avgWeeklyGross)}/wk · Card share ${formatPct(kpis.cardSharePct)}`
 			},
 			{
-				label: 'Avg True Food GP%',
+				label: 'Avg Food Margin',
 				value: formatPct(kpis.avgFoodGp),
-				subtext: `Target ≥ ${data.andon.thresholds.foodGpCautionPct.toFixed(1)}% across WDB weeks`
+				subtext: `Target ≥ ${data.andon.thresholds.foodGpCautionPct.toFixed(1)}% across trading weeks`
 			},
 			{
-				label: 'Sales per Operational Hr',
+				label: 'Sales per Service Hour',
 				value: formatGBP(kpis.avgSalesPerHr),
 				subtext: `Target ≥ ${formatGBP(data.andon.thresholds.salesPerManHrCautionGbp)}/hr`
 			},
 			{
-				label: 'Cumulative Cash Variance',
+				label: 'Total Cash Over / Short',
 				value: formatGBP(kpis.totalCashVar, { signed: true }),
 				subtext: 'Actual Cash Banked − Expected Cash to Bank'
 			}
 		]}
 	/>
-
-	<!-- Weekly Gross Takings (Card vs Cash) + Food GP% Combo Chart -->
-	<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
-		<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-			<div>
-				<h2 class="text-base font-bold text-ink-primary">
-					Weekly Gross Takings (Card vs Cash) &amp; Food GP% Trend
-				</h2>
-				<p class="text-xs text-ink-muted">
-					Showing most recent {chartWeeks.length} trading weeks in current filter
-				</p>
-			</div>
-			<StatusPill tone="pass" label="Live Trading Data" />
-		</div>
-		<SimpleSvgChart
-			type="combo"
-			labels={chartLabels}
-			series={chartSeries}
-			height={280}
-			valueFormat="gbp"
-			secondaryFormat="pct"
-		/>
-	</section>
 
 	<!-- Hour x Day-of-Week Sales Intensity Heatmap -->
 	<section class="overflow-hidden rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
@@ -286,8 +263,7 @@
 					Hour × Day-of-Week Sales Intensity Heatmap
 				</h2>
 				<p class="text-xs text-ink-muted">
-					Average hourly gross takings (£) across all WDB weeks with hourly data — Botanical Sage
-					ramp
+					Average hourly sales (£) across all trading weeks with hourly data
 				</p>
 			</div>
 			<div class="flex items-center gap-1.5 text-[11px] text-ink-muted">
@@ -331,6 +307,29 @@
 				</tbody>
 			</table>
 		</div>
+	</section>
+
+	<!-- Weekly Gross Takings (Card vs Cash) + Food GP% Combo Chart -->
+	<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
+		<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+			<div>
+				<h2 class="text-base font-bold text-ink-primary">
+					Weekly Sales (Card vs Cash) &amp; Food Margin Trend
+				</h2>
+				<p class="text-xs text-ink-muted">
+					Showing most recent {chartWeeks.length} trading weeks in current filter
+				</p>
+			</div>
+			<StatusPill tone="pass" label="Live Trading Data" />
+		</div>
+		<SimpleSvgChart
+			type="combo"
+			labels={chartLabels}
+			series={chartSeries}
+			height={280}
+			valueFormat="gbp"
+			secondaryFormat="pct"
+		/>
 	</section>
 
 	<!-- Goods Received & Petty Cash Rollups -->
@@ -417,7 +416,7 @@
 					Weekly Till, Bank Reconciliation &amp; Rota Register
 				</h2>
 				<p class="text-xs text-ink-muted">
-					All {filteredWeeks.length} matching WDB weeks (most recent first)
+					All {filteredWeeks.length} matching weeks (most recent first)
 				</p>
 			</div>
 		</div>
@@ -432,9 +431,9 @@
 						<th class="px-3.5 py-2.5 text-right font-semibold">Petty Cash</th>
 						<th class="px-3.5 py-2.5 text-right font-semibold">Exp Cash</th>
 						<th class="px-3.5 py-2.5 text-right font-semibold">Banked</th>
-						<th class="px-3.5 py-2.5 text-right font-semibold">Cash Var</th>
-						<th class="px-3.5 py-2.5 text-right font-semibold">Food GP%</th>
-						<th class="px-3.5 py-2.5 text-right font-semibold">Op Hrs</th>
+						<th class="px-3.5 py-2.5 text-right font-semibold">Over / Short</th>
+						<th class="px-3.5 py-2.5 text-right font-semibold">Food Margin</th>
+						<th class="px-3.5 py-2.5 text-right font-semibold">Service Hrs</th>
 						<th class="px-3.5 py-2.5 text-right font-semibold">£/Hr</th>
 					</tr>
 				</thead>

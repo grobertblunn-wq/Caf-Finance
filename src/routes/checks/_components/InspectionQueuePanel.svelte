@@ -177,7 +177,7 @@
 		}
 		const target = gradeTable[grade].cleanToPromote;
 		return target
-			? `${outcome.nextConsecutiveClean}/${target} clean passes toward Grade ${Math.min(3, grade + 1)}`
+			? `${outcome.nextConsecutiveClean}/${target} passes toward Level ${Math.min(3, grade + 1)}`
 			: 'Trusted level';
 	}
 </script>
@@ -219,7 +219,7 @@
 									label={item.status.toUpperCase()}
 								/>
 								{#if item.reworkCount > 0}
-									<StatusPill tone="caution" label={`Rework #${item.reworkCount}`} />
+									<StatusPill tone="caution" label={`Redo #${item.reworkCount}`} />
 								{/if}
 							</div>
 
@@ -358,7 +358,7 @@
 								name="notes"
 								bind:value={notes}
 								rows={2}
-								placeholder="Optional coaching note or rework instruction..."
+								placeholder="Optional coaching note or redo instruction..."
 								class="bg-white text-sm"
 							/>
 
@@ -372,7 +372,7 @@
 										: 'border-border-mid bg-white text-ink-primary hover:bg-status-pass-soft'}"
 								>
 									<CheckCircle2 class="size-4" />
-									Clean Pass
+									Pass
 								</button>
 								<button
 									type="button"
@@ -382,7 +382,7 @@
 										: 'border-border-mid bg-white text-ink-primary hover:bg-status-warn-soft'}"
 								>
 									<Sparkles class="size-4 text-status-warn" />
-									Pass w/ Notes
+									Pass with Notes
 								</button>
 								<button
 									type="button"
@@ -392,7 +392,7 @@
 										: 'border-border-mid bg-white text-ink-primary hover:bg-status-danger-soft'}"
 								>
 									<AlertTriangle class="size-4" />
-									Needs Rework
+									Send Back
 								</button>
 							</div>
 
@@ -455,7 +455,7 @@
 								/>
 								<input type="hidden" name="notes" value="Ad-hoc spot check" />
 								<Button type="submit" size="sm" variant="outline" class="h-8 border-sage-accent/45 text-[11px] text-ink-primary hover:bg-surface-tint">
-									Spot-Check Clean
+									Spot-Check Pass
 								</Button>
 							</form>
 						</div>

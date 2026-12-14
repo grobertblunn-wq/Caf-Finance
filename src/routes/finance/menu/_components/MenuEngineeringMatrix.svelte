@@ -144,7 +144,7 @@
 				? 'border-status-pass bg-status-pass text-white'
 				: 'border-status-pass/35 bg-status-pass-soft text-status-pass hover:bg-status-pass/15'}"
 		>
-			<span>★ Stars</span>
+			<span>★ High Profit</span>
 			<span class="tabular-nums opacity-85">({counts.stars})</span>
 		</button>
 		<button
@@ -155,7 +155,7 @@
 				? 'border-sage-accent bg-sage-accent text-white'
 				: 'border-border-strong bg-surface-tint text-sage-accent hover:bg-surface-banner'}"
 		>
-			<span>● Cash Cows</span>
+			<span>● High Margin</span>
 			<span class="tabular-nums opacity-85">({counts.cash_cows})</span>
 		</button>
 		<button
@@ -166,7 +166,7 @@
 				? 'border-status-danger bg-status-danger text-white'
 				: 'border-status-danger/35 bg-status-danger-soft text-status-danger hover:bg-status-danger/15'}"
 		>
-			<span>▲ Margin Squeeze</span>
+			<span>▲ Low Margin (Reprice)</span>
 			<span class="tabular-nums opacity-85">({counts.margin_squeeze})</span>
 		</button>
 		<button
@@ -177,7 +177,7 @@
 				? 'border-status-warn bg-status-warn text-white'
 				: 'border-status-warn/35 bg-status-warn-soft text-status-warn hover:bg-status-warn/15'}"
 		>
-			<span>◆ Low-Margin Watchlist</span>
+			<span>◆ Low Margin (Low Price)</span>
 			<span class="tabular-nums opacity-85">({counts.watchlist})</span>
 		</button>
 		{#if activeQuadrant !== 'all' && onSelectQuadrant}
@@ -327,7 +327,7 @@
 					y={pad.top + 13}
 					class="fill-sage-accent text-[9.5px] font-bold tracking-wide"
 				>
-					CASH COWS (High GP, Everyday)
+					HIGH MARGIN
 				</text>
 				<text
 					x={pad.left + plotW - 8}
@@ -335,14 +335,14 @@
 					text-anchor="end"
 					class="fill-status-pass text-[9.5px] font-bold tracking-wide"
 				>
-					★ STARS (High Price + High GP)
+					★ HIGH PROFIT
 				</text>
 				<text
 					x={pad.left + 8}
 					y={pad.top + plotH - 7}
 					class="fill-status-warn text-[9.5px] font-bold tracking-wide"
 				>
-					WATCHLIST (Low GP, Everyday)
+					LOW MARGIN (LOW PRICE)
 				</text>
 				<text
 					x={pad.left + plotW - 8}
@@ -350,7 +350,7 @@
 					text-anchor="end"
 					class="fill-status-danger text-[9.5px] font-bold tracking-wide"
 				>
-					▲ MARGIN SQUEEZE (Review Price/Portion)
+					▲ LOW MARGIN (REPRICE)
 				</text>
 
 				<!-- Axis Titles -->
@@ -429,7 +429,7 @@
 								? 'text-status-pass'
 								: 'text-status-danger'}"
 						>
-							GP: {formatPct(hoveredPoint.gpPct)}
+							Margin: {formatPct(hoveredPoint.gpPct)}
 						</span>
 						{#if hoveredPoint.gpPct < targetGpPct}
 							<span class="text-status-info">
@@ -438,11 +438,6 @@
 						{/if}
 					</div>
 				</div>
-			{:else}
-				<p class="mt-2 text-[11px] text-ink-light">
-					Hover any dot for recipe economics · Click a dot to edit its price/cost, or click a
-					quadrant chip above to filter the table.
-				</p>
 			{/if}
 		</div>
 	{/if}

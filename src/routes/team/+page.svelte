@@ -5,7 +5,6 @@
 		AlertCircle,
 		Check,
 		CheckCircle2,
-		Crown,
 		Download,
 		KeyRound,
 		Lock,
@@ -128,7 +127,7 @@
 	const permissionsMatrix: readonly MatrixRow[] = [
 		{
 			module: 'Fridge & Freezer',
-			capability: 'Log AM/PM Temps & HACCP Corrective Actions',
+			capability: 'Log AM/PM Temps & Corrective Actions',
 			admin: 'full',
 			manager: 'scoped',
 			staff: 'scoped',
@@ -136,14 +135,14 @@
 		},
 		{
 			module: 'Fridge & Freezer',
-			capability: 'Weekly EHO Manager Verification & Unit Renaming',
+			capability: 'Weekly Environmental Health Sign-Off & Unit Renaming',
 			admin: 'full',
 			manager: 'scoped',
 			staff: 'none'
 		},
 		{
 			module: 'H&S Manual',
-			capability: 'Read 10-Section Handbook & Take Randomized Quizzes',
+			capability: 'Read 10-Section Handbook & Take Quizzes',
 			admin: 'full',
 			manager: 'full',
 			staff: 'full'
@@ -172,14 +171,14 @@
 		},
 		{
 			module: 'Staff Rota',
-			capability: 'Edit Shifts, Forecast/Actual Hours & Copy Week',
+			capability: 'Edit Shifts, Planned/Worked Hours & Copy Week',
 			admin: 'full',
 			manager: 'scoped',
 			staff: 'none'
 		},
 		{
 			module: 'Weekly Day Book',
-			capability: 'Edit 7-Tab WDB, Cash Recon, Petty Cash & Stock GP%',
+			capability: 'Edit Weekly Day Book, Cash Reconciliation, Petty Cash & Stock Margin',
 			admin: 'full',
 			manager: 'scoped',
 			staff: 'none'
@@ -272,19 +271,7 @@
 	>
 		<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 			<div>
-				<p class="text-xs font-semibold tracking-wider text-mint-soft uppercase">
-					Team &amp; Access Controls
-				</p>
-				<h1 class="mt-1 text-2xl font-bold tracking-tight text-white">Team &amp; Roles</h1>
-				<p class="mt-1 text-sm text-mint-soft">
-					{#if isAdmin}
-						Full Owner / Admin control over all branch accounts, finance tab grants, and the
-						security audit trail.
-					{:else}
-						Branch Manager access — create and manage Staff accounts within your assigned branch
-						scope.
-					{/if}
-				</p>
+				<h1 class="text-2xl font-bold tracking-tight text-white">Team &amp; Roles</h1>
 			</div>
 
 			<div class="flex flex-wrap items-center gap-2.5">
@@ -358,71 +345,12 @@
 
 			<Tabs.Trigger value="matrix">
 				<Shield class="size-3.5" />
-				Live Permissions Matrix
+				Role Permissions
 			</Tabs.Trigger>
 		</Tabs.List>
 
 		<!-- TAB 1: TEAM & ROLES -->
 		<Tabs.Content value="members" class="space-y-5">
-			<!-- Position Hierarchy Summary Bar -->
-			<div class="rounded-2xl border border-border-sage bg-white p-4 shadow-xs">
-				<p class="mb-3 text-xs font-semibold tracking-wider text-sage-muted uppercase">
-					Role Hierarchy &amp; Access Rules
-				</p>
-				<div class="grid gap-3 md:grid-cols-3">
-					<div
-						class="flex items-start gap-3 rounded-xl border border-pine-light/20 bg-surface-tint p-3.5"
-					>
-						<div
-							class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-pine-dark text-mint-light"
-						>
-							<Crown class="size-4" />
-						</div>
-						<div>
-							<p class="text-sm font-bold text-pine-dark">1. Owner / Admin</p>
-							<p class="mt-0.5 text-xs text-ink-primary">
-								All branches, 12 Finance tabs, double-entry posting, security audit trail &amp; full
-								account control.
-							</p>
-						</div>
-					</div>
-
-					<div
-						class="flex items-start gap-3 rounded-xl border border-border-sage bg-surface-subtle p-3.5"
-					>
-						<div
-							class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sage-accent text-white"
-						>
-							<ShieldCheck class="size-4" />
-						</div>
-						<div>
-							<p class="text-sm font-bold text-ink-primary">2. Café Manager</p>
-							<p class="mt-0.5 text-xs text-ink-primary">
-								Branch WDB, Rota editing, EHO verification, Sign-Off checks &amp; branch Staff
-								account management.
-							</p>
-						</div>
-					</div>
-
-					<div
-						class="flex items-start gap-3 rounded-xl border border-border-sage bg-surface-subtle p-3.5"
-					>
-						<div
-							class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-banner text-pine-dark"
-						>
-							<Users class="size-4" />
-						</div>
-						<div>
-							<p class="text-sm font-bold text-ink-primary">3. Staff / Keyholder</p>
-							<p class="mt-0.5 text-xs text-ink-primary">
-								Daily Fridge AM/PM checks, HACCP actions, H&amp;S Manual quizzes, Sign-Off &amp;
-								read-only Rota.
-							</p>
-						</div>
-					</div>
-				</div>
-			</div>
-
 			<!-- Quiet Context Strip -->
 			<ContextStatBar
 				items={[
@@ -621,7 +549,7 @@
 					<input type="hidden" name="tab" value="audit" />
 					<div class="flex-1 space-y-1">
 						<Label for="audit-q" class="text-xs text-ink-muted">
-							Search events, actors or details
+							Search actions, people or details
 						</Label>
 						<Input
 							id="audit-q"
@@ -634,7 +562,7 @@
 
 					<div class="grid grid-cols-2 gap-2.5 sm:flex sm:items-end">
 						<div class="space-y-1">
-							<Label for="audit-sev" class="text-xs text-ink-muted">Severity</Label>
+							<Label for="audit-sev" class="text-xs text-ink-muted">Type</Label>
 							<select
 								id="audit-sev"
 								name="severity"
@@ -687,9 +615,9 @@
 									class="bg-table-head text-[11px] font-semibold tracking-wider text-mint-light uppercase"
 								>
 									<th class="px-4 py-3">Timestamp</th>
-									<th class="px-4 py-3">Severity</th>
-									<th class="px-4 py-3">Event</th>
-									<th class="px-4 py-3">Actor</th>
+									<th class="px-4 py-3">Type</th>
+									<th class="px-4 py-3">Action</th>
+									<th class="px-4 py-3">Person</th>
 									<th class="px-4 py-3">Branch</th>
 									<th class="px-4 py-3">Detail</th>
 								</tr>
@@ -980,7 +908,7 @@
 					<Input
 						id="create-sched-notes"
 						name="schedulingNotes"
-						placeholder="e.g. No clopens, prefers AM shifts, uni Tue–Wed"
+						placeholder="e.g. No close-to-open shifts, prefers AM shifts, uni Tue–Wed"
 						class="bg-white text-xs"
 					/>
 				</div>
@@ -1190,7 +1118,7 @@
 							id="edit-sched-notes"
 							name="schedulingNotes"
 							value={editTarget.schedulingProfile.schedulingNotes}
-							placeholder="e.g. No clopens, prefers AM shifts, uni Tue–Wed"
+							placeholder="e.g. No close-to-open shifts, prefers AM shifts, uni Tue–Wed"
 							class="bg-white text-xs"
 						/>
 					</div>

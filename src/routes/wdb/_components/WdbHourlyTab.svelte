@@ -96,12 +96,11 @@
 							? 'MATCHES GROSS SALES'
 							: weeklyHourlyTotal === 0
 								? 'No Hourly Data'
-								: `Hourly Δ ${formatGBP(weeklyHourlyCheck, { signed: true })}`}
+								: `Diff ${formatGBP(weeklyHourlyCheck, { signed: true })}`}
 					/>
 				</div>
 				<p class="mt-0.5 text-xs text-ink-muted">
-					Hourly till takings vs daily forecast and auto-linked operational labour hours from Staff
-					Rota.
+					Hourly sales vs daily forecast and service hours from Staff Rota.
 				</p>
 			</div>
 
@@ -181,7 +180,7 @@
 					</tr>
 
 					<tr>
-						<td class="px-3.5 py-2 text-ink-muted">WBD Gross Sales (Reference)</td>
+						<td class="px-3.5 py-2 text-ink-muted">Gross Sales (Reference)</td>
 						{#each DAY_KEYS as d (d)}
 							<td class="px-2 py-2 text-right text-ink-muted tabular-nums">
 								{formatGBP(computed.daily.grossSales[d])}
@@ -193,7 +192,7 @@
 					</tr>
 
 					<tr class="bg-surface-subtle font-bold">
-						<td class="px-3.5 py-2 text-ink-primary">Hourly Check (Hourly − Gross Sales)</td>
+						<td class="px-3.5 py-2 text-ink-primary">Hourly Diff</td>
 						{#each DAY_KEYS as d (d)}
 							{@const delta = computed.daily.hourlyCheck[d]}
 							<td
@@ -241,7 +240,7 @@
 					</tr>
 
 					<tr>
-						<td class="px-3.5 py-2 font-medium text-ink-muted">Variance vs Forecast</td>
+						<td class="px-3.5 py-2 font-medium text-ink-muted">Diff vs Forecast</td>
 						{#each DAY_KEYS as d (d)}
 							{@const v = round2(computed.daily.grossSales[d] - forecastSales[d])}
 							<td
@@ -260,7 +259,7 @@
 					</tr>
 
 					<tr>
-						<td class="px-3.5 py-2 text-ink-primary">Operational Labour Hrs (Synced from Rota)</td>
+						<td class="px-3.5 py-2 text-ink-primary">Service Hours (from Rota)</td>
 						{#each DAY_KEYS as d (d)}
 							<td class="px-2 py-2 text-right font-medium text-ink-primary tabular-nums">
 								{formatNumber(dailyOpHrs[d], 1)}h
@@ -272,7 +271,7 @@
 					</tr>
 
 					<tr class="bg-surface-tint">
-						<td class="px-3.5 py-2 font-bold text-pine-dark">Sales / Operational Man-Hr</td>
+						<td class="px-3.5 py-2 font-bold text-pine-dark">Sales per Service Hour</td>
 						{#each DAY_KEYS as d (d)}
 							{@const sm = dailyOpHrs[d] > 0 ? computed.daily.grossSales[d] / dailyOpHrs[d] : 0}
 							<td class="px-2 py-2 text-right font-semibold text-ink-primary tabular-nums">

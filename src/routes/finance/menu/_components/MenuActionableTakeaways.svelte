@@ -124,8 +124,7 @@
 			<div>
 				<h2 class="text-sm font-bold text-ink-primary">Actionable Menu Take-aways</h2>
 				<p class="text-xs text-ink-muted">
-					Live recommendations generated from your Menu Engineering Matrix &amp; {targetGpPct}% GP
-					target
+					Recommendations based on your {targetGpPct}% margin target
 				</p>
 			</div>
 		</div>
@@ -154,7 +153,7 @@
 				<div class="flex items-center justify-between gap-2">
 					<span class="inline-flex items-center gap-1.5 text-xs font-bold text-status-danger">
 						<AlertTriangle class="size-3.5" />
-						Reprice Margin Squeeze
+						Low Margin (Reprice)
 					</span>
 					<span class="rounded-full bg-status-danger/15 px-2 py-0.5 text-[11px] font-bold text-status-danger tabular-nums">
 						{marginSqueeze.length}
@@ -162,8 +161,7 @@
 				</div>
 				{#if marginSqueeze.length === 0}
 					<p class="text-xs text-ink-muted">
-						No high-ticket items are below {targetGpPct}% GP. Great margin discipline on mains &amp;
-						signature dishes.
+						No high-ticket items are below {targetGpPct}% margin.
 					</p>
 				{:else}
 					<p class="text-[11px] text-ink-muted">
@@ -195,7 +193,7 @@
 					onclick={() => onFilterQuadrant('margin_squeeze')}
 					class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-status-danger hover:underline"
 				>
-					Filter all {marginSqueeze.length} Margin Squeeze items
+					Filter all {marginSqueeze.length} Low Margin (Reprice) items
 					<ArrowRight class="size-3" />
 				</button>
 			{/if}
@@ -207,7 +205,7 @@
 				<div class="flex items-center justify-between gap-2">
 					<span class="inline-flex items-center gap-1.5 text-xs font-bold text-status-warn">
 						<TrendingUp class="size-3.5" />
-						Nudge Everyday Watchlist
+						Low Margin (Low Price)
 					</span>
 					<span class="rounded-full bg-status-warn/15 px-2 py-0.5 text-[11px] font-bold text-status-warn tabular-nums">
 						{watchlist.length}
@@ -219,7 +217,7 @@
 					</p>
 				{:else}
 					<p class="text-[11px] text-ink-muted">
-						Lower-priced items below target — small £0.20–£0.50 nudges or bundle swaps recover GP%:
+						Lower-priced items below target — small £0.20–£0.50 nudges or bundle swaps recover margin:
 					</p>
 					<ul class="space-y-1.5">
 						{#each watchlist.slice(0, 3) as item (item.id)}
@@ -246,7 +244,7 @@
 					onclick={() => onFilterQuadrant('watchlist')}
 					class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-status-warn hover:underline"
 				>
-					Filter all {watchlist.length} Watchlist items
+					Filter all {watchlist.length} Low Margin (Low Price) items
 					<ArrowRight class="size-3" />
 				</button>
 			{/if}
@@ -258,17 +256,17 @@
 				<div class="flex items-center justify-between gap-2">
 					<span class="inline-flex items-center gap-1.5 text-xs font-bold text-status-pass">
 						<Star class="size-3.5" />
-						Promote Stars &amp; Cows
+						Promote High Profit &amp; High Margin
 					</span>
 					<span class="rounded-full bg-status-pass/15 px-2 py-0.5 text-[11px] font-bold text-status-pass tabular-nums">
 						{topStars.length > 0 ? points.filter((p) => p.quadrant === 'stars').length : 0} ★
 					</span>
 				</div>
 				{#if topStars.length === 0 && topCashCows.length === 0}
-					<p class="text-xs text-ink-muted">No items currently above {targetGpPct}% GP.</p>
+					<p class="text-xs text-ink-muted">No items currently above {targetGpPct}% margin.</p>
 				{:else}
 					<p class="text-[11px] text-ink-muted">
-						Feature these top cash-profit Stars on chalkboards &amp; pair with high-GP Cash Cows:
+						Feature these top High Profit items on chalkboards &amp; pair with High Margin drinks:
 					</p>
 					<ul class="space-y-1.5">
 						{#each topStars.slice(0, 2) as star (star.id)}
@@ -283,7 +281,7 @@
 							<li class="flex items-center justify-between gap-2 rounded-lg bg-white/85 px-2.5 py-1.5 text-[11px]">
 								<span class="truncate font-semibold text-ink-primary">● {topCashCows[0].item}</span>
 								<span class="shrink-0 font-semibold text-sage-accent tabular-nums">
-									{formatPct(topCashCows[0].gpPct)} GP
+									{formatPct(topCashCows[0].gpPct)} margin
 								</span>
 							</li>
 						{/if}
@@ -295,7 +293,7 @@
 				onclick={() => onFilterQuadrant('stars')}
 				class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-status-pass hover:underline"
 			>
-				View all Stars
+				View all High Profit
 				<ArrowRight class="size-3" />
 			</button>
 		</div>
@@ -316,7 +314,7 @@
 								Lowest-margin section: {weakestCategory.category}
 							</div>
 							<div class="mt-0.5 tabular-nums">
-								Avg <strong>{formatPct(weakestCategory.avgGp)}</strong> GP ({weakestCategory.below} of
+								Avg <strong>{formatPct(weakestCategory.avgGp)}</strong> margin ({weakestCategory.below} of
 								{weakestCategory.count} below target).
 							</div>
 							<button
@@ -335,7 +333,7 @@
 							</div>
 							<div class="mt-0.5 tabular-nums">
 								Linked to <strong>{topRiskSupplier.below}</strong> below-target items (avg
-								{formatPct(topRiskSupplier.avgGp)} GP).
+								{formatPct(topRiskSupplier.avgGp)} margin).
 							</div>
 							<button
 								type="button"
