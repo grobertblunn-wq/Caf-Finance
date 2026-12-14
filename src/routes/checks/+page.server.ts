@@ -1,6 +1,13 @@
 import { fail, isHttpError } from '@sveltejs/kit';
 import { z } from 'zod';
 import {
+	canAuthorDutyPlaybook,
+	resolveDutyPresentation,
+	type CompetencyTier,
+	type DutyPresentation,
+	type DutyRequirementLevel
+} from '#lib/domain/autonomy';
+import {
 	evaluateTempStatus,
 	parseNumeric,
 	snapToMondayISO
@@ -130,10 +137,25 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		(r) => r.readingDate === checkDate
 	);
 
+	const rawTier = (ctx.user as { competencyTier?: string }).competencyTier;
+	const competencyTier: CompetencyTier =
+		rawTier === 'onboarding' || rawTier === 'mentor' ? rawTier : 'independent';
+	const canAuthorPlaybook = canAuthorDutyPlaybook(ctx.user.role, competencyTier);
+	const dutyPresentations: Record<string, DutyPresentation> = {};
+	for (const tpl of dashboard.templates) {
+		const rawReq = (tpl as { requirementLevel?: string }).requirementLevel;
+		const reqLevel: DutyRequirementLevel =
+			rawReq === 'guidance' || rawReq === 'statutory' ? rawReq : 'operational';
+		dutyPresentations[tpl.id] = resolveDutyPresentation(competencyTier, reqLevel);
+	}
+
 	return {
 		currentUserId: ctx.user.id,
 		currentUserRole: ctx.user.role,
 		currentUserJobTitle: ctx.user.jobTitle,
+		competencyTier,
+		canAuthorPlaybook,
+		dutyPresentations,
 		branchId,
 		branch: branch ? { id: branch.id, name: branch.name, location: branch.location } : null,
 		checkDate,

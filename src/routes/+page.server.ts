@@ -1,4 +1,5 @@
 import { parseNumeric } from '#lib/domain/calculations';
+import { buildRoleFocusQueue, evaluateStockLevelSignal } from '#lib/domain/focus';
 import { getAllowedFinanceTabs, hasPermission } from '#lib/permissions';
 import { requireActiveBranch, requireAuth, toStoreActor } from '#lib/server/auth/guards';
 import {
@@ -7,18 +8,21 @@ import {
 	financeStore,
 	fridgeStore,
 	hsStore,
+	resourcesStore,
 	wdbStore
 } from '#lib/server/stores';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals, url }) => {
+export const load: PageServerLoad = async ({ locals, url, parent }) => {
 	const ctx = requireAuth(locals, url.pathname);
 	const actor = toStoreActor(ctx.user);
 	const branchId = requireActiveBranch(ctx);
+	const parentData = await parent();
 
 	const canWdb = hasPermission(ctx.user, 'wdb', 'read');
 	const canFinancePnl = hasPermission(ctx.user, 'finance', 'pnl');
 	const canChecks = hasPermission(ctx.user, 'checks', 'read');
+	const canInventory = hasPermission(ctx.user, 'inventory', 'readQty');
 	const allowedFinanceTabs = getAllowedFinanceTabs(ctx.user);
 	const todayIso = new Date().toISOString().slice(0, 10);
 
@@ -30,7 +34,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		manualSections,
 		latestWdb,
 		pnlOverview,
-		checksDashboard
+		checksDashboard,
+		inventoryRows
 	] = await Promise.all([
 		branchesStore.getBranchById(actor, branchId),
 		hasPermission(ctx.user, 'fridge', 'read')
@@ -47,8 +52,30 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			: Promise.resolve([]),
 		canWdb ? wdbStore.getLatestWdbSummaryForHome(actor, branchId) : Promise.resolve(null),
 		canFinancePnl ? financeStore.getPnlOverview(actor) : Promise.resolve(null),
-		canChecks ? checksStore.getChecksDashboard(actor, branchId, todayIso) : Promise.resolve(null)
+		canChecks ? checksStore.getChecksDashboard(actor, branchId, todayIso) : Promise.resolve(null),
+		canInventory ? resourcesStore.listInventory(actor, branchId).catch(() => []) : Promise.resolve([])
 	]);
+
+	const stockSignal =
+		inventoryRows.length > 0
+			? evaluateStockLevelSignal({
+					branchId,
+					periodKey: todayIso,
+					totalTrackedItems: inventoryRows.length,
+					outOfStockCount: inventoryRows.filter((i) => i.currentQty <= 0).length,
+					belowReorderCount: inventoryRows.filter((i) => i.currentQty > 0 && i.currentQty <= i.reorderPoint)
+						.length
+				})
+			: null;
+
+	const baseSignals =
+		'andon' in parentData && parentData.andon && Array.isArray(parentData.andon.signals)
+			? parentData.andon.signals
+			: [];
+	const focusQueue = buildRoleFocusQueue(
+		stockSignal ? [...baseSignals, stockSignal] : baseSignals,
+		ctx.user.role
+	);
 
 	const completedCheckMap = new Map<string, string>();
 	for (const c of checksDashboard?.completionsForDate ?? []) {
@@ -110,6 +137,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		},
 		checksSummary: checksDashboard?.summary ?? null,
 		todayChecks,
+		focusQueue,
 		allowedFinanceTabCount: allowedFinanceTabs.length
 	};
 };
