@@ -8,7 +8,7 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"scripts": {
-		"dev": "node scripts/ensure-db.mjs && vite dev --bypass-lock",
+		"dev": "vite dev --bypass-lock",
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
@@ -21,7 +21,6 @@
 		"db:generate": "drizzle-kit generate",
 		"db:push": "drizzle-kit push",
 		"db:migrate": "drizzle-kit migrate",
-		"db:start": "docker start caf-finance-db",
 		"db:seed": "tsx scripts/migrate-legacy-data.ts",
 		"db:seed-ops": "tsx scripts/seed-tasks-and-team.ts",
 		"db:deploy": "tsx scripts/deploy-migrate.ts",
