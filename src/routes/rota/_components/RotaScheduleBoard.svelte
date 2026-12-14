@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Download, Printer, Users } from '@lucide/svelte';
+	import { Download, Edit3, Printer, Sparkles, Users } from '@lucide/svelte';
 	import StatusPill from '#lib/components/StatusPill.svelte';
 	import { Button } from '#lib/components/ui/button';
 	import { sumDayNumbers } from '#lib/domain/calculations';
@@ -25,6 +25,7 @@
 		canExport: boolean;
 		canManage: boolean;
 		onSwitchToEdit: () => void;
+		onOpenAiDraft: () => void;
 	}
 
 	let {
@@ -37,7 +38,8 @@
 		currentUser,
 		canExport,
 		canManage,
-		onSwitchToEdit
+		onSwitchToEdit,
+		onOpenAiDraft
 	}: Props = $props();
 
 	const serverExportUrl = $derived(
@@ -118,6 +120,28 @@
 				<Printer class="size-3.5 text-sage-accent" />
 				Print Board
 			</Button>
+
+			{#if canManage}
+				<Button
+					type="button"
+					size="sm"
+					onclick={onOpenAiDraft}
+					class="h-8 bg-pine-dark text-xs font-semibold text-white hover:bg-pine-mid"
+				>
+					<Sparkles class="size-3.5 text-mint-light" />
+					Draft with AI
+				</Button>
+
+				<Button
+					type="button"
+					size="sm"
+					onclick={onSwitchToEdit}
+					class="h-8 bg-sage-accent text-xs font-semibold text-white hover:bg-sage-hover"
+				>
+					<Edit3 class="size-3.5" />
+					Build / Edit Rota
+				</Button>
+			{/if}
 		</div>
 	</div>
 

@@ -57,6 +57,20 @@
       "when": 1797523200000,
       "tag": "0007_task_issues",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797609600000,
+      "tag": "0008_user_scheduling_profile",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797696000000,
+      "tag": "0009_staff_documents_and_queue",
+      "breakpoints": true
     }
   ]
 }

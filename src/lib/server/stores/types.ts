@@ -1,3 +1,4 @@
+import type { StaffContractProfile } from '#lib/domain/rota-ai';
 import type {
 	AppRole,
 	AuditSeverity,
@@ -38,6 +39,7 @@ export interface CreateTeamUserInput {
 	jobTitle?: string;
 	phone?: string;
 	customPermissions?: Record<string, boolean>;
+	schedulingProfile?: StaffContractProfile;
 }
 
 export interface UpdateTeamUserInput {
@@ -49,6 +51,7 @@ export interface UpdateTeamUserInput {
 	jobTitle?: string;
 	phone?: string;
 	customPermissions?: Record<string, boolean>;
+	schedulingProfile?: StaffContractProfile;
 }
 
 export interface LogTempReadingInput {

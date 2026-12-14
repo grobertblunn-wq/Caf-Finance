@@ -2,6 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { error } from '@sveltejs/kit';
 import { hashPassword } from 'better-auth/crypto';
 import { and, asc, desc, eq, ilike, or, sql } from 'drizzle-orm';
+import {
+	normalizeStaffContractProfile,
+	type StaffContractProfile
+} from '#lib/domain/rota-ai';
 import type { AuditSeverity, BranchScope } from '#lib/domain/types';
 import { assertCanManageTargetUser, assertStoreAccess } from '#lib/server/auth/guards';
 import { db, schema, type AuditLogRow, type UserRow } from '#lib/server/db';
@@ -21,6 +25,7 @@ export interface SafeUserDto {
 	active: boolean;
 	banned: boolean;
 	customPermissions: Record<string, boolean>;
+	schedulingProfile: StaffContractProfile;
 	createdAt: Date;
 	updatedAt: Date;
 }
@@ -38,6 +43,7 @@ function toSafeUserDto(row: UserRow): SafeUserDto {
 		active: row.active,
 		banned: row.banned,
 		customPermissions: row.customPermissions ?? {},
+		schedulingProfile: normalizeStaffContractProfile(row.schedulingProfile),
 		createdAt: row.createdAt,
 		updatedAt: row.updatedAt
 	};
@@ -153,7 +159,10 @@ export async function createUser(
 				phone: (input.phone?.trim() || '').trim(),
 				active: true,
 				banned: false,
-				customPermissions
+				customPermissions,
+				schedulingProfile: input.schedulingProfile
+					? normalizeStaffContractProfile(input.schedulingProfile)
+					: null
 			})
 			.returning();
 
@@ -243,6 +252,10 @@ export async function updateUser(
 				actor.role === 'admin' && input.customPermissions !== undefined
 					? input.customPermissions
 					: target.customPermissions,
+			schedulingProfile:
+				input.schedulingProfile !== undefined
+					? normalizeStaffContractProfile(input.schedulingProfile)
+					: target.schedulingProfile,
 			updatedAt: new Date()
 		})
 		.where(eq(schema.user.id, targetUserId))

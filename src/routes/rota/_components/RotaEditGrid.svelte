@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Copy, Plus, RotateCcw, Save, Trash2 } from '@lucide/svelte';
+	import { Copy, Plus, RotateCcw, Save, Sparkles, Trash2 } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button';
 	import { sumDayNumbers } from '#lib/domain/calculations';
 	import { DAY_KEYS, type DayKey } from '#lib/domain/types';
@@ -35,6 +35,7 @@
 		onSaveRota: () => void;
 		onRequestCopyPrev: () => void;
 		onRequestReset: () => void;
+		onOpenAiDraft: () => void;
 	}
 
 	let {
@@ -51,7 +52,8 @@
 		onRemoveStaffRow,
 		onSaveRota,
 		onRequestCopyPrev,
-		onRequestReset
+		onRequestReset,
+		onOpenAiDraft
 	}: Props = $props();
 
 	function parseNumberInput(event: Event): number {
@@ -73,6 +75,16 @@
 		class="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-sage bg-white px-4 py-3 shadow-xs"
 	>
 		<div class="flex flex-wrap items-center gap-2">
+			<Button
+				type="button"
+				size="sm"
+				onclick={onOpenAiDraft}
+				class="h-8 bg-pine-dark text-xs font-semibold text-white hover:bg-pine-mid"
+			>
+				<Sparkles class="size-3.5 text-mint-light" />
+				Draft with AI
+			</Button>
+
 			<Button
 				type="button"
 				size="sm"

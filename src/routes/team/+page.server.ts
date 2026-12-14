@@ -1,6 +1,11 @@
 import { fail, isHttpError } from '@sveltejs/kit';
 import { z } from 'zod';
-import type { AppRole, AuditSeverity, BranchScope } from '#lib/domain/types';
+import {
+	normalizeStaffContractProfile,
+	type ContractType,
+	type StaffContractProfile
+} from '#lib/domain/rota-ai';
+import { DAY_KEYS, type AppRole, type AuditSeverity, type BranchScope, type DayKey } from '#lib/domain/types';
 import { FINANCE_TAB_PERMISSION, hasPermission, type FinanceTabKey } from '#lib/permissions';
 import { requirePermission, requireRole, toStoreActor } from '#lib/server/auth/guards';
 import { branchesStore, teamStore } from '#lib/server/stores';
@@ -56,6 +61,26 @@ function extractCustomFinancePermissions(formData: FormData): Record<string, boo
 		}
 	}
 	return perms;
+}
+
+function extractSchedulingProfile(formData: FormData): StaffContractProfile {
+	const unavailableDays: DayKey[] = [];
+	for (const day of DAY_KEYS) {
+		if (formData.get(`unavail_${day}`) === 'on') {
+			unavailableDays.push(day);
+		}
+	}
+	const maxRaw = String(formData.get('maxWeeklyHrs') ?? '').trim();
+	return normalizeStaffContractProfile({
+		contractType: String(formData.get('contractType') ?? 'zero_hours') as ContractType,
+		minWeeklyHrs: Number(formData.get('minWeeklyHrs') ?? 0),
+		maxWeeklyHrs: maxRaw === '' ? null : Number(maxRaw),
+		defaultRoleLabel: String(formData.get('defaultRoleLabel') ?? 'Server'),
+		canOpen: formData.get('canOpen') === 'on',
+		canClose: formData.get('canClose') === 'on',
+		unavailableDays,
+		schedulingNotes: String(formData.get('schedulingNotes') ?? '')
+	});
 }
 
 function mapActionError(action: string, err: unknown) {
@@ -154,9 +179,12 @@ export const actions: Actions = {
 					? extractCustomFinancePermissions(formData)
 					: {};
 
+			const schedulingProfile = extractSchedulingProfile(formData);
+
 			const created = await teamStore.createUser(actor, {
 				...parsed.data,
-				customPermissions
+				customPermissions,
+				schedulingProfile
 			});
 
 			return {
@@ -198,6 +226,8 @@ export const actions: Actions = {
 						: {}
 					: undefined;
 
+			const schedulingProfile = extractSchedulingProfile(formData);
+
 			const updated = await teamStore.updateUser(actor, parsed.data.targetUserId, {
 				name: parsed.data.name,
 				displayName: parsed.data.displayName,
@@ -205,7 +235,8 @@ export const actions: Actions = {
 				branchAccess: parsed.data.branchAccess,
 				jobTitle: parsed.data.jobTitle,
 				phone: parsed.data.phone,
-				customPermissions
+				customPermissions,
+				schedulingProfile
 			});
 
 			return {

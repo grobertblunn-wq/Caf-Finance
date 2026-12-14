@@ -1,14 +1,17 @@
 import { fail, isHttpError } from '@sveltejs/kit';
 import { z } from 'zod';
+import { and, asc, eq, or } from 'drizzle-orm';
 import {
 	getWeekStartFromEndingISO,
 	parseNumeric,
 	round2,
 	snapToSundayISO
 } from '#lib/domain/calculations';
+import { normalizeStaffContractProfile } from '#lib/domain/rota-ai';
 import { DAY_KEYS, type DayNumberMap, type DayStringMap } from '#lib/domain/types';
 import { hasPermission } from '#lib/permissions';
 import { requireActiveBranch, requirePermission, toStoreActor } from '#lib/server/auth/guards';
+import { db, schema } from '#lib/server/db';
 import { branchesStore, wdbStore, type RotaEntrySaveInput } from '#lib/server/stores';
 import {
 	computeDailyGrossSales,
@@ -110,6 +113,35 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const canExport = hasPermission(ctx.user, 'rota', 'export');
 	const canWdb = hasPermission(ctx.user, 'wdb', 'read');
 
+	const branchTeamRows = canManage
+		? await db
+				.select({
+					id: schema.user.id,
+					name: schema.user.name,
+					displayName: schema.user.displayName,
+					jobTitle: schema.user.jobTitle,
+					schedulingProfile: schema.user.schedulingProfile
+				})
+				.from(schema.user)
+				.where(
+					and(
+						eq(schema.user.active, true),
+						or(eq(schema.user.branchAccess, branchId), eq(schema.user.branchAccess, 'all'))
+					)
+				)
+				.orderBy(asc(schema.user.name))
+		: [];
+
+	const branchTeam = branchTeamRows.map((u) => {
+		const sp = normalizeStaffContractProfile(u.schedulingProfile);
+		return {
+			userId: u.id,
+			name: u.displayName || u.name,
+			roleLabel: sp.defaultRoleLabel || u.jobTitle || 'Server',
+			contractHrs: sp.minWeeklyHrs
+		};
+	});
+
 	const modeParam = url.searchParams.get('mode');
 	const initialMode: 'board' | 'edit' = canManage && modeParam === 'edit' ? 'edit' : 'board';
 
@@ -153,6 +185,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			actualHrs: normalizeDayNumberMap(e.actualHrs),
 			sortOrder: e.sortOrder
 		})),
+		branchTeam,
 		savedWeeks
 	};
 };

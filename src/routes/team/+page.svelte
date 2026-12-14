@@ -27,7 +27,12 @@
 	import { Input } from '#lib/components/ui/input';
 	import { Label } from '#lib/components/ui/label';
 	import * as Tabs from '#lib/components/ui/tabs';
-	import type { AppRole, AuditSeverity, BranchScope } from '#lib/domain/types';
+	import {
+		CONTRACT_TYPES,
+		CONTRACT_TYPE_LABELS
+	} from '#lib/domain/rota-ai';
+	import { DAY_KEYS, type AppRole, type AuditSeverity, type BranchScope } from '#lib/domain/types';
+	import { ROTA_ROLE_PRESETS } from '../rota/_components/rota-helpers';
 	import { formatUKDate } from '#lib/format';
 	import { canManageTargetUser } from '#lib/permissions';
 	import type { PageProps } from './$types';
@@ -419,7 +424,7 @@
 					{
 						label: 'Active Users',
 						value: String(activeCount),
-						subtext: `${totalCount - activeCount} deactivated`
+						subtext: `${totalCount - activeCount} archived`
 					},
 					{
 						label: 'Owners & Managers',
@@ -485,6 +490,7 @@
 								<th class="px-4 py-3.5">Team Member</th>
 								<th class="px-4 py-3.5">Role</th>
 								<th class="px-4 py-3.5">Assigned Branch</th>
+								<th class="px-4 py-3.5">Contract &amp; Rota</th>
 								<th class="px-4 py-3.5">Status</th>
 								<th class="px-4 py-3.5 text-right">Actions</th>
 							</tr>
@@ -494,6 +500,7 @@
 								{@const isSelf = currentUser?.id === member.id}
 								{@const manageable = canManage(member)}
 								{@const lastAdmin = isLastActiveAdmin(member)}
+								{@const sp = member.schedulingProfile}
 								<tr class="transition-colors hover:bg-surface-subtle/70">
 									<td class="px-4 py-3.5">
 										<div class="flex items-center gap-3">
@@ -504,7 +511,12 @@
 											</div>
 											<div class="min-w-0">
 												<div class="flex flex-wrap items-center gap-1.5">
-													<p class="font-semibold text-ink-primary">{member.name}</p>
+													<a
+														href={`/team/${member.id}`}
+														class="font-semibold text-pine-dark hover:text-sage-accent hover:underline"
+													>
+														{member.name}
+													</a>
 													{#if isSelf}
 														<StatusPill tone="info" label="You" />
 													{/if}
@@ -530,103 +542,49 @@
 									</td>
 
 									<td class="px-4 py-3.5">
+										<div class="space-y-0.5 text-xs">
+											<div class="font-medium text-ink-primary">
+												{CONTRACT_TYPE_LABELS[sp.contractType]}
+												{#if sp.minWeeklyHrs > 0 || sp.maxWeeklyHrs !== null}
+													<span class="text-ink-muted">
+														· {sp.minWeeklyHrs}h{sp.maxWeeklyHrs !== null ? `–${sp.maxWeeklyHrs}h` : '+'}
+													</span>
+												{/if}
+											</div>
+											<div class="flex flex-wrap gap-1 text-[11px] text-ink-muted">
+												{#if sp.canOpen}
+													<span class="rounded bg-status-pass-soft px-1.5 py-0.5 font-medium text-status-pass">
+														Opener
+													</span>
+												{/if}
+												{#if sp.canClose}
+													<span class="rounded bg-pine-mid px-1.5 py-0.5 font-medium text-mint-light">
+														Closer
+													</span>
+												{/if}
+												{#if sp.unavailableDays.length > 0}
+													<span>Off: {sp.unavailableDays.join(', ')}</span>
+												{/if}
+											</div>
+										</div>
+									</td>
+
+									<td class="px-4 py-3.5">
 										{#if member.active}
 											<StatusPill tone="pass" dot label="Active" />
 										{:else}
-											<StatusPill tone="critical" dot label="Deactivated" />
+											<StatusPill tone="neutral" dot label="Archived" />
 										{/if}
 									</td>
 
 									<td class="px-4 py-3.5">
-										<div class="flex flex-wrap items-center justify-end gap-1.5">
-											{#if isSelf}
-												<span
-													class="inline-flex items-center gap-1 text-xs font-medium text-ink-muted"
-												>
-													<Lock class="size-3.5" />
-													Current session
-												</span>
-											{:else if !manageable}
-												<span
-													class="inline-flex items-center gap-1 text-xs font-medium text-ink-muted"
-												>
-													<Lock class="size-3.5" />
-													Protected — Higher or peer position
-												</span>
-											{:else}
-												<Button
-													type="button"
-													variant="outline"
-													size="sm"
-													onclick={() => openEdit(member)}
-													class="h-8 border-border-mid text-xs"
-												>
-													<Pencil class="size-3.5" />
-													<span>Edit</span>
-												</Button>
-
-												<Button
-													type="button"
-													variant="outline"
-													size="sm"
-													onclick={() => {
-														resetTarget = member;
-													}}
-													class="h-8 border-border-mid text-xs"
-												>
-													<KeyRound class="size-3.5" />
-													<span>Password</span>
-												</Button>
-
-												{#if !lastAdmin}
-													<form method="POST" action="?/toggleActive" use:enhance>
-														<input type="hidden" name="targetUserId" value={member.id} />
-														<input
-															type="hidden"
-															name="active"
-															value={member.active ? 'false' : 'true'}
-														/>
-														<Button
-															type="submit"
-															variant="outline"
-															size="sm"
-															class={member.active
-																? 'h-8 border-status-warn/55 text-xs text-ink-primary hover:bg-status-warn-soft'
-																: 'h-8 border-status-pass/50 text-xs text-ink-primary hover:bg-status-pass-soft'}
-														>
-															{#if member.active}
-																<UserX class="size-3.5" />
-																<span>Deactivate</span>
-															{:else}
-																<UserCheck class="size-3.5" />
-																<span>Activate</span>
-															{/if}
-														</Button>
-													</form>
-
-													{#if isAdmin}
-														<Button
-															type="button"
-															variant="outline"
-															size="sm"
-															onclick={() => {
-																deleteTarget = member;
-															}}
-															class="h-8 border-status-danger/40 text-xs text-status-danger hover:border-status-danger hover:bg-status-danger hover:text-white"
-														>
-															<Trash2 class="size-3.5" />
-															<span class="sr-only">Delete {member.name}</span>
-														</Button>
-													{/if}
-												{:else}
-													<span
-														class="inline-flex items-center gap-1 text-xs font-medium text-ink-muted"
-													>
-														<Lock class="size-3.5" />
-														Primary owner
-													</span>
-												{/if}
-											{/if}
+										<div class="flex items-center justify-end">
+											<a
+												href={`/team/${member.id}`}
+												class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-mid bg-white px-3 text-xs font-semibold text-pine-dark transition-colors hover:border-sage-accent hover:bg-surface-tint"
+											>
+												<span>View</span>
+											</a>
 										</div>
 									</td>
 								</tr>
@@ -930,6 +888,79 @@
 				</div>
 			</div>
 
+			<!-- Rota & Contractual Obligations -->
+			<div class="space-y-3 rounded-xl border border-border-sage bg-surface-subtle p-3.5">
+				<p class="text-xs font-semibold text-pine-dark">Rota &amp; Contractual Obligations</p>
+				<div class="grid gap-3 sm:grid-cols-2">
+					<div class="space-y-1">
+						<Label for="create-contract-type" class="text-xs">Contract type</Label>
+						<select
+							id="create-contract-type"
+							name="contractType"
+							class="h-9 w-full rounded-lg border border-border-mid bg-white px-2.5 text-xs"
+						>
+							{#each CONTRACT_TYPES as ct (ct)}
+								<option value={ct} selected={ct === 'zero_hours'}>
+									{CONTRACT_TYPE_LABELS[ct]}
+								</option>
+							{/each}
+						</select>
+					</div>
+					<div class="space-y-1">
+						<Label for="create-rota-role" class="text-xs">Default rota role</Label>
+						<select
+							id="create-rota-role"
+							name="defaultRoleLabel"
+							class="h-9 w-full rounded-lg border border-border-mid bg-white px-2.5 text-xs"
+						>
+							{#each ROTA_ROLE_PRESETS as preset (preset)}
+								<option value={preset} selected={preset === 'Server'}>{preset}</option>
+							{/each}
+						</select>
+					</div>
+				</div>
+				<div class="grid gap-3 sm:grid-cols-2">
+					<div class="space-y-1">
+						<Label for="create-min-hrs" class="text-xs">Min weekly hours</Label>
+						<Input id="create-min-hrs" name="minWeeklyHrs" type="number" min="0" max="80" step="0.5" value="0" class="bg-white" />
+					</div>
+					<div class="space-y-1">
+						<Label for="create-max-hrs" class="text-xs">Max weekly hours (optional)</Label>
+						<Input id="create-max-hrs" name="maxWeeklyHrs" type="number" min="0" max="80" step="0.5" placeholder="No cap" class="bg-white" />
+					</div>
+				</div>
+				<div class="flex flex-wrap items-center gap-4 text-xs text-ink-primary">
+					<label class="flex items-center gap-1.5">
+						<input type="checkbox" name="canOpen" class="accent-sage-accent" />
+						<span>Keyholder / Can Open</span>
+					</label>
+					<label class="flex items-center gap-1.5">
+						<input type="checkbox" name="canClose" class="accent-sage-accent" />
+						<span>Keyholder / Can Close</span>
+					</label>
+				</div>
+				<div class="space-y-1">
+					<span class="text-xs font-medium text-ink-primary">Recurring unavailable days</span>
+					<div class="flex flex-wrap gap-2">
+						{#each DAY_KEYS as day (day)}
+							<label class="flex items-center gap-1 rounded-md border border-border-mid bg-white px-2 py-1 text-xs">
+								<input type="checkbox" name={`unavail_${day}`} class="accent-sage-accent" />
+								<span>{day}</span>
+							</label>
+						{/each}
+					</div>
+				</div>
+				<div class="space-y-1">
+					<Label for="create-sched-notes" class="text-xs">Scheduling notes</Label>
+					<Input
+						id="create-sched-notes"
+						name="schedulingNotes"
+						placeholder="e.g. No clopens, prefers AM shifts, uni Tue–Wed"
+						class="bg-white text-xs"
+					/>
+				</div>
+			</div>
+
 			{#if isAdmin && createRole === 'manager'}
 				<div class="rounded-xl border border-border-sage bg-surface-subtle p-3.5">
 					<p class="mb-2 text-xs font-semibold text-pine-dark">
@@ -1036,6 +1067,126 @@
 					<div class="space-y-1.5">
 						<Label for="edit-phone">Phone</Label>
 						<Input id="edit-phone" name="phone" value={editTarget.phone} />
+					</div>
+				</div>
+
+				<!-- Rota & Contractual Obligations -->
+				<div class="space-y-3 rounded-xl border border-border-sage bg-surface-subtle p-3.5">
+					<p class="text-xs font-semibold text-pine-dark">Rota &amp; Contractual Obligations</p>
+					<div class="grid gap-3 sm:grid-cols-2">
+						<div class="space-y-1">
+							<Label for="edit-contract-type" class="text-xs">Contract type</Label>
+							<select
+								id="edit-contract-type"
+								name="contractType"
+								class="h-9 w-full rounded-lg border border-border-mid bg-white px-2.5 text-xs"
+							>
+								{#each CONTRACT_TYPES as ct (ct)}
+									<option
+										value={ct}
+										selected={ct === editTarget.schedulingProfile.contractType}
+									>
+										{CONTRACT_TYPE_LABELS[ct]}
+									</option>
+								{/each}
+							</select>
+						</div>
+						<div class="space-y-1">
+							<Label for="edit-rota-role" class="text-xs">Default rota role</Label>
+							<select
+								id="edit-rota-role"
+								name="defaultRoleLabel"
+								class="h-9 w-full rounded-lg border border-border-mid bg-white px-2.5 text-xs"
+							>
+								{#each ROTA_ROLE_PRESETS as preset (preset)}
+									<option
+										value={preset}
+										selected={preset === editTarget.schedulingProfile.defaultRoleLabel}
+									>
+										{preset}
+									</option>
+								{/each}
+							</select>
+						</div>
+					</div>
+					<div class="grid gap-3 sm:grid-cols-2">
+						<div class="space-y-1">
+							<Label for="edit-min-hrs" class="text-xs">Min weekly hours</Label>
+							<Input
+								id="edit-min-hrs"
+								name="minWeeklyHrs"
+								type="number"
+								min="0"
+								max="80"
+								step="0.5"
+								value={String(editTarget.schedulingProfile.minWeeklyHrs)}
+								class="bg-white"
+							/>
+						</div>
+						<div class="space-y-1">
+							<Label for="edit-max-hrs" class="text-xs">Max weekly hours (optional)</Label>
+							<Input
+								id="edit-max-hrs"
+								name="maxWeeklyHrs"
+								type="number"
+								min="0"
+								max="80"
+								step="0.5"
+								value={editTarget.schedulingProfile.maxWeeklyHrs !== null
+									? String(editTarget.schedulingProfile.maxWeeklyHrs)
+									: ''}
+								placeholder="No cap"
+								class="bg-white"
+							/>
+						</div>
+					</div>
+					<div class="flex flex-wrap items-center gap-4 text-xs text-ink-primary">
+						<label class="flex items-center gap-1.5">
+							<input
+								type="checkbox"
+								name="canOpen"
+								checked={editTarget.schedulingProfile.canOpen}
+								class="accent-sage-accent"
+							/>
+							<span>Keyholder / Can Open</span>
+						</label>
+						<label class="flex items-center gap-1.5">
+							<input
+								type="checkbox"
+								name="canClose"
+								checked={editTarget.schedulingProfile.canClose}
+								class="accent-sage-accent"
+							/>
+							<span>Keyholder / Can Close</span>
+						</label>
+					</div>
+					<div class="space-y-1">
+						<span class="text-xs font-medium text-ink-primary">Recurring unavailable days</span>
+						<div class="flex flex-wrap gap-2">
+							{#each DAY_KEYS as day (day)}
+								<label
+									class="flex items-center gap-1 rounded-md border border-border-mid bg-white px-2 py-1 text-xs"
+								>
+									<input
+										type="checkbox"
+										name={`unavail_${day}`}
+										checked={editTarget.schedulingProfile.unavailableDays.includes(day)}
+										class="accent-sage-accent"
+									/>
+									<span>{day}</span>
+								</label>
+							{/each}
+						</div>
+					</div>
+					<div class="space-y-1">
+						<Label for="edit-sched-notes" class="text-xs">Scheduling notes</Label>
+						<Input
+							id="edit-sched-notes"
+							name="schedulingNotes"
+							value={editTarget.schedulingProfile.schedulingNotes}
+							placeholder="e.g. No clopens, prefers AM shifts, uni Tue–Wed"
+							class="bg-white text-xs"
+						/>
 					</div>
 				</div>
 

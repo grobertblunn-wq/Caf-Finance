@@ -13,6 +13,8 @@ import {
 	uuid
 } from 'drizzle-orm/pg-core';
 import type { AndonThresholds } from '../../domain/andon';
+import type { StaffContractProfile } from '../../domain/rota-ai';
+import type { ExtractedContractTerms } from '../../domain/staff-profile';
 import type { InspectionPointDef, SkillGradeConfig, TutorialStepDef } from '../../domain/tasks';
 import type {
 	DayKey,
@@ -70,6 +72,7 @@ export const user = pgTable('user', {
 		.$type<Record<string, boolean>>()
 		.notNull()
 		.default({}),
+	schedulingProfile: jsonb('scheduling_profile').$type<StaffContractProfile | null>(),
 	legacyProfileId: text('legacy_profile_id').unique(),
 	createdAt: timestamp('created_at').notNull().defaultNow(),
 	updatedAt: timestamp('updated_at').notNull().defaultNow()
@@ -1210,4 +1213,45 @@ export type TaskInspectionRow = typeof taskInspections.$inferSelect;
 export type TaskIssueRow = typeof taskIssues.$inferSelect;
 export type OrgSupplierRow = typeof orgSuppliers.$inferSelect;
 export type BankClassificationRuleRow = typeof bankClassificationRules.$inferSelect;
+export const staffDocuments = pgTable(
+	'staff_documents',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		documentType: text('document_type').notNull().default('contract'),
+		title: text('title').notNull(),
+		fileName: text('file_name').notNull(),
+		mimeType: text('mime_type').notNull(),
+		fileSizeBytes: integer('file_size_bytes').notNull(),
+		fileDataBase64: text('file_data_base64').notNull(),
+		sha256: text('sha256').notNull(),
+		version: integer('version').notNull().default(1),
+		effectiveDate: date('effective_date'),
+		expiresAt: date('expires_at'),
+		extractionStatus: text('extraction_status').notNull().default('pending'),
+		extractionAttempts: integer('extraction_attempts').notNull().default(0),
+		maxAttempts: integer('max_attempts').notNull().default(6),
+		nextRetryAt: timestamp('next_retry_at').defaultNow(),
+		lastAttemptedAt: timestamp('last_attempted_at'),
+		extractedAt: timestamp('extracted_at'),
+		extractedModel: text('extracted_model'),
+		extractionError: text('extraction_error'),
+		extractedTerms: jsonb('extracted_terms').$type<ExtractedContractTerms | null>(),
+		termsAppliedAt: timestamp('terms_applied_at'),
+		uploadedByUserId: text('uploaded_by_user_id').references(() => user.id, {
+			onDelete: 'set null'
+		}),
+		uploadedByName: text('uploaded_by_name').notNull(),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [
+		index('staff_documents_user_idx').on(table.userId, table.createdAt),
+		index('staff_documents_queue_idx').on(table.extractionStatus, table.nextRetryAt)
+	]
+);
+
 export type AndonResolutionRow = typeof andonResolutions.$inferSelect;
+export type StaffDocumentRow = typeof staffDocuments.$inferSelect;

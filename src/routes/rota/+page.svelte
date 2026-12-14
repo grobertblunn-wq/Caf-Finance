@@ -10,7 +10,8 @@
 		ChevronRight,
 		Edit3,
 		Eye,
-		Lock
+		Lock,
+		Sparkles
 	} from '@lucide/svelte';
 	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
 	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
@@ -24,9 +25,11 @@
 		round2,
 		snapToSundayISO
 	} from '#lib/domain/calculations';
+	import type { RotaDraftResponse } from '#lib/domain/rota-ai';
 	import type { DayKey } from '#lib/domain/types';
 	import { formatGBP, formatNumber, formatUKDate } from '#lib/format';
 	import type { PageProps } from './$types';
+	import RotaAiDraftDialog from './_components/RotaAiDraftDialog.svelte';
 	import RotaEditGrid from './_components/RotaEditGrid.svelte';
 	import RotaScheduleBoard from './_components/RotaScheduleBoard.svelte';
 	import {
@@ -44,6 +47,7 @@
 	let saving = $state(false);
 	let copyPrevOpen = $state(false);
 	let resetOpen = $state(false);
+	let aiDraftOpen = $state(false);
 
 	let saveFormEl = $state<HTMLFormElement | null>(null);
 	let removeFormEl = $state<HTMLFormElement | null>(null);
@@ -56,18 +60,36 @@
 		if (key === lastSyncKey) return;
 		lastSyncKey = key;
 		viewMode = data.permissions.canManage ? data.initialMode : 'board';
-		rows = data.entries.map((e, idx) => ({
-			id: e.id,
-			persisted: true,
-			staffUserId: e.staffUserId,
-			staffName: e.staffName,
-			roleLabel: e.roleLabel,
-			contractHrs: e.contractHrs,
-			shifts: { ...e.shifts },
-			forecastHrs: { ...e.forecastHrs },
-			actualHrs: { ...e.actualHrs },
-			sortOrder: e.sortOrder || idx + 1
-		}));
+		if (data.entries.length > 0) {
+			rows = data.entries.map((e, idx) => ({
+				id: e.id,
+				persisted: true,
+				staffUserId: e.staffUserId,
+				staffName: e.staffName,
+				roleLabel: e.roleLabel,
+				contractHrs: e.contractHrs,
+				shifts: { ...e.shifts },
+				forecastHrs: { ...e.forecastHrs },
+				actualHrs: { ...e.actualHrs },
+				sortOrder: e.sortOrder || idx + 1
+			}));
+		} else if (data.permissions.canManage && data.branchTeam.length > 0) {
+			// Auto-populate active branch team so managers can start scheduling immediately
+			rows = data.branchTeam.map((member, idx) => ({
+				id: `team-${member.userId}`,
+				persisted: false,
+				staffUserId: member.userId,
+				staffName: member.name,
+				roleLabel: member.roleLabel,
+				contractHrs: member.contractHrs,
+				shifts: emptyDayStrings(),
+				forecastHrs: emptyDayNumbers(),
+				actualHrs: emptyDayNumbers(),
+				sortOrder: idx + 1
+			}));
+		} else {
+			rows = [];
+		}
 		hasUnsavedChanges = false;
 	});
 
@@ -188,6 +210,36 @@
 		hasUnsavedChanges = true;
 	}
 
+	function handleApplyAiDraft(draft: RotaDraftResponse) {
+		if (!data.permissions.canManage) return;
+		const existingByUserId = new Map(
+			rows.filter((r) => r.staffUserId).map((r) => [r.staffUserId!, r])
+		);
+		const existingByName = new Map(rows.map((r) => [r.staffName.trim().toLowerCase(), r]));
+
+		rows = draft.entries.map((entry, idx) => {
+			const existing =
+				(entry.staffUserId ? existingByUserId.get(entry.staffUserId) : undefined) ??
+				existingByName.get(entry.staffName.trim().toLowerCase());
+
+			return {
+				id: existing?.id ?? `ai-draft-${Date.now()}-${idx + 1}`,
+				persisted: existing?.persisted ?? false,
+				staffUserId: entry.staffUserId,
+				staffName: entry.staffName,
+				roleLabel: entry.roleLabel,
+				contractHrs: entry.contractHrs,
+				shifts: { ...entry.shifts },
+				forecastHrs: { ...entry.forecastHrs },
+				actualHrs: existing ? { ...existing.actualHrs } : { ...entry.forecastHrs },
+				sortOrder: idx + 1
+			};
+		});
+
+		viewMode = 'edit';
+		hasUnsavedChanges = true;
+	}
+
 	function handleRemoveStaffRow(row: EditableRotaRow) {
 		if (!data.permissions.canManage) return;
 		if (!row.persisted) {
@@ -284,37 +336,52 @@
 				</p>
 			</div>
 
-			<!-- View Mode Toggle -->
-			<div class="no-print flex items-center gap-1.5 rounded-xl bg-white/10 p-1">
-				<button
-					type="button"
-					onclick={() => {
-						viewMode = 'board';
-					}}
-					class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition {effectiveMode ===
-					'board'
-						? 'bg-white text-pine-dark shadow-xs'
-						: 'text-mint-light hover:bg-white/10'}"
-				>
-					<Eye class="size-3.5" />
-					Schedule Board
-				</button>
-
+			<!-- View Mode Toggle & AI Draft -->
+			<div class="no-print flex flex-wrap items-center gap-2">
 				{#if data.permissions.canManage}
 					<button
 						type="button"
 						onclick={() => {
-							viewMode = 'edit';
+							aiDraftOpen = true;
+						}}
+						class="inline-flex items-center gap-1.5 rounded-xl border border-sage-bright/60 bg-sage-accent px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-sage-hover"
+					>
+						<Sparkles class="size-3.5" />
+						Draft with AI
+					</button>
+				{/if}
+
+				<div class="flex items-center gap-1.5 rounded-xl bg-white/10 p-1">
+					<button
+						type="button"
+						onclick={() => {
+							viewMode = 'board';
 						}}
 						class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition {effectiveMode ===
-						'edit'
+						'board'
 							? 'bg-white text-pine-dark shadow-xs'
 							: 'text-mint-light hover:bg-white/10'}"
 					>
-						<Edit3 class="size-3.5" />
-						Edit Shifts &amp; Hours
+						<Eye class="size-3.5" />
+						Schedule Board
 					</button>
-				{/if}
+
+					{#if data.permissions.canManage}
+						<button
+							type="button"
+							onclick={() => {
+								viewMode = 'edit';
+							}}
+							class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition {effectiveMode ===
+							'edit'
+								? 'bg-white text-pine-dark shadow-xs'
+								: 'text-mint-light hover:bg-white/10'}"
+						>
+							<Edit3 class="size-3.5" />
+							Edit Shifts &amp; Hours
+						</button>
+					{/if}
+				</div>
 			</div>
 		</div>
 	</section>
@@ -467,6 +534,9 @@
 			onRequestReset={() => {
 				resetOpen = true;
 			}}
+			onOpenAiDraft={() => {
+				aiDraftOpen = true;
+			}}
 		/>
 	{:else}
 		<RotaScheduleBoard
@@ -481,6 +551,9 @@
 			canManage={data.permissions.canManage}
 			onSwitchToEdit={() => {
 				viewMode = 'edit';
+			}}
+			onOpenAiDraft={() => {
+				aiDraftOpen = true;
 			}}
 		/>
 	{/if}
@@ -556,4 +629,14 @@
 			</Dialog.Footer>
 		</Dialog.Content>
 	</Dialog.Root>
+
+	<!-- AI Rota Draft Dialog -->
+	<RotaAiDraftDialog
+		bind:open={aiDraftOpen}
+		branchName={data.branch.name}
+		weekEnding={data.weekEnding}
+		currentRows={rows}
+		dailySalesForecast={data.linkedWdb.dailyGrossSales}
+		onApply={handleApplyAiDraft}
+	/>
 {/if}
