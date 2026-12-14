@@ -14,9 +14,12 @@ if (!databaseUrl) {
 
 const client = postgres(databaseUrl ?? 'postgresql://postgres:postgres@127.0.0.1:5432/postgres', {
 	prepare: false,
+	fetch_types: false,
+	max_pipeline: 0,
 	ssl: resolvePostgresSsl(databaseUrl),
-	max: 5,
-	idle_timeout: 20
+	max: 10,
+	idle_timeout: 20,
+	connect_timeout: 10
 });
 
 export const db = drizzle(client, { schema });
