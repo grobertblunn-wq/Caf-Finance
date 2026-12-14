@@ -725,13 +725,28 @@
 		<!-- TAB 3: LIVE PERMISSIONS MATRIX -->
 		<Tabs.Content value="matrix" class="space-y-4">
 			<div class="overflow-hidden rounded-2xl border border-border-sage bg-white shadow-xs">
-				<div class="border-b border-border-sage bg-surface-subtle px-5 py-4">
-					<h2 class="text-sm font-bold text-ink-primary">
-						Role Permissions Summary
-					</h2>
-					<p class="mt-0.5 text-xs text-ink-muted">
-						Applied automatically across every screen, report, and branch action.
-					</p>
+				<div
+					class="flex flex-wrap items-center justify-between gap-3 border-b border-border-sage bg-surface-subtle px-5 py-4"
+				>
+					<div>
+						<h2 class="text-sm font-bold text-ink-primary">
+							Role Permissions Summary
+						</h2>
+						<p class="mt-0.5 text-xs text-ink-muted">
+							Applied automatically across every screen, report, and branch action.
+						</p>
+					</div>
+					{#if isAdmin}
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onclick={() => (activeTab = 'directory')}
+							class="border-sage-accent/40 text-sage-accent hover:bg-sage-soft"
+						>
+							Edit User Access
+						</Button>
+					{/if}
 				</div>
 
 				<div class="overflow-x-auto">
