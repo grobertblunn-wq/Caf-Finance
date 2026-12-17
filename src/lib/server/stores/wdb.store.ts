@@ -56,7 +56,7 @@ export interface RotaWeekData {
 async function ensureWeekRecord(
 	branchId: BranchId,
 	weekEndingInput: string,
-	actor: StoreActor
+	actor: { id: string | null; name: string }
 ): Promise<WdbWeekRow> {
 	const weekEnding = snapToSundayISO(weekEndingInput);
 	const weekStart = getWeekStartFromEndingISO(weekEnding);
@@ -98,7 +98,7 @@ async function ensureWeekRecord(
 
 async function recomputeAndPersistWeekRollups(
 	wdbWeekId: string,
-	actorId: string
+	actorId: string | null
 ): Promise<WdbComputedTotals> {
 	const [weekRows, pettyCash, wastage, refunds, goodsReceived, rotaRows] = await Promise.all([
 		db.select().from(schema.wdbWeeks).where(eq(schema.wdbWeeks.id, wdbWeekId)).limit(1),
@@ -758,4 +758,36 @@ export async function resetRotaWeek(
 		targetName: `WE ${week.weekEnding}`,
 		detail: `Cleared rota schedule for WE ${week.weekEnding}`
 	});
+}
+
+/**
+ * Automated machine-to-machine WDB update called by the authenticated Till Z-Report ingest endpoint.
+ * Merges a single day's till figures into the target branch's WDB week without touching other days
+ * or manual cash-banked figures, then recomputes weekly rollups.
+ */
+export async function applyTillZReportDay(params: {
+	branchId: BranchId;
+	weekEnding: string;
+	dayKey: import('#lib/domain/types').DayKey;
+	tillName: string;
+	mergeFn: (existing: WdbDailyFigures | null | undefined) => WdbDailyFigures;
+}): Promise<{ weekEnding: string; computed: WdbComputedTotals }> {
+	const week = await ensureWeekRecord(params.branchId, params.weekEnding, {
+		id: null,
+		name: `Till Sync (${params.tillName})`
+	});
+
+	const updatedFigures = params.mergeFn(week.dailyFigures);
+
+	await db
+		.update(schema.wdbWeeks)
+		.set({
+			dailyFigures: updatedFigures,
+			updatedByUserId: null,
+			updatedAt: new Date()
+		})
+		.where(eq(schema.wdbWeeks.id, week.id));
+
+	const computed = await recomputeAndPersistWeekRollups(week.id, null);
+	return { weekEnding: week.weekEnding, computed };
 }

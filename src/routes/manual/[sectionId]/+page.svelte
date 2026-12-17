@@ -116,7 +116,7 @@
 			class="inline-flex items-center gap-2 rounded-xl border border-border-sage bg-white px-3.5 py-2 text-xs font-semibold text-ink-primary shadow-xs transition-colors hover:bg-surface-tint"
 		>
 			<ArrowLeft class="size-4 text-sage-accent" />
-			<span>Back to 10-Section Handbook</span>
+			<span>Back to {data.totalSections}-Section Handbook</span>
 		</a>
 
 		<div class="flex items-center gap-2">

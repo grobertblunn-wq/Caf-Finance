@@ -1395,7 +1395,34 @@ export const priceObservations = pgTable(
 	]
 );
 
+export const tillDevices = pgTable(
+	'till_devices',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		branchId: text('branch_id')
+			.notNull()
+			.references(() => branches.id, { onDelete: 'cascade' }),
+		name: text('name').notNull(),
+		tokenPrefix: text('token_prefix').notNull(),
+		tokenHash: text('token_hash').notNull().unique(),
+		hostname: text('hostname').notNull().default(''),
+		macAddress: text('mac_address').notNull().default(''),
+		active: boolean('active').notNull().default(true),
+		lastSeenAt: timestamp('last_seen_at'),
+		lastSyncStatus: text('last_sync_status').notNull().default('never'),
+		lastSyncMessage: text('last_sync_message').notNull().default(''),
+		createdByUserId: text('created_by_user_id').references(() => user.id, { onDelete: 'set null' }),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [
+		index('till_devices_branch_active_idx').on(table.branchId, table.active),
+		index('till_devices_token_hash_idx').on(table.tokenHash)
+	]
+);
+
 export type DutyFeedbackRow = typeof dutyFeedback.$inferSelect;
 export type InventoryItemRow = typeof inventoryItems.$inferSelect;
 export type BusinessCommitmentRow = typeof businessCommitments.$inferSelect;
 export type PriceObservationRow = typeof priceObservations.$inferSelect;
+export type TillDeviceRow = typeof tillDevices.$inferSelect;

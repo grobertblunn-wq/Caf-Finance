@@ -3,6 +3,7 @@
 	import {
 		AlertTriangle,
 		ArrowRight,
+		BookOpen,
 		Camera,
 		CheckCircle2,
 		Package,
@@ -180,14 +181,24 @@
 			</p>
 		</div>
 
-		<button
-			type="button"
-			onclick={() => onOpenSheetTab('wbd')}
-			class="inline-flex items-center gap-1.5 rounded-xl border border-border-strong bg-white px-3 py-2 text-xs font-semibold text-ink-primary transition hover:bg-surface-subtle"
-		>
-			<span>Open Full Weekly Sheet</span>
-			<ArrowRight class="size-3.5 text-sage-accent" />
-		</button>
+		<div class="flex flex-wrap items-center gap-2">
+			<a
+				href="/manual/sec-11-till-zreport-sop"
+				class="inline-flex items-center gap-1.5 rounded-xl border border-border-sage bg-white px-3 py-2 text-xs font-semibold text-ink-primary transition hover:bg-surface-subtle"
+				title="Open Daily Till Close & Z-Report Sync SOP (SOP-11)"
+			>
+				<BookOpen class="size-3.5 text-sage-accent" />
+				<span>Till Close SOP</span>
+			</a>
+			<button
+				type="button"
+				onclick={() => onOpenSheetTab('wbd')}
+				class="inline-flex items-center gap-1.5 rounded-xl border border-border-strong bg-white px-3 py-2 text-xs font-semibold text-ink-primary transition hover:bg-surface-subtle"
+			>
+				<span>Open Full Weekly Sheet</span>
+				<ArrowRight class="size-3.5 text-sage-accent" />
+			</button>
+		</div>
 	</div>
 
 	<!-- Mon–Sun Day Picker -->
