@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import {
+		ArrowDown,
+		ArrowUp,
+		ArrowUpDown,
 		ChevronLeft,
 		ChevronRight,
 		Download,
@@ -9,7 +12,9 @@
 	} from '@lucide/svelte';
 	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
 	import StatusPill from '#lib/components/StatusPill.svelte';
+	import { formatMonthLong } from '#lib/domain/finance-periods';
 	import { formatGBP, formatNumber, formatUKDate } from '#lib/format';
+	import type { LedgerSortField } from '#lib/server/stores/types';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -21,9 +26,14 @@
 		const merged: Record<string, string> = {
 			q: data.filters.q,
 			month: data.filters.month,
+			monthFrom: data.filters.monthFrom,
+			monthTo: data.filters.monthTo,
 			category: data.filters.category,
+			subcat: data.filters.subcat,
 			flowType: data.filters.flowType,
 			supplier: data.filters.supplier,
+			sortBy: data.filters.sortBy,
+			sortDir: data.filters.sortDir,
 			page: String(data.page),
 			pageSize: String(data.pageSize)
 		};
@@ -36,11 +46,20 @@
 		return params.toString();
 	}
 
+	function sortHref(field: LedgerSortField): string {
+		const nextDir =
+			data.filters.sortBy === field && data.filters.sortDir === 'desc' ? 'asc' : 'desc';
+		return `/finance/ledger?${buildQuery({ sortBy: field, sortDir: nextDir, page: 1 })}`;
+	}
+
 	const exportHref = $derived.by(() => {
 		const params = new SvelteURLSearchParams();
 		if (data.filters.q) params.set('q', data.filters.q);
 		if (data.filters.month) params.set('month', data.filters.month);
+		if (data.filters.monthFrom) params.set('monthFrom', data.filters.monthFrom);
+		if (data.filters.monthTo) params.set('monthTo', data.filters.monthTo);
 		if (data.filters.category) params.set('category', data.filters.category);
+		if (data.filters.subcat) params.set('subcat', data.filters.subcat);
 		if (data.filters.flowType) params.set('flowType', data.filters.flowType);
 		if (data.filters.supplier) params.set('supplier', data.filters.supplier);
 		const qs = params.toString();
@@ -51,7 +70,10 @@
 		Boolean(
 			data.filters.q ||
 			data.filters.month ||
+			data.filters.monthFrom ||
+			data.filters.monthTo ||
 			data.filters.category ||
+			data.filters.subcat ||
 			data.filters.flowType ||
 			data.filters.supplier
 		)
@@ -109,7 +131,7 @@
 			>
 				<option value="">All Months ({data.facets.months.length})</option>
 				{#each data.facets.months as m (m)}
-					<option value={m}>{m}</option>
+					<option value={m}>{formatMonthLong(m)} ({m})</option>
 				{/each}
 			</select>
 
@@ -156,6 +178,17 @@
 			<div class="flex flex-wrap items-center justify-between gap-2 sm:col-span-2 lg:col-span-6">
 				<div class="flex flex-wrap items-center gap-2">
 					<select
+						name="subcat"
+						value={data.filters.subcat}
+						class="max-w-xs rounded-xl border border-border-mid bg-white px-3 py-1.5 text-xs font-medium text-ink-primary"
+					>
+						<option value="">All Subcategories ({data.facets.subcats.length})</option>
+						{#each data.facets.subcats as sc (sc)}
+							<option value={sc}>{sc}</option>
+						{/each}
+					</select>
+
+					<select
 						name="supplier"
 						value={data.filters.supplier}
 						class="max-w-xs rounded-xl border border-border-mid bg-white px-3 py-1.5 text-xs font-medium text-ink-primary"
@@ -165,6 +198,34 @@
 							<option value={s}>{s}</option>
 						{/each}
 					</select>
+
+					{#if !data.filters.month}
+						<select
+							name="monthFrom"
+							aria-label="From month"
+							value={data.filters.monthFrom}
+							class="rounded-xl border border-border-mid bg-white px-2.5 py-1.5 text-xs font-medium text-ink-primary"
+						>
+							<option value="">From Month…</option>
+							{#each [...data.facets.months].reverse() as m (m)}
+								<option value={m}>{m}</option>
+							{/each}
+						</select>
+						<select
+							name="monthTo"
+							aria-label="To month"
+							value={data.filters.monthTo}
+							class="rounded-xl border border-border-mid bg-white px-2.5 py-1.5 text-xs font-medium text-ink-primary"
+						>
+							<option value="">To Month…</option>
+							{#each data.facets.months as m (m)}
+								<option value={m}>{m}</option>
+							{/each}
+						</select>
+					{/if}
+
+					<input type="hidden" name="sortBy" value={data.filters.sortBy} />
+					<input type="hidden" name="sortDir" value={data.filters.sortDir} />
 
 					<select
 						name="pageSize"
@@ -196,12 +257,57 @@
 				<thead class="bg-table-head text-white">
 					<tr>
 						<th class="px-3.5 py-3 font-semibold">#ID</th>
-						<th class="px-3.5 py-3 font-semibold">Date</th>
-						<th class="px-3.5 py-3 font-semibold">Supplier &amp; Description</th>
-						<th class="px-3.5 py-3 font-semibold">Category</th>
+						<th class="px-3.5 py-3 font-semibold">
+							<a href={sortHref('date')} class="inline-flex items-center gap-1 hover:text-mint-light">
+								Date
+								{#if data.filters.sortBy === 'date'}
+									{#if data.filters.sortDir === 'asc'}<ArrowUp class="size-3" />{:else}<ArrowDown class="size-3" />{/if}
+								{:else}
+									<ArrowUpDown class="size-3 opacity-50" />
+								{/if}
+							</a>
+						</th>
+						<th class="px-3.5 py-3 font-semibold">
+							<a href={sortHref('supplier')} class="inline-flex items-center gap-1 hover:text-mint-light">
+								Supplier &amp; Description
+								{#if data.filters.sortBy === 'supplier'}
+									{#if data.filters.sortDir === 'asc'}<ArrowUp class="size-3" />{:else}<ArrowDown class="size-3" />{/if}
+								{:else}
+									<ArrowUpDown class="size-3 opacity-50" />
+								{/if}
+							</a>
+						</th>
+						<th class="px-3.5 py-3 font-semibold">
+							<a href={sortHref('category')} class="inline-flex items-center gap-1 hover:text-mint-light">
+								Category
+								{#if data.filters.sortBy === 'category'}
+									{#if data.filters.sortDir === 'asc'}<ArrowUp class="size-3" />{:else}<ArrowDown class="size-3" />{/if}
+								{:else}
+									<ArrowUpDown class="size-3 opacity-50" />
+								{/if}
+							</a>
+						</th>
 						<th class="px-3.5 py-3 font-semibold">Flow</th>
-						<th class="px-3.5 py-3 text-right font-semibold">Paid In</th>
-						<th class="px-3.5 py-3 text-right font-semibold">Withdrawn</th>
+						<th class="px-3.5 py-3 text-right font-semibold">
+							<a href={sortHref('paidIn')} class="inline-flex items-center justify-end gap-1 hover:text-mint-light">
+								Paid In
+								{#if data.filters.sortBy === 'paidIn'}
+									{#if data.filters.sortDir === 'asc'}<ArrowUp class="size-3" />{:else}<ArrowDown class="size-3" />{/if}
+								{:else}
+									<ArrowUpDown class="size-3 opacity-50" />
+								{/if}
+							</a>
+						</th>
+						<th class="px-3.5 py-3 text-right font-semibold">
+							<a href={sortHref('withdrawn')} class="inline-flex items-center justify-end gap-1 hover:text-mint-light">
+								Withdrawn
+								{#if data.filters.sortBy === 'withdrawn'}
+									{#if data.filters.sortDir === 'asc'}<ArrowUp class="size-3" />{:else}<ArrowDown class="size-3" />{/if}
+								{:else}
+									<ArrowUpDown class="size-3 opacity-50" />
+								{/if}
+							</a>
+						</th>
 						<th class="px-3.5 py-3 text-right font-semibold">Balance</th>
 					</tr>
 				</thead>

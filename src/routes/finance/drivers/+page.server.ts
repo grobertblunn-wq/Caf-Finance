@@ -1,4 +1,8 @@
 import { parseNumeric, round2 } from '#lib/domain/calculations';
+import {
+	parsePeriodFromSearchParams,
+	resolvePeriodMonths
+} from '#lib/domain/finance-periods';
 import { requirePermission, toStoreActor } from '#lib/server/auth/guards';
 import { financeStore } from '#lib/server/stores';
 import type { PageServerLoad } from './$types';
@@ -20,7 +24,7 @@ export interface MonthlyDriverPoint {
 	rentUtilPct: number;
 }
 
-const PARTIAL_MONTHS = new Set(['2025-10', '2026-11']);
+const PARTIAL_MONTHS = ['2025-10', '2026-11'];
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const ctx = requirePermission(locals, 'finance', 'drivers', url.pathname + url.search);
@@ -28,8 +32,19 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	const { transactions, payrollRuns } = await financeStore.getCostDriversData(actor);
 
-	// Use complete TTM months for clean benchmark ratios
-	const ttmTxns = transactions.filter((t) => !PARTIAL_MONTHS.has(t.month));
+	const availableMonths = [...new Set(transactions.map((t) => t.month))].sort((a, b) =>
+		a.localeCompare(b)
+	);
+	const selection = parsePeriodFromSearchParams(
+		url.searchParams,
+		availableMonths,
+		PARTIAL_MONTHS,
+		'ttm'
+	);
+	const resolvedPeriod = resolvePeriodMonths(selection, availableMonths, PARTIAL_MONTHS);
+	const selectedMonthSet = new Set(resolvedPeriod.months);
+
+	const scopedTxns = transactions.filter((t) => selectedMonthSet.has(t.month));
 	let totalRevenue = 0;
 	let totalOpOutflows = 0;
 
@@ -39,7 +54,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		{ revenue: number; cogs: number; labour: number; rentUtil: number }
 	>();
 
-	for (const tx of ttmTxns) {
+	for (const tx of scopedTxns) {
 		const paidIn = parseNumeric(tx.paidIn);
 		const withdrawn = parseNumeric(tx.withdrawn);
 		const bucket = monthBuckets.get(tx.month) ?? {
@@ -97,8 +112,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			rentUtilPct: b.revenue > 0 ? round2((b.rentUtil / b.revenue) * 100) : 0
 		}));
 
-	// Staff payroll cost driver breakdown across verified runs
-	const verifiedRuns = payrollRuns.filter((r) => r.status === 'VERIFIED');
+	// Staff payroll cost driver breakdown across verified runs inside the selected period
+	const verifiedRuns = payrollRuns.filter(
+		(r) => r.status === 'VERIFIED' && selectedMonthSet.has(r.payDate.slice(0, 7))
+	);
 	const payrollBreakdown = verifiedRuns.reduce(
 		(acc, r) => {
 			acc.grossPay += parseNumeric(r.grossPay);
@@ -125,6 +142,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	);
 
 	return {
+		availableMonths,
+		partialMonths: PARTIAL_MONTHS,
+		resolvedPeriod,
 		totalRevenue: round2(totalRevenue),
 		totalOpOutflows: round2(totalOpOutflows),
 		drivers,

@@ -1,4 +1,9 @@
 import { parseNumeric, round2 } from '#lib/domain/calculations';
+import {
+	parsePeriodFromSearchParams,
+	type FinanceTxnItem
+} from '#lib/domain/finance-periods';
+import { hasPermission } from '#lib/permissions';
 import { requirePermission, toStoreActor } from '#lib/server/auth/guards';
 import { financeStore } from '#lib/server/stores';
 import type { PageServerLoad } from './$types';
@@ -16,29 +21,56 @@ export interface PnlMonthlyRow {
 	txnCount: number;
 }
 
-export interface PnlCategoryRow {
-	category: string;
-	flowType: string;
-	ttmTotal: number;
-	allTotal: number;
-	txnCount: number;
-	byMonth: Record<string, number>;
+export interface PnlWdbWeekSummary {
+	id: string;
+	branchId: string;
+	weekStart: string;
+	weekEnding: string;
+	month: string;
+	grossSales: number;
+	netSales: number;
+	cardTakings: number;
+	foodPurchases: number;
+	foodGpPct: number;
+	wastageSalesVal: number;
+	rotaActualHrs: number;
+}
+
+export interface PnlPayrollRunSummary {
+	id: string;
+	taxYear: string;
+	period: string;
+	status: string;
+	payDate: string;
+	month: string;
+	staffCount: number;
+	workedHours: number;
+	grossPay: number;
+	totalEmployerCost: number;
+	netPay: number;
 }
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const ctx = requirePermission(locals, 'finance', 'pnl', url.pathname + url.search);
 	const actor = toStoreActor(ctx.user);
 
-	const data = await financeStore.getPnlOverview(actor);
+	const [data, wdbData, payrollData] = await Promise.all([
+		financeStore.getPnlOverview(actor),
+		hasPermission(ctx.user, 'finance', 'wdbAnalytics')
+			? financeStore.getHistoricalWdbAnalytics(actor)
+			: Promise.resolve(null),
+		hasPermission(ctx.user, 'finance', 'payroll')
+			? financeStore.getPayrollData(actor)
+			: Promise.resolve(null)
+	]);
+
 	const partialSet = new Set(data.partialMonths);
-
 	const monthMap = new Map<string, PnlMonthlyRow>();
-	const catMap = new Map<string, PnlCategoryRow>();
 
-	for (const tx of data.transactions) {
+	const transactions: FinanceTxnItem[] = data.transactions.map((tx) => {
 		const paidIn = parseNumeric(tx.paidIn);
 		const withdrawn = parseNumeric(tx.withdrawn);
-		const bal = parseNumeric(tx.balance);
+		const balance = parseNumeric(tx.balance);
 		const isPartial = partialSet.has(tx.month);
 
 		let mRow = monthMap.get(tx.month);
@@ -52,7 +84,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				nonOperatingOut: 0,
 				operatingProfit: 0,
 				netCashFlow: 0,
-				closingBalance: bal,
+				closingBalance: balance,
 				txnCount: 0
 			};
 			monthMap.set(tx.month, mRow);
@@ -68,30 +100,26 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			mRow.nonOperatingOut = round2(mRow.nonOperatingOut + withdrawn);
 		}
 
-		mRow.closingBalance = bal;
+		mRow.closingBalance = balance;
 		mRow.txnCount += 1;
 
-		const key = `${tx.flowType}|${tx.category}`;
-		const amount = paidIn > 0 ? paidIn : withdrawn;
-		let cRow = catMap.get(key);
-		if (!cRow) {
-			cRow = {
-				category: tx.category,
-				flowType: tx.flowType,
-				ttmTotal: 0,
-				allTotal: 0,
-				txnCount: 0,
-				byMonth: {}
-			};
-			catMap.set(key, cRow);
-		}
-		cRow.allTotal = round2(cRow.allTotal + amount);
-		if (!isPartial) {
-			cRow.ttmTotal = round2(cRow.ttmTotal + amount);
-		}
-		cRow.txnCount += 1;
-		cRow.byMonth[tx.month] = round2((cRow.byMonth[tx.month] ?? 0) + amount);
-	}
+		return {
+			id: tx.id,
+			externalTxnId: tx.externalTxnId,
+			txnDate: tx.txnDate,
+			month: tx.month,
+			stmtLabel: tx.stmtLabel,
+			description: tx.description,
+			paidIn,
+			withdrawn,
+			balance,
+			flowType: tx.flowType,
+			category: tx.category,
+			subcat: tx.subcat,
+			supplier: tx.supplier,
+			costBehavior: tx.costBehavior
+		};
+	});
 
 	const monthly = [...monthMap.values()]
 		.sort((a, b) => a.month.localeCompare(b.month))
@@ -101,11 +129,63 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			netCashFlow: round2(m.operatingIn + m.nonOperatingIn - m.operatingOut - m.nonOperatingOut)
 		}));
 
-	const categories = [...catMap.values()].sort((a, b) => b.allTotal - a.allTotal);
+	const availableMonths = monthly.map((m) => m.month);
+	const initialSelection = parsePeriodFromSearchParams(
+		url.searchParams,
+		availableMonths,
+		data.partialMonths,
+		'ttm'
+	);
+
+	const initialViewParam = url.searchParams.get('view')?.trim() || '';
+	const initialView: 'tree' | 'matrix' | 'monthly' =
+		initialViewParam === 'matrix' || initialViewParam === 'monthly' ? initialViewParam : 'tree';
+
+	const wdbWeeks: PnlWdbWeekSummary[] = wdbData
+		? wdbData.weeks
+				.filter((w) => w.hasSales)
+				.map((w) => ({
+					id: w.id,
+					branchId: w.branchId,
+					weekStart: w.weekStart,
+					weekEnding: w.weekEnding,
+					month: w.month || w.weekEnding.slice(0, 7),
+					grossSales: parseNumeric(w.grossSales),
+					netSales: parseNumeric(w.netSales),
+					cardTakings: parseNumeric(w.cardTakings),
+					foodPurchases: parseNumeric(w.foodPurchases),
+					foodGpPct: parseNumeric(w.foodGpPct),
+					wastageSalesVal: parseNumeric(w.wastageSalesVal),
+					rotaActualHrs: parseNumeric(w.rotaActualHrs)
+				}))
+		: [];
+
+	const payrollRuns: PnlPayrollRunSummary[] = payrollData
+		? payrollData.runs
+				.filter((r) => r.status === 'VERIFIED')
+				.map((r) => ({
+					id: r.id,
+					taxYear: r.taxYear,
+					period: r.period,
+					status: r.status,
+					payDate: r.payDate,
+					month: r.payDate.slice(0, 7),
+					staffCount: r.staffCount,
+					workedHours: parseNumeric(r.workedHours),
+					grossPay: parseNumeric(r.grossPay),
+					totalEmployerCost: parseNumeric(r.totalEmployerCost),
+					netPay: parseNumeric(r.netPay)
+				}))
+		: [];
 
 	return {
 		monthly,
-		categories,
+		availableMonths,
+		transactions,
+		wdbWeeks,
+		payrollRuns,
+		initialSelection,
+		initialView,
 		closingBalance: data.closingBalance,
 		statementCount: data.statements.length,
 		latestPeriodEnd:

@@ -1,15 +1,41 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import { Download, ExternalLink, PieChart, Users, Zap } from '@lucide/svelte';
 	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
 	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import FinancePeriodBar from '#lib/components/FinancePeriodBar.svelte';
 	import SimpleSvgChart from '#lib/components/SimpleSvgChart.svelte';
 	import StatusPill from '#lib/components/StatusPill.svelte';
 	import { round2 } from '#lib/domain/calculations';
+	import {
+		periodToSearchParams,
+		type FinancePeriodSelection
+	} from '#lib/domain/finance-periods';
 	import { downloadFile, formatGBP, formatNumber, formatPct, toCsv } from '#lib/format';
 	import { formatMonthShort } from '../finance-meta';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	function handlePeriodChange(next: FinancePeriodSelection): void {
+		const params = new SvelteURLSearchParams(periodToSearchParams(next));
+		void goto(`${page.url.pathname}?${params.toString()}`);
+	}
+
+	function ledgerCategoryHref(category: string): string {
+		const params = new SvelteURLSearchParams();
+		params.set('category', category);
+		const months = data.resolvedPeriod.months;
+		if (months.length === 1) {
+			params.set('month', months[0]);
+		} else if (months.length > 1) {
+			params.set('monthFrom', months[0]);
+			params.set('monthTo', months[months.length - 1]);
+		}
+		return `/finance/ledger?${params.toString()}`;
+	}
 
 	const driverSignals = $derived(data.andon.signals.filter((s) => s.id === 'prime_cost'));
 
@@ -116,6 +142,25 @@
 
 
 <div class="space-y-5">
+	<!-- Historic Period Selector -->
+	<FinancePeriodBar
+		availableMonths={data.availableMonths}
+		partialMonths={data.partialMonths}
+		resolved={data.resolvedPeriod}
+		onSelect={handlePeriodChange}
+	>
+		{#snippet actions()}
+			<button
+				type="button"
+				onclick={exportDriversCsv}
+				class="inline-flex items-center gap-1.5 rounded-xl border border-border-strong bg-surface-tint px-3.5 py-2 text-xs font-semibold text-pine-dark hover:bg-surface-banner"
+			>
+				<Download class="size-3.5" />
+				Export Drivers CSV
+			</button>
+		{/snippet}
+	</FinancePeriodBar>
+
 	<!-- ANDON Prime Cost Control -->
 	<AndonPageStrip signals={driverSignals} canResolve={data.andon.canResolve} title="Cost Alerts" />
 
@@ -125,7 +170,7 @@
 			{ label: 'Food + Staff Cost', value: formatPct(primeCostPct), subtext: `Target ≤ ${data.andon.thresholds.primeCostCautionPct}%` },
 			{ label: 'Food & Packaging', value: formatPct(cogsShare), subtext: `Target ≤ ${data.andon.thresholds.cogsMaxPct}%` },
 			{ label: 'Staff Cost', value: formatPct(labourShare), subtext: `Target ≤ ${data.andon.thresholds.labourMaxPct}%` },
-			{ label: '12-Month Revenue', value: formatGBP(data.totalRevenue), subtext: `Costs ${formatGBP(data.totalOpOutflows)}` }
+			{ label: `${data.resolvedPeriod.shortLabel} Revenue`, value: formatGBP(data.totalRevenue), subtext: `Costs ${formatGBP(data.totalOpOutflows)}` }
 		]}
 	/>
 
@@ -133,7 +178,7 @@
 	<section class="overflow-hidden rounded-2xl border border-border-sage bg-white shadow-xs">
 		<div class="border-b border-border-sage px-5 py-3.5">
 			<h2 class="text-sm font-bold text-ink-primary">Key Cost Targets</h2>
-			<p class="text-xs text-ink-muted">Last 12 months vs target limits</p>
+			<p class="text-xs text-ink-muted">{data.resolvedPeriod.label} vs hospitality target limits</p>
 		</div>
 		<div class="overflow-x-auto">
 			<table class="w-full border-collapse text-left text-xs">
@@ -282,10 +327,10 @@
 				<PieChart class="size-4 text-sage-accent" />
 				<div>
 					<h2 class="text-base font-bold text-ink-primary">
-						Spending by Category (Last 12 Months)
+						Spending by Category ({data.resolvedPeriod.shortLabel})
 					</h2>
 					<p class="text-xs text-ink-muted">
-						12-Month Revenue {formatGBP(data.totalRevenue)} · Operating Costs {formatGBP(
+						Period Revenue {formatGBP(data.totalRevenue)} · Operating Costs {formatGBP(
 							data.totalOpOutflows
 						)}
 					</p>
@@ -309,7 +354,7 @@
 						<th class="px-4 py-3 font-semibold">Cost Category</th>
 						<th class="px-4 py-3 font-semibold">Cost Behavior</th>
 						<th class="px-4 py-3 text-right font-semibold">Transactions</th>
-						<th class="px-4 py-3 text-right font-semibold">12-Month Spend</th>
+						<th class="px-4 py-3 text-right font-semibold">Period Spend</th>
 						<th class="px-4 py-3 text-right font-semibold">% of Revenue</th>
 						<th class="px-4 py-3 text-right font-semibold">% of Outflows</th>
 						<th class="px-4 py-3 font-semibold">Share Visual</th>
@@ -321,7 +366,7 @@
 							<td class="px-4 py-2.5 text-ink-muted tabular-nums">{idx + 1}</td>
 							<td class="px-4 py-2.5 font-semibold">
 								<a
-									href={`/finance/ledger?category=${encodeURIComponent(d.category)}`}
+									href={ledgerCategoryHref(d.category)}
 									class="inline-flex items-center gap-1 text-sage-accent hover:underline"
 								>
 									<span>{d.category}</span>
