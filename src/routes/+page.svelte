@@ -279,7 +279,7 @@
 	</section>
 
 	<!-- Frontline ANDON Strip -->
-	<AndonPageStrip signals={staffSignals} canResolve={false} title="Shift Safety & Compliance" />
+	<AndonPageStrip signals={staffSignals} canResolve={false} title="Shift Safety Alerts" />
 
 	<!-- 2x2 Large Mobile Tap-Target Grid -->
 	<section class="grid grid-cols-2 gap-3 sm:gap-4" aria-label="Staff quick actions">
@@ -362,7 +362,7 @@
 	<section class="rounded-2xl border border-border-sage bg-white p-4 shadow-xs sm:p-5">
 		<div class="mb-3 flex items-center justify-between gap-2">
 			<div>
-				<h2 class="text-sm font-bold text-ink-primary">Today&apos;s Recurring Checks</h2>
+				<h2 class="text-sm font-bold text-ink-primary">Today&apos;s Shift Checks</h2>
 				<p class="text-xs text-ink-muted">Tap any task to log your completion</p>
 			</div>
 			<a href="/checks" class="text-xs font-semibold text-sage-accent hover:underline">
@@ -371,7 +371,7 @@
 		</div>
 
 		{#if data.todayChecks.length === 0}
-			<p class="text-xs text-ink-muted">No recurring check templates configured yet.</p>
+			<p class="text-xs text-ink-muted">No daily shift checks set up yet.</p>
 		{:else}
 			<div class="divide-y divide-border-sage">
 				{#each data.todayChecks as chk (chk.id)}

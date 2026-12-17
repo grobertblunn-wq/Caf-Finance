@@ -150,27 +150,27 @@ export function evaluateColdStorageSignal(input: {
 	} = input;
 
 	let severity: AndonSeverity = 'ok';
-	let triggerSummary = `All ${totalUnits} cold units in CookSafe range (${amLogged}/${totalUnits} AM, ${pmLogged}/${totalUnits} PM logged).`;
-	let actionPlan = 'Continue standard AM and PM temperature checks.';
+	let triggerSummary = `All ${totalUnits} fridges & freezers are at a safe temperature (${amLogged}/${totalUnits} morning, ${pmLogged}/${totalUnits} afternoon logged).`;
+	let actionPlan = 'Keep logging morning and afternoon temperatures as normal.';
 
 	if (criticalCount > 0) {
 		severity = 'critical';
-		triggerSummary = `${criticalCount} critical HACCP limit breach${criticalCount === 1 ? '' : 'es'} today.`;
+		triggerSummary = `${criticalCount} fridge or freezer ${criticalCount === 1 ? 'is' : 'are'} outside safe temperature limits today.`;
 		actionPlan =
-			'Move high-risk food to a compliant fridge, log HACCP Principle 5 corrective action, and recheck probe temp within 30 minutes (discard if >8°C for >4h).';
+			'Move chilled food to a working fridge, log the action taken, and recheck the temperature in 30 minutes (discard high-risk food if above 8°C for over 4 hours).';
 	} else if (cautionCount > 0) {
 		severity = 'caution';
-		triggerSummary = `${cautionCount} cold unit${cautionCount === 1 ? '' : 's'} above target band (in caution zone).`;
+		triggerSummary = `${cautionCount} fridge or freezer ${cautionCount === 1 ? 'is' : 'are'} running slightly warm.`;
 		actionPlan =
-			'Check door seals, reduce door-open time, log corrective action, and recheck in 30 minutes.';
+			'Check door seals, keep the door closed, log what you checked, and recheck in 30 minutes.';
 	} else if (totalUnits > 0 && amLogged < totalUnits) {
 		severity = 'caution';
-		triggerSummary = `AM cold storage check incomplete (${amLogged}/${totalUnits} units logged today).`;
-		actionPlan = 'Log remaining AM fridge & freezer temperatures immediately.';
+		triggerSummary = `Morning temperature checks not finished yet (${amLogged} of ${totalUnits} logged today).`;
+		actionPlan = 'Log the remaining morning fridge and freezer temperatures now.';
 	} else if (!weekVerified) {
 		severity = 'caution';
-		triggerSummary = 'Weekly EHO cold storage sheet awaiting manager verification.';
-		actionPlan = 'Review weekly temp log, confirm probe calibration, and sign off the sheet.';
+		triggerSummary = 'This week’s temperature log still needs manager sign-off.';
+		actionPlan = 'Review this week’s temperatures, confirm the thermometer check, and sign off the sheet.';
 	}
 
 	return makeSignal({
@@ -180,18 +180,18 @@ export function evaluateColdStorageSignal(input: {
 		scope: 'branch',
 		branchId,
 		periodKey,
-		title: 'Cold Storage & HACCP',
+		title: 'Fridge & Freezer Temps',
 		metricValue:
 			criticalCount > 0 || cautionCount > 0
 				? `${criticalCount + cautionCount} Alert${criticalCount + cautionCount === 1 ? '' : 's'}`
 				: `AM ${amLogged}/${totalUnits} · PM ${pmLogged}/${totalUnits}`,
-		thresholdLabel: '0 alerts · 100% AM/PM logged & weekly verified',
+		thresholdLabel: 'All in safe range · morning & afternoon logged · signed off weekly',
 		severity,
 		triggerSummary,
 		actionPlan,
 		ownerRole: criticalCount > 0 || (totalUnits > 0 && amLogged < totalUnits) ? 'Staff' : 'Branch Manager',
 		actionHref: '/fridge',
-		actionLabel: 'Open Cold Storage',
+		actionLabel: 'Open Fridge Temps',
 		canAcknowledge: false
 	});
 }
@@ -224,29 +224,29 @@ export function evaluateShiftChecksSignal(input: {
 	let severity: AndonSeverity = 'ok';
 	let triggerSummary =
 		totalActiveTemplates > 0
-			? `All ${completedTodayCount}/${totalActiveTemplates} recurring checks completed and verified.`
-			: 'No active check templates scheduled.';
-	let actionPlan = 'No action required.';
+			? `All ${completedTodayCount} of ${totalActiveTemplates} daily shift checks are done and signed off.`
+			: 'No daily shift checks scheduled.';
+	let actionPlan = 'No action needed.';
 
 	if (reworkCount > 0) {
 		severity = 'critical';
-		triggerSummary = `${reworkCount} task${reworkCount === 1 ? ' requires' : 's require'} rework after inspection.`;
-		actionPlan = 'Review inspector notes on /checks, redo the task, and resubmit for inspection.';
+		triggerSummary = `${reworkCount} shift task${reworkCount === 1 ? ' needs' : 's need'} to be redone after a check.`;
+		actionPlan = 'Read the manager notes in Shift Tasks, redo the task, and submit it again.';
 	} else if (attentionCount > 0) {
 		severity = 'critical';
-		triggerSummary = `${attentionCount} shift check${attentionCount === 1 ? '' : 's'} logged caution or fail today.`;
+		triggerSummary = `${attentionCount} shift check${attentionCount === 1 ? '' : 's'} flagged an issue today.`;
 		actionPlan =
-			'Inspect the failed check item, verify corrective action is completed, and re-log once safe.';
+			'Look into the flagged check, fix the issue, and log it again once sorted.';
 	} else if (totalActiveTemplates > 0 && completedTodayCount < totalActiveTemplates) {
 		severity = 'caution';
 		const remaining = totalActiveTemplates - completedTodayCount;
-		triggerSummary = `${remaining} recurring check${remaining === 1 ? '' : 's'} still pending today (${completedTodayCount}/${totalActiveTemplates}).`;
-		actionPlan = 'Complete outstanding opening, mid-shift, or closing checks before shift end.';
+		triggerSummary = `${remaining} shift check${remaining === 1 ? '' : 's'} still to do today (${completedTodayCount} of ${totalActiveTemplates} done).`;
+		actionPlan = 'Finish the remaining opening, mid-shift, or closing checks before the end of shift.';
 	} else if (awaitingInspectionCount > 0 || pendingVerificationCount > 0) {
 		severity = 'caution';
 		const count = awaitingInspectionCount > 0 ? awaitingInspectionCount : pendingVerificationCount;
-		triggerSummary = `${count} completed task${count === 1 ? '' : 's'} awaiting inspection sign-off.`;
-		actionPlan = 'Review queued tasks on /checks (Inspections tab) and record verdict.';
+		triggerSummary = `${count} finished task${count === 1 ? ' is' : 's are'} waiting for manager sign-off.`;
+		actionPlan = 'Open Shift Tasks (Inspections tab) to review and sign off completed work.';
 	}
 
 	return makeSignal({
@@ -256,9 +256,9 @@ export function evaluateShiftChecksSignal(input: {
 		scope: 'branch',
 		branchId,
 		periodKey,
-		title: 'Recurring Shift Checks',
+		title: 'Daily Shift Checks',
 		metricValue: `${completedTodayCount}/${totalActiveTemplates} Done`,
-		thresholdLabel: '100% completed · 0 attention · verified',
+		thresholdLabel: 'All completed · no issues · signed off',
 		severity,
 		triggerSummary,
 		actionPlan,
@@ -269,7 +269,7 @@ export function evaluateShiftChecksSignal(input: {
 				? 'Branch Manager'
 				: 'Staff',
 		actionHref: '/checks',
-		actionLabel: 'Open Checks',
+		actionLabel: 'Open Shift Tasks',
 		canAcknowledge: false
 	});
 }
@@ -300,25 +300,25 @@ export function evaluateCertificationsSignal(input: {
 	} = input;
 
 	let severity: AndonSeverity = 'ok';
-	let triggerSummary = `${verifiedCount}/${totalSignoffs} staff compliance declarations valid and verified.`;
-	let actionPlan = 'No action required.';
+	let triggerSummary = `${verifiedCount} of ${totalSignoffs} staff training sign-offs are up to date.`;
+	let actionPlan = 'No action needed.';
 
 	if (expiredCount > 0) {
 		severity = 'critical';
-		triggerSummary = `${expiredCount} staff compliance certification${expiredCount === 1 ? ' has' : 's have'} expired.`;
+		triggerSummary = `${expiredCount} staff training sign-off${expiredCount === 1 ? ' has' : 's have'} expired.`;
 		actionPlan =
-			'Have affected staff retake handbook quizzes and submit a fresh declaration before their next shift.';
+			'Ask affected staff to retake the handbook quizzes and sign off again before their next shift.';
 	} else if (expiringSoonCount > 0 || pendingCount > 0) {
 		severity = 'caution';
 		const parts: string[] = [];
-		if (pendingCount > 0) parts.push(`${pendingCount} awaiting manager verification`);
+		if (pendingCount > 0) parts.push(`${pendingCount} waiting for manager sign-off`);
 		if (expiringSoonCount > 0)
 			parts.push(`${expiringSoonCount} expiring within ${thresholds.certExpiringSoonDays} days`);
 		triggerSummary = `${parts.join(' · ')}.`;
 		actionPlan =
 			pendingCount > 0
-				? 'Verify pending staff declarations and schedule renewals for expiring certifications.'
-				: 'Schedule refresher training & re-declaration before expiry.';
+				? 'Approve pending staff sign-offs and book renewals for anyone expiring soon.'
+				: 'Book refresher training and re-sign-off before expiry.';
 	}
 
 	return makeSignal({
@@ -328,22 +328,22 @@ export function evaluateCertificationsSignal(input: {
 		scope: 'branch',
 		branchId,
 		periodKey,
-		title: 'Staff Certifications',
+		title: 'Staff Training Sign-Offs',
 		metricValue:
 			expiredCount > 0
 				? `${expiredCount} Expired`
 				: pendingCount > 0
-					? `${pendingCount} Pending`
+					? `${pendingCount} Waiting`
 					: expiringSoonCount > 0
-						? `${expiringSoonCount} Expiring`
-						: `${verifiedCount}/${totalSignoffs} Valid`,
-		thresholdLabel: `0 expired · renew <${thresholds.certExpiringSoonDays}d`,
+						? `${expiringSoonCount} Expiring Soon`
+						: `${verifiedCount}/${totalSignoffs} Up to Date`,
+		thresholdLabel: `None expired · renew ${thresholds.certExpiringSoonDays} days before expiry`,
 		severity,
 		triggerSummary,
 		actionPlan,
 		ownerRole: 'Branch Manager',
 		actionHref: '/training?tab=certifications',
-		actionLabel: 'Review Certifications',
+		actionLabel: 'Review Training',
 		canAcknowledge: true
 	});
 }
@@ -364,23 +364,23 @@ export function evaluateCashVarianceSignal(input: {
 
 	let severity: AndonSeverity = 'ok';
 	let triggerSummary = hasSales
-		? `Cash banked aligns with expected till cash within ±${formatGBP(thresholds.cashVarianceCautionGbp)}.`
+		? `Cash counted matches till sales within ±${formatGBP(thresholds.cashVarianceCautionGbp)}.`
 		: 'No sales recorded yet for this week.';
-	let actionPlan = 'No action required.';
+	let actionPlan = 'No action needed.';
 
 	if (hasSales && absVar >= thresholds.cashVarianceCriticalGbp) {
 		severity = 'critical';
 		triggerSummary =
 			cashVariance < 0
-				? `Cash shortage of ${formatGBP(absVar)} exceeds critical threshold (${formatGBP(thresholds.cashVarianceCriticalGbp)}).`
-				: `Cash overage of ${formatGBP(absVar)} exceeds critical threshold (${formatGBP(thresholds.cashVarianceCriticalGbp)}).`;
+				? `Cash is short by ${formatGBP(absVar)} (urgent limit is ${formatGBP(thresholds.cashVarianceCriticalGbp)}).`
+				: `Cash is over by ${formatGBP(absVar)} (urgent limit is ${formatGBP(thresholds.cashVarianceCriticalGbp)}).`;
 		actionPlan =
-			'Recount safe & till floats immediately, verify PDQ card settlement batch, and inspect petty cash receipts before banking.';
+			'Recount the safe and till floats now, check the card machine totals, and check petty cash receipts before banking.';
 	} else if (hasSales && absVar >= thresholds.cashVarianceCautionGbp) {
 		severity = 'caution';
-		triggerSummary = `Till cash variance of ${formatGBP(cashVariance, { signed: true })} exceeds ±${formatGBP(thresholds.cashVarianceCautionGbp)} tolerance.`;
+		triggerSummary = `Till cash is off by ${formatGBP(cashVariance, { signed: true })} (target is within ±${formatGBP(thresholds.cashVarianceCautionGbp)}).`;
 		actionPlan =
-			'Check till Z-read, unlogged petty cash slips, and voucher redemptions before signing off week.';
+			'Check the end-of-day till report, any unlogged petty cash slips, and voucher totals before signing off the week.';
 	}
 
 	return makeSignal({
@@ -390,15 +390,15 @@ export function evaluateCashVarianceSignal(input: {
 		scope: 'branch',
 		branchId,
 		periodKey,
-		title: 'Till Cash Variance',
+		title: 'Till Cash Difference',
 		metricValue: hasSales ? formatGBP(cashVariance, { signed: true }) : 'No Sales',
-		thresholdLabel: `±${formatGBP(thresholds.cashVarianceCautionGbp)} (crit ±${formatGBP(thresholds.cashVarianceCriticalGbp)})`,
+		thresholdLabel: `Within ±${formatGBP(thresholds.cashVarianceCautionGbp)} (urgent at ±${formatGBP(thresholds.cashVarianceCriticalGbp)})`,
 		severity,
 		triggerSummary,
 		actionPlan,
 		ownerRole: 'Branch Manager',
 		actionHref: '/wdb',
-		actionLabel: 'Reconcile Cash-Up',
+		actionLabel: 'Check Cash-Up',
 		canAcknowledge: true
 	});
 }
@@ -433,12 +433,12 @@ export function evaluateWdbHygieneSignal(input: {
 		severity,
 		triggerSummary:
 			untagged > 0
-				? `${untagged} petty cash receipt${untagged === 1 ? ' needs' : 's need'} a Food Stock (Yes/No) tag for accurate Food GP%.`
-				: 'All petty cash receipts are tagged for Food GP%.',
+				? `${untagged} petty cash receipt${untagged === 1 ? ' needs' : 's need'} marking as Food Stock (Yes or No) so your food margin is accurate.`
+				: 'All petty cash receipts are tagged.',
 		actionPlan:
 			untagged > 0
-				? 'Tag each receipt as Food Stock (Yes or No) in Petty Cash.'
-				: 'No action required.',
+				? 'Mark each receipt as Food Stock (Yes or No) in Petty Cash.'
+				: 'No action needed.',
 		ownerRole: 'Branch Manager',
 		actionHref: '/wdb?tab=expenses',
 		actionLabel: 'Tag Receipts',
@@ -462,20 +462,20 @@ export function evaluateFoodGpSignal(input: {
 
 	let severity: AndonSeverity = 'ok';
 	let triggerSummary = hasSales
-		? `True Food & Drink GP% (${formatPct(foodGpPct)}) meets or exceeds ${formatPct(thresholds.foodGpCautionPct)} target.`
-		: 'No net sales logged yet for this week.';
-	let actionPlan = 'No action required.';
+		? `Food & drink profit margin (${formatPct(foodGpPct)}) is at or above the ${formatPct(thresholds.foodGpCautionPct)} target.`
+		: 'No sales logged yet for this week.';
+	let actionPlan = 'No action needed.';
 
 	if (hasSales && foodGpPct < thresholds.foodGpCriticalPct) {
 		severity = 'critical';
-		triggerSummary = `Food & Drink GP% dropped to ${formatPct(foodGpPct)} (below critical ${formatPct(thresholds.foodGpCriticalPct)} floor).`;
+		triggerSummary = `Food & drink profit margin dropped to ${formatPct(foodGpPct)} (urgent floor is ${formatPct(thresholds.foodGpCriticalPct)}).`;
 		actionPlan =
-			'Verify opening/closing stock counts, audit Goods Received invoices for price spikes, and review wastage/unlogged drinks.';
+			'Double-check opening and closing stock counts, check delivery invoices for price rises, and look for unlogged wastage or staff drinks.';
 	} else if (hasSales && foodGpPct < thresholds.foodGpCautionPct) {
 		severity = 'caution';
-		triggerSummary = `Food & Drink GP% is ${formatPct(foodGpPct)} (below ${formatPct(thresholds.foodGpCautionPct)} target).`;
+		triggerSummary = `Food & drink profit margin is ${formatPct(foodGpPct)} (below the ${formatPct(thresholds.foodGpCautionPct)} target).`;
 		actionPlan =
-			'Check closing stock valuation, portion control, and recent supplier cost increases.';
+			'Check closing stock count, portion sizes, and recent supplier price rises.';
 	}
 
 	return makeSignal({
@@ -485,15 +485,15 @@ export function evaluateFoodGpSignal(input: {
 		scope: 'branch',
 		branchId,
 		periodKey,
-		title: 'True Food & Drink GP%',
+		title: 'Food & Drink Profit Margin',
 		metricValue: hasSales ? formatPct(foodGpPct) : 'No Sales',
-		thresholdLabel: `≥ ${formatPct(thresholds.foodGpCautionPct, 0)} (crit <${formatPct(thresholds.foodGpCriticalPct, 0)})`,
+		thresholdLabel: `At least ${formatPct(thresholds.foodGpCautionPct, 0)} (urgent below ${formatPct(thresholds.foodGpCriticalPct, 0)})`,
 		severity,
 		triggerSummary,
 		actionPlan,
 		ownerRole: 'Branch Manager',
 		actionHref: '/wdb',
-		actionLabel: 'Inspect Stock & GP',
+		actionLabel: 'Check Stock & Margin',
 		canAcknowledge: true
 	});
 }
@@ -513,18 +513,18 @@ export function evaluateWastageSignal(input: {
 	const pct = grossSales > 0 ? round2((wastageSalesVal / grossSales) * 100) : 0;
 
 	let severity: AndonSeverity = 'ok';
-	let triggerSummary = `Wastage is ${formatPct(pct)} of gross sales (${formatGBP(wastageSalesVal)}).`;
-	let actionPlan = 'No action required.';
+	let triggerSummary = `Food wastage is ${formatPct(pct)} of sales (${formatGBP(wastageSalesVal)}).`;
+	let actionPlan = 'No action needed.';
 
 	if (grossSales > 0 && pct > thresholds.wastageCriticalPct) {
 		severity = 'critical';
-		triggerSummary = `Wastage hit ${formatPct(pct)} (${formatGBP(wastageSalesVal)}) — exceeds critical ${formatPct(thresholds.wastageCriticalPct)} cap.`;
+		triggerSummary = `Food wastage hit ${formatPct(pct)} (${formatGBP(wastageSalesVal)}) — over the ${formatPct(thresholds.wastageCriticalPct)} urgent limit.`;
 		actionPlan =
-			'Audit top wasted SKUs, cut afternoon bake/prep par levels immediately, and tighten FIFO stock rotation.';
+			'Check the most wasted items, bake or prep less in the afternoon, and make sure oldest stock is used first.';
 	} else if (grossSales > 0 && pct > thresholds.wastageCautionPct) {
 		severity = 'caution';
-		triggerSummary = `Wastage is ${formatPct(pct)} (${formatGBP(wastageSalesVal)}) — above ${formatPct(thresholds.wastageCautionPct)} target.`;
-		actionPlan = 'Review high-waste categories and adjust next-week pastry/deli ordering.';
+		triggerSummary = `Food wastage is ${formatPct(pct)} (${formatGBP(wastageSalesVal)}) — above the ${formatPct(thresholds.wastageCautionPct)} target.`;
+		actionPlan = 'Check which items are being binned most and trim next week’s pastry and deli orders.';
 	}
 
 	return makeSignal({
@@ -534,9 +534,9 @@ export function evaluateWastageSignal(input: {
 		scope: 'branch',
 		branchId,
 		periodKey,
-		title: 'Wastage Rate',
+		title: 'Food Wastage',
 		metricValue: grossSales > 0 ? formatPct(pct) : formatGBP(wastageSalesVal),
-		thresholdLabel: `≤ ${formatPct(thresholds.wastageCautionPct)} (crit >${formatPct(thresholds.wastageCriticalPct)})`,
+		thresholdLabel: `Under ${formatPct(thresholds.wastageCautionPct)} of sales (urgent over ${formatPct(thresholds.wastageCriticalPct)})`,
 		severity,
 		triggerSummary,
 		actionPlan,
@@ -563,18 +563,18 @@ export function evaluateRefundsSignal(input: {
 	const pct = grossSales > 0 ? round2((refundValue / grossSales) * 100) : 0;
 
 	let severity: AndonSeverity = 'ok';
-	let triggerSummary = `Refunds at ${formatPct(pct)} of gross sales (${refundCount} refunds, ${formatGBP(refundValue)}).`;
-	let actionPlan = 'No action required.';
+	let triggerSummary = `Refunds are ${formatPct(pct)} of sales (${refundCount} refunds, ${formatGBP(refundValue)}).`;
+	let actionPlan = 'No action needed.';
 
 	if (grossSales > 0 && pct > thresholds.refundCriticalPct) {
 		severity = 'critical';
-		triggerSummary = `Refund rate reached ${formatPct(pct)} (${formatGBP(refundValue)}) — exceeds critical ${formatPct(thresholds.refundCriticalPct)} limit.`;
+		triggerSummary = `Refunds reached ${formatPct(pct)} (${formatGBP(refundValue)}) — over the ${formatPct(thresholds.refundCriticalPct)} urgent limit.`;
 		actionPlan =
-			'Audit till refund reasons & staff IDs, verify card terminal reversals, and retrain on order accuracy.';
+			'Check refund reasons on the till, match card refunds against the terminal, and coach staff on order accuracy.';
 	} else if (grossSales > 0 && pct > thresholds.refundCautionPct) {
 		severity = 'caution';
-		triggerSummary = `Refund rate is ${formatPct(pct)} (${formatGBP(refundValue)}) — above ${formatPct(thresholds.refundCautionPct)} target.`;
-		actionPlan = 'Spot-check refund log entries for recurring quality or till-entry errors.';
+		triggerSummary = `Refunds are ${formatPct(pct)} (${formatGBP(refundValue)}) — above the ${formatPct(thresholds.refundCautionPct)} target.`;
+		actionPlan = 'Check the refund log for repeated food quality or till mistakes.';
 	}
 
 	return makeSignal({
@@ -584,15 +584,15 @@ export function evaluateRefundsSignal(input: {
 		scope: 'branch',
 		branchId,
 		periodKey,
-		title: 'Refunds Rate',
+		title: 'Refunds',
 		metricValue: grossSales > 0 ? formatPct(pct) : formatGBP(refundValue),
-		thresholdLabel: `≤ ${formatPct(thresholds.refundCautionPct)} (crit >${formatPct(thresholds.refundCriticalPct)})`,
+		thresholdLabel: `Under ${formatPct(thresholds.refundCautionPct)} of sales (urgent over ${formatPct(thresholds.refundCriticalPct)})`,
 		severity,
 		triggerSummary,
 		actionPlan,
 		ownerRole: 'Branch Manager',
 		actionHref: '/wdb',
-		actionLabel: 'Audit Refunds',
+		actionLabel: 'Check Refunds',
 		canAcknowledge: true
 	});
 }
@@ -630,21 +630,21 @@ export function evaluateRotaLabourSignal(input: {
 	if (hasEfficiency && salesPerManHr < thresholds.salesPerManHrCriticalGbp) {
 		severity = 'critical';
 		reasons.push(
-			`Sales/Op Hr (${formatGBP(salesPerManHr)}/hr) below critical ${formatGBP(thresholds.salesPerManHrCriticalGbp)}/hr`
+			`Sales per staff hour (${formatGBP(salesPerManHr)}/hr) is below the ${formatGBP(thresholds.salesPerManHrCriticalGbp)}/hr urgent minimum`
 		);
 	} else if (hasEfficiency && salesPerManHr < thresholds.salesPerManHrCautionGbp) {
 		severity = 'caution';
 		reasons.push(
-			`Sales/Op Hr (${formatGBP(salesPerManHr)}/hr) below ${formatGBP(thresholds.salesPerManHrCautionGbp)}/hr target`
+			`Sales per staff hour (${formatGBP(salesPerManHr)}/hr) is below the ${formatGBP(thresholds.salesPerManHrCautionGbp)}/hr target`
 		);
 	}
 
 	if (hrsVar > thresholds.rotaHoursOverCriticalHrs) {
 		severity = 'critical';
-		reasons.push(`Actual rota +${hrsVar.toFixed(1)}h over forecast`);
+		reasons.push(`Worked ${hrsVar.toFixed(1)} hrs over planned rota`);
 	} else if (hrsVar > thresholds.rotaHoursOverCautionHrs) {
 		if (severity === 'ok') severity = 'caution';
-		reasons.push(`Actual rota +${hrsVar.toFixed(1)}h over forecast`);
+		reasons.push(`Worked ${hrsVar.toFixed(1)} hrs over planned rota`);
 	}
 
 	return makeSignal({
@@ -654,22 +654,22 @@ export function evaluateRotaLabourSignal(input: {
 		scope: 'branch',
 		branchId,
 		periodKey,
-		title: 'Rota Hours & Sales/Man-Hr',
+		title: 'Rota Hours & Sales per Hour',
 		metricValue: hasEfficiency
 			? `${formatGBP(salesPerManHr)}/hr`
 			: `${actualHrs.toFixed(1)}h vs ${forecastHrs.toFixed(1)}h`,
-		thresholdLabel: `≥ ${formatGBP(thresholds.salesPerManHrCautionGbp)}/hr · ≤ +${thresholds.rotaHoursOverCautionHrs}h var`,
+		thresholdLabel: `At least ${formatGBP(thresholds.salesPerManHrCautionGbp)}/hr · within +${thresholds.rotaHoursOverCautionHrs} hrs of plan`,
 		severity,
 		triggerSummary:
 			reasons.length > 0
 				? `${reasons.join(' · ')}.`
 				: hasEfficiency
-					? `${formatGBP(salesPerManHr)}/hr operational productivity and ${hrsVar >= 0 ? '+' : ''}${hrsVar.toFixed(1)}h rota variance within control.`
-					: `${actualHrs.toFixed(1)}h actual vs ${forecastHrs.toFixed(1)}h forecast within tolerance.`,
+					? `${formatGBP(salesPerManHr)} sales per staff hour and ${hrsVar >= 0 ? '+' : ''}${hrsVar.toFixed(1)} hrs vs planned rota — on track.`
+					: `${actualHrs.toFixed(1)} hrs worked vs ${forecastHrs.toFixed(1)} hrs planned — on track.`,
 		actionPlan:
 			severity === 'ok'
-				? 'No action required.'
-				: 'Trim low-volume shoulder-hour shifts on next week’s rota and review early-close staffing.',
+				? 'No action needed.'
+				: 'Trim quiet early-morning or late-afternoon shifts on next week’s rota.',
 		ownerRole: 'Branch Manager',
 		actionHref: '/rota',
 		actionLabel: 'Adjust Rota',
@@ -691,8 +691,8 @@ export function evaluateCashRunwaySignal(input: {
 	const { periodKey, closingBalance, lowestForecastTrough, lowestTroughMonth, thresholds } = input;
 
 	let severity: AndonSeverity = 'ok';
-	let triggerSummary = `Reconciled cash (${formatGBP(closingBalance)})${lowestForecastTrough !== null ? ` and 12M forecast trough (${formatGBP(lowestForecastTrough)})` : ''} stay above ${formatGBP(thresholds.minCashBufferGbp)} buffer.`;
-	let actionPlan = 'No action required.';
+	let triggerSummary = `Bank balance (${formatGBP(closingBalance)})${lowestForecastTrough !== null ? ` and lowest 12-month forecast balance (${formatGBP(lowestForecastTrough)})` : ''} stay above your ${formatGBP(thresholds.minCashBufferGbp)} safety buffer.`;
+	let actionPlan = 'No action needed.';
 
 	const troughIsNegative = lowestForecastTrough !== null && lowestForecastTrough < 0;
 	const troughBelowBuffer =
@@ -701,18 +701,18 @@ export function evaluateCashRunwaySignal(input: {
 	if (closingBalance < thresholds.criticalCashBufferGbp || troughIsNegative) {
 		severity = 'critical';
 		triggerSummary = troughIsNegative
-			? `12M forecast projects cash trough of ${formatGBP(lowestForecastTrough ?? 0)}${lowestTroughMonth ? ` in ${lowestTroughMonth}` : ''}.`
-			: `Reconciled bank balance (${formatGBP(closingBalance)}) is below critical ${formatGBP(thresholds.criticalCashBufferGbp)} floor.`;
+			? `12-month forecast drops below £0 to ${formatGBP(lowestForecastTrough ?? 0)}${lowestTroughMonth ? ` in ${lowestTroughMonth}` : ''}.`
+			: `Bank balance (${formatGBP(closingBalance)}) is below the ${formatGBP(thresholds.criticalCashBufferGbp)} urgent safety floor.`;
 		actionPlan =
-			'Freeze non-essential capex, model rota/COGS/director-draw levers in 12M Forecast, and protect VAT/rent quarter reserves.';
+			'Hold off on non-essential spending, test wage, stock, and owner-draw changes in the 12-Month Forecast, and ring-fence VAT and rent cash.';
 	} else if (closingBalance < thresholds.minCashBufferGbp || troughBelowBuffer) {
 		severity = 'caution';
 		triggerSummary =
 			closingBalance < thresholds.minCashBufferGbp
-				? `Reconciled cash (${formatGBP(closingBalance)}) is below ${formatGBP(thresholds.minCashBufferGbp)} target buffer.`
-				: `12M forecast dips to ${formatGBP(lowestForecastTrough ?? 0)}${lowestTroughMonth ? ` (${lowestTroughMonth})` : ''} — below ${formatGBP(thresholds.minCashBufferGbp)} buffer.`;
+				? `Bank balance (${formatGBP(closingBalance)}) is below your ${formatGBP(thresholds.minCashBufferGbp)} safety buffer.`
+				: `12-month forecast dips to ${formatGBP(lowestForecastTrough ?? 0)}${lowestTroughMonth ? ` in ${lowestTroughMonth}` : ''} — below your ${formatGBP(thresholds.minCashBufferGbp)} safety buffer.`;
 		actionPlan =
-			'Review quarterly rent/HMRC timing in 12M Forecast and tighten weekly COGS & rota discipline.';
+			'Check upcoming quarterly rent and HMRC tax dates in the 12-Month Forecast and keep a tight eye on weekly stock and rota hours.';
 	}
 
 	return makeSignal({
@@ -722,12 +722,12 @@ export function evaluateCashRunwaySignal(input: {
 		scope: 'company',
 		branchId: 'company',
 		periodKey,
-		title: 'Cash Buffer & 12M Runway',
+		title: 'Bank Cash & 12-Month Outlook',
 		metricValue:
 			lowestForecastTrough !== null && lowestForecastTrough < closingBalance
-				? `Trough ${formatGBP(lowestForecastTrough)}`
+				? `Lowest ${formatGBP(lowestForecastTrough)}`
 				: formatGBP(closingBalance),
-		thresholdLabel: `≥ ${formatGBP(thresholds.minCashBufferGbp)} (crit <${formatGBP(thresholds.criticalCashBufferGbp)} / <£0 trough)`,
+		thresholdLabel: `Stay above ${formatGBP(thresholds.minCashBufferGbp)} (urgent below ${formatGBP(thresholds.criticalCashBufferGbp)} or under £0)`,
 		severity,
 		triggerSummary,
 		actionPlan,
@@ -752,19 +752,19 @@ export function evaluatePrimeCostSignal(input: {
 	const primeCostPct = round2(cogsPct + labourPct);
 
 	let severity: AndonSeverity = 'ok';
-	let triggerSummary = `TTM Prime Cost is ${formatPct(primeCostPct)} (${formatPct(cogsPct)} COGS + ${formatPct(labourPct)} Labour) — below ${formatPct(thresholds.primeCostCautionPct)} rule.`;
-	let actionPlan = 'No action required.';
+	let triggerSummary = `Food + staff costs over the last 12 months are ${formatPct(primeCostPct)} of sales (${formatPct(cogsPct)} stock + ${formatPct(labourPct)} wages) — under the ${formatPct(thresholds.primeCostCautionPct)} target.`;
+	let actionPlan = 'No action needed.';
 
 	if (primeCostPct > thresholds.primeCostCriticalPct) {
 		severity = 'critical';
-		triggerSummary = `Prime Cost hit ${formatPct(primeCostPct)} (${formatPct(cogsPct)} COGS + ${formatPct(labourPct)} Labour) — exceeds critical ${formatPct(thresholds.primeCostCriticalPct)} ceiling.`;
+		triggerSummary = `Food + staff costs hit ${formatPct(primeCostPct)} of sales (${formatPct(cogsPct)} stock + ${formatPct(labourPct)} wages) — over the ${formatPct(thresholds.primeCostCriticalPct)} urgent limit.`;
 		actionPlan =
-			'Execute dual turnaround: reprice below-target menu items (+4–6%) and trim unproductive shoulder-hour rota shifts (−5–10%).';
+			'Raise prices on low-margin menu items (+4–6%) and trim quiet-hour shifts on the rota (−5–10%).';
 	} else if (primeCostPct > thresholds.primeCostCautionPct) {
 		severity = 'caution';
-		triggerSummary = `Prime Cost is ${formatPct(primeCostPct)} (${formatPct(cogsPct)} COGS + ${formatPct(labourPct)} Labour) — above ${formatPct(thresholds.primeCostCautionPct)} target.`;
+		triggerSummary = `Food + staff costs are ${formatPct(primeCostPct)} of sales (${formatPct(cogsPct)} stock + ${formatPct(labourPct)} wages) — above the ${formatPct(thresholds.primeCostCautionPct)} target.`;
 		actionPlan =
-			'Audit top food/milk supplier creep and tighten rota hours against hourly sales heatmap.';
+			'Check food and milk suppliers for price rises and match rota hours more closely to busiest sales hours.';
 	}
 
 	return makeSignal({
@@ -774,15 +774,15 @@ export function evaluatePrimeCostSignal(input: {
 		scope: 'company',
 		branchId: 'company',
 		periodKey,
-		title: 'Prime Cost (COGS + Labour)',
+		title: 'Food & Staff Costs Combined',
 		metricValue: formatPct(primeCostPct),
-		thresholdLabel: `≤ ${formatPct(thresholds.primeCostCautionPct)} (crit >${formatPct(thresholds.primeCostCriticalPct)})`,
+		thresholdLabel: `Under ${formatPct(thresholds.primeCostCautionPct)} of sales (urgent over ${formatPct(thresholds.primeCostCriticalPct)})`,
 		severity,
 		triggerSummary,
 		actionPlan,
 		ownerRole: 'Owner / Admin',
 		actionHref: '/finance/drivers',
-		actionLabel: 'Inspect Cost Drivers',
+		actionLabel: 'Check Cost Breakdown',
 		canAcknowledge: true
 	});
 }
@@ -803,18 +803,18 @@ export function evaluateMenuMarginsSignal(input: {
 	const belowShare = totalItems > 0 ? belowTargetCount / totalItems : 0;
 
 	let severity: AndonSeverity = 'ok';
-	let triggerSummary = `All ${totalItems} active menu items meet the ${formatPct(thresholds.menuTargetGpPct, 0)} GP target (avg ${formatPct(avgGpPct)}).`;
-	let actionPlan = 'No action required.';
+	let triggerSummary = `All ${totalItems} menu items meet the ${formatPct(thresholds.menuTargetGpPct, 0)} profit margin target (average ${formatPct(avgGpPct)}).`;
+	let actionPlan = 'No action needed.';
 
 	if (totalItems > 0 && (severeBleedCount > 0 || belowShare > 0.25)) {
 		severity = 'critical';
-		triggerSummary = `${belowTargetCount}/${totalItems} menu items are below ${formatPct(thresholds.menuTargetGpPct, 0)} GP (${severeBleedCount} below ${formatPct(Math.max(0, thresholds.menuTargetGpPct - 15), 0)}).`;
+		triggerSummary = `${belowTargetCount} of ${totalItems} menu items are below the ${formatPct(thresholds.menuTargetGpPct, 0)} margin target (${severeBleedCount} below ${formatPct(Math.max(0, thresholds.menuTargetGpPct - 15), 0)}).`;
 		actionPlan =
-			'Reprice worst-margin items toward suggested net-of-VAT price or re-engineer portion/ingredient specs.';
+			'Increase prices on the lowest-margin items or adjust portion sizes and ingredient costs.';
 	} else if (belowTargetCount > 0) {
 		severity = 'caution';
-		triggerSummary = `${belowTargetCount}/${totalItems} menu items sit below ${formatPct(thresholds.menuTargetGpPct, 0)} GP target (avg ${formatPct(avgGpPct)}).`;
-		actionPlan = 'Review suggested repricing in Menu & Margins before next print run.';
+		triggerSummary = `${belowTargetCount} of ${totalItems} menu items are below the ${formatPct(thresholds.menuTargetGpPct, 0)} margin target (average ${formatPct(avgGpPct)}).`;
+		actionPlan = 'Check suggested price updates in Menu Margins before your next menu print.';
 	}
 
 	return makeSignal({
@@ -824,18 +824,18 @@ export function evaluateMenuMarginsSignal(input: {
 		scope: 'company',
 		branchId: 'company',
 		periodKey,
-		title: 'Menu Margin Health',
+		title: 'Menu Profit Margins',
 		metricValue:
 			belowTargetCount > 0
 				? `${belowTargetCount}/${totalItems} Below Target`
-				: `${formatPct(avgGpPct)} Avg GP`,
-		thresholdLabel: `Items ≥ ${formatPct(thresholds.menuTargetGpPct, 0)} GP`,
+				: `${formatPct(avgGpPct)} Avg Margin`,
+		thresholdLabel: `Each item at least ${formatPct(thresholds.menuTargetGpPct, 0)} margin`,
 		severity,
 		triggerSummary,
 		actionPlan,
 		ownerRole: 'Owner / Admin',
 		actionHref: '/finance/menu',
-		actionLabel: 'Reprice Menu Items',
+		actionLabel: 'Review Menu Prices',
 		canAcknowledge: true
 	});
 }
@@ -928,20 +928,20 @@ export function evaluateSupplierCreepSignal(input: {
 	);
 
 	let severity: AndonSeverity = 'ok';
-	let triggerSummary = `No tracked suppliers (≥${thresholds.supplierCreepMinInvoices} orders) show ≥+${thresholds.supplierCreepCautionPct}% order inflation.`;
-	let actionPlan = 'No action required.';
+	let triggerSummary = `No regular suppliers (${thresholds.supplierCreepMinInvoices}+ orders) have increased by ${thresholds.supplierCreepCautionPct}% or more.`;
+	let actionPlan = 'No action needed.';
 
 	if (criticalList.length > 0) {
 		severity = 'critical';
 		const top = [...criticalList].sort((a, b) => b.creepPct - a.creepPct)[0];
-		triggerSummary = `${criticalList.length} supplier${criticalList.length === 1 ? '' : 's'} ≥+${thresholds.supplierCreepCriticalPct}% (led by ${top.supplier} at +${top.creepPct.toFixed(1)}%).`;
+		triggerSummary = `${criticalList.length} supplier${criticalList.length === 1 ? ' is' : 's are'} up by ${thresholds.supplierCreepCriticalPct}%+ (highest: ${top.supplier} at +${top.creepPct.toFixed(1)}%).`;
 		actionPlan =
-			'Pull invoice timeline, request 2 competing wholesale quotes, and update affected Menu ingredient costs.';
+			'Check recent invoices, get 2 competing wholesale quotes, and update affected ingredient costs in Menu Margins.';
 	} else if (cautionList.length > 0) {
 		severity = 'caution';
 		const top = [...cautionList].sort((a, b) => b.creepPct - a.creepPct)[0];
-		triggerSummary = `${cautionList.length} supplier${cautionList.length === 1 ? '' : 's'} between +${thresholds.supplierCreepCautionPct}% and +${thresholds.supplierCreepCriticalPct}% (top: ${top.supplier} +${top.creepPct.toFixed(1)}%).`;
-		actionPlan = 'Inspect recent order basket vs unit price increases in Supplier Timeline.';
+		triggerSummary = `${cautionList.length} supplier${cautionList.length === 1 ? ' is' : 's are'} up ${thresholds.supplierCreepCautionPct}%–${thresholds.supplierCreepCriticalPct}% (highest: ${top.supplier} at +${top.creepPct.toFixed(1)}%).`;
+		actionPlan = 'Check whether recent orders were simply larger or if unit prices went up.';
 	}
 
 	return makeSignal({
@@ -951,20 +951,20 @@ export function evaluateSupplierCreepSignal(input: {
 		scope: 'company',
 		branchId: 'company',
 		periodKey,
-		title: 'Supplier Price Creep',
+		title: 'Supplier Price Rises',
 		metricValue:
 			criticalList.length > 0
-				? `${criticalList.length} Critical`
+				? `${criticalList.length} Urgent`
 				: cautionList.length > 0
-					? `${cautionList.length} Caution`
+					? `${cautionList.length} Rising`
 					: '0 Alerts',
-		thresholdLabel: `< +${thresholds.supplierCreepCautionPct}% (crit ≥+${thresholds.supplierCreepCriticalPct}%, ≥${thresholds.supplierCreepMinInvoices} orders)`,
+		thresholdLabel: `Under +${thresholds.supplierCreepCautionPct}% (urgent at +${thresholds.supplierCreepCriticalPct}%+, ${thresholds.supplierCreepMinInvoices}+ orders)`,
 		severity,
 		triggerSummary,
 		actionPlan,
 		ownerRole: 'Owner / Admin',
 		actionHref: '/finance/suppliers',
-		actionLabel: 'Inspect Suppliers',
+		actionLabel: 'Check Suppliers',
 		canAcknowledge: true
 	});
 }
@@ -985,23 +985,23 @@ export function evaluateDebtAmortisationSignal(input: {
 	let severity: AndonSeverity = 'ok';
 	let triggerSummary =
 		totalDebt > 0
-			? `Debt schedule amortising cleanly (${monthsToPayoff ?? '—'} mo payoff, ${formatPct(weightedApr)} avg APR).`
-			: 'No active company debt balance.';
-	let actionPlan = 'No action required.';
+			? `Loans are paying down on schedule (${monthsToPayoff ?? '—'} months to clear, ${formatPct(weightedApr)} average interest rate).`
+			: 'No active company debt.';
+	let actionPlan = 'No action needed.';
 
 	if (negativeAmortizationCreditors.length > 0) {
 		severity = 'critical';
-		triggerSummary = `Monthly payment does not cover interest on ${negativeAmortizationCreditors.join(', ')}.`;
+		triggerSummary = `Monthly payment is smaller than the monthly interest on ${negativeAmortizationCreditors.join(', ')}.`;
 		actionPlan =
-			'Increase monthly payment above interest floor or negotiate APR reduction immediately.';
+			'Increase the monthly payment so the balance goes down, or ask the lender for a lower interest rate.';
 	} else if (totalDebt > 0 && (weightedApr > 12 || monthsToPayoff === null)) {
 		severity = 'caution';
 		triggerSummary =
 			monthsToPayoff === null
-				? `Active debt (${formatGBP(totalDebt)}) does not clear within 60-month horizon at current minimum payments.`
-				: `Weighted APR (${formatPct(weightedApr)}) exceeds 12% threshold.`;
+				? `Current debt (${formatGBP(totalDebt)}) will take more than 5 years to pay off at current monthly payments.`
+				: `Average interest rate (${formatPct(weightedApr)}) is above 12%.`;
 		actionPlan =
-			'Allocate extra monthly Avalanche budget toward highest-APR facility or refinance.';
+			'Put extra monthly repayment toward the highest-interest debt first, or look into refinancing.';
 	}
 
 	return makeSignal({
@@ -1011,20 +1011,20 @@ export function evaluateDebtAmortisationSignal(input: {
 		scope: 'company',
 		branchId: 'company',
 		periodKey,
-		title: 'Debt Interest & Repayment',
+		title: 'Loans & Interest',
 		metricValue:
 			negativeAmortizationCreditors.length > 0
-				? `${negativeAmortizationCreditors.length} Interest Uncovered`
+				? `${negativeAmortizationCreditors.length} Growing`
 				: monthsToPayoff !== null
-					? `${monthsToPayoff}m Payoff`
-					: '60m+ Horizon',
-		thresholdLabel: 'Payments cover interest · APR ≤ 12% · ≤ 60m payoff',
+					? `${monthsToPayoff} mo to clear`
+					: '5+ yrs to clear',
+		thresholdLabel: 'Payments beat interest · rate under 12% · clears within 5 years',
 		severity,
 		triggerSummary,
 		actionPlan,
 		ownerRole: 'Owner / Admin',
 		actionHref: '/finance/debt',
-		actionLabel: 'Review Debt Schedule',
+		actionLabel: 'Review Loans',
 		canAcknowledge: true
 	});
 }
@@ -1053,9 +1053,9 @@ export function evaluateBooksIntegritySignal(input: {
 	let severity: AndonSeverity = 'ok';
 	const issues: string[] = [];
 
-	if (!allStatementsPennyExact) issues.push('bank statement penny/chain break');
-	if (!trialBalanceBalanced) issues.push('Trial Balance out of balance');
-	if (failedChecks > 0) issues.push(`${failedChecks} failed GL check${failedChecks === 1 ? '' : 's'}`);
+	if (!allStatementsPennyExact) issues.push('bank statement balances do not match');
+	if (!trialBalanceBalanced) issues.push('accounts do not balance');
+	if (failedChecks > 0) issues.push(`${failedChecks} failed bookkeeping check${failedChecks === 1 ? '' : 's'}`);
 
 	if (issues.length > 0) {
 		severity = 'critical';
@@ -1070,30 +1070,30 @@ export function evaluateBooksIntegritySignal(input: {
 		scope: 'company',
 		branchId: 'company',
 		periodKey,
-		title: 'Books & Reconciliation Integrity',
+		title: 'Bank & Accounts Match',
 		metricValue:
 			issues.length > 0
-				? `${issues.length} Break${issues.length === 1 ? '' : 's'}`
+				? `${issues.length} Issue${issues.length === 1 ? '' : 's'}`
 				: warnChecks > 0
-					? `${warnChecks} Warn`
-					: `${statementCount} Stmts Exact`,
-		thresholdLabel: '100% penny exact · TB balanced · 0 failed checks',
+					? `${warnChecks} Warning${warnChecks === 1 ? '' : 's'}`
+					: `${statementCount} Statements Matched`,
+		thresholdLabel: 'Statements match to the penny · accounts balanced · 0 failed checks',
 		severity,
 		triggerSummary:
 			issues.length > 0
-				? `Accounting integrity break detected: ${issues.join(', ')}.`
+				? `Accounts mismatch found: ${issues.join(', ')}.`
 				: warnChecks > 0
-					? `${warnChecks} verification check warning${warnChecks === 1 ? '' : 's'} in Double-Entry Books.`
-					: `${statementCount} statements penny-exact, Trial Balance balanced, and GL checks passing.`,
+					? `${warnChecks} warning${warnChecks === 1 ? '' : 's'} in Accounting Books.`
+					: `All ${statementCount} bank statements match to the penny and all bookkeeping checks pass.`,
 		actionPlan:
 			issues.length > 0
-				? 'Do not publish figures until statement chain and Trial Balance equilibrium are reconciled.'
+				? 'Fix the statement or balance mismatch before sharing or filing figures.'
 				: warnChecks > 0
-					? 'Inspect WARN items in Double-Entry Books verification tab.'
-					: 'No action required.',
+					? 'Review the warning items in Accounting Books.'
+					: 'No action needed.',
 		ownerRole: 'Owner / Admin',
 		actionHref: !allStatementsPennyExact ? '/finance/audit' : '/finance/bookkeeping',
-		actionLabel: !allStatementsPennyExact ? 'Open Audit Register' : 'Open Books Verification',
+		actionLabel: !allStatementsPennyExact ? 'Open Statement Check' : 'Open Accounting Books',
 		canAcknowledge: false
 	});
 }

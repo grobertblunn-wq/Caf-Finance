@@ -62,7 +62,7 @@
 	{/if}
 
 	<!-- ANDON Reconciliation Integrity -->
-	<AndonPageStrip signals={auditSignals} canResolve={false} title="Statement Reconciliation" />
+	<AndonPageStrip signals={auditSignals} canResolve={false} title="Bank Statement Check" />
 
 	<!-- Quiet Context Strip -->
 	<ContextStatBar
@@ -99,11 +99,10 @@
 		>
 			<div>
 				<h2 class="text-base font-bold text-ink-primary">
-					Bank Statement Penny-Reconciliation Register
+					Bank Statement Check
 				</h2>
 				<p class="text-xs text-ink-muted">
-					Every statement verifies Opening + Paid In − Withdrawn = Closing Balance and chains to
-					the prior statement
+					Checks that each statement&apos;s opening and closing balances match the prior statement to the penny
 				</p>
 			</div>
 			<a
@@ -196,10 +195,10 @@
 		>
 			<div class="border-b border-border-sage px-5 py-4">
 				<h2 class="text-sm font-bold text-ink-primary">
-					Excluded Files Governance Log ({data.excludedFiles.length} Records)
+					Excluded Statements ({data.excludedFiles.length})
 				</h2>
 				<p class="text-xs text-ink-muted">
-					Documented exclusion of reserve/duplicate/non-operating statements from company P&amp;L
+					Personal or duplicate statements intentionally left out of the business accounts
 				</p>
 			</div>
 			<div class="overflow-x-auto">
@@ -229,8 +228,8 @@
 		</section>
 
 		<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs lg:col-span-5">
-			<h2 class="text-sm font-bold text-ink-primary">WDB &amp; Payroll Workbook Audit Summary</h2>
-			<p class="mt-0.5 text-xs text-ink-muted">Account integrity snapshot</p>
+			<h2 class="text-sm font-bold text-ink-primary">Weekly Trading &amp; Payroll Summary</h2>
+			<p class="mt-0.5 text-xs text-ink-muted">Imported records overview</p>
 
 			<div class="mt-4 space-y-3 text-xs">
 				{#if data.wdbAudit}
@@ -294,7 +293,7 @@
 					<Upload class="size-4 text-sage-accent" />
 					<div>
 						<h2 class="text-base font-bold text-ink-primary">
-							Bank CSV Statement Quick-Import
+							Import Bank Statement (CSV)
 						</h2>
 						<p class="text-xs text-ink-muted">
 							Upload or paste a bank CSV export (`Date, Description, Value, Balance` or `PaidIn,

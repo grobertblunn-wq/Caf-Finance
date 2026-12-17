@@ -290,7 +290,7 @@
 	{/if}
 
 	<!-- ANDON Menu Margin Control -->
-	<AndonPageStrip signals={liveMenuSignal} canResolve={data.andon.canResolve} title="Menu Margin Controls" />
+	<AndonPageStrip signals={liveMenuSignal} canResolve={data.andon.canResolve} title="Menu Margin Alerts" />
 
 	<!-- Quiet Context Strip -->
 	<ContextStatBar
@@ -376,7 +376,7 @@
 			<div class="mb-3 flex items-center justify-between gap-2">
 				<div>
 					<h2 class="text-sm font-bold text-ink-primary">
-						Menu Margin Matrix (Net Price vs. Margin %)
+						Menu Profit Map (Price vs. Margin %)
 					</h2>
 				</div>
 			</div>
@@ -396,10 +396,10 @@
 		<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
 			<div>
 				<h2 class="text-sm font-bold text-ink-primary">
-					Interactive Menu Repricing &amp; Supplier Inflation Simulator
+					Price &amp; Ingredient Cost Simulator
 				</h2>
 				<p class="text-xs text-ink-muted">
-					Test menu price adjustments or wholesale ingredient inflation shocks across all {data.items
+					Test menu price changes or supplier price rises across all {data.items
 						.length} items
 				</p>
 			</div>

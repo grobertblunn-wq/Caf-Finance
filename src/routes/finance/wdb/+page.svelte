@@ -260,7 +260,7 @@
 		<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
 			<div>
 				<h2 class="text-base font-bold text-ink-primary">
-					Hour × Day-of-Week Sales Intensity Heatmap
+					Busiest Hours by Day of Week
 				</h2>
 				<p class="text-xs text-ink-muted">
 					Average hourly sales (£) across all trading weeks with hourly data
@@ -413,7 +413,7 @@
 		>
 			<div>
 				<h2 class="text-base font-bold text-ink-primary">
-					Weekly Till, Bank Reconciliation &amp; Rota Register
+					Weekly Sales, Cash-Up &amp; Rota History
 				</h2>
 				<p class="text-xs text-ink-muted">
 					All {filteredWeeks.length} matching weeks (most recent first)

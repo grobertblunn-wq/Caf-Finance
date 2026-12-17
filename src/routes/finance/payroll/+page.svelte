@@ -310,7 +310,7 @@
 		<section class="overflow-hidden rounded-2xl border border-border-sage bg-white shadow-xs">
 			<div class="flex items-center justify-between border-b border-border-sage px-5 py-3.5">
 				<h3 class="text-sm font-bold text-ink-primary">
-					Staff Accrued Holiday Pay Liability ({data.holidayBalances.length} Staff)
+					Holiday Pay Owed to Staff ({data.holidayBalances.length} Staff)
 				</h3>
 				<StatusPill tone="caution" label={formatGBP(totals.holidayLiability)} />
 			</div>
@@ -363,10 +363,10 @@
 		<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
 			<div>
 				<h2 class="text-base font-bold text-ink-primary">
-					Fortnightly Employer Payroll Cost Trend
+					Fortnightly Wage Cost Trend
 				</h2>
 				<p class="text-xs text-ink-muted">
-					Net staff pay + HMRC/Employer NI &amp; pension across chronological pay dates
+					Take-home pay plus HMRC tax, employer NI &amp; pension for each pay run
 				</p>
 			</div>
 			<StatusPill tone="info" label={`${runsAsc.length} pay runs`} />

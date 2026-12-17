@@ -584,27 +584,27 @@
 							<Input id="foodGpCriticalPct" name="foodGpCriticalPct" type="number" step="0.5" value={String(data.andonThresholds.foodGpCriticalPct)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="cashVarianceCautionGbp" class="text-xs">Cash Variance Caution (±£)</Label>
+							<Label for="cashVarianceCautionGbp" class="text-xs">Till Cash Difference Warning (±£)</Label>
 							<Input id="cashVarianceCautionGbp" name="cashVarianceCautionGbp" type="number" step="1" value={String(data.andonThresholds.cashVarianceCautionGbp)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="cashVarianceCriticalGbp" class="text-xs">Cash Variance Critical (±£)</Label>
+							<Label for="cashVarianceCriticalGbp" class="text-xs">Till Cash Difference Urgent (±£)</Label>
 							<Input id="cashVarianceCriticalGbp" name="cashVarianceCriticalGbp" type="number" step="1" value={String(data.andonThresholds.cashVarianceCriticalGbp)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="wastageCautionPct" class="text-xs">Wastage % Caution (&gt;)</Label>
+							<Label for="wastageCautionPct" class="text-xs">Food Wastage Warning (&gt; %)</Label>
 							<Input id="wastageCautionPct" name="wastageCautionPct" type="number" step="0.1" value={String(data.andonThresholds.wastageCautionPct)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="wastageCriticalPct" class="text-xs">Wastage % Critical (&gt;)</Label>
+							<Label for="wastageCriticalPct" class="text-xs">Food Wastage Urgent (&gt; %)</Label>
 							<Input id="wastageCriticalPct" name="wastageCriticalPct" type="number" step="0.1" value={String(data.andonThresholds.wastageCriticalPct)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="refundCautionPct" class="text-xs">Refunds % Caution (&gt;)</Label>
+							<Label for="refundCautionPct" class="text-xs">Refunds Warning (&gt; %)</Label>
 							<Input id="refundCautionPct" name="refundCautionPct" type="number" step="0.05" value={String(data.andonThresholds.refundCautionPct)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="refundCriticalPct" class="text-xs">Refunds % Critical (&gt;)</Label>
+							<Label for="refundCriticalPct" class="text-xs">Refunds Urgent (&gt; %)</Label>
 							<Input id="refundCriticalPct" name="refundCriticalPct" type="number" step="0.05" value={String(data.andonThresholds.refundCriticalPct)} />
 						</div>
 					</div>
@@ -617,19 +617,19 @@
 					</h3>
 					<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 						<div class="space-y-1">
-							<Label for="salesPerManHrCautionGbp" class="text-xs">Sales / Service Hr Warning (£ &lt;)</Label>
+							<Label for="salesPerManHrCautionGbp" class="text-xs">Sales per Staff Hour Warning (&lt; £)</Label>
 							<Input id="salesPerManHrCautionGbp" name="salesPerManHrCautionGbp" type="number" step="1" value={String(data.andonThresholds.salesPerManHrCautionGbp)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="salesPerManHrCriticalGbp" class="text-xs">Sales / Service Hr Urgent (£ &lt;)</Label>
+							<Label for="salesPerManHrCriticalGbp" class="text-xs">Sales per Staff Hour Urgent (&lt; £)</Label>
 							<Input id="salesPerManHrCriticalGbp" name="salesPerManHrCriticalGbp" type="number" step="1" value={String(data.andonThresholds.salesPerManHrCriticalGbp)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="rotaHoursOverCautionHrs" class="text-xs">Rota Overrun Caution (+h)</Label>
+							<Label for="rotaHoursOverCautionHrs" class="text-xs">Extra Rota Hours Warning (+hrs)</Label>
 							<Input id="rotaHoursOverCautionHrs" name="rotaHoursOverCautionHrs" type="number" step="0.5" value={String(data.andonThresholds.rotaHoursOverCautionHrs)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="rotaHoursOverCriticalHrs" class="text-xs">Rota Overrun Critical (+h)</Label>
+							<Label for="rotaHoursOverCriticalHrs" class="text-xs">Extra Rota Hours Urgent (+hrs)</Label>
 							<Input id="rotaHoursOverCriticalHrs" name="rotaHoursOverCriticalHrs" type="number" step="0.5" value={String(data.andonThresholds.rotaHoursOverCriticalHrs)} />
 						</div>
 					</div>
@@ -638,7 +638,7 @@
 				<!-- Finance, Cost Drivers & Suppliers -->
 				<div class="space-y-3 border-t border-border-sage pt-4">
 					<h3 class="text-xs font-bold tracking-wider text-sage-accent uppercase">
-						Finance, Cost Drivers &amp; Suppliers
+						Finance, Costs &amp; Suppliers
 					</h3>
 					<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 						<div class="space-y-1">
@@ -654,11 +654,11 @@
 							<Input id="menuTargetGpPct" name="menuTargetGpPct" type="number" step="0.5" value={String(data.andonThresholds.menuTargetGpPct)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="minCashBufferGbp" class="text-xs">Cash Buffer Caution (£ &lt;)</Label>
+							<Label for="minCashBufferGbp" class="text-xs">Cash Safety Buffer Warning (&lt; £)</Label>
 							<Input id="minCashBufferGbp" name="minCashBufferGbp" type="number" step="100" value={String(data.andonThresholds.minCashBufferGbp)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="criticalCashBufferGbp" class="text-xs">Cash Buffer Critical (£ &lt;)</Label>
+							<Label for="criticalCashBufferGbp" class="text-xs">Cash Safety Buffer Urgent (&lt; £)</Label>
 							<Input id="criticalCashBufferGbp" name="criticalCashBufferGbp" type="number" step="100" value={String(data.andonThresholds.criticalCashBufferGbp)} />
 						</div>
 						<div class="space-y-1">
@@ -678,15 +678,15 @@
 							<Input id="cogsMaxPct" name="cogsMaxPct" type="number" step="0.5" value={String(data.andonThresholds.cogsMaxPct)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="labourMaxPct" class="text-xs">Labour Max Band (%)</Label>
+							<Label for="labourMaxPct" class="text-xs">Staff Wages Max (%)</Label>
 							<Input id="labourMaxPct" name="labourMaxPct" type="number" step="0.5" value={String(data.andonThresholds.labourMaxPct)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="rentMaxPct" class="text-xs">Rent Max Band (%)</Label>
+							<Label for="rentMaxPct" class="text-xs">Rent Max (%)</Label>
 							<Input id="rentMaxPct" name="rentMaxPct" type="number" step="0.5" value={String(data.andonThresholds.rentMaxPct)} />
 						</div>
 						<div class="space-y-1">
-							<Label for="utilitiesMaxPct" class="text-xs">Utilities Max Band (%)</Label>
+							<Label for="utilitiesMaxPct" class="text-xs">Utilities Max (%)</Label>
 							<Input id="utilitiesMaxPct" name="utilitiesMaxPct" type="number" step="0.5" value={String(data.andonThresholds.utilitiesMaxPct)} />
 						</div>
 					</div>

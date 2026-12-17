@@ -137,7 +137,7 @@
 	{/if}
 
 	<!-- ANDON Debt Control -->
-	<AndonPageStrip signals={liveDebtSignal} canResolve={data.andon.canResolve} title="Debt & Interest Alerts" />
+	<AndonPageStrip signals={liveDebtSignal} canResolve={data.andon.canResolve} title="Loans & Interest Alerts" />
 
 	<!-- Quiet Context Strip -->
 	<ContextStatBar
@@ -171,7 +171,7 @@
 	<!-- 60-Month Payoff Simulator Controls + Chart -->
 	<div class="grid gap-5 lg:grid-cols-12">
 		<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs lg:col-span-4">
-			<h2 class="text-sm font-bold text-ink-primary">60-Month Payoff Simulator</h2>
+			<h2 class="text-sm font-bold text-ink-primary">5-Year Payoff Planner</h2>
 
 			<div class="mt-4 space-y-4">
 				<div class="space-y-1.5">
@@ -241,14 +241,14 @@
 			<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 				<div>
 					<h2 class="text-base font-bold text-ink-primary">
-						60-Month Debt Payoff Trajectory ({strategy === 'avalanche'
+						5-Year Debt Payoff Plan ({strategy === 'avalanche'
 							? 'Highest Interest'
 							: strategy === 'snowball'
 								? 'Smallest Balance'
 								: 'By Priority'})
 					</h2>
 					<p class="text-xs text-ink-muted">
-						Rollover payments cascade automatically as each debt clears
+						As each debt is paid off, its monthly payment automatically rolls onto the next one
 					</p>
 				</div>
 				<StatusPill
@@ -271,7 +271,7 @@
 	<!-- Creditor Schedule Toolbar & Editor -->
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<h2 class="text-base font-bold text-ink-primary">
-			Company Creditors Schedule ({data.debts.length})
+			Current Loans &amp; Debts ({data.debts.length})
 		</h2>
 		<div class="flex flex-wrap items-center gap-2">
 			<button

@@ -262,7 +262,7 @@
 	</section>
 
 	<!-- ANDON Books Integrity Control -->
-	<AndonPageStrip signals={booksSignals} canResolve={false} title="Bookkeeping Integrity" />
+	<AndonPageStrip signals={booksSignals} canResolve={false} title="Bookkeeping Alerts" />
 
 	<!-- Quiet Context Strip -->
 	<ContextStatBar
@@ -299,10 +299,10 @@
 			>
 				<div>
 					<h2 class="text-base font-bold text-ink-primary">
-						12-Point Automated Double-Entry Verification Matrix (CHK-01 – CHK-12)
+						Automated Bookkeeping Checks (12 Checks)
 					</h2>
 					<p class="text-xs text-ink-muted">
-						Cross-checks Bank Statements, P&amp;L, Trial Balance, Payroll &amp; Weekly Day Book
+						Checks that bank statements, profit &amp; loss, trial balance, payroll, and weekly trading all match
 					</p>
 				</div>
 				<a
@@ -465,7 +465,7 @@
 							Balance Sheet ({data.book === 'accrual' ? 'Accrual' : 'Cash'})
 						</h2>
 						<p class="text-xs text-ink-muted">
-							Accounting Equation: Assets = Liabilities + Equity + Net Profit
+							What the business owns minus what it owes
 						</p>
 					</div>
 					<StatusPill
@@ -537,10 +537,10 @@
 			<section class="overflow-hidden rounded-2xl border border-border-sage bg-white shadow-xs">
 				<div class="border-b border-border-sage bg-surface-tint/60 px-5 py-4">
 					<h2 class="text-base font-bold text-pine-dark">
-						General Ledger Profit &amp; Loss ({data.book === 'accrual' ? 'Accrual' : 'Cash'})
+						Profit &amp; Loss ({data.book === 'accrual' ? 'Accrual' : 'Cash'})
 					</h2>
 					<p class="text-xs text-ink-muted">
-						UK FRS 105 Income, Cost of Sales &amp; Operating Overheads
+						Income, stock costs, and running expenses
 					</p>
 				</div>
 
@@ -999,9 +999,9 @@
 				>
 					<div>
 						<h2 class="text-base font-bold text-ink-primary">
-							UK FRS 105 Chart of Accounts ({data.accounts.length} Accounts)
+							Account Categories ({data.accounts.length} Accounts)
 						</h2>
-						<p class="text-xs text-ink-muted">Standard Chart of Accounts (1000 – 7990)</p>
+						<p class="text-xs text-ink-muted">Standard UK small-business account codes (1000 – 7990)</p>
 					</div>
 					<div class="relative">
 						<Search

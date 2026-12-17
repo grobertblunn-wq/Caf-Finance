@@ -199,7 +199,7 @@
 		<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 			<div class="flex items-center gap-2">
 				<FlaskConical class="size-4 text-sage-accent" />
-				<h2 class="text-sm font-bold text-ink-primary">7 Named Turnaround &amp; Stress Presets</h2>
+				<h2 class="text-sm font-bold text-ink-primary">Quick What-If Presets</h2>
 			</div>
 			<button
 				type="button"
@@ -251,7 +251,7 @@
 	</section>
 
 	<!-- Live Scenario Runway ANDON -->
-	<AndonPageStrip signals={liveLabSignal} canResolve={false} title="Scenario Cash Runway" />
+	<AndonPageStrip signals={liveLabSignal} canResolve={false} title="Scenario Cash Outlook" />
 
 	<!-- Quiet Context Strip -->
 	<ContextStatBar
@@ -286,10 +286,10 @@
 		<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
 			<div>
 				<h2 class="text-base font-bold text-ink-primary">
-					7am–8pm Hour-by-Hour Profitability &amp; Opening-Hours Schedule Comparison
+					Hourly Profit &amp; Opening Hours Comparison (7am–8pm)
 				</h2>
 				<p class="text-xs text-ink-muted">
-					Hourly gross margin (net of VAT at {formatPct(levers.foodGpPct)} GP) minus direct staffing &amp;
+					Hourly profit after VAT and ingredient cost ({formatPct(levers.foodGpPct)} margin) minus direct staffing &amp;
 					power overhead
 				</p>
 			</div>
@@ -373,7 +373,7 @@
 	<div class="grid gap-5 lg:grid-cols-12">
 		<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs lg:col-span-5">
 			<div class="mb-4 flex items-center justify-between gap-2">
-				<h2 class="text-sm font-bold text-ink-primary">Interactive Scenario Levers</h2>
+				<h2 class="text-sm font-bold text-ink-primary">Adjust Your Scenario</h2>
 				<form
 					method="POST"
 					action="?/saveHypothetical"
@@ -508,10 +508,10 @@
 			<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 				<div>
 					<h2 class="text-base font-bold text-ink-primary">
-						Multi-Scenario Closing Cash Trajectory
+						Closing Bank Balance Comparison
 					</h2>
 					<p class="text-xs text-ink-muted">
-						Comparing Active Lab vs Base, Full Turnaround &amp; Full Stress
+						Comparing your test scenario against Baseline, Best Case &amp; Worst Case
 					</p>
 				</div>
 			</div>

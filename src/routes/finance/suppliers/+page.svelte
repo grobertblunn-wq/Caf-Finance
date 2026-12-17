@@ -77,7 +77,7 @@
 
 <div class="space-y-5">
 	<!-- ANDON Supplier Price Creep Control -->
-	<AndonPageStrip signals={supplierSignals} canResolve={data.andon.canResolve} title="Supplier Controls" />
+	<AndonPageStrip signals={supplierSignals} canResolve={data.andon.canResolve} title="Supplier Price Alerts" />
 
 	<!-- Quiet Context Strip -->
 	<ContextStatBar

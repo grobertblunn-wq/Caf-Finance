@@ -134,7 +134,7 @@
 
 <div class="space-y-6">
 	<!-- Week ANDON Signals (Cash, Hygiene, GP%, Wastage, Refunds, Labour) -->
-	<AndonPageStrip signals={weekSignals} {canResolve} title="Weekly Trading & Cash-Up Controls" />
+	<AndonPageStrip signals={weekSignals} {canResolve} title="Weekly Trading & Cash-Up Alerts" />
 
 	<!-- Quiet Context Strip -->
 	<ContextStatBar

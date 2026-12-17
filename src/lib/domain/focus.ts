@@ -7,7 +7,7 @@ export interface RankedFocusItem {
 	signal: AndonSignal;
 	pillar: FocusPillar;
 	priorityScore: number;
-	priorityRankLabel: 'P1 · Safety / Statutory' | 'P2 · Margin / Cashflow' | 'P3 · Operations' | 'P4 · Optimisation';
+	priorityRankLabel: 'Urgent · Safety' | 'High · Money & Cash' | 'Medium · Daily Ops' | 'Low · Improvements';
 }
 
 const DOMAIN_BASE_SCORE: Record<AndonDomain, number> = {
@@ -39,10 +39,10 @@ export function scoreSignalPriority(signal: AndonSignal): number {
 }
 
 export function rankLabelForScore(score: number): RankedFocusItem['priorityRankLabel'] {
-	if (score >= 160) return 'P1 · Safety / Statutory';
-	if (score >= 110) return 'P2 · Margin / Cashflow';
-	if (score >= 70) return 'P3 · Operations';
-	return 'P4 · Optimisation';
+	if (score >= 160) return 'Urgent · Safety';
+	if (score >= 110) return 'High · Money & Cash';
+	if (score >= 70) return 'Medium · Daily Ops';
+	return 'Low · Improvements';
 }
 
 /**
@@ -96,17 +96,17 @@ export function evaluateStockLevelSignal(input: {
 }): AndonSignal {
 	const { branchId, periodKey, belowReorderCount, outOfStockCount, totalTrackedItems } = input;
 	let severity: AndonSeverity = 'ok';
-	let triggerSummary = `All ${totalTrackedItems} tracked stock items are above reorder point.`;
-	let actionPlan = 'No replenishment action required.';
+	let triggerSummary = `All ${totalTrackedItems} tracked stock items are well stocked.`;
+	let actionPlan = 'No restock needed.';
 
 	if (outOfStockCount > 0) {
 		severity = 'critical';
-		triggerSummary = `${outOfStockCount} stock item${outOfStockCount === 1 ? '' : 's'} out of stock.`;
-		actionPlan = 'Trigger emergency replenishment or update affected offerings immediately.';
+		triggerSummary = `${outOfStockCount} stock item${outOfStockCount === 1 ? ' is' : 's are'} out of stock.`;
+		actionPlan = 'Order replacement stock now or take affected menu items off sale.';
 	} else if (belowReorderCount > 0) {
 		severity = 'caution';
-		triggerSummary = `${belowReorderCount} stock item${belowReorderCount === 1 ? '' : 's'} below reorder point.`;
-		actionPlan = 'Review par levels and place replenishment order before next service.';
+		triggerSummary = `${belowReorderCount} stock item${belowReorderCount === 1 ? ' is' : 's are'} running low.`;
+		actionPlan = 'Check low stock items and place a top-up order before the next shift.';
 	}
 
 	return {
@@ -116,14 +116,14 @@ export function evaluateStockLevelSignal(input: {
 		scope: 'branch',
 		branchId,
 		periodKey,
-		title: 'Stock & Par Levels',
+		title: 'Stock Levels',
 		metricValue:
 			outOfStockCount > 0
 				? `${outOfStockCount} Out of Stock`
 				: belowReorderCount > 0
 					? `${belowReorderCount} Low`
 					: `${totalTrackedItems} Healthy`,
-		thresholdLabel: '0 out-of-stock · all items ≥ reorder point',
+		thresholdLabel: 'Nothing out of stock · all items above minimum',
 		severity,
 		effectiveSeverity: severity,
 		triggerSummary,
@@ -148,17 +148,17 @@ export function evaluateCommitmentRadarSignal(input: {
 }): AndonSignal {
 	const { branchId, periodKey, urgentWithin30Days, upcomingWithin90Days, nextTitle } = input;
 	let severity: AndonSeverity = 'ok';
-	let triggerSummary = 'No lease or contract renewals within the next 90 days.';
-	let actionPlan = 'No action required.';
+	let triggerSummary = 'No lease or contract renewals coming up in the next 90 days.';
+	let actionPlan = 'No action needed.';
 
 	if (urgentWithin30Days > 0) {
 		severity = 'critical';
-		triggerSummary = `${urgentWithin30Days} commitment${urgentWithin30Days === 1 ? '' : 's'} due within 30 days${nextTitle ? ` (${nextTitle})` : ''}.`;
-		actionPlan = 'Review notice period / break clause immediately to avoid unwanted auto-renewal.';
+		triggerSummary = `${urgentWithin30Days} lease or contract${urgentWithin30Days === 1 ? ' is' : 's are'} due within 30 days${nextTitle ? ` (${nextTitle})` : ''}.`;
+		actionPlan = 'Check the notice period now so it does not auto-renew by mistake.';
 	} else if (upcomingWithin90Days > 0) {
 		severity = 'caution';
-		triggerSummary = `${upcomingWithin90Days} commitment${upcomingWithin90Days === 1 ? '' : 's'} renewing within 90 days${nextTitle ? ` (${nextTitle})` : ''}.`;
-		actionPlan = 'Benchmark competing quotes and prepare renewal negotiation.';
+		triggerSummary = `${upcomingWithin90Days} lease or contract${upcomingWithin90Days === 1 ? '' : 's'} renewing within 90 days${nextTitle ? ` (${nextTitle})` : ''}.`;
+		actionPlan = 'Get competing quotes and prepare to negotiate renewal terms.';
 	}
 
 	return {
@@ -168,14 +168,14 @@ export function evaluateCommitmentRadarSignal(input: {
 		scope: 'company',
 		branchId,
 		periodKey,
-		title: 'Leases & Contract Radar',
+		title: 'Leases & Contract Renewals',
 		metricValue:
 			urgentWithin30Days > 0
-				? `${urgentWithin30Days} Urgent (<30d)`
+				? `${urgentWithin30Days} Due Soon (<30d)`
 				: upcomingWithin90Days > 0
 					? `${upcomingWithin90Days} Upcoming (<90d)`
 					: 'Clear',
-		thresholdLabel: '90-day advance notice on renewals & break clauses',
+		thresholdLabel: 'Flagged 90 days before renewal or break date',
 		severity,
 		effectiveSeverity: severity,
 		triggerSummary,

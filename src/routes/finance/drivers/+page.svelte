@@ -117,7 +117,7 @@
 
 <div class="space-y-5">
 	<!-- ANDON Prime Cost Control -->
-	<AndonPageStrip signals={driverSignals} canResolve={data.andon.canResolve} title="Cost Driver Controls" />
+	<AndonPageStrip signals={driverSignals} canResolve={data.andon.canResolve} title="Cost Alerts" />
 
 	<!-- Quiet Context Strip -->
 	<ContextStatBar
@@ -132,7 +132,7 @@
 	<!-- Cost Health Benchmark Matrix -->
 	<section class="overflow-hidden rounded-2xl border border-border-sage bg-white shadow-xs">
 		<div class="border-b border-border-sage px-5 py-3.5">
-			<h2 class="text-sm font-bold text-ink-primary">Hospitality Cost Health Thresholds</h2>
+			<h2 class="text-sm font-bold text-ink-primary">Key Cost Targets</h2>
 			<p class="text-xs text-ink-muted">Last 12 months vs target limits</p>
 		</div>
 		<div class="overflow-x-auto">
@@ -177,7 +177,7 @@
 			<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 				<div>
 					<h2 class="text-base font-bold text-ink-primary">
-						Monthly Cost Drivers (% of Trading Revenue)
+						Monthly Costs (% of Sales)
 					</h2>
 					<p class="text-xs text-ink-muted">
 						Last 12 full months · Watch quarterly rent spikes in Dec/Mar/Jun/Sep
@@ -198,7 +198,7 @@
 			<div class="mb-4 flex items-center justify-between gap-2">
 				<div class="flex items-center gap-2">
 					<Users class="size-4 text-sage-accent" />
-					<h2 class="text-sm font-bold text-ink-primary">Staff Payroll Cost Driver Breakdown</h2>
+					<h2 class="text-sm font-bold text-ink-primary">Staff Payroll Breakdown</h2>
 				</div>
 				<StatusPill tone="pass" label={`${data.payrollBreakdown.runsCount} verified runs`} />
 			</div>

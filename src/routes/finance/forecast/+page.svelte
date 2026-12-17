@@ -298,7 +298,7 @@
 	</section>
 
 	<!-- Live Cash Runway ANDON -->
-	<AndonPageStrip signals={liveForecastSignal} canResolve={false} title="Simulated Cash Runway" />
+	<AndonPageStrip signals={liveForecastSignal} canResolve={false} title="12-Month Cash Outlook" />
 
 	<!-- Quiet Context Strip -->
 	<ContextStatBar
@@ -333,9 +333,9 @@
 	<section class="rounded-2xl border border-border-sage bg-white p-5 shadow-xs">
 		<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
 			<div>
-				<h2 class="text-sm font-bold text-ink-primary">Cashflow Forecast Levers (13 Drivers)</h2>
+				<h2 class="text-sm font-bold text-ink-primary">Forecast Controls</h2>
 				<p class="text-xs text-ink-muted">
-					Adjust revenue, COGS, payroll basis, quarterly rent (Dec/Mar/Jun/Sep), utilities, HMRC
+					Adjust sales, stock costs, payroll, quarterly rent (Dec/Mar/Jun/Sep), bills, and tax
 					&amp; debt
 				</p>
 			</div>
@@ -488,7 +488,7 @@
 		<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
 			<div>
 				<h2 class="text-base font-bold text-ink-primary">
-					12-Month Projected Net Movement &amp; Closing Bank Cash
+					12-Month Cash Projection
 				</h2>
 				<p class="text-xs text-ink-muted">
 					Quarterly £{levers.quarterlyRent.toLocaleString('en-GB')} rent spikes occur in Dec, Mar, Jun
@@ -517,7 +517,7 @@
 		>
 			<div>
 				<h2 class="text-base font-bold text-ink-primary">
-					12-Month Cashflow Matrix
+					Month-by-Month Cashflow Table
 				</h2>
 			</div>
 			<StatusPill

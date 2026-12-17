@@ -40,7 +40,7 @@ describe('Focus & Priority Rules Engine', () => {
 
 		const ownerQueue = buildRoleFocusQueue(signals, 'admin');
 		expect(ownerQueue.map((item) => item.signal.id)).toEqual(['safety', 'finance', 'labour']);
-		expect(ownerQueue[0].priorityRankLabel).toBe('P1 · Safety / Statutory');
+		expect(ownerQueue[0].priorityRankLabel).toBe('Urgent · Safety');
 	});
 
 	it('routes signals cleanly by role so staff and managers never see owner-only financial signals', () => {

@@ -149,7 +149,7 @@
 	</div>
 
 	<!-- ANDON Controls -->
-	<AndonPageStrip signals={pnlSignals} canResolve={data.andon.canResolve} title="Cash & Margin Controls" />
+	<AndonPageStrip signals={pnlSignals} canResolve={data.andon.canResolve} title="Cash & Cost Alerts" />
 
 	<!-- Quiet Context Strip -->
 	<ContextStatBar
@@ -206,9 +206,9 @@
 			class="flex flex-wrap items-center justify-between gap-2 border-b border-border-sage px-5 py-4"
 		>
 			<div>
-				<h2 class="text-base font-bold text-ink-primary">Monthly Cash-Basis P&amp;L Matrix</h2>
+				<h2 class="text-base font-bold text-ink-primary">Monthly Profit &amp; Loss Table</h2>
 				<p class="text-xs text-ink-muted">
-					Click any month to inspect its reconciled transactions in the Bank Ledger
+					Click any month to view its bank transactions
 				</p>
 			</div>
 		</div>
@@ -303,7 +303,7 @@
 		<!-- Income Categories -->
 		<section class="overflow-hidden rounded-2xl border border-border-sage bg-white shadow-xs">
 			<div class="border-b border-border-sage bg-surface-tint/60 px-5 py-3.5">
-				<h3 class="text-sm font-bold text-pine-dark">Inflows by Category</h3>
+				<h3 class="text-sm font-bold text-pine-dark">Money In by Category</h3>
 			</div>
 			<div class="overflow-x-auto">
 				<table class="w-full border-collapse text-left text-xs">
@@ -351,7 +351,7 @@
 		<!-- Expense Categories -->
 		<section class="overflow-hidden rounded-2xl border border-border-sage bg-white shadow-xs">
 			<div class="border-b border-border-sage bg-surface-tint/60 px-5 py-3.5">
-				<h3 class="text-sm font-bold text-pine-dark">Outflows by Category</h3>
+				<h3 class="text-sm font-bold text-pine-dark">Money Out by Category</h3>
 			</div>
 			<div class="overflow-x-auto">
 				<table class="w-full border-collapse text-left text-xs">

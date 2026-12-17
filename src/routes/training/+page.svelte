@@ -174,7 +174,7 @@
 	<AndonPageStrip
 		signals={certSignals}
 		canResolve={data.andon.canResolve}
-		title="Certification Compliance"
+		title="Training Sign-Off Alerts"
 	/>
 
 	<!-- Quiet Context Strip -->

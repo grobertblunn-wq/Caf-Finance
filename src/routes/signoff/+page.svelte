@@ -164,7 +164,7 @@
 		<AndonPageStrip
 			signals={signoffSignals}
 			canResolve={data.andon.canResolve}
-			title="Certification Verification"
+			title="Training Sign-Off Alerts"
 		/>
 	</div>
 
