@@ -1,12 +1,25 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import { Download, Search, X } from '@lucide/svelte';
 	import AndonPageStrip from '#lib/components/AndonPageStrip.svelte';
 	import ContextStatBar from '#lib/components/ContextStatBar.svelte';
+	import FinancePeriodBar from '#lib/components/FinancePeriodBar.svelte';
 	import StatusPill from '#lib/components/StatusPill.svelte';
+	import {
+		periodToSearchParams,
+		type FinancePeriodSelection
+	} from '#lib/domain/finance-periods';
 	import { downloadFile, formatGBP, formatPct, formatUKDate, toCsv } from '#lib/format';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	function handlePeriodChange(next: FinancePeriodSelection): void {
+		const params = new SvelteURLSearchParams(periodToSearchParams(next));
+		void goto(`${page.url.pathname}?${params.toString()}`);
+	}
 
 	let search = $state('');
 	let sourceFilter = $state('all');
@@ -76,6 +89,13 @@
 
 
 <div class="space-y-5">
+	<!-- Historic Period Selector -->
+	<FinancePeriodBar
+		availableMonths={data.availableMonths}
+		resolved={data.resolvedPeriod}
+		onSelect={handlePeriodChange}
+	/>
+
 	<!-- ANDON Supplier Price Creep Control -->
 	<AndonPageStrip signals={supplierSignals} canResolve={data.andon.canResolve} title="Supplier Price Alerts" />
 

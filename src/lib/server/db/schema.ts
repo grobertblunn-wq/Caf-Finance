@@ -1150,6 +1150,20 @@ export const orgSuppliers = pgTable('org_suppliers', {
 	id: uuid('id').defaultRandom().primaryKey(),
 	name: text('name').notNull().unique(),
 	supplierGroup: supplierGroupEnum('supplier_group').notNull().default('food'),
+	orderingChannel: text('ordering_channel').notNull().default('whatsapp'),
+	orderContactName: text('order_contact_name').notNull().default(''),
+	orderPhone: text('order_phone').notNull().default(''),
+	orderEmail: text('order_email').notNull().default(''),
+	portalUrl: text('portal_url').notNull().default(''),
+	accountRefs: jsonb('account_refs').$type<Record<string, string>>().notNull().default({}),
+	deliveryDays: jsonb('delivery_days').$type<DayKey[]>().notNull().default([]),
+	cutoffTime: text('cutoff_time').notNull().default(''),
+	leadTimeDays: integer('lead_time_days').notNull().default(1),
+	minOrderValueGbp: numeric('min_order_value_gbp', { precision: 10, scale: 2 })
+		.notNull()
+		.default('0'),
+	paymentTermsDays: integer('payment_terms_days').notNull().default(30),
+	notes: text('notes').notNull().default(''),
 	active: boolean('active').notNull().default(true),
 	sortOrder: integer('sort_order').notNull().default(0),
 	createdAt: timestamp('created_at').notNull().defaultNow()
@@ -1395,7 +1409,319 @@ export const priceObservations = pgTable(
 	]
 );
 
+export const tillDevices = pgTable(
+	'till_devices',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		branchId: text('branch_id')
+			.notNull()
+			.references(() => branches.id, { onDelete: 'cascade' }),
+		name: text('name').notNull(),
+		tokenPrefix: text('token_prefix').notNull(),
+		tokenHash: text('token_hash').notNull().unique(),
+		hostname: text('hostname').notNull().default(''),
+		macAddress: text('mac_address').notNull().default(''),
+		active: boolean('active').notNull().default(true),
+		lastSeenAt: timestamp('last_seen_at'),
+		lastSyncStatus: text('last_sync_status').notNull().default('never'),
+		lastSyncMessage: text('last_sync_message').notNull().default(''),
+		createdByUserId: text('created_by_user_id').references(() => user.id, { onDelete: 'set null' }),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [
+		index('till_devices_branch_active_idx').on(table.branchId, table.active),
+		index('till_devices_token_hash_idx').on(table.tokenHash)
+	]
+);
+
 export type DutyFeedbackRow = typeof dutyFeedback.$inferSelect;
 export type InventoryItemRow = typeof inventoryItems.$inferSelect;
 export type BusinessCommitmentRow = typeof businessCommitments.$inferSelect;
 export type PriceObservationRow = typeof priceObservations.$inferSelect;
+export type TillDeviceRow = typeof tillDevices.$inferSelect;
+
+// ============================================================================
+// 10. Procure-to-Pay: Deliveries, Line-Item Invoices, Catalogue & Smart Orders
+// ============================================================================
+
+export const supplierAliases = pgTable(
+	'supplier_aliases',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		supplierId: uuid('supplier_id')
+			.notNull()
+			.references(() => orgSuppliers.id, { onDelete: 'cascade' }),
+		aliasName: text('alias_name').notNull(),
+		normalizedAlias: text('normalized_alias').notNull().unique(),
+		source: text('source').notNull().default('manual'),
+		createdAt: timestamp('created_at').notNull().defaultNow()
+	},
+	(table) => [index('supplier_aliases_supplier_idx').on(table.supplierId)]
+);
+
+export const supplierProducts = pgTable(
+	'supplier_products',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		supplierId: uuid('supplier_id')
+			.notNull()
+			.references(() => orgSuppliers.id, { onDelete: 'cascade' }),
+		inventoryItemId: uuid('inventory_item_id').references(() => inventoryItems.id, {
+			onDelete: 'set null'
+		}),
+		supplierSku: text('supplier_sku').notNull().default(''),
+		productName: text('product_name').notNull(),
+		packDescription: text('pack_description').notNull().default(''),
+		packUnits: numeric('pack_units', { precision: 10, scale: 3 }).notNull().default('1'),
+		baseUnit: text('base_unit').notNull().default('unit'),
+		lastUnitPriceGbp: numeric('last_unit_price_gbp', { precision: 10, scale: 4 }),
+		lastBaseUnitPriceGbp: numeric('last_base_unit_price_gbp', { precision: 10, scale: 4 }),
+		vatRatePct: numeric('vat_rate_pct', { precision: 5, scale: 2 }).notNull().default('0'),
+		active: boolean('active').notNull().default(true),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [
+		index('supplier_products_supplier_idx').on(table.supplierId, table.active),
+		index('supplier_products_inventory_idx').on(table.inventoryItemId)
+	]
+);
+
+export const supplierSkuAliases = pgTable(
+	'supplier_sku_aliases',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		supplierId: uuid('supplier_id')
+			.notNull()
+			.references(() => orgSuppliers.id, { onDelete: 'cascade' }),
+		supplierProductId: uuid('supplier_product_id')
+			.notNull()
+			.references(() => supplierProducts.id, { onDelete: 'cascade' }),
+		rawDescription: text('raw_description').notNull(),
+		normalizedKey: text('normalized_key').notNull(),
+		confirmedCount: integer('confirmed_count').notNull().default(1),
+		createdAt: timestamp('created_at').notNull().defaultNow()
+	},
+	(table) => [
+		unique('supplier_sku_aliases_sup_key_uidx').on(table.supplierId, table.normalizedKey),
+		index('supplier_sku_aliases_product_idx').on(table.supplierProductId)
+	]
+);
+
+export const purchaseOrders = pgTable(
+	'purchase_orders',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		poNumber: text('po_number').notNull().unique(),
+		branchId: text('branch_id')
+			.notNull()
+			.references(() => branches.id, { onDelete: 'cascade' }),
+		supplierId: uuid('supplier_id')
+			.notNull()
+			.references(() => orgSuppliers.id, { onDelete: 'restrict' }),
+		status: text('status').notNull().default('draft'),
+		dispatchChannel: text('dispatch_channel').notNull().default('whatsapp'),
+		expectedDeliveryDate: date('expected_delivery_date'),
+		estimatedNetGbp: numeric('estimated_net_gbp', { precision: 12, scale: 2 })
+			.notNull()
+			.default('0'),
+		estimatedVatGbp: numeric('estimated_vat_gbp', { precision: 12, scale: 2 })
+			.notNull()
+			.default('0'),
+		estimatedGrossGbp: numeric('estimated_gross_gbp', { precision: 12, scale: 2 })
+			.notNull()
+			.default('0'),
+		notes: text('notes').notNull().default(''),
+		sentAt: timestamp('sent_at'),
+		createdByUserId: text('created_by_user_id').references(() => user.id, {
+			onDelete: 'set null'
+		}),
+		createdByName: text('created_by_name').notNull().default(''),
+		approvedByUserId: text('approved_by_user_id').references(() => user.id, {
+			onDelete: 'set null'
+		}),
+		approvedByName: text('approved_by_name'),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [
+		index('purchase_orders_branch_status_idx').on(table.branchId, table.status, table.createdAt.desc()),
+		index('purchase_orders_supplier_idx').on(table.supplierId, table.createdAt.desc())
+	]
+);
+
+export const purchaseOrderLines = pgTable(
+	'purchase_order_lines',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		purchaseOrderId: uuid('purchase_order_id')
+			.notNull()
+			.references(() => purchaseOrders.id, { onDelete: 'cascade' }),
+		inventoryItemId: uuid('inventory_item_id').references(() => inventoryItems.id, {
+			onDelete: 'set null'
+		}),
+		supplierProductId: uuid('supplier_product_id').references(() => supplierProducts.id, {
+			onDelete: 'set null'
+		}),
+		supplierSku: text('supplier_sku').notNull().default(''),
+		itemName: text('item_name').notNull(),
+		packDescription: text('pack_description').notNull().default(''),
+		orderedQty: numeric('ordered_qty', { precision: 10, scale: 2 }).notNull().default('0'),
+		receivedQty: numeric('received_qty', { precision: 10, scale: 2 }).notNull().default('0'),
+		unitPriceGbp: numeric('unit_price_gbp', { precision: 10, scale: 4 }).notNull().default('0'),
+		vatRatePct: numeric('vat_rate_pct', { precision: 5, scale: 2 }).notNull().default('0'),
+		lineTotalGbp: numeric('line_total_gbp', { precision: 12, scale: 2 }).notNull().default('0'),
+		suggestedQty: numeric('suggested_qty', { precision: 10, scale: 2 }),
+		spotCountQty: numeric('spot_count_qty', { precision: 10, scale: 2 }),
+		estimationBasis: text('estimation_basis').notNull().default('velocity')
+	},
+	(table) => [index('purchase_order_lines_po_idx').on(table.purchaseOrderId)]
+);
+
+export const supplierInvoices = pgTable(
+	'supplier_invoices',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		branchId: text('branch_id')
+			.notNull()
+			.references(() => branches.id, { onDelete: 'cascade' }),
+		supplierId: uuid('supplier_id').references(() => orgSuppliers.id, { onDelete: 'set null' }),
+		supplierNameRaw: text('supplier_name_raw').notNull(),
+		purchaseOrderId: uuid('purchase_order_id').references(() => purchaseOrders.id, {
+			onDelete: 'set null'
+		}),
+		invoiceNumber: text('invoice_number').notNull().default(''),
+		invoiceDate: date('invoice_date'),
+		dueDate: date('due_date'),
+		deliveryDate: date('delivery_date'),
+		isCreditNote: boolean('is_credit_note').notNull().default(false),
+		source: text('source').notNull().default('camera'),
+		status: text('status').notNull().default('needs_review'),
+		netTotalGbp: numeric('net_total_gbp', { precision: 12, scale: 2 }).notNull().default('0'),
+		vatTotalGbp: numeric('vat_total_gbp', { precision: 12, scale: 2 }).notNull().default('0'),
+		grossTotalGbp: numeric('gross_total_gbp', { precision: 12, scale: 2 }).notNull().default('0'),
+		dextNetGbp: numeric('dext_net_gbp', { precision: 12, scale: 2 }),
+		dextGrossGbp: numeric('dext_gross_gbp', { precision: 12, scale: 2 }),
+		dextDocumentId: text('dext_document_id'),
+		storageProvider: text('storage_provider').notNull().default('none'),
+		storagePath: text('storage_path'),
+		fileName: text('file_name'),
+		mimeType: text('mime_type'),
+		fileSizeBytes: integer('file_size_bytes'),
+		fileDataBase64: text('file_data_base64'),
+		sha256: text('sha256'),
+		cooksafeTempC: numeric('cooksafe_temp_c', { precision: 5, scale: 1 }),
+		cooksafeStatus: text('cooksafe_status').notNull().default('na'),
+		cooksafeNotes: text('cooksafe_notes').notNull().default(''),
+		hasDiscrepancy: boolean('has_discrepancy').notNull().default(false),
+		creditNoteNeededGbp: numeric('credit_note_needed_gbp', { precision: 12, scale: 2 })
+			.notNull()
+			.default('0'),
+		creditNoteNotes: text('credit_note_notes').notNull().default(''),
+		postedToWdbAt: timestamp('posted_to_wdb_at'),
+		matchedBankTxnId: uuid('matched_bank_txn_id').references(() => bankTransactions.id, {
+			onDelete: 'set null'
+		}),
+		paymentStatus: text('payment_status').notNull().default('unpaid'),
+		extractionNotes: jsonb('extraction_notes').$type<string[]>().notNull().default([]),
+		uploadedByUserId: text('uploaded_by_user_id').references(() => user.id, {
+			onDelete: 'set null'
+		}),
+		uploadedByName: text('uploaded_by_name').notNull().default(''),
+		verifiedByUserId: text('verified_by_user_id').references(() => user.id, {
+			onDelete: 'set null'
+		}),
+		verifiedByName: text('verified_by_name'),
+		verifiedAt: timestamp('verified_at'),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [
+		index('supplier_invoices_branch_date_idx').on(table.branchId, table.invoiceDate.desc()),
+		index('supplier_invoices_supplier_idx').on(table.supplierId, table.invoiceDate.desc()),
+		index('supplier_invoices_status_idx').on(table.status, table.createdAt.desc()),
+		index('supplier_invoices_sha256_idx').on(table.sha256)
+	]
+);
+
+export const supplierInvoiceLines = pgTable(
+	'supplier_invoice_lines',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		invoiceId: uuid('invoice_id')
+			.notNull()
+			.references(() => supplierInvoices.id, { onDelete: 'cascade' }),
+		lineNumber: integer('line_number').notNull().default(1),
+		supplierSku: text('supplier_sku').notNull().default(''),
+		rawDescription: text('raw_description').notNull(),
+		inventoryItemId: uuid('inventory_item_id').references(() => inventoryItems.id, {
+			onDelete: 'set null'
+		}),
+		supplierProductId: uuid('supplier_product_id').references(() => supplierProducts.id, {
+			onDelete: 'set null'
+		}),
+		quantity: numeric('quantity', { precision: 10, scale: 3 }).notNull().default('1'),
+		packDescription: text('pack_description').notNull().default(''),
+		packUnits: numeric('pack_units', { precision: 10, scale: 3 }).notNull().default('1'),
+		baseUnit: text('base_unit').notNull().default('unit'),
+		unitPriceGbp: numeric('unit_price_gbp', { precision: 10, scale: 4 }).notNull().default('0'),
+		baseUnitPriceGbp: numeric('base_unit_price_gbp', { precision: 10, scale: 4 })
+			.notNull()
+			.default('0'),
+		vatRatePct: numeric('vat_rate_pct', { precision: 5, scale: 2 }).notNull().default('0'),
+		lineTotalGbp: numeric('line_total_gbp', { precision: 12, scale: 2 }).notNull().default('0'),
+		shortDeliveredQty: numeric('short_delivered_qty', { precision: 10, scale: 3 })
+			.notNull()
+			.default('0'),
+		damagedQty: numeric('damaged_qty', { precision: 10, scale: 3 }).notNull().default('0'),
+		priceDeltaPct: numeric('price_delta_pct', { precision: 7, scale: 2 }),
+		verified: boolean('verified').notNull().default(false),
+		notes: text('notes').notNull().default('')
+	},
+	(table) => [
+		index('supplier_invoice_lines_invoice_idx').on(table.invoiceId, table.lineNumber),
+		index('supplier_invoice_lines_inventory_idx').on(table.inventoryItemId)
+	]
+);
+
+export const stockMovements = pgTable(
+	'stock_movements',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		branchId: text('branch_id')
+			.notNull()
+			.references(() => branches.id, { onDelete: 'cascade' }),
+		inventoryItemId: uuid('inventory_item_id')
+			.notNull()
+			.references(() => inventoryItems.id, { onDelete: 'cascade' }),
+		movementType: text('movement_type').notNull(),
+		quantityDelta: numeric('quantity_delta', { precision: 10, scale: 3 }).notNull(),
+		resultingQty: numeric('resulting_qty', { precision: 10, scale: 3 }),
+		unitCostGbp: numeric('unit_cost_gbp', { precision: 10, scale: 4 }),
+		referenceType: text('reference_type'),
+		referenceId: text('reference_id'),
+		notes: text('notes').notNull().default(''),
+		occurredAt: timestamp('occurred_at').notNull().defaultNow(),
+		loggedByUserId: text('logged_by_user_id').references(() => user.id, {
+			onDelete: 'set null'
+		}),
+		loggedByName: text('logged_by_name').notNull().default('')
+	},
+	(table) => [
+		index('stock_movements_branch_item_idx').on(
+			table.branchId,
+			table.inventoryItemId,
+			table.occurredAt.desc()
+		)
+	]
+);
+
+export type SupplierAliasRow = typeof supplierAliases.$inferSelect;
+export type SupplierProductRow = typeof supplierProducts.$inferSelect;
+export type SupplierSkuAliasRow = typeof supplierSkuAliases.$inferSelect;
+export type PurchaseOrderRow = typeof purchaseOrders.$inferSelect;
+export type PurchaseOrderLineRow = typeof purchaseOrderLines.$inferSelect;
+export type SupplierInvoiceRow = typeof supplierInvoices.$inferSelect;
+export type SupplierInvoiceLineRow = typeof supplierInvoiceLines.$inferSelect;
+export type StockMovementRow = typeof stockMovements.$inferSelect;

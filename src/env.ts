@@ -25,6 +25,18 @@ export const variables = defineEnvVars({
 	},
 	GEMINI_SCANNER_API_KEY: {
 		schema: optionalString,
-		description: 'Google AI Studio API key for Close Day Z-read vision scanning (server-only)'
+		description: 'Google AI Studio API key for Close Day Z-read and invoice vision scanning (server-only)'
+	},
+	SUPABASE_URL: {
+		schema: optionalString,
+		description: 'Optional Supabase project URL for storing invoice photos/PDFs in Supabase Storage'
+	},
+	SUPABASE_SERVICE_ROLE_KEY: {
+		schema: optionalString,
+		description: 'Optional Supabase service role key for server-side invoice file storage'
+	},
+	SUPABASE_INVOICE_BUCKET: {
+		schema: optionalString,
+		description: 'Optional Supabase Storage bucket name for supplier invoices (defaults to supplier-invoices)'
 	}
 });

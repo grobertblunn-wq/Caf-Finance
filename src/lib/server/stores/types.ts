@@ -199,12 +199,20 @@ export interface PostManualJournalInput {
 	lines: ManualJournalLineInput[];
 }
 
+export type LedgerSortField = 'date' | 'paidIn' | 'withdrawn' | 'supplier' | 'category';
+export type SortDirection = 'asc' | 'desc';
+
 export interface LedgerQueryFilters {
 	search?: string;
 	month?: string;
+	monthFrom?: string;
+	monthTo?: string;
 	category?: string;
+	subcat?: string;
 	flowType?: string;
 	supplier?: string;
+	sortBy?: LedgerSortField;
+	sortDir?: SortDirection;
 	page?: number;
 	pageSize?: number;
 }

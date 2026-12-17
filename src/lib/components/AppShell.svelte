@@ -16,6 +16,7 @@
 		MapPin,
 		Menu,
 		Settings,
+		Truck,
 		Upload,
 		Users,
 		X
@@ -51,6 +52,7 @@
 		canFinance: boolean;
 		canFinancePnl: boolean;
 		canWdb: boolean;
+		canProcurement?: boolean;
 		canRota: boolean;
 		canFridge: boolean;
 		canChecks: boolean;
@@ -165,6 +167,17 @@
 					visible: navPermissions.canTraining,
 					...sectionBadge('training'),
 					mobilePriority: true
+				},
+				{
+					id: 'deliveries',
+					section: 'My Shift',
+					label: 'Deliveries',
+					shortLabel: 'Deliveries',
+					href: '/orders',
+					matchPrefixes: ['/orders'],
+					icon: Truck,
+					visible: Boolean(navPermissions.canProcurement),
+					mobilePriority: true
 				}
 			];
 		}
@@ -220,6 +233,17 @@
 					icon: FileSpreadsheet,
 					visible: navPermissions.canWdb,
 					...sectionBadge('wdb'),
+					mobilePriority: true
+				},
+				{
+					id: 'orders_deliveries',
+					section: 'Daily Operations',
+					label: 'Deliveries & Orders',
+					shortLabel: 'Orders',
+					href: '/orders',
+					matchPrefixes: ['/orders'],
+					icon: Truck,
+					visible: Boolean(navPermissions.canProcurement),
 					mobilePriority: true
 				}
 			];
@@ -277,14 +301,15 @@
 				section: 'Overview',
 				label: 'Resources & Stock',
 				shortLabel: 'Resources',
-				href: '/resources',
-				matchPrefixes: ['/resources', '/wdb'],
+				href: '/orders',
+				matchPrefixes: ['/orders', '/resources', '/wdb'],
 				subNav: [
+					{ label: 'Deliveries & Orders', href: '/orders', matchPrefixes: ['/orders'], visible: Boolean(navPermissions.canProcurement) },
 					{ label: 'Stock & Contracts', href: '/resources', visible: navPermissions.canWdb },
 					{ label: 'Weekly Day Book', href: '/wdb', visible: navPermissions.canWdb }
 				],
 				icon: FileSpreadsheet,
-				visible: navPermissions.canWdb,
+				visible: navPermissions.canWdb || Boolean(navPermissions.canProcurement),
 				...sectionBadge('wdb'),
 				mobilePriority: true
 			},

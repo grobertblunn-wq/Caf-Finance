@@ -13,6 +13,7 @@ function isPublicPath(pathname: string): boolean {
 	return (
 		pathname.startsWith('/api/auth/') ||
 		pathname === '/api/auth' ||
+		pathname.startsWith('/api/integrations/till/') ||
 		pathname.startsWith('/auth/') ||
 		pathname === '/login' ||
 		pathname === '/favicon.ico' ||

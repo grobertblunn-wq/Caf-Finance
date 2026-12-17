@@ -44,6 +44,15 @@ export const statement = {
 	auditLog: ['read', 'export'],
 	andon: ['read', 'resolve'],
 	inventory: ['readQty', 'count', 'managePar', 'readCost', 'manageSuppliers'],
+	procurement: [
+		'read',
+		'receiveDelivery',
+		'verifyInvoice',
+		'createOrder',
+		'approveOrder',
+		'importHistory',
+		'manageCatalogue'
+	],
 	commitments: ['read', 'manage'],
 	marketIntel: ['read', 'manage']
 } as const;
@@ -89,6 +98,15 @@ export const adminRole = ac.newRole({
 	auditLog: ['read', 'export'],
 	andon: ['read', 'resolve'],
 	inventory: ['readQty', 'count', 'managePar', 'readCost', 'manageSuppliers'],
+	procurement: [
+		'read',
+		'receiveDelivery',
+		'verifyInvoice',
+		'createOrder',
+		'approveOrder',
+		'importHistory',
+		'manageCatalogue'
+	],
 	commitments: ['read', 'manage'],
 	marketIntel: ['read', 'manage']
 });
@@ -107,6 +125,7 @@ export const managerRole = ac.newRole({
 	auditLog: [],
 	andon: ['read', 'resolve'],
 	inventory: ['readQty', 'count', 'managePar'],
+	procurement: ['read', 'receiveDelivery', 'verifyInvoice', 'createOrder', 'approveOrder', 'manageCatalogue'],
 	commitments: [],
 	marketIntel: []
 });
@@ -125,6 +144,7 @@ export const staffRole = ac.newRole({
 	auditLog: [],
 	andon: ['read'],
 	inventory: [],
+	procurement: ['read', 'receiveDelivery'],
 	commitments: [],
 	marketIntel: []
 });
@@ -344,6 +364,19 @@ export const CONFIGURABLE_PERMISSION_GROUPS: readonly ConfigurablePermissionGrou
 		]
 	},
 	{
+		id: 'procurement',
+		label: 'Deliveries, Invoices & Orders',
+		items: [
+			{ resource: 'procurement', action: 'read', label: 'View Deliveries & Orders' },
+			{ resource: 'procurement', action: 'receiveDelivery', label: 'Snap & Receive Deliveries' },
+			{ resource: 'procurement', action: 'verifyInvoice', label: 'Verify & Post Invoices' },
+			{ resource: 'procurement', action: 'createOrder', label: 'Draft Supplier Orders' },
+			{ resource: 'procurement', action: 'approveOrder', label: 'Approve & Dispatch Orders' },
+			{ resource: 'procurement', action: 'importHistory', label: 'Bulk Import Historic Invoices' },
+			{ resource: 'procurement', action: 'manageCatalogue', label: 'Manage Supplier Catalogue' }
+		]
+	},
+	{
 		id: 'admin',
 		label: 'Team & Branches',
 		items: [
@@ -468,6 +501,7 @@ export function canAccessRoute(
 	if (pathname.startsWith('/signoff')) return hasPermission(subject, 'signoff', 'read');
 	if (pathname.startsWith('/rota')) return hasPermission(subject, 'rota', 'view');
 	if (pathname.startsWith('/wdb')) return hasPermission(subject, 'wdb', 'read');
+	if (pathname.startsWith('/orders')) return hasPermission(subject, 'procurement', 'read');
 	if (pathname.startsWith('/team')) return hasPermission(subject, 'team', 'read');
 	if (pathname.startsWith('/branches')) return hasPermission(subject, 'branches', 'manage');
 	if (pathname.startsWith('/settings')) return hasPermission(subject, 'settings', 'manage');

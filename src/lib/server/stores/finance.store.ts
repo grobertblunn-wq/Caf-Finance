@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { and, asc, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, ilike, inArray, lte, or, sql } from 'drizzle-orm';
 import {
 	fromPence,
 	parseNumeric,
@@ -399,6 +399,7 @@ export interface LedgerPageResult {
 	facets: {
 		months: string[];
 		categories: string[];
+		subcats: string[];
 		flowTypes: string[];
 		suppliers: string[];
 	};
@@ -411,8 +412,18 @@ export async function queryBankLedger(
 	assertStoreAccess(actor, { resource: 'finance', action: 'ledger' });
 
 	const conditions = [];
-	if (filters.month) conditions.push(eq(schema.bankTransactions.month, filters.month));
+	if (filters.month) {
+		conditions.push(eq(schema.bankTransactions.month, filters.month));
+	} else {
+		if (filters.monthFrom) {
+			conditions.push(gte(schema.bankTransactions.month, filters.monthFrom));
+		}
+		if (filters.monthTo) {
+			conditions.push(lte(schema.bankTransactions.month, filters.monthTo));
+		}
+	}
 	if (filters.category) conditions.push(eq(schema.bankTransactions.category, filters.category));
+	if (filters.subcat) conditions.push(eq(schema.bankTransactions.subcat, filters.subcat));
 	if (filters.flowType) conditions.push(eq(schema.bankTransactions.flowType, filters.flowType));
 	if (filters.supplier) conditions.push(eq(schema.bankTransactions.supplier, filters.supplier));
 	if (filters.search && filters.search.trim()) {
@@ -432,13 +443,25 @@ export async function queryBankLedger(
 	const page = Math.max(filters.page ?? 1, 1);
 	const offset = (page - 1) * pageSize;
 
-	const [items, totalsRow, facetMonths, facetCategories, facetFlows, facetSuppliers] =
+	const dir = filters.sortDir === 'asc' ? asc : desc;
+	const orderColumns =
+		filters.sortBy === 'paidIn'
+			? [dir(schema.bankTransactions.paidIn), desc(schema.bankTransactions.txnDate)]
+			: filters.sortBy === 'withdrawn'
+				? [dir(schema.bankTransactions.withdrawn), desc(schema.bankTransactions.txnDate)]
+				: filters.sortBy === 'supplier'
+					? [dir(schema.bankTransactions.supplier), desc(schema.bankTransactions.txnDate)]
+					: filters.sortBy === 'category'
+						? [dir(schema.bankTransactions.category), desc(schema.bankTransactions.txnDate)]
+						: [dir(schema.bankTransactions.txnDate), dir(schema.bankTransactions.externalTxnId)];
+
+	const [items, totalsRow, facetMonths, facetCategories, facetSubcats, facetFlows, facetSuppliers] =
 		await Promise.all([
 			db
 				.select()
 				.from(schema.bankTransactions)
 				.where(whereClause)
-				.orderBy(desc(schema.bankTransactions.txnDate), desc(schema.bankTransactions.externalTxnId))
+				.orderBy(...orderColumns)
 				.limit(pageSize)
 				.offset(offset),
 			db
@@ -457,6 +480,10 @@ export async function queryBankLedger(
 				.selectDistinct({ val: schema.bankTransactions.category })
 				.from(schema.bankTransactions)
 				.orderBy(asc(schema.bankTransactions.category)),
+			db
+				.selectDistinct({ val: schema.bankTransactions.subcat })
+				.from(schema.bankTransactions)
+				.orderBy(asc(schema.bankTransactions.subcat)),
 			db
 				.selectDistinct({ val: schema.bankTransactions.flowType })
 				.from(schema.bankTransactions)
@@ -479,6 +506,7 @@ export async function queryBankLedger(
 		facets: {
 			months: facetMonths.map((r) => r.val),
 			categories: facetCategories.map((r) => r.val),
+			subcats: facetSubcats.map((r) => r.val).filter(Boolean),
 			flowTypes: facetFlows.map((r) => r.val),
 			suppliers: facetSuppliers.map((r) => r.val)
 		}

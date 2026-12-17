@@ -349,7 +349,10 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 			}
 			const filters = {
 				month: url.searchParams.get('month') || undefined,
+				monthFrom: url.searchParams.get('monthFrom') || undefined,
+				monthTo: url.searchParams.get('monthTo') || undefined,
 				category: url.searchParams.get('category') || undefined,
+				subcat: url.searchParams.get('subcat') || undefined,
 				flowType: url.searchParams.get('flowType') || undefined,
 				supplier: url.searchParams.get('supplier') || undefined,
 				search: url.searchParams.get('q') || undefined

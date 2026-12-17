@@ -8,7 +8,7 @@ import {
 import type { AuditSeverity, BranchScope, SupplierGroup } from '#lib/domain/types';
 import { hasPermission } from '#lib/permissions';
 import { requirePermission, toStoreActor } from '#lib/server/auth/guards';
-import { branchesStore, settingsStore, teamStore } from '#lib/server/stores';
+import { branchesStore, settingsStore, teamStore, tillsStore } from '#lib/server/stores';
 import { DEFAULT_FORECAST_LEVERS } from '../finance/finance-meta';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -52,11 +52,12 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const branchParam = url.searchParams.get('branch') ?? '';
 	const searchParam = url.searchParams.get('q') ?? '';
 
-	const [settings, suppliers, bankRules, branches] = await Promise.all([
+	const [settings, suppliers, bankRules, branches, tillDevices] = await Promise.all([
 		settingsStore.getOrganisationSettings(),
 		settingsStore.listOrgSuppliers(false),
 		settingsStore.listBankClassificationRules(false),
-		branchesStore.listBranches(actor)
+		branchesStore.listBranches(actor),
+		tillsStore.listTillDevices(actor)
 	]);
 
 	const validSeverities = new Set<AuditSeverity>(['info', 'warning', 'security', 'admin']);
@@ -75,15 +76,16 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			})
 		: [];
 
-	const initialTab: 'branding' | 'compliance' | 'finance' | 'thresholds' | 'audit' =
+	const initialTab: 'branding' | 'compliance' | 'finance' | 'thresholds' | 'tills' | 'audit' =
 		tabParam === 'compliance' ||
 		tabParam === 'finance' ||
 		tabParam === 'thresholds' ||
 		tabParam === 'andon' ||
+		tabParam === 'tills' ||
 		(tabParam === 'audit' && canViewAudit)
 			? (tabParam === 'andon'
 					? 'thresholds'
-					: (tabParam as 'compliance' | 'finance' | 'thresholds' | 'audit'))
+					: (tabParam as 'compliance' | 'finance' | 'thresholds' | 'tills' | 'audit'))
 			: 'branding';
 
 	const mergedForecastLevers = {
@@ -99,6 +101,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		andonThresholds,
 		suppliers,
 		bankRules,
+		tillDevices,
 		branches: branches.map((b) => ({ id: b.id, name: b.name })),
 		canViewAudit,
 		auditLogs,
@@ -368,6 +371,67 @@ export const actions: Actions = {
 			};
 		} catch (err) {
 			return mapActionError('resetAndonThresholds', err);
+		}
+	},
+
+	createTillDevice: async ({ locals, request }) => {
+		const ctx = requirePermission(locals, 'settings', 'manage');
+		const actor = toStoreActor(ctx.user);
+		const fd = await request.formData();
+
+		const branchId = String(fd.get('branchId') ?? '').trim();
+		const name = String(fd.get('name') ?? '').trim();
+
+		if (!branchId) {
+			return fail(400, { action: 'createTillDevice', error: 'Please select a branch (e.g. Battlefield or Shawlands).' });
+		}
+		if (name.length < 2) {
+			return fail(400, { action: 'createTillDevice', error: 'Till name must be at least 2 characters.' });
+		}
+
+		try {
+			const { device, plainToken } = await tillsStore.createTillDevice(actor, { branchId, name });
+			return {
+				action: 'createTillDevice',
+				success: `Issued till token for "${device.name}". Copy it now — it will not be shown again.`,
+				createdTillToken: plainToken,
+				createdTillName: device.name,
+				createdTillBranchId: device.branchId
+			};
+		} catch (err) {
+			return mapActionError('createTillDevice', err);
+		}
+	},
+
+	toggleTillDevice: async ({ locals, request }) => {
+		const ctx = requirePermission(locals, 'settings', 'manage');
+		const actor = toStoreActor(ctx.user);
+		const fd = await request.formData();
+		const id = String(fd.get('id') ?? '');
+		const active = String(fd.get('active') ?? '') === 'true';
+
+		try {
+			const updated = await tillsStore.setTillDeviceActive(actor, id, active);
+			return {
+				action: 'toggleTillDevice',
+				success: `${active ? 'Reactivated' : 'Revoked'} till token for "${updated.name}".`
+			};
+		} catch (err) {
+			return mapActionError('toggleTillDevice', err);
+		}
+	},
+
+	deleteTillDevice: async ({ locals, request }) => {
+		const ctx = requirePermission(locals, 'settings', 'manage');
+		const actor = toStoreActor(ctx.user);
+		const fd = await request.formData();
+		const id = String(fd.get('id') ?? '');
+
+		try {
+			await tillsStore.deleteTillDevice(actor, id);
+			return { action: 'deleteTillDevice', success: 'Deleted till device and revoked its token.' };
+		} catch (err) {
+			return mapActionError('deleteTillDevice', err);
 		}
 	}
 };

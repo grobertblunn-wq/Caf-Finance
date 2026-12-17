@@ -4,6 +4,11 @@ import {
 	type SupplierScorecardRow
 } from '#lib/domain/andon';
 import { parseNumeric } from '#lib/domain/calculations';
+import {
+	isValidYearMonth,
+	parsePeriodFromSearchParams,
+	resolvePeriodMonths
+} from '#lib/domain/finance-periods';
 import { hasPermission } from '#lib/permissions';
 import { requirePermission, toStoreActor } from '#lib/server/auth/guards';
 import { financeStore } from '#lib/server/stores';
@@ -75,15 +80,31 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	}
 
 	events.sort((a, b) => a.date.localeCompare(b.date));
-	const scorecards = computeSupplierScorecards(events);
+
+	const availableMonths = [
+		...new Set(events.map((e) => e.date.slice(0, 7)).filter((m) => isValidYearMonth(m)))
+	].sort((a, b) => a.localeCompare(b));
+
+	const selection = parsePeriodFromSearchParams(url.searchParams, availableMonths, [], 'all');
+	const resolvedPeriod = resolvePeriodMonths(selection, availableMonths, []);
+	const selectedMonthSet = new Set(resolvedPeriod.months);
+
+	const scopedEvents =
+		resolvedPeriod.selection.mode === 'all'
+			? events
+			: events.filter((e) => selectedMonthSet.has(e.date.slice(0, 7)));
+
+	const scorecards = computeSupplierScorecards(scopedEvents);
 
 	return {
+		availableMonths,
+		resolvedPeriod,
 		scorecards,
-		events,
+		events: scopedEvents,
 		counts: {
-			bankEvents: events.filter((e) => e.source === 'Bank').length,
-			goodsEvents: events.filter((e) => e.source === 'WDB Goods').length,
-			pettyEvents: events.filter((e) => e.source === 'Petty Cash').length
+			bankEvents: scopedEvents.filter((e) => e.source === 'Bank').length,
+			goodsEvents: scopedEvents.filter((e) => e.source === 'WDB Goods').length,
+			pettyEvents: scopedEvents.filter((e) => e.source === 'Petty Cash').length
 		}
 	};
 };

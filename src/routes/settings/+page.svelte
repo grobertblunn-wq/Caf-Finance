@@ -2,11 +2,14 @@
 	import { enhance } from '$app/forms';
 	import {
 		AlertCircle,
+		BookOpen,
 		Building,
 		CheckCircle2,
+		Copy,
 		Download,
 		FileSpreadsheet,
 		Gauge,
+		KeyRound,
 		Package,
 		Plus,
 		Search,
@@ -27,7 +30,8 @@
 
 	let { data, form }: PageProps = $props();
 
-	let activeTab = $state<'branding' | 'compliance' | 'finance' | 'thresholds' | 'audit'>('branding');
+	let activeTab = $state<'branding' | 'compliance' | 'finance' | 'thresholds' | 'tills' | 'audit'>('branding');
+	let copiedToken = $state(false);
 	let syncedTab = $state(false);
 	$effect(() => {
 		if (!syncedTab) {
@@ -35,6 +39,18 @@
 			syncedTab = true;
 		}
 	});
+
+	async function copyCreatedToken(token: string) {
+		try {
+			await navigator.clipboard.writeText(token);
+			copiedToken = true;
+			setTimeout(() => {
+				copiedToken = false;
+			}, 2500);
+		} catch {
+			copiedToken = false;
+		}
+	}
 
 	const declarationText = $derived((data.settings.declarationPoints ?? []).join('\n'));
 
@@ -117,6 +133,10 @@
 			<Tabs.Trigger value="thresholds">
 				<Gauge class="size-3.5" />
 				<span>Alert Thresholds</span>
+			</Tabs.Trigger>
+			<Tabs.Trigger value="tills">
+				<KeyRound class="size-3.5" />
+				<span>Till Sync ({data.tillDevices.length})</span>
 			</Tabs.Trigger>
 			{#if data.canViewAudit}
 				<Tabs.Trigger value="audit">
@@ -720,7 +740,190 @@
 			</form>
 		</Tabs.Content>
 
-		<!-- TAB 5: AUDIT LOG -->
+		<!-- TAB 5: TILL SYNC & BRANCH TOKENS -->
+		<Tabs.Content value="tills" class="space-y-4">
+			{#if form?.createdTillToken}
+				<div class="rounded-2xl border-2 border-sage-accent bg-surface-tint p-5 shadow-xs">
+					<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+						<div>
+							<p class="text-xs font-bold tracking-wider text-sage-accent uppercase">
+								One-Time Till API Token — Copy Now
+							</p>
+							<p class="mt-1 text-sm font-semibold text-ink-primary">
+								{form.createdTillName} ({form.createdTillBranchId})
+							</p>
+							<p class="mt-0.5 text-xs text-ink-muted">
+								For security, this token is hashed in the database and will never be displayed again.
+							</p>
+						</div>
+						<Button
+							type="button"
+							onclick={() => copyCreatedToken(String(form?.createdTillToken ?? ''))}
+							class="bg-sage-accent text-white hover:bg-sage-hover"
+						>
+							<Copy class="size-3.5" />
+							<span>{copiedToken ? 'Copied!' : 'Copy Token'}</span>
+						</Button>
+					</div>
+					<pre
+						class="mt-3 overflow-x-auto rounded-xl border border-border-mid bg-pine-dark p-3 font-mono text-xs text-mint-light select-all"
+					>{form.createdTillToken}</pre>
+				</div>
+			{/if}
+
+			<form
+				method="POST"
+				action="?/createTillDevice"
+				use:enhance
+				class="space-y-4 rounded-2xl border border-border-sage bg-white p-6 shadow-xs"
+			>
+				<div class="flex flex-wrap items-start justify-between gap-3">
+					<div>
+						<h2 class="text-lg font-bold text-ink-primary">Register a POS Till (Branch-Bound Token)</h2>
+						<p class="mt-0.5 text-xs text-ink-muted">
+							Issue a separate token for each café till (e.g. Battlefield vs Shawlands). Every Z-report
+							posted with a token is automatically routed to its assigned branch — no manual branch
+							selection required on the till.
+						</p>
+					</div>
+					<a
+						href="/manual/sec-11-till-zreport-sop"
+						class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-border-sage bg-surface-subtle px-3 py-2 text-xs font-semibold text-ink-primary transition-colors hover:bg-surface-tint"
+					>
+						<BookOpen class="size-3.5 text-sage-accent" />
+						<span>Read Till Sync SOP (SOP-11)</span>
+					</a>
+				</div>
+
+				<div class="grid gap-4 sm:grid-cols-3">
+					<div class="space-y-1.5">
+						<Label for="till-branch">Branch Location</Label>
+						<select
+							id="till-branch"
+							name="branchId"
+							required
+							class="h-10 w-full rounded-lg border border-border-mid bg-surface-subtle px-3 text-sm font-medium text-ink-primary"
+						>
+							{#each data.branches as b (b.id)}
+								<option value={b.id}>{b.name}</option>
+							{/each}
+						</select>
+					</div>
+					<div class="space-y-1.5 sm:col-span-2">
+						<Label for="till-name">Till Name / Identifier</Label>
+						<Input
+							id="till-name"
+							name="name"
+							required
+							placeholder="e.g. Battlefield Main Till (Sapphire S660)"
+						/>
+					</div>
+				</div>
+
+				<div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+					<p class="text-xs text-ink-muted">
+						Endpoint: <code class="rounded bg-surface-subtle px-1.5 py-0.5 font-mono text-pine-dark">POST /api/integrations/till/z-report</code>
+					</p>
+					<Button type="submit" class="bg-sage-accent text-white hover:bg-sage-hover">
+						<Plus class="size-4" />
+						<span>Generate Till Token</span>
+					</Button>
+				</div>
+			</form>
+
+			<div class="overflow-hidden rounded-2xl border border-border-sage bg-white shadow-xs">
+				<div class="overflow-x-auto">
+					<table class="w-full border-collapse text-left text-xs">
+						<thead>
+							<tr class="bg-table-head text-[11px] font-semibold tracking-wider text-mint-light uppercase">
+								<th class="px-4 py-3">Till Name</th>
+								<th class="px-4 py-3">Bound Branch</th>
+								<th class="px-4 py-3">Token Prefix</th>
+								<th class="px-4 py-3">Status</th>
+								<th class="px-4 py-3">Last Sync</th>
+								<th class="px-4 py-3 text-right">Actions</th>
+							</tr>
+						</thead>
+						<tbody class="divide-y divide-border-sage">
+							{#if data.tillDevices.length === 0}
+								<tr>
+									<td colspan="6" class="px-4 py-8 text-center text-ink-muted">
+										No tills registered yet. Generate one token for Battlefield and one for Shawlands above.
+									</td>
+								</tr>
+							{:else}
+								{#each data.tillDevices as till (till.id)}
+									<tr class="hover:bg-surface-subtle/60">
+										<td class="px-4 py-3">
+											<div class="font-semibold text-ink-primary">{till.name}</div>
+											{#if till.hostname || till.macAddress}
+												<div class="mt-0.5 font-mono text-[11px] text-ink-muted">
+													{till.hostname}{till.hostname && till.macAddress ? ' · ' : ''}{till.macAddress}
+												</div>
+											{/if}
+										</td>
+										<td class="px-4 py-3">
+											<StatusPill tone="info" label={till.branchName} />
+										</td>
+										<td class="px-4 py-3 font-mono text-[11px] text-pine-dark">
+											{till.tokenPrefix}…
+										</td>
+										<td class="px-4 py-3">
+											<StatusPill
+												tone={till.active ? 'pass' : 'critical'}
+												label={till.active ? 'Active' : 'Revoked'}
+											/>
+										</td>
+										<td class="px-4 py-3 text-ink-muted">
+											{#if till.lastSeenAt}
+												<div class="font-medium text-ink-primary">
+													{formatUKDate(till.lastSeenAt)} {till.lastSeenAt.toISOString().slice(11, 16)}
+												</div>
+												<div class="max-w-xs truncate text-[11px]" title={till.lastSyncMessage}>
+													{till.lastSyncMessage}
+												</div>
+											{:else}
+												<span>Never synced</span>
+											{/if}
+										</td>
+										<td class="px-4 py-3 text-right">
+											<div class="inline-flex items-center gap-1.5">
+												<form method="POST" action="?/toggleTillDevice" use:enhance>
+													<input type="hidden" name="id" value={till.id} />
+													<input type="hidden" name="active" value={till.active ? 'false' : 'true'} />
+													<Button
+														type="submit"
+														variant="outline"
+														size="sm"
+														class="h-7 px-2.5 text-[11px]"
+													>
+														{till.active ? 'Revoke' : 'Reactivate'}
+													</Button>
+												</form>
+												<form method="POST" action="?/deleteTillDevice" use:enhance>
+													<input type="hidden" name="id" value={till.id} />
+													<Button
+														type="submit"
+														variant="ghost"
+														size="sm"
+														class="h-7 px-2 text-status-danger hover:bg-status-danger-soft"
+														title="Delete till device"
+													>
+														<Trash2 class="size-3.5" />
+													</Button>
+												</form>
+											</div>
+										</td>
+									</tr>
+								{/each}
+							{/if}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</Tabs.Content>
+
+		<!-- TAB 6: AUDIT LOG -->
 		{#if data.canViewAudit}
 			<Tabs.Content value="audit" class="space-y-4">
 				<form
