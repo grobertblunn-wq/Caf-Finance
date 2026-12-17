@@ -1,6 +1,7 @@
 [build]
   command = "npm run db:deploy && npm run build"
   publish = "build"
+  ignore = "exit 0"
 
 [build.environment]
   NODE_VERSION = "22"

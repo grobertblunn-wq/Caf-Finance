@@ -1,0 +1,13 @@
+name: Daily Netlify Deploy
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Netlify Build Hook
+        run: curl -X POST -d {} "${{ secrets.NETLIFY_BUILD_HOOK }}"
