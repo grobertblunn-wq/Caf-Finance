@@ -542,41 +542,42 @@
 			</Tabs.List>
 
 			<div class="flex flex-wrap items-center gap-2">
-			<details class="relative">
-				<summary
-					class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-xl border border-border-sage bg-white px-3.5 py-2 text-xs font-semibold text-ink-primary shadow-xs transition-colors hover:bg-surface-tint"
-				>
-					<span>Tools &amp; Export ▾</span>
-				</summary>
-				<div class="absolute right-0 z-20 mt-2 w-52 space-y-1 rounded-xl border border-[#D5E2DC] bg-white p-1.5 shadow-lg">
-					{#if data.permissions.canManageUnits}
-						<button
-							type="button"
-							onclick={openUnitsModal}
-							class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#17221D] hover:bg-[#EAF2EE]"
-						>
-							<Settings2 class="size-3.5 text-[#2E6F56]" />
-							<span>Customise Unit Names</span>
-						</button>
-					{/if}
-					<a
-						href={`/fridge/print?week=${encodeURIComponent(data.weekCommencing)}`}
-						class="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[#17221D] hover:bg-[#EAF2EE]"
+				<details class="relative">
+					<summary
+						class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-xl border border-border-sage bg-white px-3.5 py-2 text-xs font-semibold text-ink-primary shadow-xs transition-colors hover:bg-surface-tint"
 					>
-						<Printer class="size-3.5 text-[#2E6F56]" />
-						<span>Print A4 Sheet</span>
-					</a>
-					{#if data.permissions.canExport}
+						<span>Tools &amp; Export ▾</span>
+					</summary>
+					<div class="absolute right-0 z-20 mt-2 w-52 space-y-1 rounded-xl border border-[#D5E2DC] bg-white p-1.5 shadow-lg">
+						{#if data.permissions.canManageUnits}
+							<button
+								type="button"
+								onclick={openUnitsModal}
+								class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#17221D] hover:bg-[#EAF2EE]"
+							>
+								<Settings2 class="size-3.5 text-[#2E6F56]" />
+								<span>Customise Unit Names</span>
+							</button>
+						{/if}
 						<a
-							href={`/api/export/fridge-readings?week=${encodeURIComponent(data.weekCommencing)}&branch=${encodeURIComponent(data.branchId)}`}
+							href={`/fridge/print?week=${encodeURIComponent(data.weekCommencing)}`}
 							class="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[#17221D] hover:bg-[#EAF2EE]"
 						>
-							<Download class="size-3.5 text-[#2E6F56]" />
-							<span>Export CSV</span>
+							<Printer class="size-3.5 text-[#2E6F56]" />
+							<span>Print A4 Sheet</span>
 						</a>
-					{/if}
-				</div>
-			</details>
+						{#if data.permissions.canExport}
+							<a
+								href={`/api/export/fridge-readings?week=${encodeURIComponent(data.weekCommencing)}&branch=${encodeURIComponent(data.branchId)}`}
+								class="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[#17221D] hover:bg-[#EAF2EE]"
+							>
+								<Download class="size-3.5 text-[#2E6F56]" />
+								<span>Export CSV</span>
+							</a>
+						{/if}
+					</div>
+				</details>
+			</div>
 		</div>
 
 		<!-- ================================================================== -->
