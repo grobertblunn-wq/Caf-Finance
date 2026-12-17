@@ -92,6 +92,13 @@
       "when": 1797955200000,
       "tag": "0012_sop_till_zreport_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798041600000,
+      "tag": "0013_procurement_deliveries_orders",
+      "breakpoints": true
     }
   ]
 }
